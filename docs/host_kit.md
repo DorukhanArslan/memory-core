@@ -774,10 +774,14 @@ The saved-session hook keeps its separate source-origin and source-session prove
     with one. It adds no terminal newline. An empty append succeeds and can create a missing
     file, while leaving existing file bytes unchanged. This supersedes the flush part of Q12;
     `MemoryCurator.append_daily_note` retains its separate skip/newline rules;
-  - the exact append shares curation's per-file lock and stricter symlink/hard-link admission, the
-    store is reindexed, and the payload is `{"status": "ok", "tool": "write", "path": target,
+  - the exact append shares curation's per-file lock and stricter symlink/hard-link admission.
+    The default host reindexes immediately. The write payload is `{"status": "ok", "tool": "write", "path": target,
     "action": "appended", "text": "Appended content to <target>."}` (upstream's text, `:828`;
     script-extracted). It also carries native `content` text blocks and `details: {"changed": true}`.
+    With `identity=OPENCLAW_COMPAT_RUNTIME_IDENTITY`, an automatic flush on a standalone host
+    with a warm provider-none index schedules a background update. A search can start that update
+    early. If the index changes during a search, a hit from the previous version can drop out.
+    After publication, searches use the new note. An explicit `request_flush` refreshes immediately.
     Recoverable tool errors carry JSON text in `content`, the error payload in `details` and
     `isError: True`, matching the tool message seen by the native model loop. The model can
     correct the tool call and continue; this tool message is distinct from a failed final reply.

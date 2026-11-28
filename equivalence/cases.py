@@ -404,6 +404,8 @@ def build_cases(*, include_prospective: bool = False) -> list[dict[str, Any]]:
     cases.extend(build_interrupted_turns())
     from equivalence.flush_plan_target import build_boundary_cases as build_flush_plan_boundaries
     cases.extend(build_flush_plan_boundaries())
+    from equivalence.flush_first_recall import build_cases as build_flush_first_recalls
+    cases.extend(build_flush_first_recalls())
 
     if include_prospective:
         from equivalence.flush_contract import build_prospective_flush_contract_cases

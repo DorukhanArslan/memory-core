@@ -1,6 +1,6 @@
 # OpenClaw bellek eşdeğerliği: bitiş ve ilerleme takibi
 
-**Durum: tamamlanmadı. Son güncelleme: 27 Kasım 2026.**
+**Durum: tamamlanmadı. Son güncelleme: 28 Kasım 2026.**
 
 Hedef, sabitlenmiş **OpenClaw v2026.9.9 bellek sözleşmesi** için eşdeğerliktir.
 Bu sayfa mevcut [ana planın bitiş şartlarını](full-equivalence-checklist.md#5-completion-evidence-and-release-decision)
@@ -8,7 +8,11 @@ izler; yeni kabul koşulu veya puan eklemez. **128/128 tek başına bitiş deği
 
 ## Şimdi neredeyiz?
 
-**124/128 koşul doğrulandı. Son çalışmada +1, kalan 4.** Önceki 123 koşulun tamamı yeniden geçti. 1.670 karşılaştırmada 1.666 eşleşme, dört eski fark ve sıfır engel görüldü. Önceki 1.667 örneğin sonucu korundu. [Genel karşılaştırma](https://github.com/DorukhanArslan/memory-core/actions/runs/46020719989) · [Bağımsız sayım](https://github.com/DorukhanArslan/memory-core/blob/c78885231cf01a498bfeaa0fc6c4d0508d070c15/independent-review/read-only-flush/README.md)
+**125/128 koşul doğrulandı. Son çalışmada +1, kalan 3.** Önceki 124 koşulun tamamı yeniden geçti. 1.674 karşılaştırmada 1.671 eşleşme, üç eski fark ve sıfır engel görüldü. Önceki 1.670 örnekte değişen tek sonuç F03 oldu. [Genel karşılaştırma](https://github.com/DorukhanArslan/memory-core/actions/runs/46170496898) · [Bağımsız sayım](https://github.com/DorukhanArslan/memory-core/blob/55431924b700793770516bb1dd50f7edf82f11e6/independent-review/first-recall/README.md)
+
+**Kayıttan sonraki ilk arama.** Günlüğe bir kelime eklendi ve arka arkaya iki arama yapıldı. Zamanlamaya müdahale edilmeyen örnekte her iki sistem de önce notun eski hâlini gösterdi. İkinci aramada yeni kelime henüz bulunamadı. Liste güncellenince iki arama da yeni metni buldu. Güncellemenin aramalardan önce, ilk aramanın ortasında, iki arama arasında ve ikisinden sonra tamamlandığı dört örnek de eşleşti. Bu davranış SDK’nın OpenClaw uyumluluk modunda, otomatik bakım ve önceden hazırlanmış kelime araması için doğrulandı. [PR #37](https://github.com/DorukhanArslan/memory-core/pull/37)
+
+**27 Kasım’daki günlük not çalışması, 123 → 124 (+1).** Önceki 123 koşulun tamamı yeniden geçti. 1.670 karşılaştırmada 1.666 eşleşme, dört eski fark ve sıfır engel görüldü. Önceki 1.667 örneğin sonucu korundu. [Genel karşılaştırma](https://github.com/DorukhanArslan/memory-core/actions/runs/46020719989) · [Bağımsız sayım](https://github.com/DorukhanArslan/memory-core/blob/c78885231cf01a498bfeaa0fc6c4d0508d070c15/independent-review/read-only-flush/README.md)
 
 **Günlük notu değiştirmeden kontrol etmek.** Uyumluluk modunda (`OPENCLAW_COMPAT_RUNTIME_IDENTITY`) bir günlüğün tek adı veya aynı dosyaya çıkan iki adı olduğunda her iki sistem de yazmadan bakımı tamamladı. Günlüğün yerinde dolu bir klasör olduğunda ikisi de modeli çağırmadan durdu ve klasördeki notu korudu. SDK gerçek yazma isteklerinde aynı dosyaya çıkan iki ad gördüğünde işlemi reddediyor. Varsayılan SDK ayarı yazısız kontrolde de bu korumayı uyguluyor. [PR #35](https://github.com/DorukhanArslan/memory-core/pull/35)
 
@@ -35,12 +39,12 @@ notta yapılan düzenleme korundu. Bu son deneme puana dahil edilmedi. [Dört ö
 
 | Gösterge | Doğrulanmış durum | Bitiş hedefi |
 | --- | --- | --- |
-| Kabul koşulları | **124/128**, **4 açık** | 128/128 |
-| Henüz karşılaştırmayla kapsanmayan koşullar | 4 | 0 |
+| Kabul koşulları | **125/128**, **3 açık** | 128/128 |
+| Henüz karşılaştırmayla kapsanmayan koşullar | 3 | 0 |
 | Karşılaştırması olan fakat kapanmayan koşullar | 0 | 0 |
-| Başlıklar | 60 tamam, 4 kısmi, 0 bekliyor | 64 tamam |
-| Son tam koşudaki örnekler | 1.666 eşleşti / 1.670 | Kapsamdaki tüm kayıtlı örnekler eşleşmeli |
-| Kayıtlı karşılaştırma farkları | **4 açık** | 0 açık fark |
+| Başlıklar | 61 tamam, 3 kısmi, 0 bekliyor | 64 tamam |
+| Son tam koşudaki örnekler | 1.671 eşleşti / 1.674 | Kapsamdaki tüm kayıtlı örnekler eşleşmeli |
+| Kayıtlı karşılaştırma farkları | **3 açık** | 0 açık fark |
 | Engellenen örnekler / koşu hataları | 0 / 0 | 0 / 0 |
 | Tam eşdeğerlik kapısı | Geçmedi (`fullScopePassed: false`, çıkış kodu 1) | `fullScopePassed: true`, çıkış kodu 0 |
 
@@ -75,13 +79,12 @@ koşulu kapsıyor. İkinci genel koşu bu hedefi ölçemeden durdu. [Koşu kayd�
 | Bozuk bellek kaydını onarma | Bozulmuş arama kaydını düzelt. İkinci onarımda sağlam kaydı koru | 9/9 | +2 |
 | Notun kaydedileceği yeri seçme | Gün değiştiğinde doğru tarihli dosyayı seç. Hedef hazırlanamazsa modele istek gönderme | 13/13 | +1 |
 
-## Kalan 4 iş
+## Kalan 3 iş
 
-Her satır doğrulandığında **+1** getirir. Dört koşul için de kayıtlı örnekler puan vermeye yetmiyor. Ayrı denemeler aşağıdaki farkları gösterdi. Süreler, ilgili davranış üzerinde karar alındıktan sonraki tahmini uygulama ve doğrulama emeğidir. [64 başlığın durumu](full-equivalence-checklist.md#4-implement-and-verify-the-fixed-memory-behavior-contract)
+Her satır doğrulandığında **+1** getirir. Üç koşul için de kayıtlı örnekler puan vermeye yetmiyor. Ayrı denemeler aşağıdaki farkları gösterdi. Süreler, ilgili davranış üzerinde karar alındıktan sonraki tahmini uygulama ve doğrulama emeğidir. [64 başlığın durumu](full-equivalence-checklist.md#4-implement-and-verify-the-fixed-memory-behavior-contract)
 
 | İş | Örnek ve kapanması için gereken | Tahmini emek |
 | --- | --- | ---: |
-| **Yeni notu hemen bulmak** · `flush.execute-finalize.boundaries` | Aynı notta ilk arama OpenClaw’ın iki çalıştırmasında farklı sonuç verdi. Varsayılan SDK hemen güncel metni buldu. İlk aramanın hangi güncellemeyi bekleyeceği ortak bir kurala bağlanmalı. | 2–4 gün |
 | **Aynı adlı iki sohbet notu** · `sessions.reset-hook.outcomes` | Aynı dakikada kapanan iki sohbet için v2026.9.9 tek not bıraktı. SDK ikisini sakladı. Yeni sürümlerde doğrulanan çözüm aşağıda ayrı hedef olarak izleniyor. | Yeni sürüm araştırması tamamlandı. Sabit sürüm için süre verilemiyor. |
 | **Aynı araç cevabındaki gizli bilgiyi temizlemek** · `trust.secret-redaction.outcomes` | Ekranda görünen metin aynı. OpenClaw aynı ham cevap için önceki temiz kopyayı geri veriyor. SDK yeni kopya üretiyor. Ham parolanın saklanma süresini uzatmadan aynı davranış sağlanmalı. | 2–5 gün |
 | **Kesilen takip notu taşıması** · `heartbeat.scratch.boundaries` | Onarılan notun hangi çalışma alanından geldiği eski kayıttan belirlenemiyor. SDK’nın doğru depoyu tanıyıp o depoda çalışan onarımı önermesi gerekiyor. | 1–3 gün |
@@ -107,10 +110,10 @@ Bu davranış için doğrulanmış güncel hedef **v2026.11.10**. Deneme iki Ope
 - [x] **B1 — Hedef sabit.** Sürüm, 64 başlık ve 128 koşul tanımlı.
   Referans: `bcfc88812a35243893585dbeca87ca41b48272ca`;
   [sabit kapsam](../equivalence/scope.json). Sonraki OpenClaw sürümleri bu iddiaya dahil değil.
-- [ ] **B2 — 128 koşulun tamamı doğrulandı.** Şimdi 124/128.
-  Kalan 4 koşul mevcut başlıkları altında kapanmalı; yalnızca kodun mevcut
+- [ ] **B2 — 128 koşulun tamamı doğrulandı.** Şimdi 125/128.
+  Kalan 3 koşul mevcut başlıkları altında kapanmalı; yalnızca kodun mevcut
   olması veya bir yardımcı fonksiyonun geçmesi yeterli değil.
-- [ ] **B3 — Kayıtlı açık fark kalmadı.** Aşağıda 4 açık fark izleniyor.
+- [ ] **B3 — Kayıtlı açık fark kalmadı.** Aşağıda 3 açık fark izleniyor.
   Puansız olması bir farkı çözülmüş yapmaz. Başarısız örnekler silinerek,
   çıktının alanları atılarak veya kurallar gevşetilerek bu kutu kapatılamaz.
 - [ ] **B4 — Kapsam ve çalışma modları denetlendi.** Tüm 64 başlıktaki sınır
@@ -120,7 +123,7 @@ Bu davranış için doğrulanmış güncel hedef **v2026.11.10**. Deneme iki Ope
   Kaydetme, hemen hatırlama, güncelleme, yeni sohbet, yeniden başlatma,
   kullanıcı/çalışma alanı ayrımı ve gerçek hata akışları aynı son kaynakta geçmeli.
   Bunlar mevcut host sözleşmeleridir; yeni puan kalemleri değildir.
-  27 Kasım’daki son ölçümde günlük notun hazırlanması için önceki 13 host örneği ve üç yeni örnek birlikte geçti. Nihai kaynak sürümü 128 koşul tamamlandığında belirlenecek.
+  28 Kasım ölçümünde kayıttan sonraki ilk arama, dört zamanlama örneği ve diğer 14 bakım örneği birlikte geçti. Nihai kaynak sürümü 128 koşul tamamlandığında belirlenecek.
 - [ ] **B6 — Paket ve kullanım kontrolleri son sürümde geçti.** İddia edilen
   Python sürümleri, dağıtım paketleri ve temiz kurulumdan SDK kullanan örnekler
   için [mevcut yayın kontrolleri](release.md) tamamlanmalı.
@@ -132,7 +135,7 @@ Bu davranış için doğrulanmış güncel hedef **v2026.11.10**. Deneme iki Ope
 - [ ] **B8 — Bağımsız son kontrol ve main doğrulaması yapıldı.** Raporun tamamı,
   kaynak kimlikleri ve kapsam sınırları bağımsızca kontrol edilmeli; main'deki
   SDK ölçülen SDK ile aynı olmalı. Komutlar, rapor ve kapanış notları yeniden
-  üretilebilir olmalı. `44b4eb2` SDK sürümünde 124/128 koşul bağımsızca doğrulandı.
+  üretilebilir olmalı. 125/128 ölçümündeki ürün `5d828c0`, SDK dosyalarının Git ağaç kimliği `c86f10e7863dfdf2949b1144651e26e6f6956604`. [PR #37](https://github.com/DorukhanArslan/memory-core/pull/37)
   PR #35 ile main’e giren `64eb7c5` sürümünün SDK dosyaları ölçümde kullanılanlarla aynı. İkisinin de SDK ağaç kimliği `3cff7b7f57c222f960ec162dd144bcb2695ad3f1`. [Birleşme sonrası doğrulama](https://github.com/DorukhanArslan/memory-core/blob/4a6e59531fd1f5b5c7166bf50b16640daadd1273/independent-review/read-only-flush/README.md#main-doğrulaması)
   Nihai inceleme, 128 koşul tamamlandığında yapılacak.
 
@@ -149,7 +152,7 @@ Sınırsız bütün platform/sağlayıcı/zamanlama olasılıkları için yeni b
 | K3 — Sıfırlama ve host modları | Arka arkaya ve eşzamanlı işlemler, otomatik sıfırlama, özel sohbet ve desteklenecek adlandırma/host akışları mevcut sınırlarıyla denetlensin. Sıralı manuel reset kanıtı hepsini tamamlamaz. | [Açık reset kapsamı](session_reset_boundaries_closeout.md#remaining-scope); `sessions.reset-hook`, `host.*`, `concurrency.*` |
 | K4 — Diğer başlıkların sınırları | Gizleme kuralları, tarih/sayı sınırları, arşivler, başlangıç dosyaları ve bakım akışlarında “yalnızca şu profilde” notları mevcut 64 başlık üzerinden taransın. Runtime kanıtı sıralı, manuel ve özel olmayan sohbetlere, sağlayıcının verdiği `responseId` değerine ve 1–9999 takvim yıllarına bağlıdır; UUID fallback yolu ve modelin talimata uyma başarısı doğrulanmadı. İlgisiz persona ve araç kayıtları ham olarak tutuldu, karşılaştırılmadı. | [Runtime kapsam sınırları](prompt_runtime_context_closeout.md#remaining-scope), [ana plan](full-equivalence-checklist.md), [kaynak haritası](equivalence-source-map.md) ve ilgili kapanış notları |
 
-## Karşılaştırma farkları (4 açık)
+## Karşılaştırma farkları (3 açık)
 
 Her satır ancak aynı gerçek davranış tekrar karşılaştırılıp eşleştiğinde ve
 kanıt bağlantısı eklendiğinde işaretlenir. Burada sadece son raporun kimlik ve
@@ -157,7 +160,7 @@ durum bilgisi listelenir; bekletilen eski rapor incelemeleri yeniden başlatılm
 
 - [x] **F01 — Unicode dosya adlarının sırası:** `hybrid-unicode-path-collation-diagnostic`. [Doğrulayan koşu](https://github.com/DorukhanArslan/memory-core/actions/runs/44214324963)
 - [x] **F02 — Yeniden yazılan sıkıştırılmış konuşmayı okuma:** `transcript-boundary-compressed-same-size-mtime-cache-diagnostic`. [Doğrulayan koşu](https://github.com/DorukhanArslan/memory-core/actions/runs/45840190038)
-- [ ] **F03 — Kayıttan sonraki ilk arama:** `flush-execution-warm-index-first-recall`. OpenClaw eski kelime için bu koşuda bir not, önceki koşuda sıfır not döndürdü. SDK’nın cevabı iki koşuda da aynı kaldı.
+- [x] **F03 — Kayıttan sonraki ilk arama.** `flush-execution-warm-index-first-recall` her iki sistemde aynı eski notu ve yeni kelime için boş sonucu verdi. Liste güncellendikten sonra yeni not bulundu. [Doğrulayan koşu](https://github.com/DorukhanArslan/memory-core/actions/runs/46170496898)
 - [x] **F04 — Karışık büyük/küçük i içeren gizleme kuralı:** `redaction-policy-letter-mixed-i-engine-diagnostic`. [Doğrulayan koşu](https://github.com/DorukhanArslan/memory-core/actions/runs/44214324963)
 - [x] **F05 — Tekrarlanan gruplu gizleme kuralı:** `redaction-policy-letter-repeated-capture-engine-diagnostic`. [Doğrulayan koşu](https://github.com/DorukhanArslan/memory-core/actions/runs/44214324963)
 - [x] **F06 — Gelişmiş karakter sınıflarıyla gizleme:** `redaction-policy-unsupported-valid-general-property`. [Doğrulayan koşu](https://github.com/DorukhanArslan/memory-core/actions/runs/44214324963)
@@ -195,6 +198,7 @@ puan değişimi ve nedeni saklanmaz. Eski rapor kendi kaynak kimliğiyle korunur
 
 | Güncelleme | Puan değişimi | Kapanan konu | Kanıt |
 | --- | --- | --- | --- |
+| Otomatik kayıttan sonraki ilk arama | 124 → 125, **+1** | `flush.execute-finalize.boundaries` ve F03 kapandı. Önceki 124 koşul korundu. | [Genel karşılaştırma](https://github.com/DorukhanArslan/memory-core/actions/runs/46170496898) · [Bağımsız sayım](https://github.com/DorukhanArslan/memory-core/blob/55431924b700793770516bb1dd50f7edf82f11e6/independent-review/first-recall/README.md) |
 | Günlük notu değiştirmeden kontrol etmek | 123 → 124, **+1** | `flush.plan-target.boundaries` kapandı. Tek ad, aynı günlüğün iki adı ve günlüğün yerinde dolu klasör örnekleri eşleşti. | [Genel karşılaştırma](https://github.com/DorukhanArslan/memory-core/actions/runs/46020719989) · [Bağımsız sayım](https://github.com/DorukhanArslan/memory-core/blob/c78885231cf01a498bfeaa0fc6c4d0508d070c15/independent-review/read-only-flush/README.md) |
 | Kesinti sonrasında yeni mesaj | 122 → 123, **+1** | Dört örnek eşleşti, önceki 122 koşul korundu. | [Genel karşılaştırma](https://github.com/DorukhanArslan/memory-core/actions/runs/45987128881) · [Bağımsız sayım](https://github.com/DorukhanArslan/memory-core/blob/95b108408409255cdf36c92ef627b50b0062440b/independent-review/interrupted-turn/README.md) |
 | Başlangıç, aday notlar ve arşivler | 119 → 122, **+3** | F02, F12, F13 ve F14 kapandı. Önceki 119 koşul korundu. | [Genel karşılaştırma](https://github.com/DorukhanArslan/memory-core/actions/runs/45840190038) · [Bağımsız sayım](https://github.com/DorukhanArslan/memory-core/blob/45ac3284219ac82bcec99353c5d5b896bdbae5d7/independent-review/remaining-memory-conditions/README.md) |
@@ -217,7 +221,7 @@ Sonraki kabul edilen koşu yalnızca B2'nin iki koşulunu kapatır;
 B2–B8 ve kayıtlı 14 fark açık kalır. Dört eski farkın değer incelemeleri
 beklemede kalır; yeni kanıt bu incelemeleri yeniden başlatmadı.
 
-Kalan 4 koşulun bağlı olduğu başlıklar ve doğrulanan koşullar [ana tabloda](full-equivalence-checklist.md#4-implement-and-verify-the-fixed-memory-behavior-contract) izleniyor.
+Kalan 3 koşulun bağlı olduğu başlıklar ve doğrulanan koşullar [ana tabloda](full-equivalence-checklist.md#4-implement-and-verify-the-fixed-memory-behavior-contract) izleniyor.
 
 ## Bitişte kullanılabilecek ifade
 

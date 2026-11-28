@@ -5,10 +5,12 @@ from copy import deepcopy
 import errno
 import hashlib
 import json
+import logging
 import math
 import os
 import sqlite3
 import stat
+import threading
 import time
 import unicodedata
 from collections.abc import Callable, Collection, Iterator, Sequence
@@ -18,7 +20,7 @@ from typing import Any, TypeVar
 
 from memory_core.cancellation import CancellationSignal
 from memory_core.tools.deadline import MemorySearchDeadlineControl
-from memory_core.config import MemoryConfig
+from memory_core.config import DEFAULT_MEMORY_WATCH_DEBOUNCE_MS, MemoryConfig
 from memory_core.project_name import PACKAGE_NAME
 from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
 from memory_core.consolidation.origins import IndexRevisionFence, MemoryIndexRevisionConflictError
@@ -283,6 +285,11 @@ class SQLiteMemoryStore:
         self.flags = config.effective_flags()
         self.embeddings = embeddings
         self.embedding_cache_enabled = embedding_cache_enabled
+        self._flush_lock = threading.Condition()
+        self._flush_due = 0.0
+        self._pending_flush: MemoryWorkspace | None = None
+        self._flush_generation = 0
+        self._flush_publisher: threading.Thread | None = None
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self._init_schema()
 
@@ -313,13 +320,87 @@ class SQLiteMemoryStore:
         """A retrieval transaction already pinned by the managed search, if any."""
         return None
 
-    def _on_search_snapshot(self, db: sqlite3.Connection) -> None:
-        """Optional host admission after a real valid reader snapshot is pinned.
+    def defer_warm_flush(self, workspace: MemoryWorkspace) -> bool:
+        """Queue a committed daily note for publication without waiting on the writer."""
+        if self.flags.vector_search or (workspace.index_sources is not None and "memory" not in workspace.index_sources):
+            return False
+        self._validated_source_selection(workspace, ("memory",), None, False)
+        with closing(self.connect()) as db:
+            if self.index_identity(db=db)["status"] != "valid":
+                return False
+            # WAL permits checking a pinned FTS hit against its current metadata.
+            # If another reader prevents switching, SQLite still serializes the
+            # refresh safely in the current journal mode.
+            db.execute("PRAGMA busy_timeout=0")
+            try:
+                db.execute("PRAGMA journal_mode=WAL").fetchone()
+            except sqlite3.OperationalError as error:
+                if error.sqlite_errorcode & 0xff not in (sqlite3.SQLITE_BUSY, sqlite3.SQLITE_LOCKED):
+                    raise
+        with self._flush_lock:
+            self._flush_generation += 1
+            self._pending_flush = workspace
+            self._flush_due = time.monotonic() + DEFAULT_MEMORY_WATCH_DEBOUNCE_MS / 1000
+            self._start_flush_publisher()
+            self._flush_lock.notify_all()
+        return True
 
-        The default does nothing. Explicit runtimes may enqueue maintenance;
-        they must retain this transaction's ordinary retrieval ownership.
-        """
-        return None
+    def _on_search_snapshot(self, db: sqlite3.Connection) -> None:
+        """An actual reader can admit the waiting update before the debounce expires."""
+        with self._flush_lock:
+            if self._pending_flush is not None:
+                self._flush_due = 0
+                self._start_flush_publisher()
+                self._flush_lock.notify_all()
+
+    def _start_flush_publisher(self) -> None:
+        # Caller holds _flush_lock. A burst of writes shares one short-lived worker.
+        if self._pending_flush is None or self._flush_publisher is not None:
+            return
+        worker = threading.Thread(target=self._publish_pending_flush,
+                                  name="memory-flush-publication", daemon=False)
+        worker.start()
+        self._flush_publisher = worker
+
+    def _publish_pending_flush(self) -> None:
+        try:
+            while True:
+                with self._flush_lock:
+                    if self._pending_flush is None:
+                        self._flush_publisher = None
+                        return
+                    remaining = self._flush_due - time.monotonic()
+                    if remaining > 0:
+                        self._flush_lock.wait(remaining)
+                        continue
+                    generation = self._flush_generation
+                    workspace = self._pending_flush
+                # Recheck after admission: an explicit reindex may already have
+                # covered the flush, or a newer write may have reset the deadline.
+                with workspace_index_lock(workspace.root):
+                    with self._flush_lock:
+                        if self._pending_flush is None or generation != self._flush_generation:
+                            continue
+                    try:
+                        self.reindex_sources(workspace, sources=("memory",))
+                    except Exception:
+                        logging.getLogger(__name__).exception("Flush index update failed; the next search can retry")
+                    else:
+                        self._acknowledge_flush(generation, workspace)
+                    with self._flush_lock:
+                        if generation == self._flush_generation:
+                            self._flush_publisher = None
+                            return
+        finally:
+            with self._flush_lock:
+                if self._flush_publisher is threading.current_thread():
+                    self._flush_publisher = None
+
+    def _acknowledge_flush(self, generation: int, workspace: MemoryWorkspace) -> None:
+        with self._flush_lock:
+            if generation == self._flush_generation and self._pending_flush is workspace:
+                self._pending_flush = None
+                self._flush_lock.notify_all()
 
     def _init_schema(self) -> None:
         with self.connect() as db:
@@ -663,7 +744,11 @@ class SQLiteMemoryStore:
         with workspace_index_lock(workspace.root):
             if not self._allow_full_reindex(workspace, force=force):
                 return 0
-            return self._reindex_locked(workspace, force=force)
+            with self._flush_lock:
+                generation = self._flush_generation
+            count = self._reindex_locked(workspace, force=force)
+            self._acknowledge_flush(generation, workspace)
+            return count
 
     def reindex_sources(self, workspace: MemoryWorkspace, *, sources: Collection[str],
                         paths: Collection[str] | None = None, force_sources: bool = False) -> int:

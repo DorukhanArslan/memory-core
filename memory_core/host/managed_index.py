@@ -363,6 +363,11 @@ class ManagedSQLiteMemoryStore(SQLiteMemoryStore):
                 return {"status": job["state"], "delivery": delivery, "watchGeneration": target,
                     "job": deepcopy(job), "futureObjectId": str(id(future)), "futureReturned": returned}
 
+    def defer_warm_flush(self, workspace: MemoryWorkspace) -> bool:
+        # A managed host owns publication, retries, and draining according to
+        # its selected policy. A standalone flush must not start a second owner.
+        return False
+
     def _defer_memory_publication(self, workspace: MemoryWorkspace, *,
                                   sources: Collection[str]) -> bool | None:
         """Select the opt-in policy, returning actual current/pending readiness.

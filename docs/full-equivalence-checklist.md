@@ -57,13 +57,28 @@ Comparisons must not normalize away behavior. A platform-specific path, generate
 Entries remain pending until their complete acceptance conditions are verified against `v2026.9.9`. Their detailed acceptance points and stable identifiers are in [scope.json](../equivalence/scope.json). A helper that already exists in Python still needs the new differential evidence. A known difference must stay visible until its implementation and tests agree. Bounded passing subsets are recorded below without closing the containing contract.
 
 <!-- CURRENT-VERIFICATION-START -->
+On 28 November, **125/128 conditions (+1)** passed on product `5d828c0`, measured at `d607da18` against OpenClaw v2026.9.9 (`bcfc888`). All 124 earlier conditions passed again. Of 1,674 cases, 1,671 matched and three differed, with zero blocked cases or engine errors. The first search after a flush (F03) was the only earlier case whose status changed. Three conditions lack coverage and zero registered conditions remain unresolved. The full gate returned `fullScopePassed: false` and exit code 1. [Full comparison](https://github.com/DorukhanArslan/memory-core/actions/runs/46170496898) · [Independent recount](https://github.com/DorukhanArslan/memory-core/blob/55431924b700793770516bb1dd50f7edf82f11e6/independent-review/first-recall/README.md)
+
+`flush.execute-finalize.boundaries` closes for automatic flushes in the SDK's standalone OpenClaw compatibility profile with an existing keyword index. In the original F03 case, a note containing “obsoletekiwi” gained the word “freshmangosteen”. Both systems returned the old note for the first word and no result for the new word. After the index update, both searches returned the updated note. All fourteen prior flush execution examples also matched, including append-only bytes, write provenance, and successful and failed cycle stamps.
+
+Four additional cases controlled when the real index update completed. Both systems produced the following first two search results. Each case also checked the saved note and the search database on disk.
+
+| Index update completed | Search for the old word | Search for the new word |
+| --- | --- | --- |
+| Before either search, following explicit synchronization | Updated note | Updated note |
+| During the first search, after it selected the old entry | No result | Updated note |
+| Between the searches | Old note | Updated note |
+| After both searches | Old note | No result |
+
+Three diagnostic cases still differ. F08 and F09 cover tool-result redaction. F15 covers legacy date parsing. [Completion tracker](parity-completion-checklist.md)
+
+**Earlier measurements**
+
 On 27 November, independent review verified **124/128 conditions (+1)** on product `44b4eb2` against OpenClaw v2026.9.9 (`bcfc888`). All 123 earlier conditions passed again, and all 1,667 previously registered cases kept their status. Of 1,670 cases, 1,666 matched and four differed. The run recorded zero blocked cases and zero engine errors. Four conditions still lack coverage. Zero registered conditions remain unresolved. The full scope gate returned `fullScopePassed: false` and exit code 1. [Full comparison](https://github.com/DorukhanArslan/memory-core/actions/runs/46020719989) · [Independent recount](https://github.com/DorukhanArslan/memory-core/blob/c78885231cf01a498bfeaa0fc6c4d0508d070c15/independent-review/read-only-flush/README.md)
 
 `flush.plan-target.boundaries` covers how the host prepares its daily note before asking the model what to save. With one filename, and with two local names for the same regular file, both systems called the model once. It returned `NO_REPLY`, and the note kept its original bytes. When a directory containing an agenda occupied the daily note’s path, both systems stopped before calling the model and preserved the agenda. The full prompts and reserved token counts matched in all three cases. The SDK keeps its stricter checks on writes to files with multiple names.
 
-Four diagnostic cases still differ. In F03, the first OpenClaw search after a flush returned one old note for `obsoletekiwi`, compared with zero at 123/128. The SDK returned the same full response in both runs. Tool-result redaction (F08 and F09) and legacy date parsing (F15) retained their previous differing outputs. The tracker lists the remaining conditions and release requirements. [Completion tracker](parity-completion-checklist.md)
-
-**Earlier measurements**
+In the 124/128 run, four diagnostic cases differed. In F03, the first OpenClaw search after a flush returned one old note for `obsoletekiwi`, compared with zero at 123/128. The SDK returned the same full response in both runs. Tool-result redaction (F08 and F09) and legacy date parsing (F15) retained their previous differing outputs. The tracker lists the remaining conditions and release requirements. [Completion tracker](parity-completion-checklist.md)
 
 Earlier on 27 November, independent review verified **123/128 conditions (+1)** on product `4a65fc2` against OpenClaw v2026.9.9 (`bcfc888`). All 122 previously verified conditions passed again. Of 1,667 cases, 1,663 matched and four differed. All 1,663 previously registered cases kept their status. The run recorded zero blocked cases and zero engine errors. Five conditions lack coverage and zero registered conditions remain unresolved. The full scope gate returned `fullScopePassed: false` and exit code 1. [Full comparison](https://github.com/DorukhanArslan/memory-core/actions/runs/45987128881) · [Independent recount](https://github.com/DorukhanArslan/memory-core/blob/95b108408409255cdf36c92ef627b50b0062440b/independent-review/interrupted-turn/README.md) · [PR #34](https://github.com/DorukhanArslan/memory-core/pull/34)
 
@@ -364,10 +379,10 @@ reaching 66/128 before the update/isolation and natural next-turn packages.
 
 | Contract status | Contracts | Verified conditions | Remaining conditions |
 | --- | ---: | ---: | ---: |
-| Complete | 60 | 120 | 0 |
-| Partial | 4 | 4 | 4 |
+| Complete | 61 | 122 | 0 |
+| Partial | 3 | 3 | 3 |
 | Pending verification | 0 | 0 | 0 |
-| Total | 64 | 124 | 4 |
+| Total | 64 | 125 | 3 |
 
 Pending verification can include existing implementation. Partial contracts retain one open
 condition. Infrastructure sections 1–3 remain **20/22 tasks completed**; infrastructure and
@@ -414,7 +429,7 @@ Current status of all 64 contracts:
 | 34 | `prompt.history-repair` | Complete | 2/2 |
 | 35 | `flush.plan-target` | Complete | 2/2 |
 | 36 | `flush.trigger-usage` | Complete | 2/2 |
-| 37 | `flush.execute-finalize` | Partial | 1/2 |
+| 37 | `flush.execute-finalize` | Complete | 2/2 |
 | 38 | `compaction.memory-budget` | Complete | 2/2 |
 | 39 | `compaction.context-assembly` | Complete | 2/2 |
 | 40 | `compaction.provider-overflow` | Complete | 2/2 |
@@ -514,7 +529,7 @@ pre-open race authority, full raw filesystem evidence and broader SDK-only limit
 
 - [x] **`flush.plan-target` — Match flush plan and target selection.** Compare enabled/disabled configuration, model selection, timezone and daily target validation. Compare prompts, reserve terms and failure before a target can be safely prepared.
 - [x] **`flush.trigger-usage` — Match flush trigger accounting.** Feed fresh/stale usage, missing usage, transcript byte limits and compaction counters. Compare trigger decisions, heartbeat exclusions and retry/exhaustion state.
-- [ ] **`flush.execute-finalize` — Match flush execution and finalization.** Run the same labelled model/tool sequence through both hosts. Compare append-only writes, index readiness, provenance and successful or failed cycle stamps.
+- [x] **`flush.execute-finalize` — Match flush execution and finalization.** Run the same labelled model/tool sequence through both hosts. Compare append-only writes, index readiness, provenance and successful or failed cycle stamps.
 - [x] **`compaction.memory-budget` — Match curated memory budget compaction.** Exercise promotion sections mixed with user text and exact size/loss limits. Compare preserved bytes, removed sections, deferral and reconciliation markers.
 - [x] **`compaction.context-assembly` — Match context assembly and compaction replay.** Compare active transcript projections, summaries, checkpoints, tool-result bounds and replay decisions. Retain trailing required results and provider continuation data across restart.
 - [x] **`compaction.provider-overflow` — Match overflow recovery behavior.** Drive preflight and mid-turn overflow, truncation, compact/retry and terminal failures. Compare dispatch counts, protected messages and exact continuation/admission decisions.

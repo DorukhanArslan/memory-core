@@ -23,7 +23,7 @@ import time
 import traceback
 from typing import Any, Callable
 
-from equivalence import flush_plan_target, heartbeat_scratch_acceptance, secret_boundary_evidence, secret_boundary_inputs
+from equivalence import flush_first_recall, flush_plan_target, heartbeat_scratch_acceptance, secret_boundary_evidence, secret_boundary_inputs
 from equivalence import interrupted_turn_acceptance as interrupted_turns
 from equivalence import transcript_boundary_acceptance as transcript_family
 from equivalence.configured_redaction import IDS as CONFIGURED_IDS, RESOLVED_IDS as CONFIGURED_RESOLVED
@@ -449,6 +449,7 @@ def _validate_scope(scope: Any, cases: Any) -> tuple[list[dict], dict[str, set[s
 
         validate_configured_redaction(cases)
         flush_plan_target.validate_registration(cases)
+        flush_first_recall.validate_registration(cases)
         validate_workspace_locks(cases)
         validate_deep_consolidation(cases)
         validate_prompt_history_repair(cases)
@@ -1080,7 +1081,8 @@ def _oracle(node: Path, script: Path, checkout: Path, cases: list[dict], timeout
                         name: {"text": value, "bytes": len(value.encode("utf8")),
                                "sha256": hashlib.sha256(value.encode("utf8")).hexdigest()}
                         for name, value in (("stdout", stdout), ("stderr", stderr))}
-                if len(cases) == 1 and cases[0]["operation"] == flush_plan_target.OPERATION:
+                first_recall_phase = len(cases) == 1 and flush_first_recall.POINT in cases[0]["covers"]
+                if first_recall_phase or (len(cases) == 1 and cases[0]["operation"] == flush_plan_target.OPERATION):
                     streams = {}
                     retained = Path(result["runtimeDiagnostics"][0]["retainedNativeRawPath"]).parent
                     for name, value in (("stdout", stdout), ("stderr", stderr)):
@@ -1088,7 +1090,8 @@ def _oracle(node: Path, script: Path, checkout: Path, cases: list[dict], timeout
                         with (retained / (name + ".log")).open("xb") as stream:
                             stream.write(content)
                         streams[name] = {"text": value, "bytes": len(content), "sha256": hashlib.sha256(content).hexdigest()}
-                    result["releaseTrace"]["flushPlanTargetTransport"]["originalProcessStreams"] = streams
+                    key = "flushFirstRecallTransport" if first_recall_phase else "flushPlanTargetTransport"
+                    result["releaseTrace"][key]["originalProcessStreams"] = streams
                 if len(cases) == 1 and cases[0]["operation"] in WORKSPACE_FAMILIES:
                     result["releaseTrace"][report_key(cases[0]["operation"], "Transport")]["originalProcessStreams"] = {
                         name: {"text": value, "bytes": len(value.encode("utf8")), "sha256": hashlib.sha256(value.encode("utf8")).hexdigest()}
@@ -2581,11 +2584,12 @@ def run_suite(*, checkout: Path, node: Path, smoke: bool = False,
                             retained.mkdir(parents=True, exist_ok=True)
                             directory = Path(tempfile.mkdtemp(prefix="sdk-attempt-", dir=retained))
                             row["sdkEvidenceDirectory"] = str(directory)
-                        elif case["operation"] == transcript_family.OPERATION:
-                            retained = ROOT / ".equivalence-results" / "transcript-boundaries"
+                        elif case["operation"] == transcript_family.OPERATION or flush_first_recall.POINT in case["covers"]:
+                            family = "flush-first-recall" if flush_first_recall.POINT in case["covers"] else "transcript-boundaries"
+                            retained = ROOT / ".equivalence-results" / family
                             retained.mkdir(parents=True, exist_ok=True)
                             if retained.resolve(strict=True) != retained:
-                                raise ValueError("Transcript retention requires its owned directory")
+                                raise ValueError(f"{family} retention requires its owned directory")
                             directory = Path(tempfile.mkdtemp(prefix="sdk-attempt-", dir=retained))
                         elif case["operation"] in {"provider-overflow-host-runtime", "heartbeat-turn-outcomes-runtime", "compaction-assembly-restart-runtime", "automation-job-outcomes-runtime", "forget-index-fence-v6-runtime", "host-turn-barrier-v4-runtime", "workspace-lock-process-runtime", "automation-job-state-runtime", "index-identity-boundaries-runtime", "query-sync-outcomes-runtime", "query-sync-boundaries-runtime", "forget-lineage-runtime", "forget-boundaries-runtime", "recall-signals-runtime", "embed-cache-lifecycle-runtime", "session-reset-boundaries-runtime", "prompt-runtime-context-runtime", "prompt-history-repair-runtime", "deep-consolidation-runtime", flush_plan_target.OPERATION, *WORKSPACE_FAMILIES}:
                             # Keep the original child paths and bytes for the post-run
@@ -2658,6 +2662,16 @@ def run_suite(*, checkout: Path, node: Path, smoke: bool = False,
                             snapshots = [snapshots]
                         if not isinstance(snapshots, list):
                             raise ValueError("Runtime diagnostics must retain raw snapshot rows.")
+                        if flush_first_recall.POINT in case["covers"]:
+                            original = next(d for d in report["runtimeDiagnostics"]
+                                            if d["side"] == "native" and d["id"] == case["id"])
+                            if original.get("validationStatus") != "verified" or len(snapshots) != 1:
+                                raise ValueError("First recall requires one authenticated native and one SDK observation")
+                            flush_first_recall.validate_phase(case, python, snapshots[0], "python", evidence_directory=directory)
+                            sdk_digest = hashlib.sha256(raw).hexdigest()
+                            row.update(runtimeEvidenceValidated=True,
+                                       flushFirstRecallEvidence={"id": case["id"], "phase": case["input"]["firstRecallPublication"],
+                                                                 "nativeSha256": original["sha256"], "sdkSha256": sdk_digest})
                         if secret_boundary_inputs.POINTS[0] in case["covers"]:
                             if len(snapshots) != 1:
                                 raise ValueError("The secret boundary caller requires one actual SDK capture")
@@ -3021,7 +3035,9 @@ def run_suite(*, checkout: Path, node: Path, smoke: bool = False,
                                 "id": case["id"], "side": "python", "sha256": hashlib.sha256(raw).hexdigest(),
                                 "rawSnapshots": snapshots,
                                 **({"retainedSdkRawPath": str(evidence), "sdkRawBytes": len(raw)}
-                                   if case["operation"] == transcript_family.OPERATION else {}),
+                                   if case["operation"] == transcript_family.OPERATION or flush_first_recall.POINT in case["covers"] else {}),
+                                **({"validationStatus": "verified", "evidenceDirectory": str(directory)}
+                                   if flush_first_recall.POINT in case["covers"] else {}),
                             })
                     if case["requirement"] == "engine.datetime-regex":
                         from equivalence.datetime_regex_evidence import validate_pair as validate_datetime_pair
@@ -3064,7 +3080,7 @@ def run_suite(*, checkout: Path, node: Path, smoke: bool = False,
                     # Reject non-JSON outputs and non-finite values explicitly.
                     python = _json(json.dumps(python, ensure_ascii=False, allow_nan=False))
                     row["status"] = "matched" if _same_json(python, native_comparison) else "mismatched"
-                    if case["requirement"] == "flush.plan-target":
+                    if case["requirement"] in {"flush.plan-target", "flush.execute-finalize"}:
                         row.update(openclaw=native_comparison, python=python)
                     from equivalence.catalog_migration import HISTORICAL_MISMATCH_REPORT_IDS
                     if (case["operation"] in {"forget-index-fence-v6-runtime", "host-turn-barrier-v4-runtime"}
@@ -3083,6 +3099,8 @@ def run_suite(*, checkout: Path, node: Path, smoke: bool = False,
                     if case["requirement"] == "engine.numeric-boundaries":
                         row["numericError"] = {"type": type(error).__name__, "message": str(error)}
                     row.update(status="blocked", code="python-case-failed")
+                    if flush_first_recall.POINT in case["covers"]:
+                        row["evidenceError"] = {"name": type(error).__name__, "message": str(error)}
                     if case["requirement"] in {"heartbeat.turn-decisions", "compaction.provider-overflow", "sessions.transcript-filtering"}:
                         row["evidenceError"] = {"name": type(error).__name__, "message": str(error)}
                     if case["operation"] in {"compaction-assembly-restart-runtime", "automation-job-outcomes-runtime", "host-turn-barrier-v4-runtime", "forget-index-fence-v6-runtime", "workspace-lock-process-runtime", "promotion-apply-family-runtime", "deep-consolidation-runtime", "host-restart-session-runtime",
@@ -3157,6 +3175,8 @@ def run_suite(*, checkout: Path, node: Path, smoke: bool = False,
         report["flushPlanTargetFamilyComplete"] = flush_plan_complete
         flush_boundaries = flush_plan_target.boundaries_complete(report["cases"])
         report["flushPlanTargetBoundariesComplete"] = flush_boundaries
+        first_recall_complete = flush_first_recall.family_complete(report["cases"])
+        report["flushFirstRecallBoundariesComplete"] = first_recall_complete
         secret_boundaries_complete = secret_boundary_evidence.family_complete(report["cases"])
         report["secretRedactionBoundariesComplete"] = secret_boundaries_complete
         from equivalence.configured_redaction import family_complete as configured_complete, POINT as configured_point
@@ -3279,6 +3299,7 @@ def run_suite(*, checkout: Path, node: Path, smoke: bool = False,
                                                       and (point["id"] != active_history_point or active_history_verified)
                                                       and (point["id"] not in flush_plan_target.POINTS or flush_plan_complete)
                                                       and (point["id"] != flush_plan_target.BOUNDARY or flush_boundaries)
+                                                      and (point["id"] != flush_first_recall.POINT or first_recall_complete)
                                                       and (point["id"] not in secret_boundary_inputs.POINTS or secret_boundaries_complete)
                                                       and (point["id"] != heartbeat_outcome or heartbeat_outcomes)
                                                       and (point["id"] != transcript_family.POINT or transcript_complete)

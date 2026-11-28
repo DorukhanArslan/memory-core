@@ -15,6 +15,8 @@ import followup_date_boundaries as date_boundaries
 from followup_diary import replay_diary
 from followup_dreams import replay_dreams
 import followup_flush
+from equivalence import flush_first_recall
+from followup_first_recall import replay_first_recall
 from equivalence import flush_plan_target
 from followup_heartbeat import HEARTBEAT_GATE, replay_heartbeat
 from followup_heartbeat_outcomes import replay_heartbeat_outcomes
@@ -64,6 +66,7 @@ def replay_interrupted_turns(data, cases, args, runtime):
 
 
 FAMILIES = {
+    flush_first_recall.POINT: (flush_first_recall, "flushFirstRecallBoundariesComplete", replay_first_recall),
     interrupted_turn_acceptance.OPERATION: (
         interrupted_turn_acceptance, "interruptedTurnRecoveryComplete", replay_interrupted_turns),
     transcript_boundary_acceptance.OPERATION: (
@@ -101,6 +104,8 @@ REPORT_FIELDS = {field for _, field, _ in FAMILIES.values()} | {
 
 
 def family_key(case):
+    if flush_first_recall.POINT in case.get("covers", ()):
+        return flush_first_recall.POINT
     if flush_plan_target.BOUNDARY in case.get("covers", ()):
         return flush_plan_target.BOUNDARY
     if case.get("id") in date_boundaries.IDS:
@@ -154,7 +159,11 @@ def replay_followup(data, definitions, args, metrics, replay_rank):
         if [r["id"] for r in evidence] != [case["id"] for case in cases]:
             raise ValueError("Physical replay omitted or substituted a case")
         passed = all(r["publicMatch"] is True for r in evidence)
-        if op == flush_plan_target.BOUNDARY:
+        if op == flush_first_recall.POINT:
+            earlier = [row for row in data["cases"] if row["requirement"] == "flush.execute-finalize" and op not in row["covers"]]
+            passed = passed and len(earlier) == 15 and all(
+                row["status"] == "matched" and _same_json(row["openclaw"], row["python"]) for row in earlier)
+        elif op == flush_plan_target.BOUNDARY:
             passed = passed and flush_plan_target.boundary_prerequisites_complete(data["cases"]) and all(
                 flush_plan_target.confirms_boundary(case, rows[case["id"]]["case"]["openclaw"])
                 for case in cases)

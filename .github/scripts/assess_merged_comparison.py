@@ -137,7 +137,7 @@ def project(path, host_ids, lineage_ids, boundary_ids, recall_ids, cache_ids, re
                 pair = {side: value[side] for side in ("openclaw", "python")}
                 row["publicValueSha256"] = {side: hashlib.sha256(canonical(item)).hexdigest()
                                            for side, item in pair.items()}
-                if value.get("operation") == INTERRUPTED_TURN or value.get("requirement") == "flush.plan-target":
+                if value.get("operation") == INTERRUPTED_TURN or value.get("requirement") in {"flush.plan-target", "flush.execute-finalize"}:
                     row.update(pair)
                 if value["id"] == UNICODE_TIE_ID:
                     result["unicodeTiePair"] = pair
@@ -167,7 +167,7 @@ def project(path, host_ids, lineage_ids, boundary_ids, recall_ids, cache_ids, re
                     result["historyPairs"][value["id"]] = pair
                 if value["id"] in prompt_ids:
                     result["promptPairs"][value["id"]] = pair
-            if is_flush_prerequisite(value) and value["status"] != "blocked":
+            if (is_flush_prerequisite(value) or value["requirement"] == "flush.execute-finalize") and value["status"] != "blocked":
                 require("openclaw" in row and "python" in row, "Flush prerequisite omitted its original public outputs")
             require(value["status"] != "mismatched" or "python" in value, "Mismatch omitted whole public values")
             result["cases"].append(row)
@@ -1481,7 +1481,7 @@ def verify_process_exit(args, data):
 
 def compact_case(row, definition):
     receipt = {key: value for key, value in row.items()
-               if key in {"id", "status", "publicValueSha256", "datetimeRegexValidated", "datetimeBoundaryEvidence", "heartbeatScratchEvidence", "interruptedTurnEvidence", "referenceMode"} or key.endswith("EvidenceValidated")}
+               if key in {"id", "status", "publicValueSha256", "datetimeRegexValidated", "datetimeBoundaryEvidence", "heartbeatScratchEvidence", "interruptedTurnEvidence", "flushFirstRecallEvidence", "referenceMode"} or key.endswith("EvidenceValidated")}
     if definition.get("operation") == INTERRUPTED_TURN and row["status"] == "blocked":
         receipt.update(code=row["code"], evidenceError=row["evidenceError"])
     omitted = sorted(definition.keys() - row.keys())
@@ -1580,6 +1580,9 @@ def assess(args, result):
     result["flushPrerequisitePublicPairs"] = {
         row["id"]: {side: row[side] for side in ("openclaw", "python")}
         for row in data["cases"] if is_flush_prerequisite(row) and row["status"] != "blocked"}
+    result["flushExecutionPublicPairs"] = {
+        row["id"]: {side: row[side] for side in ("openclaw", "python")}
+        for row in data["cases"] if row["requirement"] == "flush.execute-finalize" and row["status"] != "blocked"}
     result["flushBoundaryPublicPairs"] = {
         row["id"]: {side: row[side] for side in ("openclaw", "python")}
         for row in data["cases"] if FLUSH_BOUNDARY in row["covers"] and row["status"] != "blocked"}
@@ -1701,7 +1704,7 @@ def assess(args, result):
     result.update(
         status="assessed", candidateAssessment=metrics,
         previousComparison=PREVIOUS_COMPARISON, deltaFromPreviousHosted=metrics["verified"] - PREVIOUS_COMPARISON["verified"],
-        changeSince123=compare_with_baseline(metrics, data["cases"], replay_ids(result, replay)),
+        changeSince124=compare_with_baseline(metrics, data["cases"], replay_ids(result, replay)),
         mismatchMetadata=[
             {key: row[key] for key in ("id", "operation", "requirement", "covers", "publicValueSha256")}
             for row in data["cases"] if row["status"] == "mismatched"

@@ -1,10 +1,10 @@
-name: Measure the complete memory contract against the previous 123 conditions
+name: Measure the complete memory contract against the previous 124 conditions
 # One frozen full measurement; retain the first result without retrying.
-# The previous 123/128 decision and its 1,667 literal case definitions are pinned.
+# The previous 124/128 decision and its 1,670 literal case definitions are pinned.
 
 on:
   push:
-    branches: [verify/read-only-flush-target-20261127]
+    branches: [verify/first-recall-after-flush-20261128]
     paths: [.github/workflows/verify-merged-forget-once.yml]
 
 permissions:
@@ -70,7 +70,8 @@ jobs:
       - name: Check the changed SDK paths before running the full comparison
         run: >-
           uv run --frozen python -m pytest -q
-          tests/unit/test_host_session_lifecycle.py::test_due_flush_on_a_shared_daily_note
+          tests/unit/test_host_kit_flush.py::test_compatible_flush_search_reads_the_previous_note_while_publication_is_running
+          tests/unit/test_host_kit_flush.py::test_compatible_flush_retries_failed_publication_without_repeating_the_append
       - name: Verify current source locations
         run: uv run --frozen python -m equivalence.source_map --reference .reference/openclaw
       - name: Prepare authenticated source dependencies

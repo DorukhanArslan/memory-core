@@ -15,6 +15,7 @@ from memory_core.flags import FeatureFlags
 from memory_core.host import FlushOutcome, HostKit, SessionState, TurnUsage
 from memory_core.memory_paths import UnsafeMemoryPathError
 from memory_core.runtime_context_prompt import build_runtime_context_custom_message
+from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
 
 NOW_MS = 1_790_375_400_000  # 2026-09-25 22:30 UTC
 TARGET = "memory/2026-09-25.md"
@@ -200,6 +201,66 @@ def test_flush_write_appends_to_the_target_and_reindexes(tmp_path):
     assert (tmp_path / TARGET).read_text() == "- velvetkiwi codename"
     hits = kit.dispatch("memory_search", {"query": "velvetkiwi"}, session=_session())["results"]
     assert [hit["path"] for hit in hits] == [TARGET]
+
+
+def test_compatible_flush_search_reads_the_previous_note_while_publication_is_running(tmp_path, monkeypatch):
+    target = tmp_path / TARGET
+    target.parent.mkdir()
+    target.write_text("before")
+    kit = _kit(tmp_path, identity=OPENCLAW_COMPAT_RUNTIME_IDENTITY)
+    store = kit.memory.store
+    publish = store.reindex_sources
+    started, release = threading.Event(), threading.Event()
+
+    def gated_publish(workspace, **options):
+        started.set()
+        assert release.wait(5)
+        return publish(workspace, **options)
+
+    monkeypatch.setattr(store, "reindex_sources", gated_publish)
+    flush = _due(kit).flush
+    try:
+        assert flush.dispatch("write", {"path": TARGET, "content": "first"})["indexStatus"] == "pending"
+        assert started.wait(5)
+        assert [hit.snippet for hit in store.search("before")] == ["before"]
+        assert store.search("first") == []
+        assert flush.dispatch("write", {"path": TARGET, "content": "second"})["indexStatus"] == "pending"
+        with store._flush_lock:
+            worker = store._flush_publisher
+    finally:
+        release.set()
+    assert worker is not None
+    worker.join(5)
+    assert not worker.is_alive()
+    assert [hit.snippet for hit in store.search("second")] == ["before\nfirst\nsecond"]
+
+
+def test_compatible_flush_retries_failed_publication_without_repeating_the_append(tmp_path, monkeypatch, caplog):
+    kit = _kit(tmp_path, identity=OPENCLAW_COMPAT_RUNTIME_IDENTITY)
+    store = kit.memory.store
+    publish = store.reindex_sources
+    failed, retry = threading.Event(), threading.Event()
+    workers = []
+
+    def fail_once_then_publish(workspace, **options):
+        workers.append(threading.current_thread())
+        if len(workers) == 1:
+            failed.set()
+            raise OSError("cannot publish index")
+        retry.set()
+        return publish(workspace, **options)
+
+    monkeypatch.setattr(store, "reindex_sources", fail_once_then_publish)
+    flush = _due(kit).flush
+    assert flush.dispatch("write", {"path": TARGET, "content": "velvetkiwi"})["indexStatus"] == "pending"
+    assert failed.wait(5)
+    workers[0].join(5)
+    assert "cannot publish index" in caplog.text
+    store.search("velvetkiwi")
+    assert retry.wait(5)
+    workers[1].join(5)
+    assert [hit.snippet for hit in store.search("velvetkiwi")] == ["velvetkiwi"]
+    assert (tmp_path / TARGET).read_text() == "velvetkiwi"
 
 
 def test_flush_write_keeps_the_append_when_the_reindex_fails(tmp_path, monkeypatch):

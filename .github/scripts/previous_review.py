@@ -1,4 +1,4 @@
-"""Compare observations with the independently reviewed 123/128 decision."""
+"""Compare observations with the independently reviewed 124/128 decision."""
 from __future__ import annotations
 
 from collections import Counter
@@ -8,11 +8,11 @@ import json
 from pathlib import Path
 
 
-REVIEW_COMMIT = "95b108408409255cdf36c92ef627b50b0062440b"
-DECISION_SHA = "0dd1543d0b46f56080422bc945c22a2e1fff345040150a0d01694fbb7ee2121d"
+REVIEW_COMMIT = "c78885231cf01a498bfeaa0fc6c4d0508d070c15"
+DECISION_SHA = "0083ddf9c10484aae9e071deccf098912dee1c2085a561ebc3429365a53b9b40"
 # The four outstanding pairs come from mismatchMetadata in the authenticated assessment.
-ASSESSMENT_SHA = "8d830f0b481fac097c50f8d03f79f02a427606ea6c252eb8af03824ff8117a64"
-EVIDENCE_SHA = "c557bba7bc04fc81e0e80e2461013ce2e12a6572151f2e3f6315b4b89b94ca33"
+ASSESSMENT_SHA = "6a71ebc033b93f04f8d8cac2fcc9022f01c44462c8402d26af3effe57ca0d7aa"
+EVIDENCE_SHA = "f2f3fa9ac4becba8e3760be630a1f7fdf56fb4aa05cffa481d71090574145161"
 RETRY_CASE = "query-sync-boundaries-warm-failure-natural-retry"
 
 
@@ -45,8 +45,8 @@ def replay_ids(assessment, forget):
 
 
 def load_baseline():
-    decision_bytes = gzip.decompress(Path(__file__).with_name("baseline-123.json.gz").read_bytes())
-    evidence_bytes = gzip.decompress(Path(__file__).with_name("baseline-123-evidence.json.gz").read_bytes())
+    decision_bytes = gzip.decompress(Path(__file__).with_name("baseline-124.json.gz").read_bytes())
+    evidence_bytes = gzip.decompress(Path(__file__).with_name("baseline-124-evidence.json.gz").read_bytes())
     if hashlib.sha256(decision_bytes).hexdigest() != DECISION_SHA or hashlib.sha256(evidence_bytes).hexdigest() != EVIDENCE_SHA:
         raise ValueError("The previous decision or its original public-value hashes changed")
     decision, evidence = json.loads(decision_bytes), json.loads(evidence_bytes)

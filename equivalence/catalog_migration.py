@@ -57,7 +57,9 @@ INTERRUPTED_TURN_APPEND_SHA256 = "665bbc6c7f1c1576b95e7826e5a92bc098b056f9dddd92
 PRE_FLUSH_BOUNDARY_CASES = 1667
 PRE_FLUSH_BOUNDARY_SHA256 = "3f8ceb713d0da159aa2a3b6d52b46b057f6131a3213721c2b515af7c7e44162b"
 FLUSH_BOUNDARY_APPEND_SHA256 = "e194cc352dc91c3bc0c88b67c3096c90de4077dccf052596c52f8219135a107c"
-REGISTERED_CASES = 1670
+PRE_FIRST_RECALL_CASES = 1670
+PRE_FIRST_RECALL_SHA256 = "468d7a01efc95c1c75cfb102e029f2b55a31c170fd41b08e42ff37f1a5ebde59"
+REGISTERED_CASES = 1674
 
 # PR22 changes these three policy texts, not the thirteen cases' business inputs,
 # order, coverage or other fields. Reversing only the exact reviewed fragments
@@ -150,7 +152,7 @@ def definition_authority(cases, *, fif_version):
                                   CACHE_REGISTERED_CASES, RESET_REGISTERED_CASES, PROMPT_REGISTERED_CASES,
                                   HISTORY_REGISTERED_CASES, NUMERIC_REGISTERED_CASES, DEEP_REGISTERED_CASES, PRE_RECOVERY_CASES, PRE_FLUSH_PLAN_CASES,
                                   PRE_HEARTBEAT_OUTCOME_CASES, PRE_INTERRUPTION_CASES, PRE_ACTIVE_HISTORY_CASES, PRE_DATETIME_CASES, PRE_UNICODE_CASES, PRE_SECRET_CASES, PRE_CONFIGURED_CASES, PRE_PROVIDER_OVERFLOW_CASES, PRE_SCRATCH_CASES,
-                                  PRE_TRANSCRIPT_ARCHIVE_CASES, PRE_INTERRUPTED_TURN_CASES, PRE_FLUSH_BOUNDARY_CASES, REGISTERED_CASES}
+                                  PRE_TRANSCRIPT_ARCHIVE_CASES, PRE_INTERRUPTED_TURN_CASES, PRE_FLUSH_BOUNDARY_CASES, PRE_FIRST_RECALL_CASES, REGISTERED_CASES}
             or fif_version == "v5" and len(cases) != HISTORICAL_REGISTERED_CASES):
         raise ValueError("Catalog migration requires one complete exact registered definition set")
     frozen = families[fif_version]
@@ -241,12 +243,18 @@ def definition_authority(cases, *, fif_version):
             raise ValueError("The first 1663 definitions of the accepted 122 conditions changed")
         if _sha(interrupted_turns) != INTERRUPTED_TURN_APPEND_SHA256:
             raise ValueError("The four registered interrupted-turn recovery inputs changed")
-    flush_boundaries = cases[PRE_FLUSH_BOUNDARY_CASES:]
+    flush_boundaries = cases[PRE_FLUSH_BOUNDARY_CASES:PRE_FIRST_RECALL_CASES]
     if flush_boundaries:
         if _sha(cases[:PRE_FLUSH_BOUNDARY_CASES]) != PRE_FLUSH_BOUNDARY_SHA256:
             raise ValueError("The 1667 definitions of the accepted 123 conditions changed")
         if _sha(flush_boundaries) != FLUSH_BOUNDARY_APPEND_SHA256:
             raise ValueError("The three registered flush plan boundary inputs changed")
+    first_recalls = cases[PRE_FIRST_RECALL_CASES:]
+    if first_recalls:
+        from equivalence.flush_first_recall import build_cases as build_first_recalls
+
+        if _sha(cases[:PRE_FIRST_RECALL_CASES]) != PRE_FIRST_RECALL_SHA256 or _sha(first_recalls) != _sha(build_first_recalls()):
+            raise ValueError("First recall requires all 1670 previous definitions and four exact publication schedules")
     maintenance = cases[DEEP_REGISTERED_CASES:PRE_TRANSCRIPT_ARCHIVE_CASES]
     if maintenance:
         from equivalence import automation_job_outcomes, automation_job_state, compaction_assembly, heartbeat_turn_boundaries, workspace_lock_cases
@@ -409,4 +417,8 @@ def definition_authority(cases, *, fif_version):
         result["flushPlanTargetBoundaryAppend"] = [
             {"index": index, "id": case["id"], "definitionSha256": _sha(case)}
             for index, case in enumerate(flush_boundaries, PRE_FLUSH_BOUNDARY_CASES)]
+    if first_recalls:
+        result["flushFirstRecallBoundaryAppend"] = [
+            {"index": index, "id": case["id"], "definitionSha256": _sha(case)}
+            for index, case in enumerate(first_recalls, PRE_FIRST_RECALL_CASES)]
     return result

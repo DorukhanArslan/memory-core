@@ -73,7 +73,7 @@ def test_interrupted_turns_extend_the_previous_122_without_changing_its_definiti
 
 
 def test_flush_boundaries_preserve_the_previous_123_and_freeze_the_target_alias():
-    cases = build_cases()
+    cases = build_cases()[:1670]
     previous = definition_authority(cases[:1667], fif_version="v6")
     current = definition_authority(cases, fif_version="v6")
     suffix = current.pop("flushPlanTargetBoundaryAppend")
@@ -82,6 +82,18 @@ def test_flush_boundaries_preserve_the_previous_123_and_freeze_the_target_alias(
     assert [receipt["id"] for receipt in suffix] == [case["id"] for case in cases[1667:]]
     del cases[1667]["input"]["readOnlyAlias"]
     with pytest.raises(ValueError, match="three registered flush plan"):
+        definition_authority(cases, fif_version="v6")
+
+
+def test_first_recall_extends_the_previous_124_without_affecting_the_original_race():
+    cases = build_cases()
+    previous = definition_authority(cases[:1670], fif_version="v6")
+    current = definition_authority(cases, fif_version="v6")
+    suffix = current.pop("flushFirstRecallBoundaryAppend")
+    assert current == {**previous, "registeredCases": 1674}
+    assert [(r["index"], r["id"]) for r in suffix] == [(i, c["id"]) for i, c in enumerate(cases[1670:], 1670)]
+    cases[-1]["input"]["firstRecallPublication"] = "uncontrolled"
+    with pytest.raises(ValueError, match="four exact publication schedules"):
         definition_authority(cases, fif_version="v6")
 
 

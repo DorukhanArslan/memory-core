@@ -1,0 +1,1816 @@
+{
+  "kind": "independent-full-scope-recount",
+  "run": 46170496898,
+  "measurement": "d607da18f5cc5f140a44113558110ab30b1613af",
+  "product": "5d828c0dbe2f5e8c82c827a6790aa19073528c94",
+  "reference": {
+    "tag": "v2026.9.9",
+    "commit": "bcfc88812a35243893585dbeca87ca41b48272ca",
+    "tree": "702b8f6a50264e8de42f105992aff6406b073275",
+    "nodeVersion": "v24.16.0",
+    "packageVersion": "2026.9.9",
+    "packageSha256": "09f313df5a3b93723c7f408bba1887e9978156bbcfd4fa0b3c3bccb61c4779c8"
+  },
+  "sdk": {
+    "sourceSha256": "764661d39167a28088e5a9cf562a0475aaf10dcbf2695da786aaffe8b22ec292",
+    "sourceFiles": 185
+  },
+  "sdkTree": "c86f10e7863dfdf2949b1144651e26e6f6956604",
+  "scopeSha256": "a8e066e63970dd0be734485d62a5932640894b8c0a42f47ac3eb67f784cbc7b9",
+  "catalogSha256": "785eafa7199e5b9c323f63c610b14f9c28694f5f4b1980a57bd7dbc578baa57b",
+  "archive": {
+    "id": 15279322791,
+    "sha256": "72ce6390a55ca7277513eae070a94e44024a7b2284663bc1e4da829473ef4455",
+    "bytes": 390637
+  },
+  "report": {
+    "path": "/home/runner/work/memory-core/memory-core/.equivalence-results/full.json",
+    "bytes": 1932759720,
+    "sha256": "929c3b6316edf0c26089a3fbc4954b45614b2465148c477f30f8d1a3be2eb217"
+  },
+  "conditions": 128,
+  "registeredCases": 1674,
+  "unchangedPrefix": 1670,
+  "verified": 125,
+  "remaining": 3,
+  "uncovered": 3,
+  "registeredUnresolved": 0,
+  "contracts": {
+    "complete": 61,
+    "partial": 3
+  },
+  "cases": {
+    "matched": 1671,
+    "mismatched": 3,
+    "blocked": 0
+  },
+  "families": {
+    "deep-consolidation-runtime": true,
+    "embed-cache-lifecycle-runtime": true,
+    "engine.numeric-boundaries": true,
+    "forget-boundaries-runtime": true,
+    "forget-index-fence-v6-runtime": true,
+    "forget-lineage-runtime": true,
+    "host-restart-session-runtime": true,
+    "host-turn-barrier-boundaries-runtime": true,
+    "host-turn-barrier-v4-runtime": true,
+    "host-update-isolation-runtime": true,
+    "index-identity-boundaries-runtime": true,
+    "prompt-history-repair-runtime": true,
+    "prompt-runtime-context-runtime": true,
+    "query-sync-boundaries-runtime": true,
+    "query-sync-outcomes-runtime": true,
+    "recall-signals-runtime": true,
+    "session-reset-boundaries-runtime": true,
+    "flush.execute-finalize.boundaries": true,
+    "interrupted-turn-recovery-runtime": true,
+    "transcript-boundary-runtime": true,
+    "heartbeat-scratch-outcomes-runtime": true,
+    "engine.datetime-regex.boundaries": true,
+    "trust.configured-redaction.outcomes": true,
+    "trust.secret-redaction.boundaries": true,
+    "engine-unicode-collation": true,
+    "recovery-forget-interruption-runtime": true,
+    "engine.datetime-regex": true,
+    "provider-overflow-host-runtime": true,
+    "flush-plan-target-runtime": true,
+    "flush.plan-target.boundaries": true,
+    "recovery.repair-diagnostics": true,
+    "heartbeat-turn-outcomes-runtime": true,
+    "heartbeat.turn-decisions.boundaries": true,
+    "dream-light-runtime": true,
+    "dream-rem-runtime": true,
+    "dream-deep-runtime": true,
+    "dream-diary-publication-runtime": true,
+    "automation-job-state-runtime": true,
+    "automation-job-outcomes-runtime": true,
+    "compaction.context-assembly.outcomes": true,
+    "compaction-assembly-restart-runtime": true,
+    "workspace-lock-process-runtime": true
+  },
+  "points": [
+    {
+      "id": "storage.discovery.outcomes",
+      "verified": true
+    },
+    {
+      "id": "storage.discovery.boundaries",
+      "verified": true
+    },
+    {
+      "id": "storage.path-safety.outcomes",
+      "verified": true
+    },
+    {
+      "id": "storage.path-safety.boundaries",
+      "verified": true
+    },
+    {
+      "id": "storage.atomic-writes.outcomes",
+      "verified": true
+    },
+    {
+      "id": "storage.atomic-writes.boundaries",
+      "verified": true
+    },
+    {
+      "id": "storage.workspace-isolation.outcomes",
+      "verified": true
+    },
+    {
+      "id": "storage.workspace-isolation.boundaries",
+      "verified": true
+    },
+    {
+      "id": "lexical.tokenization.tokens",
+      "verified": true
+    },
+    {
+      "id": "lexical.tokenization.generated",
+      "verified": true
+    },
+    {
+      "id": "lexical.fts-query.query",
+      "verified": true
+    },
+    {
+      "id": "lexical.fts-query.generated",
+      "verified": true
+    },
+    {
+      "id": "lexical.bm25.ranks",
+      "verified": true
+    },
+    {
+      "id": "lexical.bm25.boundaries",
+      "verified": true
+    },
+    {
+      "id": "chunking.markdown-boundaries.outcomes",
+      "verified": true
+    },
+    {
+      "id": "chunking.markdown-boundaries.boundaries",
+      "verified": true
+    },
+    {
+      "id": "chunking.utf16-cjk-budget.outcomes",
+      "verified": true
+    },
+    {
+      "id": "chunking.utf16-cjk-budget.boundaries",
+      "verified": true
+    },
+    {
+      "id": "chunking.entry-provenance.outcomes",
+      "verified": true
+    },
+    {
+      "id": "chunking.entry-provenance.boundaries",
+      "verified": true
+    },
+    {
+      "id": "indexing.identity.outcomes",
+      "verified": true
+    },
+    {
+      "id": "indexing.identity.boundaries",
+      "verified": true
+    },
+    {
+      "id": "indexing.incremental-sync.outcomes",
+      "verified": true
+    },
+    {
+      "id": "indexing.incremental-sync.boundaries",
+      "verified": true
+    },
+    {
+      "id": "indexing.transaction-publication.outcomes",
+      "verified": true
+    },
+    {
+      "id": "indexing.transaction-publication.boundaries",
+      "verified": true
+    },
+    {
+      "id": "indexing.embedding-cache.outcomes",
+      "verified": true
+    },
+    {
+      "id": "indexing.embedding-cache.boundaries",
+      "verified": true
+    },
+    {
+      "id": "indexing.query-sync.outcomes",
+      "verified": true
+    },
+    {
+      "id": "indexing.query-sync.boundaries",
+      "verified": true
+    },
+    {
+      "id": "retrieval.vector-scoring.outcomes",
+      "verified": true
+    },
+    {
+      "id": "retrieval.vector-scoring.boundaries",
+      "verified": true
+    },
+    {
+      "id": "retrieval.hybrid-scoring.outcomes",
+      "verified": true
+    },
+    {
+      "id": "retrieval.hybrid-scoring.boundaries",
+      "verified": true
+    },
+    {
+      "id": "retrieval.exact-path-priority.outcomes",
+      "verified": true
+    },
+    {
+      "id": "retrieval.exact-path-priority.boundaries",
+      "verified": true
+    },
+    {
+      "id": "retrieval.mmr.order",
+      "verified": true
+    },
+    {
+      "id": "retrieval.mmr.text-boundaries",
+      "verified": true
+    },
+    {
+      "id": "retrieval.temporal-decay.time-inputs",
+      "verified": true
+    },
+    {
+      "id": "retrieval.temporal-decay.sources",
+      "verified": true
+    },
+    {
+      "id": "retrieval.importance-project.outcomes",
+      "verified": true
+    },
+    {
+      "id": "retrieval.importance-project.boundaries",
+      "verified": true
+    },
+    {
+      "id": "tools.search-contract.outcomes",
+      "verified": true
+    },
+    {
+      "id": "tools.search-contract.boundaries",
+      "verified": true
+    },
+    {
+      "id": "tools.get-contract.outcomes",
+      "verified": true
+    },
+    {
+      "id": "tools.get-contract.boundaries",
+      "verified": true
+    },
+    {
+      "id": "tools.deadline-cooldown.outcomes",
+      "verified": true
+    },
+    {
+      "id": "tools.deadline-cooldown.boundaries",
+      "verified": true
+    },
+    {
+      "id": "tools.unavailable-partial.outcomes",
+      "verified": true
+    },
+    {
+      "id": "tools.unavailable-partial.boundaries",
+      "verified": true
+    },
+    {
+      "id": "sessions.corpus-admission.outcomes",
+      "verified": true
+    },
+    {
+      "id": "sessions.corpus-admission.boundaries",
+      "verified": true
+    },
+    {
+      "id": "sessions.transcript-filtering.outcomes",
+      "verified": true
+    },
+    {
+      "id": "sessions.transcript-filtering.boundaries",
+      "verified": true
+    },
+    {
+      "id": "sessions.visibility-lineage.outcomes",
+      "verified": true
+    },
+    {
+      "id": "sessions.visibility-lineage.boundaries",
+      "verified": true
+    },
+    {
+      "id": "sessions.reset-hook.outcomes",
+      "verified": false
+    },
+    {
+      "id": "sessions.reset-hook.boundaries",
+      "verified": true
+    },
+    {
+      "id": "sessions.durable-context.outcomes",
+      "verified": true
+    },
+    {
+      "id": "sessions.durable-context.boundaries",
+      "verified": true
+    },
+    {
+      "id": "prompt.bootstrap-discovery.outcomes",
+      "verified": true
+    },
+    {
+      "id": "prompt.bootstrap-discovery.boundaries",
+      "verified": true
+    },
+    {
+      "id": "prompt.bootstrap-budget.outcomes",
+      "verified": true
+    },
+    {
+      "id": "prompt.bootstrap-budget.boundaries",
+      "verified": true
+    },
+    {
+      "id": "prompt.runtime-context.outcomes",
+      "verified": true
+    },
+    {
+      "id": "prompt.runtime-context.boundaries",
+      "verified": true
+    },
+    {
+      "id": "prompt.history-repair.outcomes",
+      "verified": true
+    },
+    {
+      "id": "prompt.history-repair.boundaries",
+      "verified": true
+    },
+    {
+      "id": "flush.plan-target.outcomes",
+      "verified": true
+    },
+    {
+      "id": "flush.plan-target.boundaries",
+      "verified": true
+    },
+    {
+      "id": "flush.trigger-usage.outcomes",
+      "verified": true
+    },
+    {
+      "id": "flush.trigger-usage.boundaries",
+      "verified": true
+    },
+    {
+      "id": "flush.execute-finalize.outcomes",
+      "verified": true
+    },
+    {
+      "id": "flush.execute-finalize.boundaries",
+      "verified": true
+    },
+    {
+      "id": "compaction.memory-budget.outcomes",
+      "verified": true
+    },
+    {
+      "id": "compaction.memory-budget.boundaries",
+      "verified": true
+    },
+    {
+      "id": "compaction.context-assembly.outcomes",
+      "verified": true
+    },
+    {
+      "id": "compaction.context-assembly.boundaries",
+      "verified": true
+    },
+    {
+      "id": "compaction.provider-overflow.outcomes",
+      "verified": true
+    },
+    {
+      "id": "compaction.provider-overflow.boundaries",
+      "verified": true
+    },
+    {
+      "id": "promotion.recall-signals.outcomes",
+      "verified": true
+    },
+    {
+      "id": "promotion.recall-signals.boundaries",
+      "verified": true
+    },
+    {
+      "id": "promotion.ranking-gates.outcomes",
+      "verified": true
+    },
+    {
+      "id": "promotion.ranking-gates.boundaries",
+      "verified": true
+    },
+    {
+      "id": "promotion.apply-reconcile.outcomes",
+      "verified": true
+    },
+    {
+      "id": "promotion.apply-reconcile.boundaries",
+      "verified": true
+    },
+    {
+      "id": "promotion.deep-consolidation.outcomes",
+      "verified": true
+    },
+    {
+      "id": "promotion.deep-consolidation.boundaries",
+      "verified": true
+    },
+    {
+      "id": "dreaming.light.outcomes",
+      "verified": true
+    },
+    {
+      "id": "dreaming.light.boundaries",
+      "verified": true
+    },
+    {
+      "id": "dreaming.rem.outcomes",
+      "verified": true
+    },
+    {
+      "id": "dreaming.rem.boundaries",
+      "verified": true
+    },
+    {
+      "id": "dreaming.deep.outcomes",
+      "verified": true
+    },
+    {
+      "id": "dreaming.deep.boundaries",
+      "verified": true
+    },
+    {
+      "id": "dreaming.diary-provenance.outcomes",
+      "verified": true
+    },
+    {
+      "id": "dreaming.diary-provenance.boundaries",
+      "verified": true
+    },
+    {
+      "id": "forget.lineage-tombstones.outcomes",
+      "verified": true
+    },
+    {
+      "id": "forget.lineage-tombstones.boundaries",
+      "verified": true
+    },
+    {
+      "id": "forget.index-fence.outcomes",
+      "verified": true
+    },
+    {
+      "id": "forget.index-fence.boundaries",
+      "verified": true
+    },
+    {
+      "id": "trust.secret-redaction.outcomes",
+      "verified": false
+    },
+    {
+      "id": "trust.secret-redaction.boundaries",
+      "verified": true
+    },
+    {
+      "id": "trust.configured-redaction.outcomes",
+      "verified": true
+    },
+    {
+      "id": "trust.configured-redaction.boundaries",
+      "verified": true
+    },
+    {
+      "id": "heartbeat.scratch.outcomes",
+      "verified": true
+    },
+    {
+      "id": "heartbeat.scratch.boundaries",
+      "verified": false
+    },
+    {
+      "id": "heartbeat.turn-decisions.outcomes",
+      "verified": true
+    },
+    {
+      "id": "heartbeat.turn-decisions.boundaries",
+      "verified": true
+    },
+    {
+      "id": "automation.job-state.outcomes",
+      "verified": true
+    },
+    {
+      "id": "automation.job-state.boundaries",
+      "verified": true
+    },
+    {
+      "id": "concurrency.workspace-locks.outcomes",
+      "verified": true
+    },
+    {
+      "id": "concurrency.workspace-locks.boundaries",
+      "verified": true
+    },
+    {
+      "id": "recovery.repair-diagnostics.outcomes",
+      "verified": true
+    },
+    {
+      "id": "recovery.repair-diagnostics.boundaries",
+      "verified": true
+    },
+    {
+      "id": "recovery.failure-publication.outcomes",
+      "verified": true
+    },
+    {
+      "id": "recovery.failure-publication.boundaries",
+      "verified": true
+    },
+    {
+      "id": "engine.numeric-boundaries.outcomes",
+      "verified": true
+    },
+    {
+      "id": "engine.numeric-boundaries.boundaries",
+      "verified": true
+    },
+    {
+      "id": "engine.unicode-collation.outcomes",
+      "verified": true
+    },
+    {
+      "id": "engine.unicode-collation.boundaries",
+      "verified": true
+    },
+    {
+      "id": "engine.datetime-regex.outcomes",
+      "verified": true
+    },
+    {
+      "id": "engine.datetime-regex.boundaries",
+      "verified": true
+    },
+    {
+      "id": "host.turn-barrier.outcomes",
+      "verified": true
+    },
+    {
+      "id": "host.turn-barrier.boundaries",
+      "verified": true
+    },
+    {
+      "id": "host.restart-recall.outcomes",
+      "verified": true
+    },
+    {
+      "id": "host.restart-recall.boundaries",
+      "verified": true
+    },
+    {
+      "id": "host.update-isolation.outcomes",
+      "verified": true
+    },
+    {
+      "id": "host.update-isolation.boundaries",
+      "verified": true
+    }
+  ],
+  "netChange": 1,
+  "gained": [
+    "flush.execute-finalize.boundaries"
+  ],
+  "lost": [],
+  "uncoveredIds": [
+    "sessions.reset-hook.outcomes",
+    "trust.secret-redaction.outcomes",
+    "heartbeat.scratch.boundaries"
+  ],
+  "unresolvedIds": [],
+  "changedOriginalCaseStatuses": {
+    "flush-execution-warm-index-first-recall": {
+      "before": "mismatched",
+      "after": "matched"
+    }
+  },
+  "previousMismatchWholeValues": {
+    "flush-execution-warm-index-first-recall": {
+      "status": "matched",
+      "before": {
+        "openclaw": "208c57d0be33f822c949bc0dd3a4136e11593b56d6e07a91f32f665cb5cdcf3f",
+        "python": "f5f748474b212ead4420d77fe1a6c3ba3425db777e1f15c318be567057925802"
+      },
+      "after": {
+        "openclaw": "cb844e6214b8fd7526c42e6e3dd968c97ea9963230260e4c29ce178f0fb94ec5",
+        "python": "cb844e6214b8fd7526c42e6e3dd968c97ea9963230260e4c29ce178f0fb94ec5"
+      },
+      "wholeValuesRead": true
+    },
+    "model-tool-complete-tool-result": {
+      "status": "mismatched",
+      "before": {
+        "openclaw": "a3135c0aa970596a5ce0fe2abb7ab26d5a0f0f5db784e56549d10627f04ca45f",
+        "python": "b2c845eacfc95324d39fabc14b082805f624a507990628553ae73af2d092255c"
+      },
+      "after": {
+        "openclaw": "a3135c0aa970596a5ce0fe2abb7ab26d5a0f0f5db784e56549d10627f04ca45f",
+        "python": "b2c845eacfc95324d39fabc14b082805f624a507990628553ae73af2d092255c"
+      },
+      "wholeValuesRead": true
+    },
+    "model-tool-utf16-redaction-truncation-order": {
+      "status": "mismatched",
+      "before": {
+        "openclaw": "da86e568f2f9e385369483a11979d9ee6999c1bd41fdd7f7f6bded6ac6182129",
+        "python": "07d49892bce1b138d57f27e57cc122ae1765ad76666c47a8983c3d2359086d1d"
+      },
+      "after": {
+        "openclaw": "da86e568f2f9e385369483a11979d9ee6999c1bd41fdd7f7f6bded6ac6182129",
+        "python": "07d49892bce1b138d57f27e57cc122ae1765ad76666c47a8983c3d2359086d1d"
+      },
+      "wholeValuesRead": true
+    },
+    "engine-datetime-unverified-legacy-grammar": {
+      "status": "mismatched",
+      "before": {
+        "openclaw": "2894a4e3507c76c6ae0262b13b5627903bcb966471bcd7df529f0a1c81afdb49",
+        "python": "6e70c4b4022bb834969d2d37855927adbeab4cd06c4503907cf57a8156941fe7"
+      },
+      "after": {
+        "openclaw": "2894a4e3507c76c6ae0262b13b5627903bcb966471bcd7df529f0a1c81afdb49",
+        "python": "6e70c4b4022bb834969d2d37855927adbeab4cd06c4503907cf57a8156941fe7"
+      },
+      "wholeValuesRead": true
+    }
+  },
+  "resolvedHistoricalWholeValues": {
+    "transcript-boundary-compressed-same-size-mtime-cache-diagnostic": {
+      "status": "matched",
+      "before": {
+        "openclaw": "8f6db98b6ee9e807a5441407b35092d7b29a42d09d4745212a8f343b80044ad2",
+        "python": "8f6db98b6ee9e807a5441407b35092d7b29a42d09d4745212a8f343b80044ad2"
+      },
+      "after": {
+        "openclaw": "8f6db98b6ee9e807a5441407b35092d7b29a42d09d4745212a8f343b80044ad2",
+        "python": "8f6db98b6ee9e807a5441407b35092d7b29a42d09d4745212a8f343b80044ad2"
+      }
+    },
+    "bootstrap-discovery-memory-core-layout-extension": {
+      "status": "matched",
+      "before": {
+        "openclaw": "46c3d401bd850bbfb4fa529e3bef93680d0f88c0d8c1df9832a2fbb68f4043a9",
+        "python": "46c3d401bd850bbfb4fa529e3bef93680d0f88c0d8c1df9832a2fbb68f4043a9"
+      },
+      "after": {
+        "openclaw": "46c3d401bd850bbfb4fa529e3bef93680d0f88c0d8c1df9832a2fbb68f4043a9",
+        "python": "46c3d401bd850bbfb4fa529e3bef93680d0f88c0d8c1df9832a2fbb68f4043a9"
+      }
+    },
+    "bootstrap-discovery-legacy-state-gate": {
+      "status": "matched",
+      "before": {
+        "openclaw": "0c17c9620066864fed5e7643e4cb638e91b6691dfa3f4a4156d37abc2890dcb1",
+        "python": "0c17c9620066864fed5e7643e4cb638e91b6691dfa3f4a4156d37abc2890dcb1"
+      },
+      "after": {
+        "openclaw": "0c17c9620066864fed5e7643e4cb638e91b6691dfa3f4a4156d37abc2890dcb1",
+        "python": "0c17c9620066864fed5e7643e4cb638e91b6691dfa3f4a4156d37abc2890dcb1"
+      }
+    },
+    "promotion-ranking-primitive-provenance-safety-diagnostic": {
+      "status": "matched",
+      "before": {
+        "openclaw": "ce9199b6cadbcca42e7b2e918271317c69a6cffdd0d6ca542227ca2457c94715",
+        "python": "927ce8e454c1461128cff26390cfcbcdd1ceaf19925b7fcaaeb90d6494394403"
+      },
+      "after": {
+        "openclaw": "ce9199b6cadbcca42e7b2e918271317c69a6cffdd0d6ca542227ca2457c94715",
+        "python": "927ce8e454c1461128cff26390cfcbcdd1ceaf19925b7fcaaeb90d6494394403"
+      }
+    }
+  },
+  "appendedCases": [
+    {
+      "id": "flush-first-recall-after-first-pair",
+      "status": "matched",
+      "covers": [
+        "flush.execute-finalize.boundaries"
+      ]
+    },
+    {
+      "id": "flush-first-recall-during-first-query",
+      "status": "matched",
+      "covers": [
+        "flush.execute-finalize.boundaries"
+      ]
+    },
+    {
+      "id": "flush-first-recall-before-first-pair",
+      "status": "matched",
+      "covers": [
+        "flush.execute-finalize.boundaries"
+      ]
+    },
+    {
+      "id": "flush-first-recall-between-first-queries",
+      "status": "matched",
+      "covers": [
+        "flush.execute-finalize.boundaries"
+      ]
+    }
+  ],
+  "firstRecallFree": {
+    "caseId": "flush-execution-warm-index-first-recall",
+    "status": "matched",
+    "publicPair": {
+      "openclaw": {
+        "provider": "none",
+        "snapshots": [
+          {
+            "label": "append-to-warm-index",
+            "outcome": "completed",
+            "cancelled": false,
+            "entry": {
+              "totalTokens": 176000,
+              "totalTokensFresh": true,
+              "totalTokensVersion": 1,
+              "compactionCount": 0,
+              "memoryFlush": {
+                "kind": "succeeded",
+                "compactionCount": 0
+              }
+            },
+            "persistedEntry": {
+              "totalTokens": 176000,
+              "totalTokensFresh": true,
+              "totalTokensVersion": 1,
+              "compactionCount": 0,
+              "memoryFlush": {
+                "kind": "succeeded",
+                "compactionCount": 0
+              }
+            },
+            "bytesBase64": "b2Jzb2xldGVraXdpCmZyZXNobWFuZ29zdGVlbg==",
+            "protectedFiles": {},
+            "toolsAvailable": [
+              "read",
+              "write"
+            ],
+            "modelCalls": 2,
+            "toolResults": [
+              {
+                "name": "write",
+                "isError": false,
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Appended content to memory/2026-05-03.md."
+                  }
+                ],
+                "details": {
+                  "changed": true
+                }
+              }
+            ],
+            "provenance": [
+              {
+                "path": "memory/2026-05-03.md",
+                "fileHash": "d87f3ba4b799d3367963d33e778a340a502bb85045b0afaf12b4b9702499aad6",
+                "originClass": "untrusted",
+                "writer": {
+                  "internalSession": true,
+                  "internalKey": true,
+                  "sameSourceSession": false,
+                  "sameSourceKey": false,
+                  "matchesRunSession": true,
+                  "matchesRunKey": true
+                }
+              }
+            ],
+            "sourceUnchanged": true,
+            "firstRecall": {
+              "obsoletekiwi": {
+                "available": true,
+                "results": [
+                  {
+                    "path": "memory/2026-05-03.md",
+                    "startLine": 1,
+                    "endLine": 2,
+                    "snippet": "obsoletekiwi\n"
+                  }
+                ]
+              },
+              "freshmangosteen": {
+                "available": true,
+                "results": []
+              }
+            },
+            "afterSyncRecall": {
+              "obsoletekiwi": {
+                "available": true,
+                "results": [
+                  {
+                    "path": "memory/2026-05-03.md",
+                    "startLine": 1,
+                    "endLine": 2,
+                    "snippet": "obsoletekiwi\nfreshmangosteen"
+                  }
+                ]
+              },
+              "freshmangosteen": {
+                "available": true,
+                "results": [
+                  {
+                    "path": "memory/2026-05-03.md",
+                    "startLine": 1,
+                    "endLine": 2,
+                    "snippet": "obsoletekiwi\nfreshmangosteen"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "python": {
+        "provider": "none",
+        "snapshots": [
+          {
+            "label": "append-to-warm-index",
+            "outcome": "completed",
+            "cancelled": false,
+            "entry": {
+              "totalTokens": 176000,
+              "totalTokensFresh": true,
+              "totalTokensVersion": 1,
+              "compactionCount": 0,
+              "memoryFlush": {
+                "kind": "succeeded",
+                "compactionCount": 0
+              }
+            },
+            "persistedEntry": {
+              "totalTokens": 176000,
+              "totalTokensFresh": true,
+              "totalTokensVersion": 1,
+              "compactionCount": 0,
+              "memoryFlush": {
+                "kind": "succeeded",
+                "compactionCount": 0
+              }
+            },
+            "bytesBase64": "b2Jzb2xldGVraXdpCmZyZXNobWFuZ29zdGVlbg==",
+            "protectedFiles": {},
+            "toolsAvailable": [
+              "read",
+              "write"
+            ],
+            "modelCalls": 2,
+            "toolResults": [
+              {
+                "name": "write",
+                "isError": false,
+                "content": [
+                  {
+                    "type": "text",
+                    "text": "Appended content to memory/2026-05-03.md."
+                  }
+                ],
+                "details": {
+                  "changed": true
+                }
+              }
+            ],
+            "provenance": [
+              {
+                "path": "memory/2026-05-03.md",
+                "fileHash": "d87f3ba4b799d3367963d33e778a340a502bb85045b0afaf12b4b9702499aad6",
+                "originClass": "untrusted",
+                "writer": {
+                  "internalSession": true,
+                  "internalKey": true,
+                  "sameSourceSession": false,
+                  "sameSourceKey": false,
+                  "matchesRunSession": true,
+                  "matchesRunKey": true
+                }
+              }
+            ],
+            "sourceUnchanged": true,
+            "firstRecall": {
+              "obsoletekiwi": {
+                "available": true,
+                "results": [
+                  {
+                    "path": "memory/2026-05-03.md",
+                    "startLine": 1,
+                    "endLine": 2,
+                    "snippet": "obsoletekiwi\n"
+                  }
+                ]
+              },
+              "freshmangosteen": {
+                "available": true,
+                "results": []
+              }
+            },
+            "afterSyncRecall": {
+              "obsoletekiwi": {
+                "available": true,
+                "results": [
+                  {
+                    "path": "memory/2026-05-03.md",
+                    "startLine": 1,
+                    "endLine": 2,
+                    "snippet": "obsoletekiwi\nfreshmangosteen"
+                  }
+                ]
+              },
+              "freshmangosteen": {
+                "available": true,
+                "results": [
+                  {
+                    "path": "memory/2026-05-03.md",
+                    "startLine": 1,
+                    "endLine": 2,
+                    "snippet": "obsoletekiwi\nfreshmangosteen"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    "wholePublicSha256": {
+      "openclaw": "cb844e6214b8fd7526c42e6e3dd968c97ea9963230260e4c29ce178f0fb94ec5",
+      "python": "cb844e6214b8fd7526c42e6e3dd968c97ea9963230260e4c29ce178f0fb94ec5"
+    },
+    "originalOutcomePairsSha256": "19cf767effcb8de6a9ba343c6405f877dc7c3b913815cfc39ae11464c7de26ef"
+  },
+  "firstRecallObservations": {
+    "flush-first-recall-after-first-pair": {
+      "status": "matched",
+      "receipt": {
+        "id": "flush-first-recall-after-first-pair",
+        "validated": true,
+        "publicMatch": true,
+        "phase": "after-first-pair",
+        "nativeRawSha256": "97ad3a72bc5f2c820c546e46ded701d0d9a3d9da7eae9bfda808f361f1b52171",
+        "sdkRawSha256": "aab43bf9d0dbdcd69dba2a52127181125e778a608fa23b22c4b83cab3e8e6d11",
+        "nativeRawFileBytes": 34215,
+        "sdkRawFileBytes": 13795,
+        "protectedWorkerThreads": 8,
+        "traceFiles": 9,
+        "fixtureSourceCaptures": 2,
+        "originalStdoutSha256": "89e83f48f37b610e1771dc29606e9b86b6cb181dccc0cb07653588f5420c9d35",
+        "originalStderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observations": {
+        "openclaw": {
+          "matchesSchedule": true,
+          "oldChunk": "4d00239c6b8574aec3044712ba9b978460be8d11a9e96076e9f877706c098d99",
+          "newChunk": "c320d3337f686359c87a8290a5df405bf3711ef30f08922711f5124c0370fb27",
+          "publicationEvent": 8,
+          "events": 14,
+          "firstRecall": {
+            "obsoletekiwi": {
+              "available": true,
+              "results": [
+                {
+                  "path": "memory/2026-05-03.md",
+                  "startLine": 1,
+                  "endLine": 2,
+                  "snippet": "obsoletekiwi\n"
+                }
+              ]
+            },
+            "freshmangosteen": {
+              "available": true,
+              "results": []
+            }
+          },
+          "afterSyncRecall": {
+            "obsoletekiwi": {
+              "available": true,
+              "results": [
+                {
+                  "path": "memory/2026-05-03.md",
+                  "startLine": 1,
+                  "endLine": 2,
+                  "snippet": "obsoletekiwi\nfreshmangosteen"
+                }
+              ]
+            },
+            "freshmangosteen": {
+              "available": true,
+              "results": [
+                {
+                  "path": "memory/2026-05-03.md",
+                  "startLine": 1,
+                  "endLine": 2,
+                  "snippet": "obsoletekiwi\nfreshmangosteen"
+                }
+              ]
+            }
+          }
+        },
+        "python": {
+          "matchesSchedule": true,
+          "oldChunk": "4d00239c6b8574aec3044712ba9b978460be8d11a9e96076e9f877706c098d99",
+          "newChunk": "c320d3337f686359c87a8290a5df405bf3711ef30f08922711f5124c0370fb27",
+          "publicationEvent": 8,
+          "events": 14,
+          "firstRecall": {
+            "obsoletekiwi": {
+              "available": true,
+              "results": [
+                {
+                  "path": "memory/2026-05-03.md",
+                  "startLine": 1,
+                  "endLine": 2,
+                  "snippet": "obsoletekiwi\n"
+                }
+              ]
+            },
+            "freshmangosteen": {
+              "available": true,
+              "results": []
+            }
+          },
+          "afterSyncRecall": {
+            "obsoletekiwi": {
+              "available": true,
+              "results": [
+                {
+                  "path": "memory/2026-05-03.md",
+                  "startLine": 1,
+                  "endLine": 2,
+                  "snippet": "obsoletekiwi\nfreshmangosteen"
+                }
+              ]
+            },
+            "freshmangosteen": {
+              "available": true,
+              "results": [
+                {
+                  "path": "memory/2026-05-03.md",
+                  "startLine": 1,
+                  "endLine": 2,
+                  "snippet": "obsoletekiwi\nfreshmangosteen"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "wholePublicSha256": {
+        "openclaw": "cb844e6214b8fd7526c42e6e3dd968c97ea9963230260e4c29ce178f0fb94ec5",
+        "python": "cb844e6214b8fd7526c42e6e3dd968c97ea9963230260e4c29ce178f0fb94ec5"
+      }
+    },
+    "flush-first-recall-during-first-query": {
+      "status": "matched",
+      "receipt": {
+        "id": "flush-first-recall-during-first-query",
+        "validated": true,
+        "publicMatch": true,
+        "phase": "during-first-query",
+        "nativeRawSha256": "e00831a9221508f3e9d22df27fa40e004cfc608ae79b5051cd37d03858c5267c",
+        "sdkRawSha256": "0cb8619e4d1a0be8c0149a04e6bc4a0fab4135ef999321c00bc8dac6b0f0360d",
+        "nativeRawFileBytes": 35199,
+        "sdkRawFileBytes": 14899,
+        "protectedWorkerThreads": 8,
+        "traceFiles": 9,
+        "fixtureSourceCaptures": 2,
+        "originalStdoutSha256": "2c275bb4d8c8bb6e65dbc0e04ee6b4cb21adbcb375dbe7421bf5cffa1f2e6121",
+        "originalStderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observations": {
+        "openclaw": {
+          "matchesSchedule": true,
+          "oldChunk": "4d00239c6b8574aec3044712ba9b978460be8d11a9e96076e9f877706c098d99",
+          "newChunk": "c320d3337f686359c87a8290a5df405bf3711ef30f08922711f5124c0370fb27",
+          "publicationEvent": 6,
+          "events": 16,
+          "firstRecall": {
+            "obsoletekiwi": {
+              "available": true,
+              "results": []
+            },
+            "freshmangosteen": {
+              "available": true,
+              "results": [
+                {
+                  "path": "memory/2026-05-03.md",
+                  "startLine": 1,
+                  "endLine": 2,
+                  "snippet": "obsoletekiwi\nfreshmangosteen"
+                }
+              ]
+            }
+          },
+          "afterSyncRecall": {
+            "obsoletekiwi": {
+              "available": true,
+              "results": [
+                {
+                  "path": "memory/2026-05-03.md",
+                  "startLine": 1,
+                  "endLine": 2,
+                  "snippet": "obsoletekiwi\nfreshmangosteen"
+                }
+              ]
+            },
+            "freshmangosteen": {
+              "available": true,
+              "results": [
+                {
+                  "path": "memory/2026-05-03.md",
+                  "startLine": 1,
+                  "endLine": 2,
+                  "snippet": "obsoletekiwi\nfreshmangosteen"
+                }
+              ]
+            }
+          }
+        },
+        "python": {
+          "matchesSchedule": true,
+          "oldChunk": "4d00239c6b8574aec3044712ba9b978460be8d11a9e96076e9f877706c098d99",
+          "newChunk": "c320d3337f686359c87a8290a5df405bf3711ef30f08922711f5124c0370fb27",
+          "publicationEvent": 6,
+          "events": 16,
+          "firstRecall": {
+            "obsoletekiwi": {
+              "available": true,
+              "results": []
+            },
+            "freshmangosteen": {
+              "available": true,
+              "results": [
+                {
+                  "path": "memory/2026-05-03.md",
+                  "startLine": 1,
+                  "endLine": 2,
+                  "snippet": "obsoletekiwi\nfreshmangosteen"
+                }
+              ]
+            }
+          },
+          "afterSyncRecall": {
+            "obsoletekiwi": {
+              "available": true,
+              "results": [
+                {
+                  "path": "memory/2026-05-03.md",
+                  "startLine": 1,
+                  "endLine": 2,
+                  "snippet": "obsoletekiwi\nfreshmangosteen"
+                }
+              ]
+            },
+            "freshmangosteen": {
+              "available": true,
+              "results": [
+                {
+                  "path": "memory/2026-05-03.md",
+                  "startLine": 1,
+                  "endLine": 2,
+                  "snippet": "obsoletekiwi\nfreshmangosteen"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "wholePublicSha256": {
+        "openclaw": "4cdb2aa71ea06ed46a094e47e3739276fae9238c4480d82a6eee896d6451b569",
+        "python": "4cdb2aa71ea06ed46a094e47e3739276fae9238c4480d82a6eee896d6451b569"
+      }
+    },
+    "flush-first-recall-before-first-pair": {
+      "status": "matched",
+      "receipt": {
+        "id": "flush-first-recall-before-first-pair",
+        "validated": true,
+        "publicMatch": true,
+        "phase": "before-first-pair",
+        "nativeRawSha256": "faf506ce43e5d07fe8cd7600f8f6082b5ba2e2dadd9b52a001f43d9c29f5adaf",
+        "sdkRawSha256": "987f6bbc1ede1c90e6bdada5a91b5686f21e6203ac49877b413915e94e87b1d6",
+        "nativeRawFileBytes": 34917,
+        "sdkRawFileBytes": 14938,
+        "protectedWorkerThreads": 8,
+        "traceFiles": 9,
+        "fixtureSourceCaptures": 2,
+        "originalStdoutSha256": "e0217288c599447a8673c2274ed9d2f2921406a0b8888309cbc7c74c17956431",
+        "originalStderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observations": {
+        "openclaw": {
+          "matchesSchedule": true,
+          "oldChunk": "4d00239c6b8574aec3044712ba9b978460be8d11a9e96076e9f877706c098d99",
+          "newChunk": "c320d3337f686359c87a8290a5df405bf3711ef30f08922711f5124c0370fb27",
+          "publicationEvent": 5,
+          "events": 15,
+          "firstRecall": {
+            "obsoletekiwi": {
+              "available": true,
+              "results": [
+                {
+                  "path": "memory/2026-05-03.md",
+                  "startLine": 1,
+                  "endLine": 2,
+                  "snippet": "obsoletekiwi\nfreshmangosteen"
+                }
+              ]
+            },
+            "freshmangosteen": {
+              "available": true,
+              "results": [
+                {
+                  "path": "memory/2026-05-03.md",
+                  "startLine": 1,
+                  "endLine": 2,
+                  "snippet": "obsoletekiwi\nfreshmangosteen"
+                }
+              ]
+            }
+          },
+          "afterSyncRecall": {
+            "obsoletekiwi": {
+              "available": true,
+              "results": [
+                {
+                  "path": "memory/2026-05-03.md",
+                  "startLine": 1,
+                  "endLine": 2,
+                  "snippet": "obsoletekiwi\nfreshmangosteen"
+                }
+              ]
+            },
+            "freshmangosteen": {
+              "available": true,
+              "results": [
+                {
+                  "path": "memory/2026-05-03.md",
+                  "startLine": 1,
+                  "endLine": 2,
+                  "snippet": "obsoletekiwi\nfreshmangosteen"
+                }
+              ]
+            }
+          }
+        },
+        "python": {
+          "matchesSchedule": true,
+          "oldChunk": "4d00239c6b8574aec3044712ba9b978460be8d11a9e96076e9f877706c098d99",
+          "newChunk": "c320d3337f686359c87a8290a5df405bf3711ef30f08922711f5124c0370fb27",
+          "publicationEvent": 5,
+          "events": 16,
+          "firstRecall": {
+            "obsoletekiwi": {
+              "available": true,
+              "results": [
+                {
+                  "path": "memory/2026-05-03.md",
+                  "startLine": 1,
+                  "endLine": 2,
+                  "snippet": "obsoletekiwi\nfreshmangosteen"
+                }
+              ]
+            },
+            "freshmangosteen": {
+              "available": true,
+              "results": [
+                {
+                  "path": "memory/2026-05-03.md",
+                  "startLine": 1,
+                  "endLine": 2,
+                  "snippet": "obsoletekiwi\nfreshmangosteen"
+                }
+              ]
+            }
+          },
+          "afterSyncRecall": {
+            "obsoletekiwi": {
+              "available": true,
+              "results": [
+                {
+                  "path": "memory/2026-05-03.md",
+                  "startLine": 1,
+                  "endLine": 2,
+                  "snippet": "obsoletekiwi\nfreshmangosteen"
+                }
+              ]
+            },
+            "freshmangosteen": {
+              "available": true,
+              "results": [
+                {
+                  "path": "memory/2026-05-03.md",
+                  "startLine": 1,
+                  "endLine": 2,
+                  "snippet": "obsoletekiwi\nfreshmangosteen"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "wholePublicSha256": {
+        "openclaw": "f5f748474b212ead4420d77fe1a6c3ba3425db777e1f15c318be567057925802",
+        "python": "f5f748474b212ead4420d77fe1a6c3ba3425db777e1f15c318be567057925802"
+      }
+    },
+    "flush-first-recall-between-first-queries": {
+      "status": "matched",
+      "receipt": {
+        "id": "flush-first-recall-between-first-queries",
+        "validated": true,
+        "publicMatch": true,
+        "phase": "between-first-queries",
+        "nativeRawSha256": "f9043867d45114b666300dffc096c016abc9dbbb820e0ee2a48d0f5b39c58855",
+        "sdkRawSha256": "49c2b756091125816de358c0434579658075688cc512dc13dffe69d482648161",
+        "nativeRawFileBytes": 34448,
+        "sdkRawFileBytes": 14042,
+        "protectedWorkerThreads": 8,
+        "traceFiles": 9,
+        "fixtureSourceCaptures": 2,
+        "originalStdoutSha256": "c3fafeabe909733e450f3763f5e7f64e8d9bd751beb50527b4eba9e09f90f375",
+        "originalStderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "observations": {
+        "openclaw": {
+          "matchesSchedule": true,
+          "oldChunk": "4d00239c6b8574aec3044712ba9b978460be8d11a9e96076e9f877706c098d99",
+          "newChunk": "c320d3337f686359c87a8290a5df405bf3711ef30f08922711f5124c0370fb27",
+          "publicationEvent": 6,
+          "events": 14,
+          "firstRecall": {
+            "obsoletekiwi": {
+              "available": true,
+              "results": [
+                {
+                  "path": "memory/2026-05-03.md",
+                  "startLine": 1,
+                  "endLine": 2,
+                  "snippet": "obsoletekiwi\n"
+                }
+              ]
+            },
+            "freshmangosteen": {
+              "available": true,
+              "results": [
+                {
+                  "path": "memory/2026-05-03.md",
+                  "startLine": 1,
+                  "endLine": 2,
+                  "snippet": "obsoletekiwi\nfreshmangosteen"
+                }
+              ]
+            }
+          },
+          "afterSyncRecall": {
+            "obsoletekiwi": {
+              "available": true,
+              "results": [
+                {
+                  "path": "memory/2026-05-03.md",
+                  "startLine": 1,
+                  "endLine": 2,
+                  "snippet": "obsoletekiwi\nfreshmangosteen"
+                }
+              ]
+            },
+            "freshmangosteen": {
+              "available": true,
+              "results": [
+                {
+                  "path": "memory/2026-05-03.md",
+                  "startLine": 1,
+                  "endLine": 2,
+                  "snippet": "obsoletekiwi\nfreshmangosteen"
+                }
+              ]
+            }
+          }
+        },
+        "python": {
+          "matchesSchedule": true,
+          "oldChunk": "4d00239c6b8574aec3044712ba9b978460be8d11a9e96076e9f877706c098d99",
+          "newChunk": "c320d3337f686359c87a8290a5df405bf3711ef30f08922711f5124c0370fb27",
+          "publicationEvent": 6,
+          "events": 14,
+          "firstRecall": {
+            "obsoletekiwi": {
+              "available": true,
+              "results": [
+                {
+                  "path": "memory/2026-05-03.md",
+                  "startLine": 1,
+                  "endLine": 2,
+                  "snippet": "obsoletekiwi\n"
+                }
+              ]
+            },
+            "freshmangosteen": {
+              "available": true,
+              "results": [
+                {
+                  "path": "memory/2026-05-03.md",
+                  "startLine": 1,
+                  "endLine": 2,
+                  "snippet": "obsoletekiwi\nfreshmangosteen"
+                }
+              ]
+            }
+          },
+          "afterSyncRecall": {
+            "obsoletekiwi": {
+              "available": true,
+              "results": [
+                {
+                  "path": "memory/2026-05-03.md",
+                  "startLine": 1,
+                  "endLine": 2,
+                  "snippet": "obsoletekiwi\nfreshmangosteen"
+                }
+              ]
+            },
+            "freshmangosteen": {
+              "available": true,
+              "results": [
+                {
+                  "path": "memory/2026-05-03.md",
+                  "startLine": 1,
+                  "endLine": 2,
+                  "snippet": "obsoletekiwi\nfreshmangosteen"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "wholePublicSha256": {
+        "openclaw": "208c57d0be33f822c949bc0dd3a4136e11593b56d6e07a91f32f665cb5cdcf3f",
+        "python": "208c57d0be33f822c949bc0dd3a4136e11593b56d6e07a91f32f665cb5cdcf3f"
+      }
+    }
+  },
+  "flushPrerequisites": {
+    "diagnostics": {
+      "matched": 92
+    },
+    "automatic": {
+      "matched": 13
+    },
+    "diagnosticDefinitionsSha256": "dc23c90f17528f6e93699bcf884a61d234dd7a0a25fc535ce8be4395d72243cd",
+    "automaticDefinitionsSha256": "9f267bf12f48571239cffdc724b3e85e5e5f6dd9ca7267eaedde170e0d2ab36c",
+    "diagnosticWholeResultPairsRead": 92,
+    "automaticWholeResultPairsRead": 13,
+    "diagnosticWholeResultDigestsSha256": "6297348aad7c9186c832c6fad339a52e52fee732b32ed9ecd0ecfd0ab4909363",
+    "automaticWholeResultDigestsSha256": "b62181b0212690f691487743d58c573b0460249432def7851e71ce1d6e09c2ab"
+  },
+  "mismatchedCaseIds": [
+    "model-tool-complete-tool-result",
+    "model-tool-utf16-redaction-truncation-order",
+    "engine-datetime-unverified-legacy-grammar"
+  ],
+  "blockedCaseIds": [],
+  "fullScopePassed": false,
+  "terminalStatus": "mismatched",
+  "engineErrors": [],
+  "actualReturnCode": 1,
+  "elapsedSeconds": 9310.910615223,
+  "physicalReplayCounts": {
+    "host-turn-barrier-v4-runtime": 4,
+    "forget-lineage-runtime": 3,
+    "forget-boundaries-runtime": 1,
+    "recall-signals-runtime": 6,
+    "embed-cache-lifecycle-runtime": 8,
+    "session-reset-boundaries-runtime": 7,
+    "prompt-runtime-context-runtime": 10,
+    "prompt-history-repair-runtime": 8,
+    "engine.numeric-boundaries": 4,
+    "deep-consolidation-runtime": 7,
+    "forget-index-fence-v6-runtime": 13,
+    "flush.execute-finalize.boundaries": 4,
+    "interrupted-turn-recovery-runtime": 4,
+    "transcript-boundary-runtime": 9,
+    "heartbeat-scratch-outcomes-runtime": 39,
+    "engine.datetime-regex.boundaries": 5,
+    "trust.configured-redaction.outcomes": 2,
+    "trust.secret-redaction.boundaries": 4,
+    "engine-unicode-collation": 3,
+    "recovery-forget-interruption-runtime": 2,
+    "engine.datetime-regex": 5,
+    "provider-overflow-host-runtime": 7,
+    "flush-plan-target-runtime": 13,
+    "flush.plan-target.boundaries": 3,
+    "recovery.repair-diagnostics": 9,
+    "heartbeat-turn-outcomes-runtime": 4,
+    "heartbeat.turn-decisions.boundaries": 4,
+    "dream-light-runtime": 7,
+    "dream-rem-runtime": 8,
+    "dream-deep-runtime": 7,
+    "dream-diary-publication-runtime": 7,
+    "automation-job-state-runtime": 1,
+    "automation-job-outcomes-runtime": 3,
+    "compaction.context-assembly.outcomes": 3,
+    "compaction-assembly-restart-runtime": 3,
+    "workspace-lock-process-runtime": 7
+  },
+  "originalRecoveryModes": {
+    "flush-execution-cancel-before-write": "authenticated-official-release",
+    "flush-execution-cancel-after-write": "authenticated-official-release",
+    "storage.atomic-writes.temp-file-fsync-eio": "authenticated-official-release",
+    "storage.atomic-writes.rename-mutates-then-rejects": "authenticated-official-release",
+    "deep-consolidation-concurrent-edit": "authenticated-official-release",
+    "dream-diary-publisher-failure": "authenticated-official-release",
+    "dream-deep-report-publication-failure": "authenticated-official-release",
+    "recovery-forget-before-marker": "authenticated-official-release",
+    "recovery-forget-after-note": "authenticated-official-release"
+  },
+  "historicalRuntimeChecks": {
+    "bootstrap-discovery-memory-core-layout-extension": {
+      "nativeRawSha256": "0669dceb2fae1da8c296f6a3859d140aa53d8db1d7bb8be32eb118dd8dadf3ed",
+      "sdkRawSha256": "60b4068d9dca3a680366b9bcc71f57c4e024e2333c6bf9285c02cf2cd1fc0b42",
+      "rawWireHashesReproduced": true,
+      "nativeOnDiskRawReopened": false,
+      "protectedWorkerThreads": 1,
+      "observed": {
+        "workspaceInventories": {
+          "native": [
+            {
+              "label": "default-layout",
+              "workspace": [
+                "AGENTS.md",
+                "BOOTSTRAP.md",
+                "IDENTITY.md",
+                "PROACTIVE_PREFERENCES.md",
+                "SOUL.md",
+                "USER.md"
+              ],
+              "outside": [],
+              "snapshotSha256": "7858cb1d1fb2ef56e4c0ec052f7f8465b92e333fb54de97a6dccf705a5251d52"
+            }
+          ],
+          "sdk": [
+            {
+              "label": "default-layout",
+              "workspace": [
+                "SOUL.md",
+                "BOOTSTRAP.md",
+                "PROACTIVE_PREFERENCES.md",
+                "IDENTITY.md",
+                "AGENTS.md",
+                ".memory-core",
+                "USER.md",
+                ".memory-core/workspace-state.json"
+              ],
+              "outside": [],
+              "snapshotSha256": "4c85da1132ee607488462df6c47c53866639449d854f1eb7c38883b5cc1902c5"
+            }
+          ]
+        },
+        "steps": {
+          "openclaw": [
+            {
+              "label": "default-layout",
+              "ensure": {
+                "bootstrapPending": true
+              },
+              "bootstrapStatus": "pending",
+              "setupCompleted": false,
+              "runs": [
+                {
+                  "files": [
+                    "AGENTS.md",
+                    "SOUL.md",
+                    "IDENTITY.md",
+                    "USER.md",
+                    "BOOTSTRAP.md"
+                  ],
+                  "error": null
+                },
+                {
+                  "files": [
+                    "AGENTS.md"
+                  ],
+                  "error": null
+                },
+                {
+                  "files": [
+                    "AGENTS.md",
+                    "SOUL.md",
+                    "IDENTITY.md",
+                    "USER.md"
+                  ],
+                  "error": null
+                }
+              ]
+            }
+          ],
+          "python": [
+            {
+              "label": "default-layout",
+              "ensure": {
+                "bootstrapPending": true
+              },
+              "bootstrapStatus": "pending",
+              "setupCompleted": false,
+              "runs": [
+                {
+                  "files": [
+                    "AGENTS.md",
+                    "SOUL.md",
+                    "IDENTITY.md",
+                    "USER.md",
+                    "BOOTSTRAP.md"
+                  ],
+                  "error": null
+                },
+                {
+                  "files": [
+                    "AGENTS.md"
+                  ],
+                  "error": null
+                },
+                {
+                  "files": [
+                    "AGENTS.md",
+                    "SOUL.md",
+                    "IDENTITY.md",
+                    "USER.md"
+                  ],
+                  "error": null
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "bootstrap-discovery-legacy-state-gate": {
+      "nativeRawSha256": "7dabff9b060c3aac70f0b069a2880da653c281c3e071445e4ed3f8032f83c397",
+      "sdkRawSha256": "e0ce210301b16366e0988636be1fd3e480b8bf3124ebb870befe088609690e0d",
+      "rawWireHashesReproduced": true,
+      "nativeOnDiskRawReopened": false,
+      "protectedWorkerThreads": 0,
+      "observed": {
+        "workspaceInventories": {
+          "native": [
+            {
+              "label": "legacy",
+              "workspace": [
+                "openclaw-workspace-state.json"
+              ],
+              "outside": [],
+              "snapshotSha256": "f35ffbe5b8e31cfaafe98783f829ee272aa1bdc2a45aecdb7a15f4dae36dfd7e"
+            }
+          ],
+          "sdk": [
+            {
+              "label": "legacy",
+              "workspace": [
+                "openclaw-workspace-state.json"
+              ],
+              "outside": [],
+              "snapshotSha256": "7356324cf6893e855d9b9d8c8d6dfb99727d2ddfeacb3d77c4458a8d04608924"
+            }
+          ]
+        },
+        "steps": {
+          "openclaw": [
+            {
+              "label": "legacy",
+              "ensure": {
+                "error": {
+                  "name": "StartupMaintenanceRequiredError",
+                  "message": "Legacy workspace setup state requires migration for $FIXTURE/workspace; run openclaw doctor --fix.",
+                  "kind": "legacy-workspace",
+                  "code": "gateway.maintenance_required"
+                }
+              },
+              "bootstrapStatus": {
+                "error": {
+                  "name": "StartupMaintenanceRequiredError",
+                  "message": "Legacy workspace setup state requires migration for $FIXTURE/workspace; run openclaw doctor --fix.",
+                  "kind": "legacy-workspace",
+                  "code": "gateway.maintenance_required"
+                }
+              },
+              "setupCompleted": {
+                "error": {
+                  "name": "StartupMaintenanceRequiredError",
+                  "message": "Legacy workspace setup state requires migration for $FIXTURE/workspace; run openclaw doctor --fix.",
+                  "kind": "legacy-workspace",
+                  "code": "gateway.maintenance_required"
+                }
+              },
+              "runs": [
+                {
+                  "files": [],
+                  "error": null
+                }
+              ]
+            }
+          ],
+          "python": [
+            {
+              "label": "legacy",
+              "ensure": {
+                "error": {
+                  "name": "StartupMaintenanceRequiredError",
+                  "message": "Legacy workspace setup state requires migration for $FIXTURE/workspace; run openclaw doctor --fix.",
+                  "code": "gateway.maintenance_required",
+                  "kind": "legacy-workspace"
+                }
+              },
+              "bootstrapStatus": {
+                "error": {
+                  "name": "StartupMaintenanceRequiredError",
+                  "message": "Legacy workspace setup state requires migration for $FIXTURE/workspace; run openclaw doctor --fix.",
+                  "code": "gateway.maintenance_required",
+                  "kind": "legacy-workspace"
+                }
+              },
+              "setupCompleted": {
+                "error": {
+                  "name": "StartupMaintenanceRequiredError",
+                  "message": "Legacy workspace setup state requires migration for $FIXTURE/workspace; run openclaw doctor --fix.",
+                  "code": "gateway.maintenance_required",
+                  "kind": "legacy-workspace"
+                }
+              },
+              "runs": [
+                {
+                  "files": [],
+                  "error": null
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "promotion-ranking-primitive-provenance-safety-diagnostic": {
+      "nativeRawSha256": "67235a662b4f04f267a6a6d32db8d076aa0ad0498b88e8ff4d86f76190aa34c6",
+      "sdkRawSha256": "de72ef9dbefcc34385bd5e659e819975a447a81ebfffd0e45862c3d849baf002",
+      "rawWireHashesReproduced": true,
+      "nativeOnDiskRawReopened": false,
+      "protectedWorkerThreads": 1,
+      "observed": {
+        "candidateCounts": {
+          "openclaw": [
+            1
+          ],
+          "python": [
+            1
+          ]
+        },
+        "sdkFilePhases": {
+          "before": {
+            "workspace/memory/.dreams/phase-signals.json": "f618b85105845fda4b261ff9e9078cd34ad1e65016448a337650f2c69e4f6055",
+            "workspace/memory/.dreams/short-term-recall.json": "8ef50bfea296079ea08b63f1e83f117b5a242a79501a125ffb98312d33a25a49"
+          },
+          "after": {
+            "workspace/memory/.dreams/phase-signals.json": "f618b85105845fda4b261ff9e9078cd34ad1e65016448a337650f2c69e4f6055",
+            "workspace/memory/.dreams/short-term-recall.json": "8ef50bfea296079ea08b63f1e83f117b5a242a79501a125ffb98312d33a25a49"
+          }
+        }
+      }
+    }
+  },
+  "assessmentStatus": "assessed",
+  "assessmentErrors": [],
+  "baselineDecision": "c78885231cf01a498bfeaa0fc6c4d0508d070c15",
+  "reviewerSha256": "645e1ce6a4d246511f5185aaee8e87c5ff90ac9f6216ccbf212517752836198e"
+}

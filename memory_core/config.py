@@ -7,6 +7,9 @@ from pathlib import Path
 from memory_core.flags import FeatureFlags
 from memory_core.project_name import STATE_DIRNAME
 
+# The watcher debounce in OpenClaw src/agents/memory-search.ts.
+DEFAULT_MEMORY_WATCH_DEBOUNCE_MS = 1500
+
 SAFE_AGENT_ID_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
 
 

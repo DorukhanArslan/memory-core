@@ -21,6 +21,8 @@ import sys
 import threading
 import time
 
+from memory_core.config import DEFAULT_MEMORY_WATCH_DEBOUNCE_MS
+
 
 _IGNORED = frozenset({".git", "node_modules", ".pnpm-store", ".venv", "venv", ".tox", "__pycache__"})
 _MAX_PATHS = 1024
@@ -189,7 +191,8 @@ class MemoryFileWatcher:
     """
 
     def __init__(self, root: Path, *, on_dirty: Callable[[], None], on_change: Callable[[], None],
-                 on_unavailable: Callable[[Exception], None] | None = None, debounce_ms: float = 1500,
+                 on_unavailable: Callable[[Exception], None] | None = None,
+                 debounce_ms: float = DEFAULT_MEMORY_WATCH_DEBOUNCE_MS,
                  poll_interval_ms: float = 100, settle_ms: float = 100) -> None:
         if debounce_ms < 0 or poll_interval_ms <= 0 or settle_ms <= 0:
             raise ValueError("Watcher debounce must be nonnegative and intervals must be positive")

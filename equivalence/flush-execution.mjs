@@ -1,7 +1,7 @@
 // Model-free provider fixture. Native code owns session preparation, the agent
 // tool loop, append/provenance, index search and the final cycle stamp.
 import fs from "node:fs/promises";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
 
@@ -26,6 +26,123 @@ export default {
     });
   },
 };
+
+// The fixture chooses when a real publisher can resume; the release still owns
+// lexical lookup, metadata validation, publication, and the complete search response.
+function observeFirstRecallPublication(phase, Manager, manager, workspace, target, stateDirectory) {
+  if (!["after-first-pair", "between-first-queries", "during-first-query", "before-first-pair"].includes(phase)) {
+    throw Error("Unknown first recall publication phase");
+  }
+  const events = [];
+  const database = manager.db.prepare("PRAGMA database_list").all().find(row => row.name === "main");
+  const relativeFile = (file) => {
+    const relative = path.relative(stateDirectory, file);
+    if (!relative || relative.split(path.sep).includes("..") || path.isAbsolute(relative)) {
+      throw Error("Observed flush storage is outside the authenticated state directory");
+    }
+    return relative;
+  };
+  const storage = {
+    targetPath: relativeFile(path.join(workspace, target)),
+    databasePath: relativeFile(database.file),
+  };
+  const state = () => ({
+    targetBytesBase64: readFileSync(path.join(workspace, target)).toString("base64"),
+    sources: manager.db.prepare("SELECT path,hash FROM memory_index_sources WHERE path=? ORDER BY source").all(target),
+    chunks: manager.db.prepare("SELECT id,path,text FROM memory_index_chunks WHERE path=? ORDER BY start_line,id").all(target),
+  });
+  const observe = (mark, details = {}) => events.push({ mark, ...details, state: state() });
+  const release = Promise.withResolvers();
+  const completed = Promise.withResolvers();
+  let released = false;
+  let publisherSeen = false;
+  let queryContext;
+  let midpointSeen = false;
+  const releasePublisher = () => {
+    if (!released) {
+      released = true;
+      observe("release-publisher");
+      release.resolve();
+    }
+  };
+  async function finishPublisher() {
+    let timer;
+    try {
+      await Promise.race([completed.promise, new Promise((_, reject) => {
+        timer = setTimeout(() => reject(Error("Original search publisher did not complete")), 15000);
+      })]);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  const originalSync = Manager.prototype.syncAdmitted;
+  const originalMetadata = manager.attachRecallMetadata;
+  const barrierReason = "fixture-publish-before-first-pair";
+  Manager.prototype.syncAdmitted = async function(params, ...rest) {
+    if (!["search", "watch", barrierReason].includes(params?.reason)) return originalSync.call(this, params, ...rest);
+    const first = !publisherSeen;
+    publisherSeen = true;
+    if (first) observe("publisher-enter", { reason: params.reason });
+    await release.promise;
+    const value = await originalSync.call(this, params, ...rest);
+    if (first) {
+      observe("publisher-completed", { reason: params.reason });
+      completed.resolve();
+    }
+    return value;
+  };
+  manager.attachRecallMetadata = async function(results, ...args) {
+    if (phase !== "during-first-query" || queryContext?.pair !== "first" || midpointSeen) {
+      return originalMetadata.call(this, results, ...args);
+    }
+    midpointSeen = true;
+    observe("before-enrichment", { ...queryContext, candidateIds: results.map(row => row.id) });
+    releasePublisher();
+    await finishPublisher();
+    const enriched = await originalMetadata.call(this, results, ...args);
+    observe("after-enrichment", { ...queryContext, resultIds: enriched.map(row => row.id) });
+    return enriched;
+  };
+  return {
+    witness: { phase, events, storage }, observe,
+    async afterFlush() {
+      observe("after-flush");
+      // Explicitly deliver the dirty notification for the completed file write.
+      // Only these scheduled fixtures fix watcher delivery before the first query.
+      manager.markMemoryWatchDirty();
+      if (phase === "before-first-pair") {
+        observe("before-first-sync");
+        releasePublisher();
+        await manager.sync({ reason: barrierReason });
+        await finishPublisher();
+      }
+    },
+    beforeQuery(pair, query) {
+      queryContext = { pair, query };
+      observe("before-query", queryContext);
+    },
+    async afterQuery(response) {
+      observe("after-query", { ...queryContext, response });
+      if (phase === "between-first-queries" && queryContext.pair === "first" && !released) {
+        releasePublisher();
+        await finishPublisher();
+      }
+      queryContext = undefined;
+    },
+    async afterFirstPair() {
+      if (phase === "during-first-query" && !midpointSeen) throw Error("Original lexical metadata stage was missed");
+      if (phase === "after-first-pair") {
+        releasePublisher();
+        await finishPublisher();
+      }
+    },
+    dispose() {
+      release.resolve();
+      Manager.prototype.syncAdmitted = originalSync;
+      delete manager.attachRecallMetadata;
+    },
+  };
+}
 
 export async function runFlushExecution(input, config, planObserver) {
   if (!config?.runtimeRoot || !path.isAbsolute(config.runtimeRoot)) throw Error("An authenticated absolute runtime root is required");
@@ -64,6 +181,7 @@ export async function runFlushExecution(input, config, planObserver) {
   const scheduler = new GatewayScheduler();
   await setSessionMcpRuntimeScheduler(scheduler);
   let manager;
+  let publication;
   let removeObserver;
   let target;
   let activeStep;
@@ -200,12 +318,18 @@ export async function runFlushExecution(input, config, planObserver) {
     manager = await MemoryIndexManager.get({ cfg, agentId: "main", purpose: "search" });
     if (!manager) throw Error("The real provider-none native memory manager is unavailable");
     if (input.warmIndex) await manager.sync({ reason: "fixture-pre-run-warm-index" });
-    async function queries() {
+    if (input.firstRecallPublication !== undefined) {
+      publication = observeFirstRecallPublication(input.firstRecallPublication, MemoryIndexManager, manager, workspace, target, config.stateDirectory);
+      publication.observe("warmed");
+    }
+    async function queries(pair) {
       const rows = {};
       for (const query of input.queries ?? []) {
+        publication?.beforeQuery(pair, query);
         const results = await manager.search(query, { maxResults: 20, minScore: 0, sources: ["memory"] });
         rows[query] = { available: true, results: results.map((hit) => ({ path: hit.path,
           startLine: hit.startLine, endLine: hit.endLine, snippet: hit.snippet })) };
+        if (publication) await publication.afterQuery(rows[query]);
       }
       return rows;
     }
@@ -258,10 +382,13 @@ export async function runFlushExecution(input, config, planObserver) {
           visibleErrors, persisted: sessions.loadSessionEntry(sourceScope), source: sessions.loadTranscriptEventsSync(transcriptScope)});
         continue;
       }
-      const firstRecall = input.warmIndex ? await queries() : null;
+      if (publication) await publication.afterFlush();
+      const firstRecall = input.warmIndex ? await queries("first") : null;
+      if (publication) await publication.afterFirstPair();
       manager.markMemoryWatchDirty();
       await manager.sync({ reason: "fixture-explicit-post-run-index-barrier" });
-      const afterSyncRecall = await queries();
+      publication?.observe("after-explicit-sync");
+      const afterSyncRecall = await queries("settled");
       const provenanceRaw = await listMemoryArtifactProvenance({ workspaceDir: workspace });
       const executionIdentity = modelCalls.flatMap((call) => call.runContexts)[0] ?? null;
       const provenance = provenanceRaw.map(({ relativePath, provenance: p }) => ({
@@ -290,7 +417,7 @@ export async function runFlushExecution(input, config, planObserver) {
         firstRecall, afterSyncRecall,
       };
       snapshots.push(snapshot);
-      raw.push({ ...snapshot, before, result: jsonValue(result), persistedEntry: sessions.loadSessionEntry(sourceScope),
+      raw.push({ ...snapshot, ...(publication && { firstRecallPublication: publication.witness }), before, result: jsonValue(result), persistedEntry: sessions.loadSessionEntry(sourceScope),
         modelCalls: jsonValue(modelCalls), toolEvents: jsonValue(toolEvents), visibleErrors,
         provenanceRaw, executionIdentity, target, pluginRegistryProof, progress: jsonValue(progressRows),
         index: { sources: manager.db.prepare("SELECT path,source,hash FROM memory_index_sources").all(),
@@ -301,6 +428,7 @@ export async function runFlushExecution(input, config, planObserver) {
     }
     return { provider: "none", snapshots };
   } finally {
+    publication?.dispose();
     removeObserver?.();
     clearMemoryPluginState();
     delete globalThis[BRIDGE];

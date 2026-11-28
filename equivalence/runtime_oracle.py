@@ -18,7 +18,7 @@ import tempfile
 import traceback
 from typing import Any
 
-from equivalence import flush_plan_target
+from equivalence import flush_first_recall, flush_plan_target
 from equivalence.configured_redaction import IDS as CONFIGURED_IDS
 from equivalence.configured_redaction_evidence import retain_capture as retain_configured_capture
 from equivalence.workspace_case_families import FAMILIES as WORKSPACE_FAMILIES, evidence_family, report_key, native_validator
@@ -1438,6 +1438,7 @@ class ReleaseOracleExecution:
         atomic_lifecycle_events = []
         reference_source_imports = []
         entry_trace_files = []
+        first_recall_phase = flush_first_recall.POINT in case.get("covers", ())
         secret_boundary = case["id"] in {"secret-boundary-session-reopen", "secret-boundary-failed-tools"}
         bootstrap_trace_files = []
         for trace in traces:
@@ -1445,7 +1446,7 @@ class ReleaseOracleExecution:
             if filename is None:
                 raise RuntimeOracleError("A release thread trace has an invalid identity.")
             raw = _regular(trace, MAX_SINGLE_TRACE_BYTES)
-            if operation == "transcript-boundary-runtime" or secret_boundary or case["id"] == CONFIGURED_IDS[1] or self.flush_plan_target_profile is not None or self.dream_phase_profile is not None or self.entry_profile is not None or self.memory_budget_profile is not None or self.promotion_profile is not None or self.promotion_apply_profile is not None or self.forget_lineage_profile is not None or self.forget_boundaries_profile is not None or self.recall_signals_profile is not None or self.embedding_cache_profile is not None or self.session_reset_boundaries_profile is not None or self.prompt_runtime_context_profile is not None or self.prompt_history_repair_profile is not None:
+            if first_recall_phase or operation == "transcript-boundary-runtime" or secret_boundary or case["id"] == CONFIGURED_IDS[1] or self.flush_plan_target_profile is not None or self.dream_phase_profile is not None or self.entry_profile is not None or self.memory_budget_profile is not None or self.promotion_profile is not None or self.promotion_apply_profile is not None or self.forget_lineage_profile is not None or self.forget_boundaries_profile is not None or self.recall_signals_profile is not None or self.embedding_cache_profile is not None or self.session_reset_boundaries_profile is not None or self.prompt_runtime_context_profile is not None or self.prompt_history_repair_profile is not None:
                 entry_trace_files.append({"name": trace.name, "bytes": len(raw), "sha256": _digest(raw),
                                           "text": raw.decode("utf-8")})
             if self.bootstrap_profile is not None:
@@ -1668,7 +1669,7 @@ class ReleaseOracleExecution:
                             "proofPath": proof, "proofSha256": _digest(proof_bytes),
                             "bytes": len(proof_bytes),
                         }
-                        if self.flush_plan_target_profile is not None:
+                        if first_recall_phase or self.flush_plan_target_profile is not None:
                             captures[capture]["text"] = proof_bytes.decode("utf-8")
                 elif kind == "release":
                     key = (event.get("package"), path)
@@ -2174,6 +2175,32 @@ class ReleaseOracleExecution:
             receipt = self._retain_case_capture(case["id"], raw, "secret-redaction", self._retained_secret_captures)
             answer["runtimeDiagnostics"][0].update(receipt)
             answer["releaseTrace"]["secretBoundaryTransport"] = {"rawProcessWorkerTraces": entry_trace_files}
+        if first_recall_phase:
+            if len(diagnostic) != 1:
+                raise RuntimeOracleError("First recall requires a single recorded warm flush")
+            receipt = self._retain_case_capture(case["id"], raw, "flush-first-recall", self._retained_flush_captures)
+            directory = Path(receipt["retainedNativeRawPath"]).parent
+            storage = diagnostic[0]["firstRecallPublication"]["storage"]
+            if (not re.fullmatch(r"flush-execution-[a-zA-Z0-9]{6}/workspace/memory/2026-05-03\.md", storage["targetPath"])
+                    or storage["databasePath"] != "agents/main/agent/openclaw-agent.sqlite"):
+                raise RuntimeOracleError("Unexpected workspace for the recorded first recall")
+            workspace = directory / "first-recall-storage" / "workspace"
+            target = workspace / case["input"]["target"]
+            index = workspace / ".memory-core" / "main.sqlite"
+            for name, destination in (("targetPath", target), ("databasePath", index)):
+                original = self.state_directory / storage[name]
+                data = _owned_regular(self.state_directory, original, MAX_DIAGNOSTIC_BYTES)
+                destination.parent.mkdir(parents=True, exist_ok=True)
+                with destination.open("xb") as stream:
+                    stream.write(data)
+                if name == "databasePath" and Path(str(original) + "-wal").exists():
+                    wal = _owned_regular(self.state_directory, Path(str(original) + "-wal"), MAX_DIAGNOSTIC_BYTES)
+                    if wal:
+                        with (destination.parent / "main.sqlite-wal").open("xb") as stream:
+                            stream.write(wal)
+            flush_first_recall.validate_phase(case, row["result"], diagnostic[0], "native", evidence_directory=directory)
+            answer["runtimeDiagnostics"][0].update(receipt, validationStatus="verified", evidenceDirectory=str(directory))
+            answer["releaseTrace"]["flushFirstRecallTransport"] = {"rawProcessWorkerTraces": entry_trace_files}
         if operation == flush_plan_target.OPERATION:
             receipt = self._retain_case_capture(case["id"], raw, "flush-plan-target", self._retained_flush_captures)
             directory = Path(receipt["retainedNativeRawPath"]).parent
@@ -2193,16 +2220,17 @@ class ReleaseOracleExecution:
                             stream.write(content)
             progress = _owned_regular(self.root, evidence.parent / "native-progress.json", MAX_DIAGNOSTIC_BYTES)
             (directory / "native-progress.json").write_bytes(progress)
+            answer["runtimeDiagnostics"][0].update(receipt, validationStatus="verified", evidenceDirectory=str(directory))
+            answer["releaseTrace"]["flushPlanTargetTransport"] = {
+                "profile": deepcopy(self.flush_plan_target_profile), "traceFiles": entry_trace_files,
+                "fixtureSourceCaptures": [captures[key] for key in sorted(captures)]}
+        if first_recall_phase or operation == flush_plan_target.OPERATION:
             for trace in entry_trace_files:
                 (directory / trace["name"]).write_bytes(trace["text"].encode("utf-8"))
             for captured in captures.values():
                 path = directory / captured["proofPath"]
                 path.parent.mkdir(exist_ok=True)
                 path.write_bytes(captured["text"].encode("utf-8"))
-            answer["runtimeDiagnostics"][0].update(receipt, validationStatus="verified", evidenceDirectory=str(directory))
-            answer["releaseTrace"]["flushPlanTargetTransport"] = {
-                "profile": deepcopy(self.flush_plan_target_profile), "traceFiles": entry_trace_files,
-                "fixtureSourceCaptures": [captures[key] for key in sorted(captures)]}
         if case["id"] == CONFIGURED_IDS[1]:
             answer["runtimeDiagnostics"][0]["configuredRecording"] = retain_configured_capture(case["id"],"native",raw,image_root=evidence.parent)
             answer["releaseTrace"]["configuredModelTraceFiles"] = entry_trace_files

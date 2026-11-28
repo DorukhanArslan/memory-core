@@ -77,7 +77,7 @@ from memory_core.memory_flush import (
 from memory_core.memory_paths import UnsafeMemoryPathError
 from memory_core.prompt_section import build_prompt_section
 from memory_core.runtime_context_prompt import build_runtime_context_system_context
-from memory_core.runtime_identity import MEMORY_CORE_RUNTIME_IDENTITY, RuntimeIdentity
+from memory_core.runtime_identity import MEMORY_CORE_RUNTIME_IDENTITY, OPENCLAW_COMPAT_RUNTIME_IDENTITY, RuntimeIdentity
 from memory_core.session_catalog import MemorySessionCatalog
 from memory_core.session_memory import SessionMemoryResult, SlugGenerator, save_session_memory
 from memory_core.session_visibility import SessionVisibilityContext
@@ -361,6 +361,12 @@ class HostKit:
     def _refresh_owned_index(self) -> bool:
         return self._memory._refresh_index(sources=self._curation_index_sources,
                                            defer_cold=self._defer_cold_index)
+
+    def _refresh_flush_index(self) -> bool:
+        if (self._identity == OPENCLAW_COMPAT_RUNTIME_IDENTITY and self._curation_index_sources is None
+                and self._memory.store.defer_warm_flush(self._memory.workspace)):
+            return False
+        return self._refresh_owned_index()
 
     def ensure(self) -> WorkspaceInitResult:
         """Seed the workspace and run the BOOTSTRAP.md lifecycle.
@@ -1050,7 +1056,7 @@ class HostKit:
             assert_current=assert_current,
             read_tool=self._flush_read_tool,
             read_dispatch=self._flush_read_dispatch,
-            index_refresh=self._refresh_owned_index,
+            index_refresh=self._refresh_flush_index if reason != _FORCED_FLUSH_REASON else self._refresh_owned_index,
             agent_id=session.session_key.split(":")[1]
             if session.session_key.startswith("agent:") else "main",
             maintenance=reason != _FORCED_FLUSH_REASON,

@@ -7,6 +7,7 @@ policy difference remains visible and grants no acceptance credit.
 """
 from __future__ import annotations
 
+from contextlib import ExitStack
 from copy import deepcopy
 from dataclasses import asdict, replace
 import base64
@@ -177,15 +178,19 @@ def _tool_receipt(name: str, payload: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
-def _query_rows(memory: Any, queries: list[str]) -> dict[str, Any]:
+def _query_rows(memory: Any, queries: list[str], observer=None, pair=None) -> dict[str, Any]:
     rows = {}
     for query in queries:
+        if observer is not None:
+            observer.before_query(query, pair)
         results = memory.store.search(query, max_results=20, min_score=0.0, sources={"memory"})
         rows[query] = {
             "available": True,
             "results": [{"path": hit.path, "startLine": hit.start_line,
                          "endLine": hit.end_line, "snippet": hit.snippet} for hit in results],
         }
+        if observer is not None:
+            observer.after_query(query, pair, rows[query])
     return rows
 
 
@@ -226,8 +231,14 @@ def run_flush_execution(arguments: dict[str, Any], *,
     supplied = deepcopy(arguments)
     snapshots: list[dict[str, Any]] = []
     raw: list[dict[str, Any]] = []
-    with tempfile.TemporaryDirectory(prefix="memory-flush-execution-") as temporary:
-        directory = Path(temporary)
+    phase = supplied.get("firstRecallPublication")
+    with ExitStack() as resources:
+        if phase and evidence_directory is not None:
+            directory = evidence_directory / "first-recall-storage"
+            directory.mkdir(parents=True)
+        else:
+            temporary = resources.enter_context(tempfile.TemporaryDirectory(prefix="memory-flush-execution-"))
+            directory = Path(temporary)
         workspace = directory / "workspace"
         workspace.mkdir()
         target = workspace / supplied.get("target", TARGET)
@@ -278,6 +289,11 @@ def run_flush_execution(arguments: dict[str, Any], *,
                 "flush_read_dispatch": host_read,
             })
         kit = HostKit(memory, **kit_options)
+        observer = None
+        if phase:
+            from equivalence.flush_first_recall_sdk import FirstRecallPublication
+
+            observer = FirstRecallPublication(memory, target, phase, resources)
         for step in supplied.get("steps", []):
             state = SessionState.from_json(json.loads(state_file.read_text(encoding="utf-8")))
             state = replace(state, entry={**dict(state.entry), **step.get("entryPatch", {})})
@@ -323,9 +339,16 @@ def run_flush_execution(arguments: dict[str, Any], *,
                 current = outcome.session
             state_file.write_text(json.dumps(current.to_json(), ensure_ascii=False), encoding="utf-8")
             persisted = SessionState.from_json(json.loads(state_file.read_text(encoding="utf-8")))
-            first_recall = _query_rows(memory, supplied.get("queries", [])) if supplied.get("warmIndex") else None
+            if observer is not None:
+                observer.before_first_pair()
+            queries = supplied.get("queries", [])
+            first_recall = _query_rows(memory, queries, observer, "first") if supplied.get("warmIndex") else None
+            if observer is not None:
+                observer.after_first_pair()
             memory.store.reindex(memory.workspace)
-            after_sync = _query_rows(memory, supplied.get("queries", []))
+            if observer is not None:
+                observer.mark("after-explicit-sync")
+            after_sync = _query_rows(memory, queries, observer, "settled")
             snapshot = {
                 "label": step["label"],
                 "outcome": "skipped" if request is None else "failed" if cancelled else
@@ -348,6 +371,7 @@ def run_flush_execution(arguments: dict[str, Any], *,
             snapshots.append(snapshot)
             raw.append({
                 **deepcopy(snapshot), "session": current.to_json(), "persistedSession": persisted.to_json(),
+                **({"firstRecallPublication": observer.receipt(directory)} if observer else {}),
                 "request": None if request is None else {
                     "messages": request.messages, "tools": request.tools,
                     "runId": getattr(request, "run_id", None),

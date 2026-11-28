@@ -61,3 +61,7 @@ sha256sum "$review_dir/recount.json"
 ```
 
 Yeniden üretilen kararın SHA-256 değeri `768a519c03dab27c71e94440fefc23762ec14cbc78c4c58f24926327bf29a0fe`.
+
+## Main doğrulaması
+
+PR #37, `3054d160ecd90c915e26c537908e1f5f11e75d56` olarak main’e birleşti. Uzak main’den alınan bu sürüm ile ölçülen `d607da18` sürümünün SDK dosyaları aynı Git ağacına sahip (`c86f10e7863dfdf2949b1144651e26e6f6956604`). PR’ın son sürümü `0c9aa81` ile birleşen sürümün tüm dosyaları da birebir eşleşti. [Birleşen PR](https://github.com/DorukhanArslan/memory-core/pull/37) · [Main’deki takip listesi](https://github.com/DorukhanArslan/memory-core/blob/3054d160ecd90c915e26c537908e1f5f11e75d56/docs/parity-completion-checklist.md)

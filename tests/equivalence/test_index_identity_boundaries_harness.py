@@ -24,8 +24,8 @@ def _rows():
     return [dict(case, status="matched", runtimeEvidenceValidated=True) for case in family_cases()]
 
 
-def test_registration_appends_independent_family_without_changing_any_prior_definition():
-    complete = build_cases()
+def test_registration_appends_independent_family_without_changing_any_prior_definition(reviewed_query_sync_catalog):
+    complete = reviewed_query_sync_catalog
     validate_query_sync_boundary_registration(complete)
     assert complete[1444:] == query_sync_boundary_cases()
     registered = complete[:1444]
@@ -35,12 +35,13 @@ def test_registration_appends_independent_family_without_changing_any_prior_defi
     assert registered[:len(cases)] == cases
     assert len(cases) == 1437
     assert cases[1421:] == family_cases()
+    # Exact prefix digests were reproduced from the catalog at f31a288 (PR #22).
     complete_wire = json.dumps(cases, sort_keys=True, ensure_ascii=True,
                                separators=(",", ":"), allow_nan=False).encode()
-    assert hashlib.sha256(complete_wire).hexdigest() == "c8b6abb93334bc9ec30fc32d266c9738b1ee723e8c7b0bb52a197bfd525795db"
+    assert hashlib.sha256(complete_wire).hexdigest() == "568c526332aa4b5079ef0dc83c80024ae261edfa46f68e7729834e64c8b49841"
     wire = json.dumps(cases[:1421], sort_keys=True, ensure_ascii=True,
                       separators=(",", ":"), allow_nan=False).encode()
-    assert hashlib.sha256(wire).hexdigest() == "a57e238c1d6cc127744fe82408678faf4471d20c7e8cfd87dcdb06200e8f7444"
+    assert hashlib.sha256(wire).hexdigest() == "e273c50a6f56b17abcb7030babe2696b800f56e580cc2060e79eb6e19cee53eb"
     assert len([case for case in cases if case["operation"] == "index-identity"]) == 79
     assert [case["id"] for case in cases[1421:]] == list(CASE_HASHES)
     validate_registration(cases)

@@ -30,8 +30,8 @@ from equivalence.query_sync_boundaries import (
 
 ROOT = Path(__file__).resolve().parents[2]
 BOUNDARY = "host.turn-barrier.boundaries"
-# Independently computed from committed main 5da6169's original case builder.
-PRIOR_CATALOG_SHA256 = "4d4c073876804b5dadf19a496eb45f72732eb82682acdcd14791a218d9b980f7"
+# Computed from f31a288 after PR #22 reviewed the fixture HOME descriptions.
+PRIOR_CATALOG_SHA256 = "1b399357aa8298428488b54cc023ed4f72f1c555ab0e34e1f44c7cc0a50bbac1"
 
 
 def _scope():
@@ -43,8 +43,8 @@ def _matched_rows():
     return [{**case, "status": "matched", "runtimeEvidenceValidated": True} for case in build_cases()]
 
 
-def test_catalog_adds_exactly_the_four_frozen_outcomes_without_changing_prior_1411_literals():
-    complete = build_catalog()
+def test_catalog_adds_exactly_the_four_frozen_outcomes_without_changing_prior_1411_literals(reviewed_query_sync_catalog):
+    complete = reviewed_query_sync_catalog
     validate_query_sync_boundary_registration(complete)
     assert complete[1444:] == query_sync_boundary_cases()
     registered = complete[:1444]

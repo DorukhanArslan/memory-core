@@ -1,26 +1,31 @@
-# Bellek defteri
+# Bellek konsolu
 
-Tarayıcıdaki bu küçük uygulama, kurulu Python SDK’sının kaydetme, arama, kaynak okuma, düzeltme ve unutma işlemlerini gösterir. Yerel kelime araması kullanır. API anahtarı gerektirmez.
-
-Depo kökünden başlat:
+Depo kökünden başlatıp tarayıcıda [konsolu aç](http://127.0.0.1:3000).
 
 ```bash
 python -m pip install ".[demo]"
 python -m uvicorn demo.app:app --host 127.0.0.1 --port 3000
 ```
 
-[Defteri aç](http://127.0.0.1:3000). **Bu notu dene** düğmesi örneği yazı alanına taşır. **Kaydet**’e basıp `kahve` ara. Dosya adını açınca aramanın bulduğu satırları görürsün. Aramayı temizleyerek kaydı **Düzenle** veya **Unut** işlemiyle değiştirebilirsin. İş defterine geçerek iki çalışma alanını ayrı ayrı deneyebilirsin.
+**İlk konuşma.** Mesaj kutusuna `/hatırla Proje toplantısı perşembe günü.` yaz. Mesajın altındaki `MEMORY.md` ve **Satır farkını gör**, SDK’nın nereye ne yazdığını gösterir. Ardından `/ara toplantı` gönder. Dönen kaynak bağlantısı dosyayı ilgili satırlarda açar. Sohbet ortada, dosyalar solda, seçtiğin turun ayrıntıları sağda kalır.
 
-| Ekrandaki işlem | Uygulamanın çağırdığı SDK API’si |
+**Modelle dene.** **Model bağla** ile anahtar girince aynı kutuda doğal dille “Toplantımız perşembe günü, bunu hatırla” yazabilirsin. Araç çağrılarını model seçer. Yanıt akarken SDK’nın hangi aracı çağırdığını görürsün. **Araçlar** menüsü ise aynı konuşmada işlemi kendin seçmeni sağlar. Yerel modda düz metin sözcük araması yapar. `/hatırla`, `/ara`, `/günlük` ve `/tercih` doğrudan ilgili SDK aracını çağırır.
+
+| Konsolda | Deneyebileceğin işlemler |
 | --- | --- |
-| Defteri aç | `Memory.from_workspace(...)` |
-| Notu kaydet | `memory.curator().add_memory_entry(...)` |
-| Kelime ara ve kaynağını oku | `memory.search(...)`, `memory.get(...)` |
-| Notu düzenle veya unut | `replace_memory_entry(...)`, `remove_memory_entry(...)` |
+| Dosya gezgini | Alt klasörler dahil Markdown dosyalarını bul, oku, oluştur ve düzenle. Kaynak bağlantısı sağ inceleyiciyi açar. **Bağlam** sekmesi modele verilen dosyaları gösterir. Başka bir düzenleme araya girerse kaydetme işlemi çakışmayı bildirir. |
+| Arama ve kaynak | Yerel kelime araması, kaynak satırları, oturum geçmişinde arama, isteğe bağlı embedding ile hibrit arama. |
+| Bellek yazımı | Kalıcı not ekleme, düzeltme ve unutma, tarihli günlük, kullanıcı tercihleri. Araçların alanları SDK’nın kendi şemasından üretilir. |
+| Oturum ve sohbet | Ana oturum, alt ajan ve zamanlanmış görev için model bağlamını karşılaştır. Mesajları sakla, yeniden aç, oturumu arşivle, günlük aktarımı yap. Bir aracı oturum içinde elle çalıştır veya modele seçtir. LangGraph için konuşma satırlarını ve hassas metin maskelemesini incele. |
+| Dizin ve bakım | Dizini denetle veya yenile. Günlükten sinyal topla, hafif, REM ve derin pekiştirme turlarını dene, uygun kayıtları kalıcı belleğe yükselt. Bakım kayıtlarını denetle veya onar. Görev tanımla, kaldır, kontrol listesi yaz ve heartbeat’i elle çalıştır. |
+| Konu belleği | Bir konu kimliğine not ekle, ayrı bir konu kimliğiyle ara ve hangi bağlamın modele gittiğini gör. İsteğe bağlı olarak model yanıtının olaylarını akarken izle veya konuşmayı özetlet. |
+| Tur izi | Mesajdaki **Turu incele** ile araç girdilerini, çıktıları, kaynakları ve satır farklarını aç. Model turunda gönderilen sistem istemi de görülebilir. Oturum listesinden arşivlenmiş konuşmalara geri dön. |
 
-Her defterin kendi Markdown dosyası ve SQLite dizini vardır. Uygulama varsayılan olarak `~/.memory-core/notebook/` altında çalışır. Yeri `MEMORY_CORE_NOTEBOOK_DIR` ile seçebilirsin. Pencereyi kapatmak veya sunucuyu yeniden başlatmak notları saklar. Kişisel ve iş defteri aynı yerel uygulamanın iki çalışma alanıdır. [Uygulama kodu](../demo/app.py)
+**Dosyalar.** Kişisel ve iş alanları varsayılan olarak `~/.memory-core/notebook/{personal,work}/` içindedir. `MEMORY_CORE_NOTEBOOK_DIR` ile bu iki klasörü içeren ana dizini seçebilirsin. Önceki defterdeki notlar aynı dosyalardan okunur. Dosya gezgini normal Markdown dosyalarını gösterir. Sembolik bağlantılar ve Git kayıtları kapsam dışıdır. Düzenleyici tek dosyada 4 MiB’a kadar destekler.
 
-Eski Lab’ın tarihsel tanılama ekranları ve kullanım kılavuzu Git geçmişinde saklıdır. [Eski kılavuz](https://github.com/DorukhanArslan/memory-core/blob/0bfd82544f8a4cac36eb1fa3f972438bef9f374b/docs/lab.md)
+Konuşmanın mesajları ve tur izleri seçili çalışma alanındaki yerel SQLite dosyasında saklanır ve sunucu yeniden başladığında açılır. Arama sonucu seçtiğinde dosyanın diskteki güncel hali açılır. **Satır farkı** işlemin yapıldığı anı gösterir. Büyük dosyaların ve uzun sonuçların gösterimi sınırlıdır.
+
+**Model sağlayıcısı.** Anahtarı **Model bağla** ile yalnızca açık tarayıcı sekmesine girebilir veya sunucunun ortamında `OPENAI_API_KEY` tanımlayabilirsin. Sekme anahtarı sayfa yenilenince silinir. Gerekirse `OPENAI_MODEL`, `OPENAI_EMBEDDING_MODEL` ve `OPENAI_BASE_URL` ile modeli ve sağlayıcıyı seç. Yalnızca sohbet, canlı model akışı, model özeti ve hibrit arama çağrıları sağlayıcıya içerik gönderir. Hibrit arama seçili alanın dizinlenebilir bellek belgelerini embedding sağlayıcısına gönderebilir. Normal açılış ve kelime araması yerel çalışır. [SDK çağrıları](../demo/console.py)
 
 ## Oracle checkout
 

@@ -1,25 +1,45 @@
-"""A local notebook over the public Memory, curator, search and read APIs."""
+"""Serve the local SDK console and bookmarks made by the earlier notebook."""
 
+import time
 from functools import lru_cache
 import os
 from pathlib import Path
 from threading import Lock
 from typing import Annotated, Literal
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
+from pydantic import BaseModel, Field
 from fastapi import FastAPI, Form, HTTPException, Query, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from demo import NOTEBOOK_DIR_ENV, NOTEBOOK_TITLE
-from memory_core import CurationError, FeatureFlags, Memory, MemoryConfig
+from demo import CONSOLE_TITLE, NOTEBOOK_DIR_ENV
+from demo.console import Console, GROUPS, VERSION
+from demo.provider import configured
+from demo import conversation
+from memory_core import CurationError, __version__
 from memory_core.project_name import DISPLAY_NAME, STATE_DIRNAME
 
 HERE = Path(__file__).resolve().parent
 Book = Literal["personal", "work"]
 BOOKS = {"personal": "Kişisel defter", "work": "İş defteri"}
 SECTION = "Notlarım"
+
+
+class ChatTurn(BaseModel):
+    arguments: dict = Field(default_factory=dict)
+    name: str = Field(max_length=100)
+    message: str = Field(max_length=16000)
+    session: str = Field(max_length=256)
+
+
+class FileEdit(BaseModel):
+    path: str
+    content: str = Field(max_length=4 * 1024 * 1024)
+    revision: str = Field(min_length=64, max_length=64)
+
+
 MESSAGES = {
     "add": "Not kaydedildi.",
     "replace": "Not güncellendi.",
@@ -57,25 +77,95 @@ def create_app(workspace: Path | None = None) -> FastAPI:
     root = workspace or Path(
         os.environ.get(NOTEBOOK_DIR_ENV) or Path.home() / STATE_DIRNAME / "notebook"
     )
-    app = FastAPI(title=NOTEBOOK_TITLE, docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title=CONSOLE_TITLE, docs_url=None, redoc_url=None, openapi_url=None)
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
     templates = Jinja2Templates(directory=HERE / "templates")
-    write_lock = Lock()
 
     @lru_cache(maxsize=len(BOOKS))
-    def open_book(book: Book) -> Memory:
-        folder = root / book
-        return Memory.from_workspace(
-            folder,
-            config=MemoryConfig(
-                workspace_dir=folder,
-                flags=FeatureFlags(vector_search=False),
-                openclaw_version="v2026.12.3",
-            ),
+    def console(book: Book):
+        c = Console(root / book)
+        conversation.initialize(c)
+        return c
+
+    # lru_cache permits concurrent cache misses. Open one SDK owner per workspace.
+    init_lock = Lock()
+
+    def selected(book):
+        with init_lock:
+            return console(book)
+
+    def open_book(book):
+        return selected(book).memory
+
+    @app.middleware("http")
+    async def local_requests(request: Request, call_next):
+        if (
+            request.method not in {"GET", "HEAD", "OPTIONS"}
+            and request.headers.get("sec-fetch-site") == "cross-site"
+        ):
+            from fastapi.responses import JSONResponse
+
+            return JSONResponse({"detail": "İşlemi konsoldan çalıştır."}, status_code=403)
+        response = await call_next(request)
+        response.headers["Cache-Control"] = (
+            "no-cache" if request.url.path.startswith("/static/") else "no-store"
+        )
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        return response
+
+    @app.get("/api/{book}/workspace")
+    def workspace_state(book: Book):
+        c = selected(book)
+        with c.lock:
+            return {
+                "files": c.inventory(),
+                "tools": c.specs(),
+                "groups": GROUPS,
+                "chunks": c.memory.store.count_chunks(),
+                "index": c.memory.store.index_identity(),
+                "version": VERSION,
+                "sdk": __version__,
+                "provider": configured(),
+                "model": os.environ.get("OPENAI_MODEL", "gpt-4.1-mini"),
+                "providerHost": urlsplit(
+                    os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1")
+                ).hostname,
+                "session": c.state().session_id,
+                "sessions": [row["sessionId"] for row in c.sessions()],
+            }
+
+    @app.get("/api/{book}/conversation")
+    def conversation_history(book: Book, session: str, before: int | None = None):
+        return conversation.history(selected(book), session, before)
+
+    @app.post("/api/{book}/conversation")
+    def conversation_turn(book: Book, turn: ChatTurn, request: Request):
+        c = selected(book)
+        if turn.name not in c.tools and turn.name not in c.ops:
+            raise HTTPException(404, "SDK işlemi bulunamadı.")
+        key = request.headers.get("x-model-key")
+        if key and len(key) > 2048:
+            raise HTTPException(422, "Model anahtarı geçersiz.")
+        return StreamingResponse(
+            conversation.stream_turn(c, turn.name, turn.arguments, turn.message, turn.session, key),
+            media_type="application/x-ndjson",
         )
 
-    def page(request, memory, book, *, query="", notice="", error="", draft="", status=200):
-        notes = entries(memory)
+    @app.get("/api/{book}/file")
+    def open_file(book: Book, path: str):
+        return selected(book).file(path)
+
+    @app.put("/api/{book}/file")
+    def save_file(book: Book, edit: FileEdit):
+        c = selected(book)
+        with c.lock:
+            before = c.file(edit.path)
+            start = time.monotonic()
+            saved = c.save(edit.path, edit.content, edit.revision)
+            conversation.file_edit(c, before, saved, start)
+            return saved
+
+    def page(request, memory, book, *, query="", notice="", error="", status=200):
         hits = []
         if query:
             answer = memory.search(query, corpus="memory")
@@ -98,16 +188,16 @@ def create_app(workspace: Path | None = None) -> FastAPI:
             request,
             "index.html",
             {
-                "title": NOTEBOOK_TITLE,
+                "title": CONSOLE_TITLE,
                 "project": DISPLAY_NAME,
+                "sdk": __version__,
+                "version": VERSION,
                 "book": book,
                 "books": BOOKS,
-                "notes": notes,
                 "hits": hits,
                 "query": query,
                 "notice": notice,
                 "error": error,
-                "draft": draft,
             },
             status_code=status,
             headers={"Cache-Control": "no-store"},
@@ -121,7 +211,11 @@ def create_app(workspace: Path | None = None) -> FastAPI:
         notice: str = "",
     ):
         return page(
-            request, open_book(book), book, query=q.strip(), notice=MESSAGES.get(notice, "")
+            request,
+            open_book(book) if q.strip() else None,
+            book,
+            query=q.strip(),
+            notice=MESSAGES.get(notice, ""),
         )
 
     @app.post("/notes")
@@ -134,7 +228,7 @@ def create_app(workspace: Path | None = None) -> FastAPI:
     ):
         if request.headers.get("sec-fetch-site") == "cross-site":
             raise HTTPException(403, "Bu değişikliği defterden yap.")
-        with write_lock:
+        with selected(book).lock:
             memory = open_book(book)
             saved = {note["text"] for note in entries(memory)}
             curator = memory.curator()
@@ -168,7 +262,6 @@ def create_app(workspace: Path | None = None) -> FastAPI:
                     memory,
                     book,
                     error="Kayıt değiştirilemedi. Notu tek satır olarak kontrol et.",
-                    draft=text if action == "add" else "",
                     status=422,
                 )
         notice = "pending" if written.after_write_error else action

@@ -2,7 +2,9 @@
 
 import hashlib
 import errno
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from threading import Event
 
 import pytest
 
@@ -60,6 +62,49 @@ def test_save_reserves_trust_before_publishing(tmp_path: Path, monkeypatch):
 
     monkeypatch.setattr(session_memory, "_publish_new_file", checked_publish)
     assert _save(root, store).path.exists()
+
+
+def test_overlapping_saves_keep_each_sessions_own_origin_and_content(tmp_path, monkeypatch):
+    root = tmp_path / "workspace"
+    db = tmp_path / "trust.sqlite"
+    left = MemoryArtifactProvenanceStore(db)
+    right = MemoryArtifactProvenanceStore(db)
+    reserved, resume = Event(), Event()
+    record_write = left.record_write
+
+    def pause_after_reservation(**kwargs):
+        rollback = record_write(**kwargs)
+        reserved.set()
+        assert resume.wait(10)
+        return rollback
+
+    def save(store, name, owner):
+        return save_session_memory(
+            root, session_key=f"agent:main:{name}", session_id=name, now_ms=NOW_MS,
+            artifact_provenance=store, messages=[{
+                "role": "user", "content": f"{name}'s note", "__openclaw": {"senderIsOwner": owner},
+            }],
+        )
+
+    monkeypatch.setattr(left, "record_write", pause_after_reservation)
+    with ThreadPoolExecutor(max_workers=1) as worker:
+        pending = worker.submit(save, left, "left", False)
+        try:
+            assert reserved.wait(10)
+            second = save(right, "right", True)
+        finally:
+            resume.set()
+        first = pending.result(timeout=10)
+
+    reopened = MemoryArtifactProvenanceStore(db)
+    assert first.path != second.path
+    for result, name, origin in ((first, "left", "untrusted"), (second, "right", "agent")):
+        data = result.path.read_bytes()
+        assert data == result.entry.encode() and f"{name}'s note".encode() in data
+        record = reopened.read(workspace_dir=root, relative_path=result.rel_path)
+        assert (record.session_id, record.session_key, record.origin_class, record.file_hash) == (
+            name, f"agent:main:{name}", origin, hashlib.sha256(data).hexdigest(),
+        )
 
 
 def test_failed_publish_rolls_back_trust(tmp_path: Path, monkeypatch):

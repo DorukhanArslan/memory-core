@@ -8,19 +8,21 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
 from copy import deepcopy
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
+from threading import Lock
 from typing import TYPE_CHECKING, Any
 
 from memory_core.bootstrap._js import js_json_stringify
 from memory_core.cancellation import CancellationSignal
-from memory_core.config import MemoryConfig
+from memory_core.config import MemoryConfig, OpenClawVersion
 from memory_core.index.sqlite_store import SQLiteMemoryStore
 from memory_core.runtime_identity import MEMORY_CORE_RUNTIME_IDENTITY, RuntimeIdentity
 from memory_core.supplements import MemoryCorpusSupplement
 from memory_core.tools.common import MemoryToolError, as_tool_params_record
 from memory_core.tools.deadline import MemoryToolDeadlineContext
 from memory_core.tools.memory_search import (
+    MEMORY_SEARCH_UNAVAILABLE_REASON,
     MemorySearchRecallOwner,
     MemorySearchToolContext,
     execute_memory_search_tool,
@@ -51,9 +53,12 @@ def prepare_memory_search_arguments(params: object) -> object:
     return normalized
 
 
-def serialize_search_tool_result(payload: Any) -> dict[str, Any]:
-    """Native ``jsonResult``: pretty JSON text plus the complete original details."""
-    return {"content": [{"type": "text", "text": js_json_stringify(payload, indent=2)}],
+def serialize_search_tool_result(
+    payload: Any, *, openclaw_version: OpenClawVersion = "v2026.9.9",
+) -> dict[str, Any]:
+    """Serialize the registered tool's result without changing its original details."""
+    indent = None if openclaw_version == "v2026.12.3" else 2
+    return {"content": [{"type": "text", "text": js_json_stringify(payload, indent=indent)}],
             "details": payload}
 
 
@@ -63,6 +68,27 @@ def _enabled(context: MemorySearchToolContext) -> bool:
 
 def _owner(config: MemoryConfig) -> tuple[Path, Path, str]:
     return (config.workspace_dir.resolve(), config.resolved_store_path().resolve(), config.agent_id)
+
+
+class _LazyMemorySearchBinding:
+    """The December plugin resolves its inner tool once, at the first execution."""
+
+    def __init__(self):
+        self._lock = Lock()
+        self._available: bool | None = None
+        self._error: Exception | None = None
+
+    def load(self, enabled: Callable[[], bool]) -> bool:
+        with self._lock:
+            if self._error is not None:
+                raise self._error
+            if self._available is None:
+                try:
+                    self._available = enabled()
+                except Exception as error:
+                    self._error = error
+                    raise
+            return self._available
 
 
 @dataclass(frozen=True)
@@ -81,6 +107,11 @@ class MemorySearchTool:
     _owner: tuple[Path, Path, str]
     _dreaming_enabled: bool | Callable[[], bool]
     _recall_owner: MemorySearchRecallOwner
+    _lazy_binding: _LazyMemorySearchBinding | None = field(default=None, compare=False, repr=False)
+
+    def _current_config(self) -> MemoryConfig | None:
+        config = self._get_config() if self._get_config is not None else self._config
+        return config if config is not None and config.effective_flags().memory and _enabled(self._context) else None
 
     @property
     def definition(self) -> dict[str, Any]:
@@ -114,8 +145,14 @@ class MemorySearchTool:
         self, tool_call_id: str, params: object, signal: CancellationSignal | None = None,
     ) -> dict[str, Any]:
         del tool_call_id
-        config = self._get_config() if self._get_config is not None else self._config
-        if config is None or not config.effective_flags().memory or not _enabled(self._context):
+        version = self._config.openclaw_version
+        if self._lazy_binding is not None and not self._lazy_binding.load(lambda: self._current_config() is not None):
+            return serialize_search_tool_result(
+                {"disabled": True, "unavailable": True, "error": MEMORY_SEARCH_UNAVAILABLE_REASON},
+                openclaw_version=version,
+            )
+        config = self._current_config()
+        if config is None:
             raise MemoryToolError(_DISABLED, tool="memory_search")
         manager_started = self._context.clock() if self._context.manager_ms is None else None
         store = self._store
@@ -149,7 +186,7 @@ class MemorySearchTool:
             # Enablement was resolved once above, alongside the live config.
             context=execution_context,
         )
-        return serialize_search_tool_result(payload)
+        return serialize_search_tool_result(payload, openclaw_version=version)
 
 
 def create_memory_search_tool(
@@ -203,4 +240,5 @@ def create_memory_search_tool(
         tuple(supplements or ()), runtime_identity, _owner(current),
         dreaming_enabled, MemorySearchRecallOwner(current, origins=recall_origins,
                                                   timezone=dreaming_timezone, on_event=on_event),
+        _lazy_binding=_LazyMemorySearchBinding() if current.openclaw_version == "v2026.12.3" else None,
     )

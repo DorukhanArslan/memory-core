@@ -129,6 +129,38 @@ def test_live_config_revocation_precedes_invalid_argument_validation(indexed_sto
     assert not hasattr(raised.value, "status")
 
 
+def test_december_first_unavailable_load_stays_unavailable_after_reenable(indexed_store):
+    config, store = indexed_store
+    config = replace(config, openclaw_version="v2026.12.3")
+    current = config
+    tool = create_memory_search_tool(config, store, get_config=lambda: current)
+    assert tool is not None
+    current = None
+    expected = {
+        "content": [{"type": "text", "text": '{"disabled":true,"unavailable":true,"error":"memory search unavailable"}'}],
+        "details": {"disabled": True, "unavailable": True, "error": "memory search unavailable"},
+    }
+    assert tool.execute("disabled", {"maxResults": "invalid"}) == expected
+    current = config
+    assert tool.execute("reenabled", {"query": "cedar"}) == expected
+
+
+def test_december_loaded_tool_observes_live_policy_on_every_execution(indexed_store):
+    config, store = indexed_store
+    config = replace(config, openclaw_version="v2026.12.3")
+    # Registration and lazy loading succeed; the first actual execution sees revocation.
+    snapshots = iter([config, config, None, config, None])
+    tool = create_memory_search_tool(config, store, get_config=lambda: next(snapshots), dreaming_enabled=False)
+    with pytest.raises(MemoryToolError, match="Memory is disabled for this agent"):
+        tool.execute("revoked", {"maxResults": "invalid"})
+    result = tool.execute("reenabled", {"query": "cedar"})
+    assert result["details"]["results"][0]["path"] == "MEMORY.md"
+    assert json.loads(result["content"][0]["text"]) == result["details"]
+    assert result["content"][0]["text"].startswith('{"results":[{')
+    with pytest.raises(MemoryToolError, match="Memory is disabled for this agent"):
+        tool.execute("revoked-again", {"query": "cedar"})
+
+
 def test_live_enable_policy_is_read_once_per_boundary_resolution(indexed_store):
     config, store = indexed_store
     calls = []

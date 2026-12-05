@@ -107,6 +107,18 @@ def test_citation_policy_runs_on_whole_tool(tmp_path, mode, session_key, include
     assert result["citations"] == ("auto" if mode == "invalid-host-mode" else mode)
 
 
+@pytest.mark.parametrize("session_key,included", [
+    ("agent:main:main", True), ("agent:main:discord:channel:7", False),
+])
+def test_december_reports_literal_unknown_citation_mode_and_uses_session_policy(tmp_path, session_key, included):
+    config, store = indexed_store(tmp_path, openclaw_version="v2026.12.3", citation_mode="invalid-host-mode")
+    result = execute_memory_search_tool(config, store, {"query": "cobalt", "minScore": 0}, agent_session_key=session_key)
+    hit = result["results"][0]
+    assert result["citations"] == "invalid-host-mode"
+    assert ("citation" in hit) is included
+    assert ("\n\nSource: " in hit["snippet"]) is included
+
+
 def test_custom_result_keeps_native_branch_metadata_without_search_clamp(tmp_path, monkeypatch):
     config, store = indexed_store(tmp_path, memory_get_max_chars=1)
     vector = HybridResult(

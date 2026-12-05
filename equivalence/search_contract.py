@@ -285,7 +285,7 @@ def run_search_contract(arguments: dict[str, Any], *, evidence_directory: Path |
         except MemoryToolInputError as error:
             return _error(error)
     if kind == "presentation":
-        mode = resolve_memory_citations_mode(value.get("citationMode"))
+        mode = resolve_memory_citations_mode(value.get("citationMode"), openclaw_version=openclaw_version)
         include = should_include_citations(mode, value.get("sessionKey"))
         return {"citations": mode, "includeCitations": include,
                 "results": build_memory_search_presentation(value["results"], include)}
@@ -297,7 +297,8 @@ def run_search_contract(arguments: dict[str, Any], *, evidence_directory: Path |
         kwargs = {("agent_id" if key == "agentId" else key): item
                   for key, item in overrides.items()}
         return {"result": build_memory_search_unavailable_result(
-            value.get("error"), runtime_identity=OPENCLAW_COMPAT_RUNTIME_IDENTITY, **kwargs,
+            value.get("error"), runtime_identity=OPENCLAW_COMPAT_RUNTIME_IDENTITY,
+            openclaw_version=openclaw_version, **kwargs,
         )}
     if kind in {"definition", "prepare-arguments", "tool"}:
         return _run_boundary(value, evidence_directory=evidence_directory, openclaw_version=openclaw_version)

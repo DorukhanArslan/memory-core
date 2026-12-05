@@ -420,7 +420,7 @@
           "path": "memory_core/index/fts.py",
           "symbol": "build_fts_query",
           "anchor": "def build_fts_query(",
-          "line": 75
+          "line": 76
         }
       ],
       "implementation": "present",
@@ -448,7 +448,7 @@
           "path": "memory_core/index/fts.py",
           "symbol": "bm25_rank_to_score",
           "anchor": "def bm25_rank_to_score(rank: float) -> float:",
-          "line": 87
+          "line": 105
         }
       ],
       "implementation": "present",
@@ -2303,7 +2303,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.search_path_candidates",
           "anchor": "    def search_path_candidates(",
-          "line": 1895
+          "line": 1905
         },
         {
           "path": "memory_core/index/keyword_search.py",

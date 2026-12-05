@@ -146,3 +146,18 @@ def test_unmeasured_family_receives_no_credit(scope, cases):
         for point in requirement["acceptance"]:
             assert scores[point["id"]]["status"] == "unmeasured"
             assert scores[point["id"]]["cases"] == 0
+
+
+
+@pytest.mark.parametrize("search_status,numeric_status", [("matched", "blocked"), ("blocked", "matched")])
+def test_supplemental_controls_gate_only_their_own_family(scope, cases, search_status, numeric_status):
+    from equivalence.targets.december_2026 import exact_path, promotion_reader
+
+    rows = [dict(c, status="matched") for c in cases]
+    scores = compare.tally(scope, rows, [
+        {"id": exact_path.CONTROL_ID, "status": search_status},
+        {"id": promotion_reader.CONTROL_ID, "status": numeric_status},
+    ])
+    for family, status in [(exact_path.REQUIREMENT, search_status), ("engine.numeric-boundaries", numeric_status)]:
+        expected = "verified" if status == "matched" else "blocked"
+        assert {v["status"] for k, v in scores.items() if k.startswith(family + ".")} == {expected}

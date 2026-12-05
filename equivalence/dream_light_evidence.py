@@ -97,25 +97,7 @@ def _event_paths(events, workspace):
              for k, v in event.items()} for event in events]
 
 
-def validate_dream_light_native(case, public, snapshots, evidence_directory, loaded):
-    phase = 'rem' if case.get('operation') == dream_rem.OPERATION else 'light'
-    if phase == 'rem':
-        from equivalence import dream_rem_evidence as rem
-        dream_rem.validate_case(case)
-    else:
-        validate_case(case)
-    require(isinstance(snapshots, list) and len(snapshots) == 1, 'One complete native capture required')
-    raw = snapshots[0]
-    value = case['input']
-    root = Path(raw['root'])
-    workspace = str(root / 'workspace')
-    require(root.is_absolute() and root.parent == Path(evidence_directory) and root.name.startswith(f'native-{phase}-')
-            and raw['workspace'] == workspace, 'Native sweep lost its owned workspace')
-    require(raw['kind'] == f'official-{phase}-sweep' and raw.get('completed') is True
-            and raw.get('storeClosed') is True and raw.get('clockRestored') is True
-            and not ({'error', 'closeError', 'snapshotError'} & raw.keys()), 'Original sweep did not close')
-    same(raw['input'], value, 'Native input changed')
-    require(raw['inputSha256'] == hashlib.sha256(canonical(value)).hexdigest(), 'Native input hash changed')
+def _verify_september_owners(raw, value, phase, loaded):
     compiled = {**COMPILED, **REM_COMPILED} if phase == 'rem' else COMPILED
     for owner, (sha, _) in compiled.items():
         item = loaded.get(('node_modules/openclaw', owner))
@@ -138,8 +120,36 @@ def validate_dream_light_native(case, public, snapshots, evidence_directory, loa
         module, alias = expected[owner['name']]
         require((owner['relative'], owner['alias']) == (module, alias) and owner['artifactSha256'] == COMPILED[module][0]
                 and owner['sourceSha256'] == FUNCTION_HASHES[owner['name']], 'Wrong original function target')
+
+
+def validate_dream_light_native(case, public, snapshots, evidence_directory, loaded, *, openclaw_version="v2026.9.9"):
+    december = openclaw_version == "v2026.12.3"
+    phase = 'rem' if case.get('operation') == dream_rem.OPERATION else 'light'
+    if phase == 'rem':
+        from equivalence import dream_rem_evidence as rem
+        dream_rem.validate_case(case)
+    else:
+        validate_case(case)
+    require(isinstance(snapshots, list) and len(snapshots) == 1, 'One complete native capture required')
+    raw = snapshots[0]
+    value = case['input']
+    root = Path(raw['root'])
+    workspace = str(root / 'workspace')
+    require(root.is_absolute() and root.parent == Path(evidence_directory) and root.name.startswith(f'native-{phase}-')
+            and raw['workspace'] == workspace, 'Native sweep lost its owned workspace')
+    require(raw['kind'] == f'official-{phase}-sweep' and raw.get('completed') is True
+            and raw.get('storeClosed') is True and raw.get('clockRestored') is True
+            and not ({'error', 'closeError', 'snapshotError'} & raw.keys()), 'Original sweep did not close')
+    same(raw['input'], value, 'Native input changed')
+    require(raw['inputSha256'] == hashlib.sha256(canonical(value)).hexdigest(), 'Native input hash changed')
+    if december:
+        from equivalence.targets.december_2026.dreaming_light import verify_owners
+        verify_owners(raw, value, loaded)
+    else:
+        _verify_september_owners(raw, value, phase, loaded)
     cfg = {'agents': {'defaults': {'workspace': workspace, 'userTimezone': 'UTC'},
-                     'list': [{'id': 'main', 'workspace': workspace}]},
+                     **({'ownership': 'explicit', 'entries': {'main': {'workspace': workspace}}}
+                        if december else {'list': [{'id': 'main', 'workspace': workspace}]})},
            'logging': {'level': 'silent', 'consoleLevel': 'silent', 'file': str(root / 'openclaw.log')}}
     env = {'OPENCLAW_STATE_DIR': str(root / 'state'), 'OPENCLAW_HOME': str(root),
            'OPENCLAW_CONFIG_PATH': str(root / 'openclaw.json')}
@@ -196,8 +206,12 @@ def validate_dream_light_native(case, public, snapshots, evidence_directory, loa
             if agent is not None:
                 args['agentId'] = agent
             outcome = take('runDreamingSweepPhases', [args])
-            require(set(outcome) == {'degradedPhases', 'pendingNarratives'} and all(type(n) is int for n in outcome.values()),
-                    'Incomplete original sweep return')
+            if december:
+                require(set(outcome) == {'failed', 'narratives'} and outcome['failed'] is False
+                        and isinstance(outcome['narratives'], list), 'Incomplete December sweep return')
+            else:
+                require(set(outcome) == {'degradedPhases', 'pendingNarratives'} and all(type(n) is int for n in outcome.values()),
+                        'Incomplete original sweep return')
             if phase == 'rem':
                 model_calls.extend(rem.callback_effects(raw, now_ms, now, workspace, take))
                 sweep_results.append(outcome)
@@ -208,6 +222,15 @@ def validate_dream_light_native(case, public, snapshots, evidence_directory, loa
             same(take('readShortTermStore', [workspace, kind, now]), physical[kind], 'Native SQLite store differs from its API')
         recall = take('readStore', [workspace, now])
         signals = take('readPhaseSignalStore', [workspace, now])
+        if december:
+            # The release reconstructs legacy query provenance only for exclusively interactive records.
+            from copy import deepcopy
+            stored = deepcopy(physical['recall'])
+            for record in stored['entries'].values():
+                if record.get('dailyCount', 0) == record.get('groundedCount', 0) == 0:
+                    record.setdefault('userQueryHashes', record.get('queryHashes', []))
+            same(recall, stored, 'Published December recall state differs from SQLite')
+            same(signals, physical['phase'], 'Published December phase signals differ from SQLite')
         events = take('readMemoryHostEventRecords', [{'workspaceDir': workspace, 'env': env}])
         same(events, recorded, 'Native SQLite event stream differs from its API')
         documents = {k[len('workspace/'):]: v.decode() for k, v in tree.items() if k.startswith('workspace/') and k.endswith('.md')}

@@ -41,7 +41,7 @@ from memory_core.index.embedding_policy import (
     run_memory_embedding_batch_retry_with_split,
     run_memory_embedding_retry_loop,
 )
-from memory_core.index.fts import bm25_rank_to_score, build_fts_query
+from memory_core.index.fts import bm25_rank_to_score, build_fallback_fts_query, build_fts_query
 from memory_core.bootstrap._js import js_json_stringify, js_trim, js_utf8_encode, locale_sort_key
 from memory_core.index.cjk_chars import truncate_utf16_safe
 from memory_core.index.hybrid import (
@@ -1805,6 +1805,12 @@ class SQLiteMemoryStore:
         """``searchKeywordWithFallback``: the full query, then per-keyword probes for a thin pool."""
         full = self._search_keyword(db, query, limit, source_filter)
         _checkpoint(signal)
+        if self.config.openclaw_version == "v2026.12.3":
+            # A path hit preserves AND precision too. December expands only the body query.
+            if full or not self.flags.text_search or limit <= 0:
+                return full
+            body = self._query_body_hits(db, query, limit, source_filter, query, match_any=True)
+            return limit_keyword_search_hits(merge_keyword_search_hits([body], query), limit)
         if len([hit for hit in full if hit.exact_path_specificity == 0]) >= limit:
             return full
         # Supplement a thin candidate pool for conversational queries, with the probes capped
@@ -1854,8 +1860,12 @@ class SQLiteMemoryStore:
         limit: int,
         source_filter: _SourceFilter,
         ranking_query: str,
+        *,
+        match_any: bool = False,
     ) -> list[KeywordHit]:
-        fts_query = build_fts_query(query, openclaw_version=self.config.openclaw_version)
+        fts_query = build_fallback_fts_query(query) if match_any else build_fts_query(
+            query, openclaw_version=self.config.openclaw_version,
+        )
         if not fts_query:
             return []
         matchers = prepare_query_matchers(ranking_query, openclaw_version=self.config.openclaw_version)
@@ -1940,6 +1950,10 @@ class SQLiteMemoryStore:
         """``searchPathKeyword`` with bounded, live paths and coherent first chunks."""
         if limit <= 0:
             return []
+        # December's path worker admits candidates against its own lexical query.
+        # The original user query still ranks the merged results in the caller.
+        if self.config.openclaw_version == "v2026.12.3":
+            exact_path_query = query
         match_exact_path = prepare_exact_path_matcher(exact_path_query)
         db.create_function(
             "memory_exact_path_specificity", 1,

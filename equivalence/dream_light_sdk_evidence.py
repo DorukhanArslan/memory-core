@@ -160,14 +160,15 @@ def _verify_sweep(case, ordinal, row, workspace, before, after, now, added_event
     same(added_events, [*expected_events, event], "SDK ingestion and publication events disagree with the sweep")
 
 
-def validate_sdk(case, public, snapshots, directory):
+def validate_sdk(case, public, snapshots, directory, *, captured=False):
     rem = case.get("operation") == dream_rem.OPERATION
     (dream_rem.validate_case if rem else validate_case)(case)
     directory = Path(directory).absolute()
     root = directory / "sdk-fixture"
     workspace = root / "workspace"
-    require(directory == directory.resolve() and root.is_dir() and root == root.resolve()
-            and workspace.is_dir() and workspace == workspace.resolve(), "Unowned SDK workspace")
+    if not captured:
+        require(directory == directory.resolve() and root.is_dir() and root == root.resolve()
+                and workspace.is_dir() and workspace == workspace.resolve(), "Unowned SDK workspace")
     require(isinstance(snapshots, list) and len(snapshots) == 1, "Expected one SDK light capture")
     raw = snapshots[0]
     require(raw.get("complete") is True and "error" not in raw and raw["kind"] == ("dream-rem-sdk" if rem else "dream-light-sdk"),
@@ -176,18 +177,27 @@ def validate_sdk(case, public, snapshots, directory):
     same(raw["input"], case["input"], "SDK used a different fixture")
     same(raw["output"], public, "SDK public result differs from captured output")
     expected_owners = []
-    owner_root = Path(__file__).resolve().parents[1] / "memory_core/consolidation"
+    import memory_core.consolidation
+    owner_root = Path(memory_core.consolidation.__file__).resolve().parent
     owner_modules = list(_OWNER_MODULES.items())
     if rem:
         owner_modules[1:2] = [("prepare_rem_phase", "rem_phase"), ("run_rem_narrative", "dream_narrative")]
     for name, module in owner_modules:
         path = owner_root / (module + ".py")
         expected_owners.append({"name": name, "path": str(path), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()})
-    same(raw["owners"], expected_owners, "SDK production source identity changed")
+    observed_owners = raw["owners"]
+    if captured:
+        # An archived run may use another checkout root; the package-relative path and source bytes remain bound.
+        def relative_owners(records):
+            return [{**record, "path": Path(*Path(record["path"]).parts[-3:]).as_posix()} for record in records]
+        observed_owners = relative_owners(observed_owners)
+        expected_owners = relative_owners(expected_owners)
+    same(observed_owners, expected_owners, "SDK production source identity changed")
     blobs = {key: base64.b64decode(value, validate=True) for key, value in raw["blobs"].items()}
     require(all(hashlib.sha256(value).hexdigest() == key for key, value in blobs.items()), "Corrupt SDK content blob")
-    literal = snapshot_files(root, {})
-    same(raw["snapshots"][-1], literal, "Final SDK snapshot differs from the live fixture")
+    if not captured:
+        literal = snapshot_files(root, {})
+        same(raw["snapshots"][-1], literal, "Final SDK snapshot differs from the live fixture")
     trees = [_files(tree, blobs) for tree in raw["snapshots"]]
     require(set(blobs) == {info["sha256"] for tree in raw["snapshots"] for info in tree.values()},
             "Unexpected or missing SDK content blobs")

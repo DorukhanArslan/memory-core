@@ -5,6 +5,7 @@ import math
 from memory_core._icu import character_category, lowercase, normalize_nfc, normalize_nfd, uppercase
 from memory_core.config import OpenClawVersion
 from memory_core.index._sqlite_unicode61 import DIACRITIC, MARK
+from memory_core.index.keywords import extract_keywords
 
 
 def _unicode_word_tokens(raw: str) -> list[str]:
@@ -82,6 +83,23 @@ def build_fts_query(raw: str, *, openclaw_version: OpenClawVersion = "v2026.9.9"
     double_quote = chr(34)
     quoted = [f"{double_quote}{token.replace(double_quote, '')}{double_quote}" for token in tokens]
     return " AND ".join(quoted)
+
+
+def build_fallback_fts_query(query: str) -> str | None:
+    """Build December's single OR query after both precise retrieval surfaces were empty."""
+    terms = dict.fromkeys(unicode_word_tokens(query))
+
+    def canonical_key(term: str) -> str:
+        return "".join(_simple_fold(char) for char in normalize_nfc(term))
+
+    keys = {canonical_key(term) for term in terms}
+    expanded = extract_keywords(normalize_nfc(query))[:6]
+    for term in unicode_word_tokens(" ".join(expanded)):
+        key = canonical_key(term)
+        if key not in keys:
+            keys.add(key)
+            terms[term] = None
+    return " OR ".join(_unicode61_match_clause(term) for term in terms) or None
 
 
 def bm25_rank_to_score(rank: float) -> float:

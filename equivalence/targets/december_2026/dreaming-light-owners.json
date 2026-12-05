@@ -1,0 +1,62 @@
+{
+  "closeOpenClawStateDatabaseAsync": {
+    "alias": "closeOpenClawStateDatabaseAsync",
+    "artifactSha256": "b9597c84f516ebf1a4c17ed463648a3987ba77e78d71ef8f97eb5059557b9b3b",
+    "relative": "dist/openclaw-state-db-BE8ZFbVw.mjs",
+    "sourceSha256": "67dadec88db761f38fc3684a47d560ac969a960e9f881971fe588db619b0494d"
+  },
+  "createPluginStateKeyedStore": {
+    "alias": "createPluginStateKeyedStore",
+    "artifactSha256": "433aa58c71896a47e724a4ed0fff42b2a2a479ec55b804f9275a67c831b8f770",
+    "relative": "dist/plugin-sdk/plugin-state-store-runtime.js",
+    "sourceSha256": "615e2abc0ad2964c2b2ceb686ebecf6e5470244fdaec8856b416dd8e4dca56c9"
+  },
+  "readMemoryHostEventRecords": {
+    "alias": "readMemoryHostEventRecords",
+    "artifactSha256": "a05337c8418c1247a7117da0d1f9eef7cdbd3f482dd5dac71eb7b22b678c87e7",
+    "relative": "dist/plugin-sdk/memory-host-events.js",
+    "sourceSha256": "18f743c92a8340688a9a21007acf40b9291291098d14a047abf68f4c2968226a"
+  },
+  "readPhaseSignalStore": {
+    "alias": "g",
+    "artifactSha256": "a26d294549cb54785de5f6f3f15c3b163969a976290163b8629342dd09d036cf",
+    "relative": "dist/dreaming-dreams-file-BDSlVgsf.mjs",
+    "sourceSha256": "31fcb3f000dfddb58ebc1ed205412facf0f28c11ecb0590b64f5f5bb86f5b97d"
+  },
+  "readShortTermStore": {
+    "alias": "_",
+    "artifactSha256": "a26d294549cb54785de5f6f3f15c3b163969a976290163b8629342dd09d036cf",
+    "relative": "dist/dreaming-dreams-file-BDSlVgsf.mjs",
+    "sourceSha256": "2463f9861775527ba4a313c12d94b6f664623df30a604714beb148c469703347"
+  },
+  "readStore": {
+    "alias": "v",
+    "artifactSha256": "a26d294549cb54785de5f6f3f15c3b163969a976290163b8629342dd09d036cf",
+    "relative": "dist/dreaming-dreams-file-BDSlVgsf.mjs",
+    "sourceSha256": "1837e86af42c08890c670ce91c47606cdf57925e96364f67a14bb55eb2da19e3"
+  },
+  "runDreamingSweepPhases": {
+    "alias": "runDreamingSweepPhases",
+    "artifactSha256": "b3f071aa2677211b7ec869a76f81978b1c90931f2bb663f517d193c46e7d9a10",
+    "relative": "dist/dreaming-sweep-phases-DgPkNQbc.mjs",
+    "sourceSha256": "936ee1dd8770429c47899172b4c9ca5f017aee02349f99bbe3ff9531eefe010c"
+  },
+  "setRuntime": {
+    "alias": "f",
+    "artifactSha256": "e562252ab40a11065cc4671937ba72f958288fdac9762efac811bf242cc6d71f",
+    "relative": "dist/dreaming-state-Cet9ZTRp.mjs",
+    "sourceSha256": "c837982c576fe4fc1ba08f9bf695451bec4503872374f72fd0bc83d6440ac39f"
+  },
+  "writePhaseSignalStore": {
+    "alias": "x",
+    "artifactSha256": "a26d294549cb54785de5f6f3f15c3b163969a976290163b8629342dd09d036cf",
+    "relative": "dist/dreaming-dreams-file-BDSlVgsf.mjs",
+    "sourceSha256": "6ba4197ed162004c5b90e01d80c8f584c95deebdd4866c1f0235926160a19dd8"
+  },
+  "writeStore": {
+    "alias": "S",
+    "artifactSha256": "a26d294549cb54785de5f6f3f15c3b163969a976290163b8629342dd09d036cf",
+    "relative": "dist/dreaming-dreams-file-BDSlVgsf.mjs",
+    "sourceSha256": "56f68e823524bb548cc5a2bfbabc338cfb2b47732fbb4424419a9da857f64797"
+  }
+}

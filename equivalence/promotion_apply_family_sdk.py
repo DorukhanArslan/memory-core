@@ -14,13 +14,13 @@ from equivalence.promotion_apply_runtime import (
 )
 
 
-def run_family_sdk(case, evidence_directory: Path | None):
+def run_family_sdk(case, evidence_directory: Path | None, *, openclaw_version="v2026.9.9"):
     value = validate_execution_case(case)["input"]
     if evidence_directory is None:
         from tempfile import TemporaryDirectory
 
         with TemporaryDirectory(prefix="sdk-promotion-family-") as directory:
-            return run_family_sdk(case, Path(directory))
+            return run_family_sdk(case, Path(directory), openclaw_version=openclaw_version)
     from memory_core.config import MemoryConfig
     from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
     from memory_core.consolidation.llm_consolidation import DeepConsolidation, LlmConsolidationOptions
@@ -79,7 +79,7 @@ def run_family_sdk(case, evidence_directory: Path | None):
 
     def observe(phase):
         documents, rich = _documents(workspace, names)
-        recall = read_canonical_recall_store(recall_store_path(workspace), value["nowMs"])
+        recall = read_canonical_recall_store(recall_store_path(workspace), value["nowMs"], openclaw_version=openclaw_version)
         receipt("readback", phase=phase, documents=rich, recall=recall)
         return {"documents": documents, "recall": recall, "eventRecords": deepcopy(events)}
 
@@ -97,7 +97,7 @@ def run_family_sdk(case, evidence_directory: Path | None):
         for entry in value.get("artifactProvenanceWrites", []):
             rollback = provenance.record_write(workspace_dir=workspace, **{mapping[k]: v for k, v in entry.items()})
             receipt("record_write", request=entry, returnedType=type(rollback).__name__)
-        config = MemoryConfig(workspace_dir=workspace, store_path=root / "index.sqlite", flags=FeatureFlags(vector_search=False))
+        config = MemoryConfig(workspace_dir=workspace, openclaw_version=openclaw_version, store_path=root / "index.sqlite", flags=FeatureFlags(vector_search=False))
         store = SQLiteMemoryStore(config, None)
         options = {**_OPTIONS, "agentId": "agent_id", "workspaceAgentIds": "workspace_agent_ids"}
         kwargs = {options[key]: item for key, item in value["options"].items()}

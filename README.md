@@ -297,6 +297,7 @@ The [full-equivalence checklist](docs/full-equivalence-checklist.md) is the curr
 The [parity completion tracker](docs/parity-completion-checklist.md) shows the
 current score, open differences and the remaining finish criteria in plain Turkish.
 The [December release record](docs/openclaw-2026-12-3-equivalence.md) identifies the pinned source, gives the replay command and explains the current gaps. Choose `openclaw_version="v2026.12.3"` on `MemoryConfig` to use the December behavior. Existing configurations default to `v2026.9.9`.
+The [December file behavior guide](docs/december-file-behavior.md) covers excerpts, startup warnings, and a clean wheel check.
 Project-specific extensions are identified separately and cannot establish upstream equivalence.
 
 ## Documentation

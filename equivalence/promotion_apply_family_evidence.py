@@ -248,7 +248,7 @@ def validate_sdk_capture(case, raw, output):
     same(output["completionCalls"], completion_calls, "The actual SDK completion request/result was omitted")
 
 
-def validate_publication_order(case, native, sdk):
+def _validate_original_publication_order(case, native):
     """Validate observed owner order, not hypothetical order from final files."""
     starts, ends = validate_receipts(native["ioReceipts"])
     successful = [r for i, r in starts.items() if "error" not in ends[i]]
@@ -269,11 +269,8 @@ def validate_publication_order(case, native, sdk):
     expected_leases = 1 if no_live else 3 if skipped_rewrite else 2
     require(len(acquires) == len(releases) == expected_leases, "Missing actual promotion workspace lease receipts")
     require(len(sidecars) == (0 if no_live else 1), "Promotion sidecar acquisition was not actually observed")
-    sdk_locks = [r for r in sdk["receipts"] if r["operation"] == "lock" and r["phase"] == "acquired"]
-    require(len(sdk_locks) == (0 if no_live else 1), "SDK sidecar observation is missing")
     if no_live:
         require(not any(r["operation"] == "fs.rename" for r in successful), "The zero-live original published a file")
-        require(not any(r["operation"] == "os.replace" for r in sdk["receipts"]), "The zero-live SDK published a file")
         return
     lock = sidecars[0]
     inner, release = acquires[1], releases[1]
@@ -320,6 +317,17 @@ def validate_publication_order(case, native, sdk):
         complete = [r for r in successful if r["operation"] == "host.complete"]
         require(len(complete) == 1 and ends[complete[0]["sequence"]]["sequence"] < lock["sequence"],
                 "The genuine original completion/mutations did not settle before lock acquisition")
+
+
+def validate_publication_order(case, native, sdk, *, check_native=_validate_original_publication_order):
+    check_native(case, native)
+    no_live = case["id"] == "promotion-apply-daily-file-quarantine"
+    skipped_rewrite = case["id"] == "deep-consolidation-concurrent-edit"
+    sdk_locks = [r for r in sdk["receipts"] if r["operation"] == "lock" and r["phase"] == "acquired"]
+    require(len(sdk_locks) == (0 if no_live else 1), "SDK sidecar observation is missing")
+    if no_live:
+        require(not any(r["operation"] == "os.replace" for r in sdk["receipts"]), "The zero-live SDK published a file")
+        return
     sdk_enter = [r for r in sdk["receipts"] if r["operation"] == "workspace-lock" and r["when"] == "entered"]
     sdk_exit = [r for r in sdk["receipts"] if r["operation"] == "workspace-lock" and r["when"] == "before-exit"]
     require(len(sdk_enter) == len(sdk_exit) == 1, "The SDK commit lease receipt was omitted")
@@ -373,10 +381,10 @@ def validate_publication_order(case, native, sdk):
                         "SDK atomic publication escaped its commit lease")
 
 
-def validate_pair(case, native, sdk, native_output, sdk_output):
+def validate_pair(case, native, sdk, native_output, sdk_output, *, check_native=_validate_original_publication_order):
     validate_native_capture(case, native, native_output)
     validate_sdk_capture(case, sdk, sdk_output)
-    validate_publication_order(case, native, sdk)
+    validate_publication_order(case, native, sdk, check_native=check_native)
     completion = case["input"].get("completion")
     require(len(native["completions"]) == len(sdk["completions"]) == (1 if completion else 0), "A genuine completion call was omitted")
     if completion:

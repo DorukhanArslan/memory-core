@@ -28,15 +28,19 @@ FAMILIES = {
     "chunking.markdown-boundaries",
     "chunking.utf16-cjk-budget",
     "compaction.memory-budget",
+    "dreaming.light",
     "engine.numeric-boundaries",
     "engine.unicode-collation",
     "indexing.transaction-publication",
     "lexical.bm25",
     "lexical.fts-query",
     "lexical.tokenization",
+    "promotion.apply-reconcile",
+    "promotion.deep-consolidation",
     "promotion.ranking-gates",
     "promotion.recall-signals",
     "prompt.bootstrap-budget",
+    "retrieval.exact-path-priority",
     "retrieval.hybrid-scoring",
     "retrieval.mmr",
     "retrieval.temporal-decay",
@@ -118,6 +122,18 @@ def checked_cases(scope: dict, catalog: dict) -> list[dict]:
 
 def python_observation(case: dict, temporary: Path) -> tuple[object, dict | None]:
     op, data = case["operation"], case["input"]
+    if op == "dream-light-runtime":
+        from equivalence.targets.december_2026.dreaming_light import observe_sdk
+
+        return observe_sdk(case, temporary)
+    if op in {"deep-consolidation-runtime", "promotion-apply-family-runtime"}:
+        from equivalence.targets.december_2026.apply_reader import observe_sdk
+
+        return observe_sdk(case, temporary)
+    if case["requirement"] == "retrieval.exact-path-priority":
+        from equivalence.targets.december_2026.exact_path import observe_sdk
+
+        return observe_sdk(case, temporary)
     if op == "engine-unicode-collation":
         from equivalence.engine_unicode_collation import run_sdk
 
@@ -224,6 +240,18 @@ def compare_results(cases: list[dict], packet: dict, temporary: Path) -> list[di
         validation_error = None
         if native["ok"] and sdk["ok"]:
             try:
+                if case["operation"] == "dream-light-runtime":
+                    from equivalence.targets.december_2026.dreaming_light import validate_pair
+
+                    validate_pair(case, native["result"], sdk["result"], native["evidence"], sdk_diag)
+                if case["operation"] in {"deep-consolidation-runtime", "promotion-apply-family-runtime"}:
+                    from equivalence.targets.december_2026.apply_reader import validate_pair
+
+                    validate_pair(case, native["result"], sdk["result"], native["evidence"], sdk_diag)
+                if case["requirement"] == "retrieval.exact-path-priority":
+                    from equivalence.targets.december_2026.exact_path import validate_pair
+
+                    validate_pair(case, native["result"], sdk["result"], native["evidence"], sdk_diag, packet)
                 if case["operation"] == "transcript-boundary-runtime":
                     from equivalence.transcript_boundary_acceptance import review_pair
 
@@ -266,6 +294,11 @@ def compare_results(cases: list[dict], packet: dict, temporary: Path) -> list[di
                     from equivalence.targets.december_2026.search_reader import validate_pair
 
                     validate_pair(case, native["result"], sdk["result"], native["evidence"], sdk_diag)
+                if case["operation"] == "search-contract-runtime":
+                    from equivalence.targets.december_2026.exact_path import CONTROL_ID, validate_public_search
+
+                    if case["id"] == CONTROL_ID:
+                        validate_public_search(case, native["result"], sdk["result"])
                 if case["requirement"] == "tools.get-contract":
                     from equivalence.targets.december_2026.get_reader import validate_pair
 
@@ -313,7 +346,14 @@ def compare_results(cases: list[dict], packet: dict, temporary: Path) -> list[di
     return rows
 
 
-def tally(scope: dict, rows: list[dict]) -> dict:
+def tally(scope: dict, rows: list[dict], supplemental=()) -> dict:
+    from equivalence.targets.december_2026 import exact_path, promotion_reader
+
+    required_controls = {
+        "engine.numeric-boundaries": (promotion_reader.CONTROL_ID, "rank threshold"),
+        exact_path.REQUIREMENT: (exact_path.CONTROL_ID, "public filename search"),
+    }
+    supplemental_status = {row["id"]: row["status"] for row in supplemental}
     points = {}
     for family in scope["requirements"]:
         for point in family["acceptance"]:
@@ -343,7 +383,12 @@ def tally(scope: dict, rows: list[dict]) -> dict:
                 status = "verified"
             else:
                 status = "unmeasured"
-            points[point["id"]] = {"status": status, "cases": len(required), **counts}
+            result = {"status": status, "cases": len(required), **counts}
+            if status == "verified" and family["id"] in required_controls:
+                control_id, reason = required_controls[family["id"]]
+                if supplemental_status.get(control_id) != "matched":
+                    result.update(status="blocked", supplementalGate=reason)
+            points[point["id"]] = result
     return points
 
 
@@ -394,11 +439,11 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
     from equivalence.engine_numeric_family import (
         validate_registration as validate_numeric_registration,
     )
-    from equivalence.targets.december_2026.promotion_reader import supplements
+    from equivalence.targets.december_2026 import exact_path, promotion_reader
 
     cases = checked_cases(scope, catalog)
     validate_numeric_registration(cases)
-    controls = supplements()
+    controls = [*promotion_reader.supplements(), exact_path.public_search_control()]
     measured = cases + controls
     with tempfile.TemporaryDirectory(prefix="memory-december-comparison-") as name:
         temporary = Path(name)
@@ -420,12 +465,16 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
 
         def observe_native(group):
             home = Path(tempfile.mkdtemp(dir=temporary, prefix="case-"))
-            from equivalence.targets.december_2026 import transcript_sources
+            from equivalence.targets.december_2026 import dreaming_light, transcript_sources
 
-            physical = len(group) == 1 and group[0]["operation"] == "transcript-boundary-runtime"
-            search = len(group) == 1 and group[0]["operation"] == "search-contract-runtime"
-            worker_env = (transcript_sources.worker_environment(group[0], home, package, freeze_date=physical)
-                          if physical or search else {})
+            operation = group[0]["operation"] if len(group) == 1 else None
+            physical = operation == "transcript-boundary-runtime"
+            search = operation == "search-contract-runtime"
+            worker_env = {}
+            if physical or search:
+                worker_env = transcript_sources.worker_environment(group[0], home, package, freeze_date=physical)
+            elif operation == "dream-light-runtime":
+                worker_env = dreaming_light.worker_environment(group[0], home, package)
             job = subprocess.run(
                 [node, "--experimental-transform-types", HERE / "native.mjs", checkout, package],
                 cwd=home,
@@ -441,6 +490,8 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
                 batch["rows"][0]["evidence"]["workers"] = workers
             if physical:
                 transcript_sources.collect_native(group[0], batch, home, package)
+            elif operation == "dream-light-runtime":
+                dreaming_light.collect_native(group[0], batch, home, package)
             return batch, job.stderr.decode(errors="replace")
 
         packet = {"sources": {}, "installed": {}, "rows": []}
@@ -464,14 +515,7 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
         supplemental = paired[len(cases) :]
     if sdk != check_sdk() or git(checkout, "status", "--porcelain", "--untracked-files=no"):
         raise ValueError("The measured source changed during comparison.")
-    conditions = tally(scope, rows)
-    if any(row["status"] != "matched" for row in supplemental):
-        for point in scope["requirements"]:
-            if point["id"] == "engine.numeric-boundaries":
-                for condition in point["acceptance"]:
-                    conditions[condition["id"]].update(
-                        status="blocked", supplementalGate="rank threshold"
-                    )
+    conditions = tally(scope, rows, supplemental)
     points = Counter(c["status"] for c in conditions.values())
     counts = Counter(r["status"] for r in rows)
     differences = json.loads((HERE / "known-differences.json").read_bytes())

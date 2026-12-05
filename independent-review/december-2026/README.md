@@ -1,6 +1,8 @@
 # OpenClaw v2026.12.3 memory comparison
 
-**Final combined measurement for this batch: 39/128**, with 692 exact pairs, one transcript mismatch and zero blocked cases in 693 frozen inputs. The additional persisted ranking threshold control matched. [Türkçe 128 koşul](durum.md) · [Full summary](comparison.json) · [Clean wheel check](wheel.json)
+**December comparison: 47/128 verified conditions.** Of 779 original inputs, 778 matched and one transcript differed. Both additional controls passed: the persisted ranking threshold and real file-path searches. There were no blocked cases. [Türkçe 128 koşul](durum.md) · [Full summary](comparison.json) · [Clean wheel check](wheel.json)
+
+The [previous combined run](run-39.json) verified 39 conditions. This run adds exact-path search, promotion application, deep consolidation and light memory maintenance. Each accounts for two conditions.
 
 [First combined measurement, 26/128](run-26.json). All 427 registered cases returned equal observations at SDK commit `bbf640c`. The summary links to the compressed original inputs and results and records their SHA-256. Subsequent measurements use their own files.
 
@@ -26,3 +28,5 @@ The following targeted comparisons were run with the December release and remain
 | [Scheduled jobs](scheduled-jobs.json) | The same four jobs read the same notes. December delivered them as session events. The SDK delivered four heartbeat notifications. The scheduling boundary was measured across seven timer advances. |
 | [Memory flush configuration](flush-plan.zip) | The release configuration checker rejected nine of sixteen old profiles containing model or prompt overrides. Its CLI rejected both selected override examples and accepted the baseline. The SDK completed all three examples. |
 | [Memory flush usage threshold](flush-trigger.json.gz) | With 176,000 tokens recorded under the original counter format, the release skipped the flush. The SDK attempted the flush and persisted one failed attempt. |
+
+[Fresh and customized workspaces](bootstrap-fresh-and-custom.json) · [Flush with the December SDK profile](flush-trigger-sdk.json.gz) · [REM source and SDK](rem-source.json.gz) · [REM with the December SDK profile](rem-sdk.json.gz)

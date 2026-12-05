@@ -1,17 +1,17 @@
 # OpenClaw bellek eşdeğerliği
 
-**Aralık sürümü · 39/128 doğrulandı, 89 koşul açık.** OpenClaw `v2026.12.3` ve Python SDK `97d54080` karşılaştırıldı. [Ölçüm raporu](comparison.json)
+**Aralık sürümü · 47/128 doğrulandı, 81 koşul açık.** OpenClaw `v2026.12.3` ve Python SDK `d4bf3e23` karşılaştırıldı. [Ölçüm raporu](comparison.json)
 
-1.674 kayıtlı örneğin 693 tanesi çalıştırıldı. 692 örnek eşleşti, 1 örnekte fark görüldü, 0 örnekte karşılaştırma engellendi. 981 örnek henüz çalıştırılmadı.
+1.674 kayıtlı örneğin 779 tanesi çalıştırıldı. 778 örnek eşleşti, 1 örnekte fark görüldü, 0 örnekte karşılaştırma engellendi. 895 örnek henüz çalıştırılmadı.
 
 Eylül sürümünün ayrı sonucu **125/128** (`v2026.9.9`). Aralık puanı yukarıdaki sürümde yeniden ölçülen koşullardan oluşur. [Eylül ölçümü](https://github.com/DorukhanArslan/memory-core/actions/runs/46170496898)
 
 | Durum | Koşul | Anlamı |
 |---|---:|---|
-| Geçti | 39 | Gerekli karşılaştırmalar geçti. |
+| Geçti | 47 | Gerekli karşılaştırmalar geçti. |
 | Fark var | 1 | Karşılaştırılan örneklerde en az bir davranış farklı çıktı. |
 | Engelli | 0 | Gerekli kanıt veya ölçüm koşulu sağlanamadı. |
-| Ölçülmedi | 88 | Birleşik koşuda bu koşul henüz ölçülmedi. |
+| Ölçülmedi | 80 | Birleşik koşuda bu koşul henüz ölçülmedi. |
 
 ## Birleşik ölçümde fark veya engel görülen koşullar
 
@@ -24,6 +24,10 @@ Bunlar birleşik koşudan ayrı ölçüldü. Tablodaki puanlar doğrudan birleş
 - **Sohbeti sıfırlarken not alma.** İki sohbet birlikte kapanınca iki not da doğru kaynağıyla kaldı. Dosyayı yazan parça önceden dolu hedefi reddetti. Kayıt hatasını sınayan örnek, Aralık sürümünde yazmayı yapan bağlantıya ulaşamadı. [Deneme kaydı](https://github.com/DorukhanArslan/memory-core/tree/fb7022abd2fc6559826d10a0d1b6c5ba34c13b46/independent-review/december-2026)
 - **Gizli bilgileri maskeleme.** Deneme şifresi OpenClaw’da modele iletilen araç çıktısında ve sohbet kaydında göründü. SDK aynı metni maskeledi. [Deneme kaydı](https://github.com/DorukhanArslan/memory-core/blob/fb7022abd2fc6559826d10a0d1b6c5ba34c13b46/independent-review/december-2026/redaction.json)
 - **Düzenli kontrolün çalışma notu.** Ortak profilde OpenClaw’ın onarımı iki asistanın notlarını taşıdı. SDK seçilen asistanın notlarını taşıdı. Depolama ve taşıma sonuçları 39 örneğin 24’ünde eşleşti. [Deneme kaydı](https://github.com/DorukhanArslan/memory-core/blob/fb7022abd2fc6559826d10a0d1b6c5ba34c13b46/independent-review/december-2026/heartbeat.zip)
+- **Zamanlanmış bellek işleri.** Yedi zaman adımında dört görev doğru notları okudu. OpenClaw görevi doğrudan sohbete gönderdi. SDK her iş için bir düzenli kontrol bildirimi gönderdi. [Deneme kaydı](https://github.com/DorukhanArslan/memory-core/blob/d3e28e64f86620481de20050d7d7bacb7fdd5c92/independent-review/december-2026/scheduled-jobs.json)
+- **Sohbetten not almayı planlama.** Aralık sürümü, model veya talimat seçen dokuz eski ayarı reddetti. Komut satırında denenen iki özel ayarla SDK işlemi tamamladı. [Deneme kaydı](https://github.com/DorukhanArslan/memory-core/blob/d3e28e64f86620481de20050d7d7bacb7fdd5c92/independent-review/december-2026/flush-plan.zip)
+- **Not alma zamanını seçme.** Eski biçimdeki sayaç 176.000 sözcük parçası gösterdiğinde OpenClaw belleğe kayıt adımını atladı. SDK kayıt yapmayı denedi ve bir başarısız deneme kaydetti. [Deneme kaydı](https://github.com/DorukhanArslan/memory-core/blob/d3e28e64f86620481de20050d7d7bacb7fdd5c92/independent-review/december-2026/flush-trigger.json.gz)
+- **Arama dizininin doğru ayara ait olması.** Arama dizininin hangi ayarlara ait olduğunu denetleyen 79 örnekten 34’ü eşleşti, 42’sinde fark görüldü. Üçünün ölçümü engellendi. [Deneme kaydı](https://github.com/DorukhanArslan/memory-core/blob/f044534003dc5ceb094988c7807654e3e4ac1026/independent-review/december-2026/index-identity.json)
 
 ## 64 konu ve 128 koşul
 
@@ -65,7 +69,7 @@ Her satırdaki iki koşul ayrı puanlanır. Aynı örnek birden çok koşulu sı
 |---|---|---|
 | Anlam benzerliği puanı | [Uyumlu, boş ve farklı boyutlu vektörler](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L251) · **Geçti** | [Eşleşen kaynak ve satırların sırası](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L255) · **Geçti** |
 | Kelime ve anlam aramasını birleştirme | [İki aramanın sonuç ve puanlarını birleştirme](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L267) · **Geçti** | [Asgari puan ve yalnız kelimeyle bulunan sonuçlar](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L271) · **Geçti** |
-| Dosya adına göre arama | [Tam yol, kısmi yol ve içerik eşleşmesi](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L283) · **Ölçülmedi** | [Dosya adı ve içerik aynı anda eşleşince sıralama](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L287) · **Ölçülmedi** |
+| Dosya adına göre arama | [Tam yol, kısmi yol ve içerik eşleşmesi](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L283) · **Geçti** | [Dosya adı ve içerik aynı anda eşleşince sıralama](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L287) · **Geçti** |
 | Birbirini tekrar etmeyen sonuçlar | [Eşit puanlar ve birbirine benzeyen notlar](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L299) · **Geçti** | [Boş veya çok dilli metinde sıra](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L303) · **Geçti** |
 | Yeni notlara öncelik | [Tarihe ve geçen süreye göre puan](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L315) · **Geçti** | [Tarihsiz notlar ve sohbetlerin son etkinliği](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L319) · **Geçti** |
 | Önemli not ve etkin proje önceliği | [Önem işareti ve etkin proje seçimi](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L331) · **Ölçülmedi** | [Diğer sıralama kurallarıyla birlikte sonuç](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L335) · **Ölçülmedi** |
@@ -115,14 +119,14 @@ Her satırdaki iki koşul ayrı puanlanır. Aynı örnek birden çok koşulu sı
 |---|---|---|
 | Bir notun hatırlandığını kaydetme | [Tekrarlar, gün değişimi ve hatırlama olayları](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L651) · **Geçti** | [Kayda geçen gerçek kaynak ve satır aralığı](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L655) · **Geçti** |
 | Kalıcı belleğe alınacak notu seçme | [Puan, güven, yaş ve çeşitliliğe göre sıra](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L667) · **Geçti** | [Puan eşiğinde karar ve seçilen notun görünürlüğü](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L671) · **Geçti** |
-| Seçilen notu kalıcı belleğe işleme | [Bellek dosyaları ve kabul kayıtları](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L683) · **Ölçülmedi** | [Aday son anda değişirse yeniden kontrol](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L687) · **Ölçülmedi** |
-| Model yardımıyla notları birleştirme | [Ekleme, birleştirme ve değiştirme kararları](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L699) · **Ölçülmedi** | [Kayıp önleme, kaynak geçmişi ve yedek yol](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L703) · **Ölçülmedi** |
+| Seçilen notu kalıcı belleğe işleme | [Bellek dosyaları ve kabul kayıtları](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L683) · **Geçti** | [Aday son anda değişirse yeniden kontrol](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L687) · **Geçti** |
+| Model yardımıyla notları birleştirme | [Ekleme, birleştirme ve değiştirme kararları](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L699) · **Geçti** | [Kayıp önleme, kaynak geçmişi ve yedek yol](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L703) · **Geçti** |
 
 ### Arka planda bellek bakımı
 
 | Konu | Birinci koşul | İkinci koşul |
 |---|---|---|
-| İlk bellek bakım turu | [Yeni ve yinelenen notları seçme](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L715) · **Ölçülmedi** | [Kaynak kontrolü ve tur sonunda yazılanlar](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L719) · **Ölçülmedi** |
+| İlk bellek bakım turu | [Yeni ve yinelenen notları seçme](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L715) · **Geçti** | [Kaynak kontrolü ve tur sonunda yazılanlar](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L719) · **Geçti** |
 | REM bakım turu | [Notlardan anlatıyı ve dayanaklarını çıkarma](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L731) · **Ölçülmedi** | [Günlüğe yazma ve hata sonrası durum](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L735) · **Ölçülmedi** |
 | Derin bellek bakım turu | [Birleştirilecek notları ve yedek yolu seçme](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L747) · **Ölçülmedi** | [İşlem sırası, kaynaklar ve son bellek kaydı](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L751) · **Ölçülmedi** |
 | Bakım günlüğü ve kaynakları | [Kapsam, dayanak, saat ve güven bilgisi](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L763) · **Ölçülmedi** | [Aynı anda yazma veya hata sonrası kayıt](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L767) · **Ölçülmedi** |

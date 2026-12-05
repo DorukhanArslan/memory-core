@@ -65,11 +65,11 @@ def snapshot_files(root: Path, blobs: dict) -> dict:
     return tree
 
 
-def run_sdk(case, evidence_directory):
+def run_sdk(case, evidence_directory, *, openclaw_version="v2026.9.9"):
     from tempfile import TemporaryDirectory
     if evidence_directory is None:
         with TemporaryDirectory(prefix="light-sdk-") as path:
-            return run_sdk(case, Path(path))
+            return run_sdk(case, Path(path), openclaw_version=openclaw_version)
     phase = "rem" if case.get("operation") == dream_rem.OPERATION else "light"
     (dream_rem.validate_case if phase == "rem" else validate_case)(case)
     value = case["input"]
@@ -113,7 +113,7 @@ def run_sdk(case, evidence_directory):
                 _safe_path(workspace, op["path"]).unlink()
             else:
                 now = op["nowMs"]
-                config = MemoryConfig(workspace_dir=workspace, store_path=root / "index.sqlite",
+                config = MemoryConfig(workspace_dir=workspace, store_path=root / "index.sqlite", openclaw_version=openclaw_version,
                                       flags=FeatureFlags(vector_search=False))
                 store = SQLiteMemoryStore(config, None)
                 options = rem_options(opts, workspace, now, calls, raw["modelCalls"]) if phase == "rem" else {

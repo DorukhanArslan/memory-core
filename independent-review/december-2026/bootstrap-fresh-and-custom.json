@@ -1,0 +1,218 @@
+{
+  "reference": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+  "sdk": "d6fae75e6284ea44fc2ae458e506c0f1fdd42766",
+  "releaseNode": "v24.22.1",
+  "frozenCases": 11,
+  "allFreezeTheSameTemplates": true,
+  "templateInputOwnerHashes": {
+    "AGENTS.md": {
+      "archived": "bb3a60215f98503b63249097655da6f058c60eb86b5b969c7acf01ae2176db45",
+      "installed": "520fdbf3f9c6b5cfe88b122e6a4a240c344dc6d168aa9b3ac386a14798bdd099"
+    },
+    "SOUL.md": {
+      "archived": "e09be19ba4adb76ac77be00441933e03c7219876fbfaca107d49f8ed38c3e459",
+      "installed": "e09be19ba4adb76ac77be00441933e03c7219876fbfaca107d49f8ed38c3e459"
+    },
+    "IDENTITY.md": {
+      "archived": "62dd950cd38df58de3f585f85356f5bd20e36aca4463c4884a7b773344a11199",
+      "installed": "9373128d189edebdc9d05efab27cc395d5f77b061d5409877eea427c7e2d043d"
+    },
+    "USER.md": {
+      "archived": "ad942983dc5f87da98b51b01a07d463307ba35dd7328d0e92266b7561b71c69a",
+      "installed": "deafd0f6ddfb6c4f64f6ae90098e84d57937ff1e4e222a3373d23b8659de99ec"
+    },
+    "BOOTSTRAP.md": {
+      "archived": "bfc99ba9511b171dd09e769ce436cffff07f2175a2f8170853c439c5948c7b5a",
+      "installed": "bfc99ba9511b171dd09e769ce436cffff07f2175a2f8170853c439c5948c7b5a"
+    }
+  },
+  "observed": {
+    "fresh": {
+      "native": [
+        {
+          "pending": true,
+          "files": [
+            {
+              "name": "AGENTS.md",
+              "missing": false,
+              "sha256": "58ad1695f7b327adeb3a0f4e7b1ee3d5d3eb1aa6e3b89e5006ca94876f30da43",
+              "bytes": 7203
+            },
+            {
+              "name": "SOUL.md",
+              "missing": false,
+              "sha256": "f1ca0312afae15dee389671c566cb25c11290ccc344f4a97d306f7d9af85a438",
+              "bytes": 1533
+            },
+            {
+              "name": "IDENTITY.md",
+              "missing": false,
+              "sha256": "d1b9cea71ba4214fdd266b2b2a28adcada0489b2845858aaaae23eb4aaf4c981",
+              "bytes": 1456
+            },
+            {
+              "name": "USER.md",
+              "missing": false,
+              "sha256": "258f2d17167a3d4574d7c540e89ff598a705504fc16b3b081ece1bcc508438a5",
+              "bytes": 1077
+            },
+            {
+              "name": "BOOTSTRAP.md",
+              "missing": false,
+              "sha256": "0bcb8c9187e32c87bc31dc3e2fa83c4569bfd13267c0bf9766a635dac3df33a3",
+              "bytes": 7479
+            }
+          ]
+        }
+      ],
+      "sdkHistoricalInputs": [
+        {
+          "pending": true,
+          "files": [
+            {
+              "name": "AGENTS.md",
+              "missing": false,
+              "sha256": "490fc2b32865dd310a3af1225a409ac5c942d89ba456167feb0fd95e2807aaff",
+              "bytes": 6450
+            },
+            {
+              "name": "SOUL.md",
+              "missing": false,
+              "sha256": "f1ca0312afae15dee389671c566cb25c11290ccc344f4a97d306f7d9af85a438",
+              "bytes": 1533
+            },
+            {
+              "name": "IDENTITY.md",
+              "missing": false,
+              "sha256": "59b223766c8dd978162044e333a684c72e22af753d1ba3dc3bff4b2d915c54e2",
+              "bytes": 1401
+            },
+            {
+              "name": "USER.md",
+              "missing": false,
+              "sha256": "46e0d8c937df7b104de97a23c58537292672654194879ca9f76b02075e022555",
+              "bytes": 1137
+            },
+            {
+              "name": "BOOTSTRAP.md",
+              "missing": false,
+              "sha256": "0bcb8c9187e32c87bc31dc3e2fa83c4569bfd13267c0bf9766a635dac3df33a3",
+              "bytes": 7479
+            }
+          ]
+        }
+      ]
+    },
+    "custom": {
+      "native": [
+        {
+          "pending": false,
+          "files": [
+            {
+              "name": "AGENTS.md",
+              "missing": false,
+              "sha256": "852f12cce2ff4d9755341f46944508bafd9209203b6b379a60104c9ccbe0247a",
+              "bytes": 30
+            },
+            {
+              "name": "SOUL.md",
+              "missing": false,
+              "sha256": "9f2fa2df52cdf3b77c34ec4389be7a14dd74d1431d5646665062a3228cd64de0",
+              "bytes": 14
+            },
+            {
+              "name": "IDENTITY.md",
+              "missing": false,
+              "sha256": "569a5bc259787c82ed657e20717db96b45d8138b0f9c58e66eec969ce8487fbb",
+              "bytes": 18
+            },
+            {
+              "name": "BOOTSTRAP.md",
+              "missing": true
+            }
+          ]
+        },
+        {
+          "pending": false,
+          "files": [
+            {
+              "name": "AGENTS.md",
+              "missing": false,
+              "sha256": "852f12cce2ff4d9755341f46944508bafd9209203b6b379a60104c9ccbe0247a",
+              "bytes": 30
+            },
+            {
+              "name": "SOUL.md",
+              "missing": true
+            },
+            {
+              "name": "IDENTITY.md",
+              "missing": false,
+              "sha256": "569a5bc259787c82ed657e20717db96b45d8138b0f9c58e66eec969ce8487fbb",
+              "bytes": 18
+            },
+            {
+              "name": "BOOTSTRAP.md",
+              "missing": true
+            }
+          ]
+        }
+      ],
+      "sdkHistoricalInputs": [
+        {
+          "pending": false,
+          "files": [
+            {
+              "name": "AGENTS.md",
+              "missing": false,
+              "sha256": "852f12cce2ff4d9755341f46944508bafd9209203b6b379a60104c9ccbe0247a",
+              "bytes": 30
+            },
+            {
+              "name": "SOUL.md",
+              "missing": false,
+              "sha256": "9f2fa2df52cdf3b77c34ec4389be7a14dd74d1431d5646665062a3228cd64de0",
+              "bytes": 14
+            },
+            {
+              "name": "IDENTITY.md",
+              "missing": false,
+              "sha256": "569a5bc259787c82ed657e20717db96b45d8138b0f9c58e66eec969ce8487fbb",
+              "bytes": 18
+            },
+            {
+              "name": "BOOTSTRAP.md",
+              "missing": true
+            }
+          ]
+        },
+        {
+          "pending": false,
+          "files": [
+            {
+              "name": "AGENTS.md",
+              "missing": false,
+              "sha256": "852f12cce2ff4d9755341f46944508bafd9209203b6b379a60104c9ccbe0247a",
+              "bytes": 30
+            },
+            {
+              "name": "SOUL.md",
+              "missing": true
+            },
+            {
+              "name": "IDENTITY.md",
+              "missing": false,
+              "sha256": "569a5bc259787c82ed657e20717db96b45d8138b0f9c58e66eec969ce8487fbb",
+              "bytes": 18
+            },
+            {
+              "name": "BOOTSTRAP.md",
+              "missing": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "scope": "Two ordinary file/bootstrap probes. No acceptance points claimed. Full frozen runtime flow not rerun."
+}

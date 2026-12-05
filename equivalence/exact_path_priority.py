@@ -10,7 +10,10 @@ from copy import deepcopy
 import json
 from pathlib import Path
 import tempfile
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from memory_core.config import OpenClawVersion
 
 
 _PROFILE = (
@@ -270,7 +273,8 @@ def _keyword_payload(hit: Any) -> dict[str, Any]:
 
 
 def run_exact_path_priority(arguments: dict[str, Any], *,
-                            evidence_directory: Path | None = None) -> dict[str, Any]:
+                            evidence_directory: Path | None = None,
+                            openclaw_version: OpenClawVersion = "v2026.9.9") -> dict[str, Any]:
     """Arrange actual storage and invoke production matcher/candidate/ranking APIs."""
     from memory_core.config import MemoryConfig
     from memory_core.flags import FeatureFlags
@@ -323,7 +327,7 @@ def run_exact_path_priority(arguments: dict[str, Any], *,
     with tempfile.TemporaryDirectory(prefix="memory-exact-path-") as temporary:
         root = Path(temporary)
         store = SQLiteMemoryStore(MemoryConfig(
-            workspace_dir=root, store_path=root / "index.sqlite",
+            workspace_dir=root, store_path=root / "index.sqlite", openclaw_version=openclaw_version,
             flags=FeatureFlags(vector_search=False),
         ), None)
         db = store.connect()
@@ -367,6 +371,7 @@ def run_exact_path_priority(arguments: dict[str, Any], *,
             mmr = value.get("mmr", {})
             merged = merge_hybrid_results(
                 vector=vectors, keyword=keywords, vector_weight=value["vectorWeight"],
+                openclaw_version=openclaw_version,
                 text_weight=value["textWeight"], temporal_decay=TemporalDecayConfig(
                     enabled=decay.get("enabled", False), half_life_days=decay.get("halfLifeDays", 30),
                 ), mmr_enabled=mmr.get("enabled", False), mmr_lambda=mmr.get("lambda", 0.7),
@@ -374,9 +379,11 @@ def run_exact_path_priority(arguments: dict[str, Any], *,
                 memory_source_mtimes=value.get("memorySourceMtimes"),
                 active_project_keys=value.get("activeProjectKeys"),
             )
-            selected = select_hybrid_search_results(merged=merged, keyword=keywords,
-                                                   max_results=value["maxResults"],
-                                                   min_score=value["minScore"])
+            selected = select_hybrid_search_results(
+                merged=merged, keyword=keywords, vector_candidates=vectors,
+                max_results=value["maxResults"], min_score=value["minScore"],
+                openclaw_version=openclaw_version,
+            )
             return {"pathRows": [_keyword_payload(row) for row in path_rows],
                     "merged": [row.to_payload() for row in merged],
                     "selected": [row.to_payload() for row in selected]}

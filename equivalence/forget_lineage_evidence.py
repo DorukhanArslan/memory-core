@@ -63,17 +63,16 @@ def validate_native(case, public, snapshots, evidence):
                 raise ValueError("The adapter failed after the original CLI returned; this is not a business mismatch")
     if len(raw["physical"]) != len(operations) + 1:
         raise ValueError("Every operation must retain its complete physical state")
-    for captured in raw["physical"]:
-        physical = physical_snapshot(captured)
+    captures = [physical_snapshot(captured) for captured in raw["physical"]]
+    for physical in captures:
         for root in (physical["fixture"], physical["state"]):
             for record in root["files"].values():
                 _bytes(record)
         _bytes(physical["config"])
+    return captures
 
 
-def validate_sdk(case, public, directory):
-    directory = Path(directory).resolve()
-    raw = json.loads((directory / "python-raw.json").read_text())
+def validate_sdk_receipt(case, public, raw):
     clock = raw["clock"]
     if (clock["requestedNowMs"] != case["input"]["nowMs"]
             or clock["actualNowMs"] != case["input"]["nowMs"]
@@ -85,9 +84,63 @@ def validate_sdk(case, public, directory):
         raise ValueError("SDK results differ from their complete recorded observations")
     if len(raw["physical"]) != len(raw["operations"]) + 1:
         raise ValueError("SDK evidence omitted a physical state")
+
+
+def validate_sdk(case, public, directory):
+    directory = Path(directory).resolve()
+    raw = json.loads((directory / "python-raw.json").read_text())
+    validate_sdk_receipt(case, public, raw)
     for reference in raw["physical"]:
         path = Path(reference["path"]).resolve()
         if not path.is_relative_to(directory) or hashlib.sha256(path.read_bytes()).hexdigest() != reference["sha256"]:
             raise ValueError("An SDK physical capture escaped ownership or changed")
         for record in json.loads(path.read_text())["files"].values():
             _bytes(record)
+
+
+def validate_december_owners(case, raw, installed):
+    """Bind the actual released functions, CLI parameters and session writes to this fixture."""
+    manifest = []
+    for row in raw["codeOwners"]:
+        module = "openclaw/" + row["modulePath"]
+        checksum = hashlib.sha256(row["functionSource"].encode()).hexdigest()
+        if installed.get(module) != row["compiledSha256"] or checksum != row["functionSourceSha256"]:
+            raise ValueError("A forget owner differs from its loaded release asset")
+        manifest.append([row[key] for key in ("name", "modulePath", "exportName", "functionName", "functionLength")]
+                        + [checksum])
+    # Digest of the independently imported 14 exports of the published 2026.12.3 npm archive.
+    if (raw["node"]["version"] != "v24.22.1" or hashlib.sha256(canonical(sorted(manifest))).hexdigest()
+            != "62a873b8c9af56950bc7e70312ac018b7abe00154e7a730daf025e2987626de2"):
+        raise ValueError("The December forget owner manifest or Node runtime changed")
+    value = case["input"]
+    calls = raw["calls"]
+    sessions = value["sessions"]
+    def recorded(name):
+        return [row for row in calls if row["operation"] == name]
+    if ([c["operation"] for c in calls[-2:]] != ["closeOpenClawAgentDatabasesAsync", "closeOpenClawStateDatabaseAsync"]
+            or any("error" in row for row in calls)
+            or [r["arguments"] for r in recorded("setRuntimeConfigSnapshot")] != [[raw["config"]]]
+            or [r["arguments"] for r in recorded("recordMemoryEntryOrigins")] != [
+                [{"agentId": value["agentId"], "origins": value["origins"]}]]
+            or raw["config"]["agents"].get("entries") != {value["agentId"]: {"workspace": raw["workspace"]}}):
+        raise ValueError("The forget owner did not use the actual configuration, lineage or database lifetime")
+    for session, write, read, export in zip(
+        sessions, recorded("withTranscriptWriteSequence.replaceEvents"),
+        recorded("loadTranscriptEventsSync"), recorded("exportActualTranscript"), strict=True,
+    ):
+        scope = {key: session[key] for key in ("agentId", "sessionId", "sessionKey")}
+        session_dir = Path(raw["stateDirectory"]) / "agents" / session["agentId"] / "sessions"
+        scope["storePath"] = str(session_dir / "sessions.json")
+        events = [{"type": "session", "id": session["sessionId"]},
+                  *({"type": "message", "message": message} for message in session["messages"])]
+        if (write["arguments"] != [scope, events] or read["arguments"] != [scope]
+                or read["returnValue"] != {"type": "object", "value": events}
+                or export["scope"] != scope or export["events"] != events
+                or export["filename"] != str(session_dir / (session["sessionId"] + ".jsonl"))):
+            raise ValueError("The actual transcript write, read or export differs from its frozen session")
+    for operation, row in zip(value["operations"], raw["operations"], strict=True):
+        opts = {"agent": value["agentId"], "session": operation["sessionIds"], "json": True}
+        if "dryRun" in operation:
+            opts["dryRun"] = operation["dryRun"]
+        if not _same(row["arguments"], opts):
+            raise ValueError("The actual December forget CLI arguments changed")

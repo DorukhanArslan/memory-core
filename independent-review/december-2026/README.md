@@ -1,6 +1,8 @@
 # OpenClaw v2026.12.3 memory comparison
 
-**The December comparison verified 51/128 conditions.** Of 808 original inputs, 807 matched. One transcript differed. All additional controls passed. [Türkçe 128 koşul](durum.md) · [Full summary](comparison.json) · [Clean wheel check](wheel.json)
+**The December comparison verified 52/128 conditions.** Of 811 original inputs, 810 matched. One transcript differed. All additional controls passed. [Türkçe 128 koşul](durum.md) · [Full summary](comparison.json) · [Clean wheel check](wheel.json)
+
+Since the [51-point run](run-51.json), all three original forget cases matched on preview, deletion and repeat. The comparison checked each report, the remaining notes and the stored deletion records. Replaying a forgotten conversation is a separate condition.
 
 The [previous 49-point run](run-49.json) preceded the change to partial updates. After an edit the SDK now preserves the last update time of an unchanged part of a note. The registered note, provider and conversation examples compare the stored text, source links and revision information.
 

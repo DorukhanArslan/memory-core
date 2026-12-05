@@ -1,21 +1,21 @@
 # OpenClaw bellek eşdeğerliği
 
-**Aralık sürümü · 51/128 doğrulandı, 77 koşul açık.** OpenClaw `v2026.12.3` ve Python SDK `3af0a74a` karşılaştırıldı. [Ölçüm raporu](comparison.json)
+**Aralık sürümü · 52/128 doğrulandı, 76 koşul açık.** OpenClaw `v2026.12.3` ve Python SDK `8615064c` karşılaştırıldı. [Ölçüm raporu](comparison.json)
 
-1.674 kayıtlı örneğin 808 tanesi çalıştırıldı. 807 örnek eşleşti, 1 örnekte fark görüldü, 0 örnekte karşılaştırma engellendi. 866 örnek henüz çalıştırılmadı.
+1.674 kayıtlı örneğin 811 tanesi çalıştırıldı. 810 örnek eşleşti, 1 örnekte fark görüldü, 0 örnekte karşılaştırma engellendi. 863 örnek henüz çalıştırılmadı.
 
 Eylül sürümünün ayrı sonucu **125/128** (`v2026.9.9`). Aralık puanı yukarıdaki sürümde yeniden ölçülen koşullardan oluşur. [Eylül ölçümü](https://github.com/DorukhanArslan/memory-core/actions/runs/46170496898)
 
 | Durum | Koşul | Anlamı |
 |---|---:|---|
-| Geçti | 51 | Gerekli karşılaştırmalar geçti. |
+| Geçti | 52 | Gerekli karşılaştırmalar geçti. |
 | Fark var | 1 | Karşılaştırılan örneklerde en az bir davranış farklı çıktı. |
 | Engelli | 0 | Gerekli kanıt veya ölçüm koşulu sağlanamadı. |
-| Ölçülmedi | 76 | Birleşik koşuda bu koşul henüz ölçülmedi. |
+| Ölçülmedi | 75 | Birleşik koşuda bu koşul henüz ölçülmedi. |
 
 ## Sabit listeyle 128'e ulaşılabilir mi?
 
-Aralık sürümünde aşağıdaki altı zorunlu örnek, Eylül listesinin istediği sonuçla çelişiyor. Bu örnekler birbirinden farklı **10 koşula** bağlı. Sürüm ve kabul kuralları sabit tutulduğunda buradan çıkan üst sınır **118/128**. Diğer koşulların tümü geçse bile bu sınır geçerli. Birleşik ölçümde doğrulanmış puan **51/128**. [Sabit örnek kataloğu](../../equivalence/targets/december_2026/catalog.json)
+Aralık sürümünde aşağıdaki altı zorunlu örnek, Eylül listesinin istediği sonuçla çelişiyor. Bu örnekler birbirinden farklı **10 koşula** bağlı. Sürüm ve kabul kuralları sabit tutulduğunda buradan çıkan üst sınır **118/128**. Diğer koşulların tümü geçse bile bu sınır geçerli. Birleşik ölçümde doğrulanmış puan **52/128**. [Sabit örnek kataloğu](../../equivalence/targets/december_2026/catalog.json)
 
 | Konu | Etkilenen koşul | Aynı örnekte gözlenen davranış |
 |---|---:|---|
@@ -152,7 +152,7 @@ Her satırdaki iki koşul ayrı puanlanır. Aynı örnek birden çok koşulu sı
 
 | Konu | Birinci koşul | İkinci koşul |
 |---|---|---|
-| Bir bilgiyi ve kaynağını unutma | [Silme önizlemesi ve gerçek silme](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L779) · **Ölçülmedi** | [Hangi notların kaldığı ve geri alınan eski sohbetler](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L783) · **Ölçülmedi** |
+| Bir bilgiyi ve kaynağını unutma | [Silme önizlemesi ve gerçek silme](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L779) · **Geçti** | [Hangi notların kaldığı ve geri alınan eski sohbetler](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L783) · **Ölçülmedi** |
 | Unutulan bilginin geri gelmesini önleme | [Silme sürerken arama ve dizin yenileme](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L795) · **Ölçülmedi** | [Eski dizinin silinen bilgiyi yeniden yayımlamaması](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L799) · **Ölçülmedi** |
 
 ### Güven ve gizli bilgilerin korunması

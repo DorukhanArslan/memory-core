@@ -49,7 +49,7 @@ async function tree(root) {
   return result;
 }
 
-function database(filename) {
+function database(filename, checkForeignKeys) {
   const db = new DatabaseSync(filename, { readOnly: true });
   const sqlValue = value => value instanceof Uint8Array ? { type: "bytes", hex: Buffer.from(value).toString("hex") } : value;
   const rows = query => db.prepare(query).all().map(row =>
@@ -59,15 +59,16 @@ function database(filename) {
     const schema = rows("SELECT type,name,tbl_name,sql FROM sqlite_master ORDER BY type,name");
     const tables = Object.fromEntries(schema.filter(row => row.type === "table").map(row =>
       [row.name, rows('SELECT * FROM "' + row.name.replaceAll('"', '""') + '"')]));
-    return { schema, tables, transaction: { mode: "deferred", active: db.isTransaction } };
+    return { schema, tables, transaction: { mode: "deferred", active: db.isTransaction },
+      ...(checkForeignKeys ? { foreignKeyCheck: rows("PRAGMA foreign_key_check") } : {}) };
   } finally { if (db.isTransaction) db.exec("ROLLBACK"); db.close(); }
 }
 
-async function physical(root) {
+async function physical(root, checkForeignKeys = false) {
   const files = await tree(root), databases = {};
   for (const [relative, payload] of Object.entries(files))
     if (payload.subarray(0, 16).equals(Buffer.from("SQLite format 3\0")))
-      databases[relative] = database(path.join(root, relative));
+      databases[relative] = database(path.join(root, relative), checkForeignKeys);
   return { root, files: Object.fromEntries(Object.entries(files).map(([name, payload]) => [name, bytes(payload)])), databases };
 }
 
@@ -88,17 +89,21 @@ export async function runForgetLineageRuntime(input, runtimeConfig) {
   const previous = Object.fromEntries(["OPENCLAW_STATE_DIR", "OPENCLAW_CONFIG_PATH", "OPENCLAW_HOME"].map(name => [name, process.env[name]]));
   Object.assign(process.env, { OPENCLAW_STATE_DIR: runtimeConfig.stateDirectory,
     OPENCLAW_CONFIG_PATH: runtimeConfig.configPath, OPENCLAW_HOME: base });
-  const cfg = { agents: { defaults: { workspace }, list: agents.map(id => ({ id, workspace })) },
+  const cfg = { agents: { defaults: { workspace }, ...(runtimeConfig.decemberBindings ?
+    { ownership: "explicit", entries: Object.fromEntries(agents.map(id => [id, {workspace}])) } :
+    { list: agents.map(id => ({ id, workspace })) }) },
     logging: { level: "silent", consoleLevel: "silent", file: path.join(base, "native.log") },
     session: { maintenance: { mode: "warn" } },
     memory: { search: { enabled: true, provider: "none", fallback: "none", sources: ["memory", "sessions"],
       rememberAcrossConversations: true, experimental: { sessionMemory: true }, store: { vector: { enabled: false } } } } };
   await fs.mkdir(path.dirname(runtimeConfig.configPath), { recursive: true });
-  await fs.writeFile(runtimeConfig.configPath, json(cfg) + "\n");
+  const configFileText = json(cfg) + "\n";
+  await fs.writeFile(runtimeConfig.configPath, configFileText);
   const originalDate = Date, originalTimeout = setTimeout, originalPerformanceNow = performance.now;
   mock.timers.enable({ apis: ["Date"], now: input.nowMs });
   const raw = { kind: input.kind, input: clone(input), fixtureBase: base, workspace,
     stateDirectory: runtimeConfig.stateDirectory, configPath: runtimeConfig.configPath, config: cfg,
+    ...(runtimeConfig.decemberBindings ? { configFileText } : {}),
     pid: process.pid, ppid: process.ppid, node: { version: process.version, executable: process.execPath },
     clock: { owner: "node:test", apis: ["Date"], nowMs: Date.now(), dateConstructorReplaced: Date !== originalDate,
       setTimeoutUnchanged: setTimeout === originalTimeout, performanceNowUnchanged: performance.now === originalPerformanceNow },
@@ -115,7 +120,8 @@ export async function runForgetLineageRuntime(input, runtimeConfig) {
     return fn;
   }
   async function capture(label) {
-    const record = { fixture: await physical(base), state: await physical(runtimeConfig.stateDirectory),
+    const withChecks = Boolean(runtimeConfig.decemberBindings);
+    const record = { fixture: await physical(base, withChecks), state: await physical(runtimeConfig.stateDirectory, withChecks),
       config: bytes(await fs.readFile(runtimeConfig.configPath)) };
     const filename = path.join(runtimeConfig.evidenceDirectory, `native-physical-${label}.json`);
     const payload = json(record) + "\n";
@@ -130,13 +136,15 @@ export async function runForgetLineageRuntime(input, runtimeConfig) {
     try { const value = await fn(...args); record.returnValue = returned(value); return value; }
     catch (error) { record.error = failure(error); throw error; }
   }
-  try {
+  let sessions, runtimeIO, preimageNamespace, readTombstones;
+  const methods = {};
+  async function loadSeptemberOwners() {
     config = await imp("dist/plugin-sdk/config-runtime.js");
     await call("setRuntimeConfigSnapshot", config.setRuntimeConfigSnapshot, [cfg]);
     const api = await imp("dist/extensions/memory-core/runtime-api.js");
     const keyed = await imp("dist/plugin-sdk/plugin-state-store-runtime.js");
     api.configureMemoryCoreDreamingState(options => keyed.createPluginStateKeyedStore("memory-core", options));
-    const sessions = await imp("dist/plugin-sdk/session-store-runtime.js");
+    sessions = await imp("dist/plugin-sdk/session-store-runtime.js");
     const accessor = await imp("dist/session-accessor-CiKKTlbe.mjs");
     const participants = await imp("dist/session-sharing-store.native-BimL-D2p.mjs");
     const origins = await imp("dist/memory-entry-origins-BCQSIB3X.mjs");
@@ -148,7 +156,7 @@ export async function runForgetLineageRuntime(input, runtimeConfig) {
     const admission = await imp("dist/session-ingestion-Dy5uAq-_.mjs");
     const record = await imp("dist/short-term-promotion-record-DrLa1fiO.mjs");
     const cli = await imp("dist/cli.runtime-CVRN4xUp.mjs");
-    const runtimeIO = (await imp("dist/runtime-BC29JSZp.mjs")).r;
+    runtimeIO = (await imp("dist/runtime-BC29JSZp.mjs")).r;
     const originalWriteJson = runtimeIO.writeJson;
     closeAgents = (await imp("dist/openclaw-agent-db-lifecycle-B8sSLgPo.mjs")).s;
     closeState = (await imp("dist/openclaw-state-db-cache-IdIaBoUp.mjs")).a;
@@ -175,7 +183,18 @@ export async function runForgetLineageRuntime(input, runtimeConfig) {
       ["dist/session-ingestion-Dy5uAq-_.mjs", "l", "sessionExclusionReason", admission.l],
       ["dist/short-term-promotion-record-DrLa1fiO.mjs", "r", "recordGroundedShortTermCandidates", record.r],
     ];
-    for (const spec of specs) await owner(...spec);
+    for (const spec of specs) methods[spec[2]] = await owner(...spec);
+    preimageNamespace = dreaming.n;
+  }
+  try {
+    if (runtimeConfig.decemberBindings) {
+      const bindings = await runtimeConfig.decemberBindings({imp, cfg, raw, call, owner});
+      ({config, sessions, runtimeIO, closeAgents, closeState, readTombstones} = bindings);
+      Object.assign(methods, bindings.methods);
+    } else {
+      await loadSeptemberOwners();
+    }
+    const originalWriteJson = runtimeIO.writeJson;
     for (const [relative, content] of Object.entries(input.files)) {
       const target = owned(workspace, relative); await fs.mkdir(path.dirname(target), { recursive: true });
       await fs.writeFile(target, content, { flag: "wx" });
@@ -183,7 +202,7 @@ export async function runForgetLineageRuntime(input, runtimeConfig) {
     }
     for (const agentId of agents) {
       const facts = input.origins.filter(item => item.agentId === agentId);
-      if (facts.length) await call("recordMemoryEntryOrigins", origins.a, [{ agentId, origins: clone(facts) }]);
+      if (facts.length) await call("recordMemoryEntryOrigins", methods.recordMemoryEntryOrigins, [{ agentId, origins: clone(facts) }]);
     }
     for (const item of input.sessions) {
       const scope = { agentId: item.agentId, sessionId: item.sessionId, sessionKey: item.sessionKey,
@@ -192,32 +211,38 @@ export async function runForgetLineageRuntime(input, runtimeConfig) {
       if (Object.hasOwn(item, "hookExternalContentSource")) entry.hookExternalContentSource = item.hookExternalContentSource;
       await call("upsertSessionEntry", sessions.upsertSessionEntry, [{ ...scope, entry }]);
       const events = [{ type: "session", id: item.sessionId }, ...item.messages.map(message => ({ type: "message", message: clone(message) }))];
-      if (await call("replaceTranscriptEventsSync", accessor.replaceTranscriptEventsSync, [scope, events]) !== true)
+      if (methods.withTranscriptWriteSequence) {
+        await call("withTranscriptWriteSequence.replaceEvents",
+          (target, records) => methods.withTranscriptWriteSequence(target, sequence => sequence.replaceEvents(records)), [scope, events]);
+      } else if (await call("replaceTranscriptEventsSync", methods.replaceTranscriptEventsSync, [scope, events]) !== true) {
         throw Error("The actual session transcript replacement did not commit");
+      }
       for (const identity of item.participants ?? [])
-        await call("recordSessionParticipant", participants.i, [scope, { identity: clone(identity), promptedAt: input.nowMs, sessionAgentId: item.agentId }]);
-      const actualEvents = await call("loadTranscriptEventsSync", accessor.loadTranscriptEventsSync, [scope]);
+        await call("recordSessionParticipant", methods.recordSessionParticipant, [scope, { identity: clone(identity), promptedAt: input.nowMs, sessionAgentId: item.agentId }]);
+      const actualEvents = await call("loadTranscriptEventsSync", methods.loadTranscriptEventsSync, [scope]);
       if (!Array.isArray(actualEvents)) throw Error("An actual persisted transcript is unavailable");
       const filename = path.join(path.dirname(scope.storePath), item.sessionId + ".jsonl");
       await fs.mkdir(path.dirname(filename), { recursive: true });
       await fs.writeFile(filename, actualEvents.map(event => json(event) + "\n").join(""));
       raw.calls.push({ operation: "exportActualTranscript", scope, filename, events: actualEvents });
     }
-    if (input.recall) await call("writeStore", store.l, [workspace, clone(input.recall)]);
-    if (input.phase) await call("writePhaseSignalStore", store.c, [workspace, clone(input.phase)]);
-    if (input.ingestion) await call("writeSessionIngestionState", ingestion.d, [workspace, clone(input.ingestion)]);
-    if (input.preimages) await call("writeMemoryCoreWorkspaceEntries", dreaming.b, [{ workspaceDir: workspace,
-      namespace: dreaming.n, entries: input.preimages.map(value => ({
+    if (input.recall) await call("writeStore", methods.writeStore, [workspace, clone(input.recall)]);
+    if (input.phase) await call("writePhaseSignalStore", methods.writePhaseSignalStore, [workspace, clone(input.phase)]);
+    if (input.ingestion) await call("writeSessionIngestionState", methods.writeSessionIngestionState, [workspace, clone(input.ingestion)]);
+    if (input.preimages) await call("writeMemoryCoreWorkspaceEntries", methods.writeMemoryCoreWorkspaceEntries, [{ workspaceDir: workspace,
+      namespace: preimageNamespace, entries: input.preimages.map(value => ({
         key: `${value.createdAt}:${value.contentHash.slice(0, 12)}`, value: clone(value) })) }]);
     const nowIso = new Date(input.nowMs).toISOString();
     async function state() {
       const files = await tree(workspace);
       return { files: Object.fromEntries(Object.entries(files).filter(([name]) => !STATE_PATHS.has(name))
           .map(([name, payload]) => [name, payload.toString("utf8")])),
-        recall: await store.a(workspace, nowIso), phase: await store.r(workspace, nowIso),
-        preimages: await artifacts.o(workspace), ingestion: await ingestion.l(workspace),
-        origins: Object.fromEntries(agents.map(agentId => [agentId, origins.n({ agentId })])),
-        tombstones: Object.fromEntries(agents.map(agentId => [agentId, origins.r({ agentId })])) };
+        recall: await methods.readStore(workspace, nowIso), phase: await methods.readPhaseSignalStore(workspace, nowIso),
+        preimages: await methods.readMemoryPreimages(workspace), ingestion: await methods.readSessionIngestionState(workspace),
+        origins: Object.fromEntries(await Promise.all(agents.map(async agentId =>
+          [agentId, await methods.listMemoryEntryOrigins({agentId})]))),
+        tombstones: Object.fromEntries(await Promise.all(agents.map(async agentId =>
+          [agentId, await (readTombstones ?? methods.listMemorySessionTombstones)({agentId})]))) };
     }
     raw.initialState = await state(); await capture("initial"); await persist();
     const observations = [];
@@ -238,7 +263,7 @@ export async function runForgetLineageRuntime(input, runtimeConfig) {
             stderr.push(typeof chunk === "string" ? Buffer.from(chunk, typeof args[0] === "string" ? args[0] : undefined) : Buffer.from(chunk));
             return stderrWrite.call(this, chunk, ...args);
           };
-          try { privateOperation.returnValue = returned(await cli.runMemoryForget(opts)); }
+          try { privateOperation.returnValue = returned(await methods.runMemoryForget(opts)); }
           finally {
             process.stdout.write = stdoutWrite; process.stderr.write = stderrWrite;
             privateOperation.stdout = { ...bytes(Buffer.concat(stdout)), text: Buffer.concat(stdout).toString("utf8") };
@@ -255,21 +280,21 @@ export async function runForgetLineageRuntime(input, runtimeConfig) {
         } else if (operation.op === "replay") {
           const decisions = [], actualAdmissions = [];
           for (const agentId of operation.agentIds) {
-            const entries = await call("listSessionTranscriptCorpusEntriesForAgent", corpus.l, [agentId, { includeRetainedSqlite: true }]);
+            const entries = await call("listSessionTranscriptCorpusEntriesForAgent", methods.listSessionTranscriptCorpusEntriesForAgent, [agentId, { includeRetainedSqlite: true }]);
             for (const entry of entries) {
-              const source = admission.u(entry);
+              const source = methods.sessionIngestionSourceFromCorpus(entry);
               if (!source) throw Error("A literal interactive session has no actual ingestion source");
-              const reason = admission.l(source);
+              const reason = methods.sessionExclusionReason(source);
               decisions.push({ agentId, sessionId: entry.sessionId, reason: reason ?? null });
               actualAdmissions.push({ entry, source, arguments: [source], returnValue: returned(reason) });
             }
           }
-          const before = await store.a(workspace, nowIso), backfill = operation.backfill;
+          const before = await methods.readStore(workspace, nowIso), backfill = operation.backfill;
           const params = { workspaceDir: workspace, query: "__dreaming_session_backfill__:" + backfill.day,
             items: backfill.results.map(item => ({ ...clone(item), dayBucket: backfill.day })),
             dedupeByQueryPerDay: true, nowMs: input.nowMs, timezone: input.timezone };
-          const result = await call("recordGroundedShortTermCandidates", record.r, [params]);
-          const after = await store.a(workspace, nowIso);
+          const result = await call("recordGroundedShortTermCandidates", methods.recordGroundedShortTermCandidates, [params]);
+          const after = await methods.readStore(workspace, nowIso);
           observed.replay = { admission: decisions, backfill: { returnValue: returned(result),
             beforeCount: Object.keys(before.entries).length, afterCount: Object.keys(after.entries).length } };
           privateOperation.replay = { admission: actualAdmissions, backfill: { arguments: params, returnValue: returned(result) } };
@@ -277,11 +302,11 @@ export async function runForgetLineageRuntime(input, runtimeConfig) {
           const decisions = [], actualAdmissions = [];
           privateOperation.admission = actualAdmissions;
           for (const agentId of operation.agentIds) {
-            const entries = await call("listSessionTranscriptCorpusEntriesForAgent", corpus.l, [agentId, { includeRetainedSqlite: true }]);
+            const entries = await call("listSessionTranscriptCorpusEntriesForAgent", methods.listSessionTranscriptCorpusEntriesForAgent, [agentId, { includeRetainedSqlite: true }]);
             for (const entry of entries) {
-              const source = await call("sessionIngestionSourceFromCorpus", admission.u, [entry]);
+              const source = await call("sessionIngestionSourceFromCorpus", methods.sessionIngestionSourceFromCorpus, [entry]);
               if (!source) throw Error("A literal interactive session has no actual ingestion source");
-              const reason = await call("sessionExclusionReason", admission.l, [source]);
+              const reason = await call("sessionExclusionReason", methods.sessionExclusionReason, [source]);
               decisions.push({ agentId, sessionId: entry.sessionId, reason: reason ?? null });
               actualAdmissions.push({ entry, source, arguments: [source], returnValue: returned(reason) });
             }

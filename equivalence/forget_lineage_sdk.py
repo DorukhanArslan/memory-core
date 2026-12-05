@@ -105,7 +105,7 @@ def _capture(root, directory, label):
 
 
 class _Owners:
-    def __init__(self, root, value):
+    def __init__(self, root, value, openclaw_version):
         self.root, self.value = root, value
         self.workspace = root / "workspace"
         self.now = value["nowMs"]
@@ -115,7 +115,7 @@ class _Owners:
         self.catalogs = {agent: MemorySessionCatalog(
             root / "agents" / agent / "sessions" / "catalog.sqlite", agent_id=agent,
             clock_ms=lambda: self.now) for agent in self.agents}
-        self.config = MemoryConfig(workspace_dir=self.workspace)
+        self.config = MemoryConfig(workspace_dir=self.workspace, openclaw_version=openclaw_version)
 
     def seed(self):
         for relative, content in self.value["files"].items():
@@ -223,7 +223,7 @@ class _Owners:
         return {"admission": decisions}, arguments
 
 
-def _run_forget_lineage(value, evidence_directory):
+def _run_forget_lineage(value, evidence_directory, *, openclaw_version="v2026.9.9"):
     directory = Path(evidence_directory).resolve()
     directory.mkdir(parents=True, exist_ok=True)
     root = directory / "sdk-fixture"
@@ -234,7 +234,8 @@ def _run_forget_lineage(value, evidence_directory):
     with patch("memory_core.consolidation.origins.time.time", return_value=value["nowMs"] / 1000):
         raw["clock"] = {"requestedNowMs": value["nowMs"], "actualNowMs": time.time() * 1000,
                         "clockFunctionReplaced": time.time is not original_clock}
-        owners = _Owners(root, value)
+        owners = _Owners(root, value, openclaw_version)
+        raw["openclawVersion"] = owners.config.openclaw_version
         owners.seed()
         raw["physical"].append(_capture(root, directory, "initial"))
         raw["initialState"] = owners.state()
@@ -252,7 +253,7 @@ def _run_forget_lineage(value, evidence_directory):
                         instances=owners.instances(), corpus_entries=owners.corpus_entries,
                         dry_run=operation.get("dryRun", False), now_ms=value["nowMs"]).to_json()
                 elif operation["op"] == "reopen":
-                    owners = _Owners(root, value)
+                    owners = _Owners(root, value, openclaw_version)
                 elif operation["op"] == "replay":
                     observed["replay"], private["replay"] = owners.replay(operation)
                 elif operation["op"] == "admission":
@@ -274,11 +275,11 @@ def _run_forget_lineage(value, evidence_directory):
             "acceptancePointsAwarded": 0, "observations": observations}
 
 
-def run_forget_lineage(value, evidence_directory):
+def run_forget_lineage(value, evidence_directory, *, openclaw_version="v2026.9.9"):
     """Preserve the original exact-six entry point and diagnostic behavior."""
     if not any(value == case["input"] for case in build_cases()):
         raise ValueError("The diagnostic requires one exact common six-case input")
-    return _run_forget_lineage(value, evidence_directory)
+    return _run_forget_lineage(value, evidence_directory, openclaw_version=openclaw_version)
 
 
 def run_forget_boundaries(value, evidence_directory):

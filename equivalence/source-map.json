@@ -52,13 +52,13 @@
           "path": "memory_core/workspace.py",
           "symbol": "MemoryWorkspace.discover_indexable_files",
           "anchor": "    def discover_indexable_files(",
-          "line": 624
+          "line": 627
         },
         {
           "path": "memory_core/workspace.py",
           "symbol": "list_memory_files",
           "anchor": "def list_memory_files(",
-          "line": 62
+          "line": 63
         },
         {
           "path": "memory_core/_memory_glob.py",
@@ -70,7 +70,7 @@
           "path": "memory_core/workspace.py",
           "symbol": "MemorySourceScanError",
           "anchor": "class MemorySourceScanError(",
-          "line": 206
+          "line": 207
         },
         {
           "path": "memory_core/_memory_scan_io.py",
@@ -137,7 +137,7 @@
           "path": "memory_core/workspace.py",
           "symbol": "MemoryWorkspace.resolve_memory_read_path",
           "anchor": "    def resolve_memory_read_path(self, raw_path: str) -> tuple[str, Path | None]:",
-          "line": 677
+          "line": 680
         },
         {
           "path": "memory_core/tools/get_paths.py",
@@ -161,13 +161,13 @@
           "path": "memory_core/workspace.py",
           "symbol": "MemoryWorkspace.resolve_memory_path",
           "anchor": "    def resolve_memory_path(self, rel_path: str) -> Path:",
-          "line": 668
+          "line": 671
         },
         {
           "path": "memory_core/workspace.py",
           "symbol": "check_writable_memory_file",
           "anchor": "def check_writable_memory_file(root: Path, rel_path: str) -> None:",
-          "line": 339
+          "line": 340
         }
       ],
       "implementation": "present",
@@ -230,13 +230,13 @@
           "path": "memory_core/workspace.py",
           "symbol": "append_daily_memory_file",
           "anchor": "def append_daily_memory_file(",
-          "line": 370
+          "line": 371
         },
         {
           "path": "memory_core/workspace.py",
           "symbol": "workspace_file_lock",
           "anchor": "def workspace_file_lock(root: Path, rel_path: str) -> threading.Lock:",
-          "line": 321
+          "line": 322
         },
         {
           "path": "memory_core/atomic_publication.py",
@@ -266,7 +266,7 @@
           "path": "memory_core/consolidation/promotion.py",
           "symbol": "_append_to_memory",
           "anchor": "def _append_to_memory(",
-          "line": 1602
+          "line": 1604
         },
         {
           "path": "memory_core/consolidation/llm_consolidation.py",
@@ -338,13 +338,13 @@
           "path": "memory_core/live/__init__.py",
           "symbol": "_resolve_subject_workspace",
           "anchor": "def _resolve_subject_workspace(",
-          "line": 819
+          "line": 820
         },
         {
           "path": "memory_core/live/__init__.py",
           "symbol": "_rebase_config_onto_subject",
           "anchor": "def _rebase_config_onto_subject(config: MemoryConfig, workspace: Path) -> MemoryConfig:",
-          "line": 838
+          "line": 839
         },
         {
           "path": "memory_core/client.py",
@@ -1073,13 +1073,13 @@
           "path": "memory_core/tools/memory_search.py",
           "symbol": "resolve_paused_memory_index_identity",
           "anchor": "def resolve_paused_memory_index_identity(",
-          "line": 263
+          "line": 277
         },
         {
           "path": "memory_core/tools/memory_search.py",
           "symbol": "build_paused_memory_index_unavailable_result",
           "anchor": "def build_paused_memory_index_unavailable_result(",
-          "line": 281
+          "line": 295
         },
         {
           "path": "memory_core/tools/search_factory.py",
@@ -1129,7 +1129,7 @@
           "path": "memory_core/workspace.py",
           "symbol": "MemoryWorkspace.discover_indexable_files",
           "anchor": "    def discover_indexable_files(",
-          "line": 624
+          "line": 627
         },
         {
           "path": "memory_core/index/sqlite_store.py",
@@ -1141,13 +1141,13 @@
           "path": "memory_core/session_corpus.py",
           "symbol": "MemoryCoreSessionCorpus.read_index_entry",
           "anchor": "    def read_index_entry(",
-          "line": 348
+          "line": 353
         },
         {
           "path": "memory_core/workspace.py",
           "symbol": "MemoryWorkspace.discover_session_transcript_files",
           "anchor": "    def discover_session_transcript_files(",
-          "line": 580
+          "line": 583
         },
         {
           "path": "memory_core/index/publication.py",
@@ -2027,7 +2027,7 @@
           "path": "memory_core/tools/memory_search.py",
           "symbol": "_run_memory_search_tool",
           "anchor": "def _run_memory_search_tool(",
-          "line": 917
+          "line": 931
         },
         {
           "path": "memory_core/index/sqlite_store.py",
@@ -2546,7 +2546,7 @@
           "path": "memory_core/client.py",
           "symbol": "Memory.search",
           "anchor": "    def search(",
-          "line": 137
+          "line": 138
         },
         {
           "path": "memory_core/host/kit.py",
@@ -2558,7 +2558,7 @@
           "path": "memory_core/tools/memory_search.py",
           "symbol": "memory_search",
           "anchor": "def memory_search(",
-          "line": 669
+          "line": 683
         }
       ],
       "implementation": "present",
@@ -2625,19 +2625,19 @@
           "path": "memory_core/tools/memory_search.py",
           "symbol": "memory_search_tool_definition",
           "anchor": "def memory_search_tool_definition(",
-          "line": 176
+          "line": 190
         },
         {
           "path": "memory_core/tools/memory_search.py",
           "symbol": "read_memory_search_params",
           "anchor": "def read_memory_search_params(params: object) -> MemorySearchParams:",
-          "line": 571
+          "line": 585
         },
         {
           "path": "memory_core/tools/memory_search.py",
           "symbol": "execute_memory_search_tool",
           "anchor": "def execute_memory_search_tool(",
-          "line": 595
+          "line": 609
         },
         {
           "path": "memory_core/tools/search_factory.py",
@@ -2982,19 +2982,19 @@
           "path": "memory_core/tools/memory_search.py",
           "symbol": "read_memory_search_tool_cooldown_failure",
           "anchor": "def read_memory_search_tool_cooldown_failure(",
-          "line": 394
+          "line": 408
         },
         {
           "path": "memory_core/tools/memory_search.py",
           "symbol": "record_memory_search_tool_cooldown",
           "anchor": "def record_memory_search_tool_cooldown(",
-          "line": 437
+          "line": 451
         },
         {
           "path": "memory_core/tools/memory_search.py",
           "symbol": "_search_configuration_key",
           "anchor": "def _search_configuration_key(",
-          "line": 730
+          "line": 744
         },
         {
           "path": "memory_core/cancellation.py",
@@ -3077,19 +3077,19 @@
           "path": "memory_core/tools/memory_search.py",
           "symbol": "build_memory_search_unavailable_result",
           "anchor": "def build_memory_search_unavailable_result(",
-          "line": 202
+          "line": 216
         },
         {
           "path": "memory_core/tools/memory_search.py",
           "symbol": "_settle_memory_attempt",
           "anchor": "def _settle_memory_attempt(",
-          "line": 1304
+          "line": 1318
         },
         {
           "path": "memory_core/tools/memory_search.py",
           "symbol": "_merge_corpus_results",
           "anchor": "def _merge_corpus_results(",
-          "line": 1402
+          "line": 1416
         },
         {
           "path": "memory_core/tools/corpus.py",
@@ -3119,7 +3119,7 @@
           "path": "memory_core/tools/memory_search.py",
           "symbol": "_run_memory_search_tool",
           "anchor": "def _run_memory_search_tool(",
-          "line": 917
+          "line": 931
         },
         {
           "path": "memory_core/index/sqlite_store.py",
@@ -3274,7 +3274,7 @@
           "path": "memory_core/session_corpus.py",
           "symbol": "MemoryCoreSessionCorpus",
           "anchor": "class MemoryCoreSessionCorpus:",
-          "line": 82
+          "line": 83
         },
         {
           "path": "memory_core/consolidation/session_ingestion.py",
@@ -3286,37 +3286,37 @@
           "path": "memory_core/session_corpus.py",
           "symbol": "MemoryCoreSessionCorpus.read_index_entry",
           "anchor": "    def read_index_entry(",
-          "line": 348
+          "line": 353
         },
         {
           "path": "memory_core/workspace.py",
           "symbol": "MemoryWorkspace.discover_session_transcript_files",
           "anchor": "    def discover_session_transcript_files(",
-          "line": 580
+          "line": 583
         },
         {
           "path": "memory_core/session_corpus.py",
           "symbol": "MemoryCoreSessionCorpus.discover_entries",
           "anchor": "    def discover_entries(",
-          "line": 189
+          "line": 194
         },
         {
           "path": "memory_core/session_corpus.py",
           "symbol": "MemoryCoreSessionCorpus.discover_admitted_entries",
           "anchor": "    def discover_admitted_entries(",
-          "line": 290
+          "line": 295
         },
         {
           "path": "memory_core/session_corpus.py",
           "symbol": "MemoryCoreSessionCorpus.read_source_entry",
           "anchor": "    def read_source_entry(",
-          "line": 485
+          "line": 512
         },
         {
           "path": "memory_core/session_corpus.py",
           "symbol": "is_memory_session_indexable",
           "anchor": "def is_memory_session_indexable(",
-          "line": 64
+          "line": 65
         },
         {
           "path": "memory_core/session_catalog.py",
@@ -3358,7 +3358,7 @@
           "path": "memory_core/workspace.py",
           "symbol": "MemoryWorkspace.discover_indexable_files",
           "anchor": "    def discover_indexable_files(",
-          "line": 624
+          "line": 627
         },
         {
           "path": "memory_core/consolidation/session_ingestion.py",
@@ -3568,13 +3568,13 @@
           "path": "memory_core/session_corpus.py",
           "symbol": "MemoryCoreSessionCorpus.read_index_entry",
           "anchor": "    def read_index_entry(",
-          "line": 348
+          "line": 353
         },
         {
           "path": "memory_core/workspace.py",
           "symbol": "MemoryFile",
           "anchor": "class MemoryFile:",
-          "line": 520
+          "line": 521
         },
         {
           "path": "memory_core/index/sqlite_store.py",
@@ -3592,19 +3592,19 @@
           "path": "memory_core/session_corpus.py",
           "symbol": "MemoryCoreSessionCorpus.read_source_entry",
           "anchor": "    def read_source_entry(",
-          "line": 485
+          "line": 512
         },
         {
           "path": "memory_core/session_archive_codec.py",
           "symbol": "read_session_transcript_bytes",
           "anchor": "def read_session_transcript_bytes(",
-          "line": 8
+          "line": 10
         },
         {
           "path": "memory_core/session_archive_codec.py",
           "symbol": "decode_session_transcript_bytes",
           "anchor": "def decode_session_transcript_bytes(",
-          "line": 17
+          "line": 23
         }
       ],
       "implementation": "partial",
@@ -3700,7 +3700,7 @@
           "path": "memory_core/session_corpus.py",
           "symbol": "MemoryCoreSessionCorpus",
           "anchor": "class MemoryCoreSessionCorpus:",
-          "line": 82
+          "line": 83
         },
         {
           "path": "memory_core/consolidation/recall.py",
@@ -3790,7 +3790,7 @@
           "path": "memory_core/tools/memory_search.py",
           "symbol": "_run_memory_search_tool",
           "anchor": "def _run_memory_search_tool(",
-          "line": 917
+          "line": 931
         }
       ],
       "implementation": "partial",
@@ -4653,19 +4653,19 @@
           "path": "memory_core/memory_flush.py",
           "symbol": "build_memory_flush_plan_from_config",
           "anchor": "def build_memory_flush_plan_from_config(",
-          "line": 302
+          "line": 314
         },
         {
           "path": "memory_core/memory_flush.py",
           "symbol": "validate_daily_memory_target",
           "anchor": "def validate_daily_memory_target(relative_path: str) -> str:",
-          "line": 214
+          "line": 220
         },
         {
           "path": "memory_core/memory_flush.py",
           "symbol": "ensure_memory_flush_target_file",
           "anchor": "def ensure_memory_flush_target_file(",
-          "line": 809
+          "line": 823
         },
         {
           "path": "memory_core/host/lifecycle.py",
@@ -4719,7 +4719,7 @@
           "path": "memory_core/memory_flush.py",
           "symbol": "resolve_memory_flush_runtime_accounting",
           "anchor": "def resolve_memory_flush_runtime_accounting(",
-          "line": 542
+          "line": 556
         },
         {
           "path": "memory_core/flush_token_estimation.py",
@@ -4731,19 +4731,19 @@
           "path": "memory_core/memory_flush.py",
           "symbol": "resolve_fresh_session_total_tokens",
           "anchor": "def resolve_fresh_session_total_tokens(entry: dict[str, Any] | None) -> int | float | None:",
-          "line": 371
+          "line": 385
         },
         {
           "path": "memory_core/memory_flush.py",
           "symbol": "explain_memory_flush_trigger",
           "anchor": "def explain_memory_flush_trigger(",
-          "line": 631
+          "line": 645
         },
         {
           "path": "memory_core/memory_flush.py",
           "symbol": "record_memory_flush_failure",
           "anchor": "def record_memory_flush_failure(",
-          "line": 773
+          "line": 787
         },
         {
           "path": "memory_core/host/kit.py",
@@ -4821,7 +4821,7 @@
           "path": "memory_core/workspace.py",
           "symbol": "append_memory_flush_file",
           "anchor": "def append_memory_flush_file(",
-          "line": 397
+          "line": 398
         }
       ],
       "implementation": "partial",
@@ -4873,7 +4873,7 @@
           "path": "memory_core/consolidation/promotion.py",
           "symbol": "_commit_promotion",
           "anchor": "def _commit_promotion(",
-          "line": 994
+          "line": 996
         }
       ],
       "implementation": "present",
@@ -5223,13 +5223,13 @@
           "path": "memory_core/consolidation/promotion.py",
           "symbol": "_commit_promotion",
           "anchor": "def _commit_promotion(",
-          "line": 994
+          "line": 996
         },
         {
           "path": "memory_core/consolidation/promotion.py",
           "symbol": "build_promotion_applied_event",
           "anchor": "def build_promotion_applied_event(",
-          "line": 1260
+          "line": 1262
         }
       ],
       "implementation": "present",
@@ -5713,7 +5713,7 @@
           "path": "memory_core/session_corpus.py",
           "symbol": "MemoryCoreSessionCorpus.read_index_entry",
           "anchor": "    def read_index_entry(",
-          "line": 348
+          "line": 353
         },
         {
           "path": "memory_core/tools/common.py",
@@ -6119,7 +6119,7 @@
           "path": "memory_core/session_corpus.py",
           "symbol": "MemoryCoreSessionCorpus._is_heartbeat_row",
           "anchor": "    def _is_heartbeat_row(self, raw_text: str, role: str) -> bool:",
-          "line": 501
+          "line": 528
         }
       ],
       "implementation": "partial",
@@ -6271,7 +6271,7 @@
           "path": "memory_core/workspace.py",
           "symbol": "workspace_index_lock",
           "anchor": "def workspace_index_lock(root: Path) -> threading.RLock:",
-          "line": 327
+          "line": 328
         }
       ],
       "implementation": "partial",
@@ -6490,7 +6490,7 @@
           "path": "memory_core/memory_flush.py",
           "symbol": "build_memory_flush_plan_from_config",
           "anchor": "def build_memory_flush_plan_from_config(",
-          "line": 302
+          "line": 314
         },
         {
           "path": "memory_core/model_prompt.py",
@@ -6782,13 +6782,13 @@
           "path": "memory_core/host/managed_session.py",
           "symbol": "ManagedHostSession.maintenance_status",
           "anchor": "    def maintenance_status(",
-          "line": 146
+          "line": 147
         },
         {
           "path": "memory_core/host/managed_session.py",
           "symbol": "ManagedHostSessionRunner.run_turn",
           "anchor": "    async def run_turn(",
-          "line": 552
+          "line": 553
         }
       ],
       "implementation": "present",
@@ -6827,7 +6827,7 @@
           "path": "memory_core/session_corpus.py",
           "symbol": "MemoryCoreSessionCorpus",
           "anchor": "class MemoryCoreSessionCorpus:",
-          "line": 82
+          "line": 83
         },
         {
           "path": "memory_core/host/kit.py",
@@ -6956,7 +6956,7 @@
           "path": "memory_core/tools/memory_search.py",
           "symbol": "stale index report",
           "anchor": "\"warning\": f\"Memory index is stale: {sync_error}. Search results may be incomplete.\",",
-          "line": 862
+          "line": 876
         }
       ],
       "implementation": "partial",

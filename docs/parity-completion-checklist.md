@@ -91,6 +91,8 @@ Her satır doğrulandığında **+1** getirir. Üç koşul için de kayıtlı ö
 
 [İlk arama denemeleri](https://github.com/DorukhanArslan/memory-core/blob/3a287e8725b016b5d15e14df38629fc6d9829b26/independent-review/remaining-memory-conditions/flush-review.md) · [Gizli bilgi denemesi](https://github.com/DorukhanArslan/memory-core/blob/3a287e8725b016b5d15e14df38629fc6d9829b26/independent-review/remaining-memory-conditions/redaction-input-identity.json) · [Diğer dört davranışın ölçümü](https://github.com/DorukhanArslan/memory-core/blob/3a287e8725b016b5d15e14df38629fc6d9829b26/independent-review/remaining-memory-conditions/four-point-review.md)
 
+5 Aralık’taki ek denemede aynı klasördeki SDK deposunda operatörün yazdığı bir not vardı. SDK onarımı bu notu ve taşınacak dosyayı korudu. OpenClaw kendi deposunu boş gördü, dosyayı oraya taşıdı ve klasörden kaldırdı. Dosya yolu aynı olsa da komutları birbirinin yerine kullanmak bu durumda farklı sonuç veriyor. [SDK onarımı ve doğrulama](https://github.com/DorukhanArslan/memory-core/pull/42)
+
 ## Ayrı sürüm araştırması · Aynı anda kapanan iki sohbet
 
 26 Kasım 2026’da iki farklı sohbeti aynı çalışma alanında aynı dakika içinde kapattık. İkisi de not için aynı dosya adını istedi. Sonunda diskte kalan dosyaları açıp her birinin hangi sohbetin metnini içerdiğini kontrol ettik.

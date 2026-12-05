@@ -45,7 +45,7 @@ from typing import TYPE_CHECKING, Any
 
 from memory_core.bootstrap._js import js_trim
 from memory_core.cancellation import CancellationSignal, resolve_memory_search_abort_error
-from memory_core.config import MemoryConfig
+from memory_core.config import MemoryConfig, OpenClawVersion
 from memory_core.index.hybrid import HYBRID_METADATA_MISSING
 from memory_core.index.sqlite_store import SQLiteMemoryStore
 from memory_core.runtime_identity import MEMORY_CORE_RUNTIME_IDENTITY, RuntimeIdentity
@@ -81,6 +81,7 @@ from memory_core.tools.deadline import (
 )
 
 from memory_core.tools.memory_get import (
+    DECEMBER_CORPUS_OUTCOME_GUIDANCE,
     MEMORY_TOOL_CORPUS_OUTCOME_GUIDANCE,
     MEMORY_TOOL_FILES_DESCRIPTION,
 )
@@ -174,6 +175,7 @@ _MISSING_SQLITE_RE = re.compile(r"missing node:sqlite|no such built-?in module: 
 
 def memory_search_tool_definition(
     *, index_sessions: bool = False, extra_paths: Sequence[str | Path] = (),
+    openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> dict[str, Any]:
     """``{"name", "description", "parameters"}`` of the upstream ``memory_search`` tool.
 
@@ -187,9 +189,12 @@ def memory_search_tool_definition(
         sources += ", configured extra paths"
     if index_sessions:
         sources += ", indexed session transcripts"
+    description = MEMORY_SEARCH_TOOL_DESCRIPTION_TEMPLATE.format(search=sources)
+    if openclaw_version == "v2026.12.3":
+        description = description.replace(MEMORY_TOOL_CORPUS_OUTCOME_GUIDANCE, DECEMBER_CORPUS_OUTCOME_GUIDANCE)
     return {
         "name": MEMORY_SEARCH_TOOL_NAME,
-        "description": MEMORY_SEARCH_TOOL_DESCRIPTION_TEMPLATE.format(search=sources),
+        "description": description,
         "parameters": copy.deepcopy(MEMORY_SEARCH_TOOL_PARAMETERS),
     }
 

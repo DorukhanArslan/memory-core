@@ -2,6 +2,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { observeSearch } from "./search.mjs";
+import { observeGet } from "./get.mjs";
 import { runStorageDiscovery } from "../../storage-discovery.mjs";
 import { runEngineUnicodeCollation } from "../../engine-unicode-collation.mjs";
 import { runIndexPublication } from "../../index-publication.mjs";
@@ -37,6 +39,14 @@ async function publicationMetadata(sourcePath) {
 
 async function observe({operation, input}, evidence) {
   switch (operation) {
+    case "search-contract":
+    case "search-contract-runtime":
+    case "search-contract-helper-runtime":
+      return observeSearch({operation, input}, {importReference, packageRoot, temporary: process.cwd(), evidence});
+    case "get-contract":
+    case "get-contract-runtime":
+    case "get-contract-helper-runtime":
+      return observeGet({operation, input}, {importReference, packageRoot, temporary: process.cwd(), evidence});
     case "engine-unicode-collation": {
       const owners = new Set();
       const load = name => { owners.add(name); return importReference(name); };

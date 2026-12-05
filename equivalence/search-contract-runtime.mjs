@@ -36,13 +36,15 @@ async function executeSearchContractRuntime(input, runtimeConfig) {
     throw Error("Authenticated absolute runtime and evidence directories are required");
   }
   const imp = (relative) => import(pathToFileURL(path.join(runtimeConfig.runtimeRoot, relative)).href);
+  const december = runtimeConfig.openclawVersion === "v2026.12.3";
+  const tools = december ? "dist/tools-D7UD3Br6.mjs" : "dist/tools-DotaQGXh.mjs";
   const raw = { kind: input.kind, nativeEnvelopes: [], dispatches: [] };
   await fs.mkdir(runtimeConfig.evidenceDirectory, { recursive: true });
   const persist = () => fs.writeFile(path.join(runtimeConfig.evidenceDirectory, "native-raw.json"), JSON.stringify([raw]));
   if (input.kind === "definition" || input.kind === "prepare-arguments") {
     try {
-      const { n: contract } = await imp("dist/memory-tool-contract-DOz26L8b.mjs");
-      const { createMemorySearchTool } = await imp("dist/tools-DotaQGXh.mjs");
+      const { n: contract } = await imp(december ? "dist/memory-tool-contract-BVOGN5fw.mjs" : "dist/memory-tool-contract-DOz26L8b.mjs");
+      const { createMemorySearchTool } = await imp(tools);
       let result;
       if (input.kind === "prepare-arguments") {
         const prepared = contract.prepareArguments(input.params);
@@ -118,7 +120,8 @@ async function executeSearchContractRuntime(input, runtimeConfig) {
       return await originalSearch.apply(this, args);
     };
     if (input.supplements?.length) {
-      const { m: register } = await imp("dist/memory-state-BmtUbXjH.mjs");
+      const state = await imp(december ? "dist/memory-state-i2XItcpM.mjs" : "dist/memory-state-BmtUbXjH.mjs");
+      const register = december ? state.g : state.m;
       for (const fixture of input.supplements) register(fixture.pluginId, {
         search: async (query) => {
           raw.dispatches.push({ pluginId: fixture.pluginId, supplementQuery: query });
@@ -128,7 +131,7 @@ async function executeSearchContractRuntime(input, runtimeConfig) {
         get: async () => null,
       });
     }
-    const { createMemorySearchTool } = await imp("dist/tools-DotaQGXh.mjs");
+    const { createMemorySearchTool } = await imp(tools);
     let liveConfig = cfg;
     const tool = createMemorySearchTool({ config: cfg, getConfig: () => liveConfig,
       agentId: "main", ...structuredClone(input.options ?? {}) });

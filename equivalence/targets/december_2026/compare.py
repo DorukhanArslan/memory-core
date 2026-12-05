@@ -38,6 +38,7 @@ FAMILIES = {
     "retrieval.temporal-decay",
     "retrieval.vector-scoring",
     "storage.discovery",
+    "tools.get-contract",
 }
 
 
@@ -96,6 +97,10 @@ def python_observation(case: dict, temporary: Path) -> tuple[object, dict | None
         from equivalence.engine_unicode_collation import run_sdk
 
         return run_sdk(data, openclaw_version=VERSION), None
+    if case["requirement"] == "tools.get-contract":
+        from equivalence.targets.december_2026.get_reader import observe_sdk
+
+        return observe_sdk(case, temporary)
     if op == "fts-query":
         from memory_core.index.fts import build_fts_query
 
@@ -170,6 +175,10 @@ def compare_results(cases: list[dict], packet: dict, temporary: Path) -> list[di
         validation_error = None
         if native["ok"] and sdk["ok"]:
             try:
+                if case["requirement"] == "tools.get-contract":
+                    from equivalence.targets.december_2026.get_reader import validate_pair
+
+                    validate_pair(case, native["result"], sdk["result"], native["evidence"].get("diagnostic"), sdk_diag)
                 if case["operation"] == "engine-unicode-collation":
                     from equivalence.engine_unicode_collation import validate_source_pair
 
@@ -290,14 +299,18 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
             "PATH": os.defpath,
             "OPENCLAW_NO_RESPAWN": "1",
         }
-        groups = [[case] for case in cases if case["operation"] == "bootstrap-budget"]
-        groups.append([case for case in cases if case["operation"] != "bootstrap-budget"])
+        def needs_own_process(case):
+            return case["operation"] == "bootstrap-budget" or case["operation"].endswith("-runtime")
+
+        groups = [[case] for case in cases if needs_own_process(case)]
+        groups.append([case for case in cases if not needs_own_process(case)])
 
         def observe_native(group):
+            home = Path(tempfile.mkdtemp(dir=temporary, prefix="case-"))
             job = subprocess.run(
                 [node, "--experimental-transform-types", HERE / "native.mjs", checkout, package],
-                cwd=temporary,
-                env=env,
+                cwd=home,
+                env={**env, "HOME": str(home), "OPENCLAW_HOME": str(home), "TMPDIR": str(home)},
                 input=json.dumps(group, ensure_ascii=True, allow_nan=False).encode(),
                 capture_output=True,
                 check=True,

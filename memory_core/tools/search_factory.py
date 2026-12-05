@@ -194,7 +194,7 @@ def create_memory_search_tool(
             execution_context, conversation_recall_corpus=conversation_recall.get("corpus"),
         )
     definition = memory_search_tool_definition(
-        index_sessions=current.session_search, extra_paths=extra_paths,
+        index_sessions=current.session_search, extra_paths=extra_paths, openclaw_version=current.openclaw_version,
     )
     definition["label"] = "Memory Search"
     return MemorySearchTool(

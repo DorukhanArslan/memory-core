@@ -1,0 +1,92 @@
+{
+  "scope": "Standalone SDK and published OpenClaw structured tool-result helper, three ordinary inputs, no end-to-end redaction or store assertion, no parity points.",
+  "sdkCommit": "4b89e1e2bac7b75c52525f8622427f95045980be",
+  "sdkGitTree": "c86f10e7863dfdf2949b1144651e26e6f6956604",
+  "openclawVersion": "2026.11.10",
+  "openclawCommit": "6ea542fd97e2876aa4c871ccc494ed5419a03c5c",
+  "releaseIntegrity": "sha512-/FKDjxY1ZdUSXHx1a9b4EUpPRZywM3uv4181g22XImJfp/5+h+fFUZ7B7HthNrdYzq//05zH0Yf7mefzIlWFaQ==",
+  "nodeVersion": "24.16.0",
+  "nodeSha256": "b2959781cc5a74c357ffa02367efa8a0330cbb1c9cb347732fdfaaaca381cbcd",
+  "npmNamedExport": "sanitizeToolResult",
+  "functionFilesMatchSignedReleaseArchive": {
+    "dist/embedded-agent-tool-results-CLdhfSnF.mjs": "5df0ca8d08f8f06a152a0d4d2a68de8649b7bf6478c561e18fb4d5296e8e1712",
+    "dist/embedded-agent-tool-results-mq0_dl_9.mjs": "04d7ce62d44f9af181ac6d868def552cdc8506ac294922861c9bfd303603ea75"
+  },
+  "sdkGitBlobs": {
+    "memory_core/model_tool_result.py": "f1ebea6e890fb9cc782f3f4640f2905d1cc375c6",
+    "equivalence/redaction_fixtures.py": "f4ad6528f26355fe8b1effdb8370664968c2d684"
+  },
+  "comparisons": [
+    {
+      "id": "ordinary-text",
+      "sourceUnchangedBoth": true,
+      "sameObjectOnRepeatRaw": {
+        "sdk": false,
+        "openclaw": false
+      },
+      "sameObjectOnReprocessedOutput": {
+        "sdk": true,
+        "openclaw": false
+      },
+      "firstOutputContentEqual": true,
+      "firstTextBodiesEqual": true,
+      "repeatRawStableValuesBoth": true,
+      "reprocessedOutputStableValues": {
+        "sdk": true,
+        "openclaw": true
+      }
+    },
+    {
+      "id": "model-tool-complete-tool-result",
+      "sourceUnchangedBoth": true,
+      "sameObjectOnRepeatRaw": {
+        "sdk": false,
+        "openclaw": false
+      },
+      "sameObjectOnReprocessedOutput": {
+        "sdk": true,
+        "openclaw": false
+      },
+      "firstOutputContentEqual": false,
+      "firstTextBodiesEqual": false,
+      "repeatRawStableValuesBoth": true,
+      "reprocessedOutputStableValues": {
+        "sdk": true,
+        "openclaw": true
+      }
+    },
+    {
+      "id": "model-tool-utf16-redaction-truncation-order",
+      "sourceUnchangedBoth": true,
+      "sameObjectOnRepeatRaw": {
+        "sdk": false,
+        "openclaw": false
+      },
+      "sameObjectOnReprocessedOutput": {
+        "sdk": true,
+        "openclaw": false
+      },
+      "firstOutputContentEqual": true,
+      "firstTextBodiesEqual": true,
+      "repeatRawStableValuesBoth": true,
+      "reprocessedOutputStableValues": {
+        "sdk": true,
+        "openclaw": false
+      }
+    }
+  ],
+  "reproduce": {
+    "cwd": "tool-results",
+    "sdk": "PYTHONPATH=./sdk-main <sdk-python> -B sdk-probe.py >sdk-observed.json",
+    "native": "<node-24.16.0> native-probe.mjs ../runtime/node_modules/openclaw/dist/embedded-agent-tool-results-mq0_dl_9.mjs >native-observed.json",
+    "compare": "python compare.py"
+  },
+  "sha256": {
+    "sdk-probe.py": "c01e7563fb5415089f52b2a9747742a69ad0dfb3b9d67dbed74be732907086c4",
+    "native-probe.mjs": "0fcca783ab8b6dbe49c9bb1b1f25774db5baf61ff38ee06358e8b27d53840e44",
+    "fixtures.json": "7745085ade86266efd599b4a007effd796056f16a7b6db904a3717478350484f",
+    "sdk-observed.json": "ce9c029b4f474db4b43c7cdaefd0b11fe7610e204b9fa53f71ae9d23c22f4521",
+    "native-observed.json": "639981fc943158114fffcbb93802f93e1093803d092f4709a52d3bcf8db2ed3d",
+    "compare.py": "08494df90407f143cdbb292d5f054d792aad2fc1180f1f87333473f9cde1b9a4"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "release": "v2026.11.10",
+  "sourceCommit": "6ea542fd97e2876aa4c871ccc494ed5419a03c5c",
+  "command": "openclaw doctor --fix",
+  "scenarios": {
+    "isolated-profile": {
+      "fixHint": "Run openclaw doctor --fix to migrate HEARTBEAT.md into cron scratch.",
+      "beforeFindings": [
+        "main"
+      ],
+      "fixExit": 0,
+      "afterActiveLintFindings": 0,
+      "BNoteStillOnDisk": true,
+      "validCurrentConfigurationsBeforeAndAfter": true,
+      "preExistingEnabledCutoverOwners": [
+        "main"
+      ],
+      "preservedOwningJobs": [
+        "main"
+      ],
+      "reopenedNoteRevisions": {
+        "main": 1
+      },
+      "afterActiveLintExit": 0,
+      "rawSha256": "4b4d3e8d6288765ec1b938ef16a87ef5f4290abdc96a25237da3ddc54beb759a",
+      "fixStdoutSha256": "bbb0953f1999b5eda60ec043e780a0174d69f7c24fee7f9afb3bcd4c8cab619b",
+      "separateBOwnerRevision": 0
+    },
+    "shared-profile": {
+      "fixHint": "Run openclaw doctor --fix to migrate HEARTBEAT.md into cron scratch.",
+      "beforeFindings": [
+        "main"
+      ],
+      "fixExit": 0,
+      "afterActiveLintFindings": 0,
+      "BNoteStillOnDisk": false,
+      "validCurrentConfigurationsBeforeAndAfter": true,
+      "preExistingEnabledCutoverOwners": [
+        "main",
+        "ops"
+      ],
+      "preservedOwningJobs": [
+        "main",
+        "ops"
+      ],
+      "reopenedNoteRevisions": {
+        "ops": 1,
+        "main": 1
+      },
+      "afterActiveLintExit": 0,
+      "rawSha256": "bdf7a9b1e6664e1186b577812b5786c20c3e31cce66d2aa5c703ccaecf1c5e57",
+      "fixStdoutSha256": "077c8bfb91a55d06bd9aa75257820cf29bac2e98d140e2098751a1b3c9c38dba"
+    }
+  },
+  "files": {
+    "driver": "fd0766a99cca33cf3f75b0e8a407bb05b1c597ed493b5f72c653b525b4708ade",
+    "ownerObserver": "1faf6c9452c72063d93975ba1ec3ca929824dd4b0b55e45d3b67adbac0a46721",
+    "checkingScript": "7d8d7ecabf127be3d947e325c7bab48431d6004c155c81ce671840f7b8649019"
+  }
+}

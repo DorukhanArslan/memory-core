@@ -1,0 +1,9 @@
+{
+  "sdk": "4b89e1e2bac7b75c52525f8622427f95045980be",
+  "sdkTree": "c86f10e7863dfdf2949b1144651e26e6f6956604",
+  "displayedHint": "Run memory_core.heartbeat_migration.migrate_heartbeat_md() to migrate HEARTBEAT.md into cron scratch.",
+  "exit": 1,
+  "error": "TypeError: migrate_heartbeat_md() missing 2 required positional arguments: 'root' and 'store'",
+  "bothUnchanged": true,
+  "previousExplicitRepairReceiptSha256": "c4d3948c8b5869155055567317e44b9b6acf2942ef80857621c0ebb3977f5ddc"
+}

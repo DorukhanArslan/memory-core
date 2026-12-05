@@ -1395,6 +1395,7 @@ class SQLiteMemoryStore:
         query_vec: Sequence[float],
         *,
         limit: int,
+        candidate_ids: Sequence[str] | None = None,
         provider_model: str | None = None,
         provider_model_aliases: Sequence[str] | None = None,
         sources: set[str] | None = None,
@@ -1415,7 +1416,7 @@ class SQLiteMemoryStore:
         retains its caller's existing transaction and lifetime, allowing lower
         level callers to choose their own snapshot ownership.
         """
-        if not query_vec or limit <= 0:
+        if not query_vec or limit <= 0 or (candidate_ids is not None and not candidate_ids):
             return []
         _checkpoint(signal)
         if provider_model is None:
@@ -1428,11 +1429,11 @@ class SQLiteMemoryStore:
         try:
             if db is not None:
                 return self._search_vector_candidates(
-                    db, query_vec, limit, models, sources, snippet_max_chars, signal
+                    db, query_vec, limit, models, sources, snippet_max_chars, signal, candidate_ids
                 )
             with self._search_connection(signal) as connection:
                 return self._search_vector_candidates(
-                    connection, query_vec, limit, models, sources, snippet_max_chars, signal
+                    connection, query_vec, limit, models, sources, snippet_max_chars, signal, candidate_ids
                 )
         except sqlite3.OperationalError:
             # A signal may interrupt SQLite before the next bounded-scan checkpoint.
@@ -1448,6 +1449,7 @@ class SQLiteMemoryStore:
         sources: set[str] | None,
         snippet_max_chars: int,
         signal: CancellationSignal | None,
+        candidate_ids: Sequence[str] | None = None,
     ) -> list[HybridVectorResult]:
         source_filter = _source_filter_clause(sources)
         model_filter = (
@@ -1458,6 +1460,8 @@ class SQLiteMemoryStore:
             "SELECT c.rowid, c.embedding FROM chunks c "
             f"JOIN {CHUNK_DETAILS_TABLE} d ON d.chunk_id=c.id WHERE {model_filter}"
         )
+        if candidate_ids is not None:
+            scan += f" AND c.id IN ({', '.join('?' for _ in candidate_ids)})"
         tail = source_filter.and_sql + " ORDER BY c.rowid ASC LIMIT ?"
         bounded_snippet = (
             type(snippet_max_chars) is int and 0 < snippet_max_chars <= 2 ** 53 - 1
@@ -1476,7 +1480,8 @@ class SQLiteMemoryStore:
         while True:
             statement = scan + (" AND c.rowid > ?" if last_rowid is not None else "") + tail
             parameters = (
-                *models, *((last_rowid,) if last_rowid is not None else ()),
+                *models, *(candidate_ids or ()),
+                *((last_rowid,) if last_rowid is not None else ()),
                 *source_filter.params, VECTOR_FALLBACK_BATCH_SIZE,
             )
             batch_size = 0
@@ -1609,14 +1614,23 @@ class SQLiteMemoryStore:
                     metadata_db = None if db.execute("PRAGMA journal_mode").fetchone()[0] == "wal" else db
                     keyword = self.attach_recall_metadata(keyword, db=metadata_db, signal=signal)
             vector: list[HybridVectorResult] = []
+            vector_candidates: list[HybridVectorResult] = []
             if vector_ready and any(value != 0 for value in query_embedding):
+                vector_candidates = self.search_vector_candidates(
+                    query_embedding, limit=candidates, sources=sources, signal=signal, db=db,
+                )
+                vector = vector_candidates
+                if self.config.openclaw_version == "v2026.12.3" and keyword:
+                    scored_ids = {hit.id for hit in vector_candidates}
+                    missing_ids = [hit.id for hit in keyword if hit.id not in scored_ids]
+                    if missing_ids:
+                        vector = [*vector, *self.search_vector_candidates(
+                            query_embedding, limit=len(missing_ids), candidate_ids=missing_ids,
+                            sources=sources, signal=signal, db=db,
+                        )]
                 match_exact_path = prepare_exact_path_matcher(query)
-                vector = [
-                    dataclasses.replace(item, exact_path_specificity=match_exact_path(item.path))
-                    for item in self.search_vector_candidates(
-                        query_embedding, limit=candidates, sources=sources, signal=signal, db=db,
-                    )
-                ]
+                vector = [dataclasses.replace(item, exact_path_specificity=match_exact_path(item.path))
+                          for item in vector]
                 vector = self.attach_recall_metadata(vector, db=db, signal=signal)
         _checkpoint(signal)
 
@@ -1709,7 +1723,8 @@ class SQLiteMemoryStore:
             active_project_keys=list(active_project_keys) if active_project_keys is not None else None,
         )
         return select_hybrid_search_results(
-            merged=merged, keyword=keyword, max_results=max_results, min_score=min_score
+            merged=merged, keyword=keyword, max_results=max_results, min_score=min_score,
+            vector_candidates=vector_candidates, openclaw_version=self.config.openclaw_version,
         )
 
     def _finalize_keyword_only(

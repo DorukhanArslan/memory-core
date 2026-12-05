@@ -17,6 +17,14 @@ SAFE_AGENT_ID_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
 
 
 @dataclass(frozen=True)
+class EmbeddingInputFormat:
+    """Text prepended before query and document embeddings in the December profile."""
+
+    query: str
+    document: str
+
+
+@dataclass(frozen=True)
 class MemoryConfig:
     workspace_dir: Path
     agent_id: str = "main"
@@ -45,10 +53,16 @@ class MemoryConfig:
     search_max_results: int = 6
     search_min_score: float = 0.35
     openclaw_version: OpenClawVersion = "v2026.9.9"
+    embedding_input_format: EmbeddingInputFormat | None = None
+    embedding_query_instruction: str | None = None
 
     def __post_init__(self) -> None:
         if self.openclaw_version not in ("v2026.9.9", "v2026.12.3"):
             raise ValueError(f"Unsupported OpenClaw version: {self.openclaw_version!r}")
+        if self.openclaw_version == "v2026.9.9" and (
+            self.embedding_input_format is not None or self.embedding_query_instruction is not None
+        ):
+            raise ValueError("Embedding input format options require OpenClaw v2026.12.3")
 
     def effective_flags(self) -> FeatureFlags:
         """Resolve feature flags; explicit `flags` wins over legacy booleans."""

@@ -15,7 +15,10 @@ import json
 import os
 from pathlib import Path
 import tempfile
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from memory_core.config import OpenClawVersion
 
 _TIME = 1_700_000_000_000
 
@@ -145,7 +148,8 @@ def _normalize(raw: dict, previous: dict | None) -> dict:
     return result
 
 
-def run_index_lifecycle(arguments: dict[str, Any], *, evidence_directory: Path | None = None) -> dict:
+def run_index_lifecycle(arguments: dict[str, Any], *, evidence_directory: Path | None = None,
+                        openclaw_version: OpenClawVersion = "v2026.9.9") -> dict:
     from memory_core.config import MemoryConfig
     from memory_core.flags import FeatureFlags
     from memory_core.index.sqlite_store import SQLiteMemoryStore
@@ -190,7 +194,7 @@ def run_index_lifecycle(arguments: dict[str, Any], *, evidence_directory: Path |
         for identifier, messages in inputs.get("sessions", {}).items():
             append_session(identifier, messages, create=True)
         host = MemoryWorkspace(workspace, openclaw_state_dir=state)
-        config = MemoryConfig(workspace_dir=workspace, store_path=root / "index.sqlite",
+        config = MemoryConfig(workspace_dir=workspace, store_path=root / "index.sqlite", openclaw_version=openclaw_version,
                               flags=FeatureFlags(vector_search=False))
         store = SQLiteMemoryStore(config, None)
         previous = None

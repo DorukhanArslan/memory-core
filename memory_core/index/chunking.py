@@ -14,7 +14,7 @@ import hashlib
 import re
 from dataclasses import dataclass, replace
 
-from memory_core.bootstrap._js import JS_SPACE_CLASS
+from memory_core.bootstrap._js import JS_SPACE_CLASS, js_trim, js_trim_end
 from memory_core.index.cjk_chars import (
     CHARS_PER_TOKEN_ESTIMATE,
     estimate_string_chars,
@@ -23,6 +23,7 @@ from memory_core.index.cjk_chars import (
 )
 
 _HEADING_RE = re.compile(r"#{1,6}(?:[" + JS_SPACE_CLASS + r"]|$)")
+_INDENTED_HEADING_RE = re.compile(r" {0,3}" + _HEADING_RE.pattern)
 _SURROGATE_RE = re.compile("[\ud800-\udfff]")
 
 
@@ -55,6 +56,36 @@ def curated_markdown_entry_kind(line: str) -> str | None:
     if line.startswith("- "):
         return "entry"
     return "section" if _HEADING_RE.match(line) else None
+
+
+def attach_memory_headings(
+    chunks: list[MemoryChunk], source_text: str, target_tokens: int,
+) -> list[MemoryChunk]:
+    """Keep complete, unannotated headings with their body in the December index."""
+    source_lines = source_text.replace("\r\n", "\n").split("\n")
+    heading_budget = max(32, target_tokens * CHARS_PER_TOKEN_ESTIMATE)
+    prepared: list[MemoryChunk] = []
+    pending: MemoryChunk | None = None
+    for chunk in chunks:
+        previous = pending if pending and chunk.end_line > pending.end_line else None
+        first = max(chunk.start_line, previous.end_line + 1) if previous else chunk.start_line
+        # The raw chunker's overlap may start partway through a previous heading.
+        following = chunk.text.split("\n")[first - chunk.start_line:]
+        only_headings = all(not js_trim(line) or _INDENTED_HEADING_RE.match(line) for line in following)
+        if previous:
+            merged = "\n".join([previous.text, *following])
+            if not only_headings or estimate_string_chars(merged) <= heading_budget:
+                prepared.pop()
+                chunk = replace(chunk, start_line=previous.start_line, text=merged,
+                                id=_chunk_id(chunk.path, previous.start_line, chunk.end_line, merged))
+        original = source_lines[first - 1:first - 1 + len(following)]
+        complete_headings = only_headings and chunk.entry_start_line is None and all(
+            "<!--" not in line and js_trim_end(line) == js_trim_end(original[index] if index < len(original) else "")
+            for index, line in enumerate(following)
+        )
+        pending = chunk if complete_headings else None
+        prepared.append(chunk)
+    return prepared
 
 
 def _tail_by_estimated_chars(text: str, budget: int) -> str:

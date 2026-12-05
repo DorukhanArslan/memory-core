@@ -1,6 +1,7 @@
 // Real release MemoryIndexManager operations. This adapter only arranges host
 // fixtures, drives dirty notifications/sync, and observes persisted SQL state.
 import fs from "node:fs/promises";
+import { DatabaseSync } from "node:sqlite";
 import os from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -58,9 +59,11 @@ export async function runIndexLifecycle(input, runtimeConfig) {
   const workspace = path.join(directory,"workspace");
   await fs.mkdir(workspace);
   const priorEnvironment = Object.fromEntries(["OPENCLAW_STATE_DIR","OPENCLAW_CONFIG_PATH"].map((name) => [name,process.env[name]]));
+  const december = runtimeConfig.openclawVersion === "v2026.12.3";
   process.env.OPENCLAW_STATE_DIR = runtimeConfig.stateDirectory ?? path.join(directory,"state");
-  process.env.OPENCLAW_CONFIG_PATH = runtimeConfig.configPath ?? path.join(directory,"absent-config.json");
-  let manager;
+  process.env.OPENCLAW_CONFIG_PATH = december ? path.join(directory,"config.json")
+    : (runtimeConfig.configPath ?? path.join(directory,"absent-config.json"));
+  let manager, configOwner, agentOwner;
   const rawSnapshots = [];
   try {
     const imp = (relative) => import(pathToFileURL(path.join(runtimeRoot,relative)).href);
@@ -72,6 +75,12 @@ export async function runIndexLifecycle(input, runtimeConfig) {
     configureMemoryCoreDreamingState((options) => createPluginStateKeyedStore("memory-core",options));
     const cfg = {agents:{defaults:{workspace}},memory:{search:{enabled:true,provider:"none",fallback:"none",
       sources:["memory","sessions"],experimental:{sessionMemory:true},store:{vector:{enabled:false}}}}};
+    if (december) {
+      await fs.writeFile(process.env.OPENCLAW_CONFIG_PATH, compact(cfg));
+      configOwner = await imp("dist/plugin-sdk/runtime-config-snapshot.js");
+      await configOwner.captureRuntimeConfigAsyncReader()();
+      agentOwner = await imp("dist/openclaw-agent-db-iCS9rt4u.mjs");
+    }
     const acquire = () => MemoryIndexManager.get({cfg,agentId:"main",purpose:"cli"});
     const scope = (identifier) => ({agentId:"main",sessionKey:`agent:main:${identifier}`,sessionId:identifier,config:cfg});
     async function writeFiles(files) {
@@ -94,8 +103,15 @@ export async function runIndexLifecycle(input, runtimeConfig) {
     for (const [identifier,messages] of Object.entries(input.sessions ?? {})) await appendSession(identifier,messages,true);
     manager = await acquire();
     if (!manager) throw Error("Native FTS MemoryIndexManager was unavailable");
-    function state() {
-      const db = manager.db;
+    // December indexes run in a worker. Observe the real published database
+    // named by the manager. September exposes the manager's own connection.
+    async function withDatabase(readOnly, operation) {
+      if (!december) return operation(manager.db);
+      const status = await manager.statusAsync({includeCounts:true});
+      const db = new DatabaseSync(status.dbPath, {readOnly});
+      try { return operation(db); } finally { db.close(); }
+    }
+    function state(db) {
       const provenance = db.prepare("SELECT chunk_id AS chunkId,origin_class AS originClass,session_kind AS sessionKind," +
         "observed_at AS observedAt,supersedes_key AS supersedesKey FROM memory_index_chunk_provenance").all();
       const recall = db.prepare("SELECT chunk_id AS chunkId,importance,triggers,project_key AS projectKey " +
@@ -134,9 +150,10 @@ export async function runIndexLifecycle(input, runtimeConfig) {
         // The public host API has identity creation/deletion, rather than a
         // transcript-filesystem rename. Transfer the actual persisted messages
         // in order, keeping the declared activity timestamp under the new ID.
-        const entry = sessions.getSessionEntry(scope(identifier));
+        const entry = december ? await sessions.getSessionEntryAsync(scope(identifier)) : sessions.getSessionEntry(scope(identifier));
         if (!entry) throw Error(`Cannot transfer absent native session ${identifier}`);
-        const messages = sessions.loadTranscriptEventsSync(scope(identifier))
+        const events = december ? await sessions.loadTranscriptEvents(scope(identifier)) : sessions.loadTranscriptEventsSync(scope(identifier));
+        const messages = events
           .filter((event) => event.type === "message").map((event) => event.message);
         if (!await sessions.deleteSessionEntry({...scope(identifier),archiveTranscript:false})) {
           throw Error(`Native host did not delete transferred session ${identifier}`);
@@ -147,8 +164,8 @@ export async function runIndexLifecycle(input, runtimeConfig) {
       }
       for (const identifier of step.deleteSessions ?? []) await sessions.deleteSessionEntry({...scope(identifier),archiveTranscript:false});
       if (step.reopen) { await manager.close(); manager = await acquire(); }
-      if (step.failChunkWrite) manager.db.exec("CREATE TRIGGER lifecycle_failure BEFORE INSERT ON memory_index_chunks " +
-        "BEGIN SELECT RAISE(ABORT,'injected lifecycle chunk failure'); END");
+      if (step.failChunkWrite) await withDatabase(false, db => db.exec("CREATE TRIGGER lifecycle_failure BEFORE INSERT ON memory_index_chunks " +
+        "BEGIN SELECT RAISE(ABORT,'injected lifecycle chunk failure'); END"));
       let error = null;
       try {
         // CLI mode omits OS watchers: send their existing dirty notification
@@ -172,9 +189,9 @@ export async function runIndexLifecycle(input, runtimeConfig) {
         if (!injected) throw cause;
         error = {kind:"injected-chunk-write-failure"};
       } finally {
-        if (step.failChunkWrite) manager.db.exec("DROP TRIGGER lifecycle_failure");
+        if (step.failChunkWrite) await withDatabase(false, db => db.exec("DROP TRIGGER lifecycle_failure"));
       }
-      const raw = state();
+      const raw = await withDatabase(true, state);
       snapshots.push({label:step.label,error,state:normalize(raw,previous)});
       rawSnapshots.push({label:step.label,raw,sessionCorpus:await manager.listSessionCorpusEntries()});
       previous = raw;
@@ -186,6 +203,8 @@ export async function runIndexLifecycle(input, runtimeConfig) {
       await fs.writeFile(path.join(runtimeConfig.evidenceDirectory,"native-raw.json"),compact(rawSnapshots));
     }
     await manager?.close();
+    await agentOwner?.closeOpenClawAgentDatabasesAsync();
+    configOwner?.clearRuntimeConfigSnapshot();
     for (const [name,value] of Object.entries(priorEnvironment)) {
       if (value === undefined) delete process.env[name]; else process.env[name] = value;
     }

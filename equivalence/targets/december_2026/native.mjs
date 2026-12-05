@@ -16,6 +16,8 @@ import { runSessionProjection } from "./transcript-projection.mjs";
 import { runTranscriptBoundaryRuntime } from "../../transcript-boundary-runtime.mjs";
 import { runStorageDiscovery } from "../../storage-discovery.mjs";
 import { runEngineUnicodeCollation } from "../../engine-unicode-collation.mjs";
+import { runIncrementalIndex } from "../../incremental-index.mjs";
+import { runIndexLifecycle } from "../../index-lifecycle.mjs";
 import { runIndexPublication } from "../../index-publication.mjs";
 import { runMarkdownChunking } from "../../markdown-chunking.mjs";
 import { lexical } from "./lexical.mjs";
@@ -122,6 +124,22 @@ async function observe(definition, evidence) {
       return vectorScoring(input, importReference);
     case "hybrid-scoring":
       return hybridScoring(input, importReference, publicSdk);
+    case "incremental-index":
+      return runIncrementalIndex(input, owner => {
+        if (owner !== "packages/memory-host-sdk/src/host/internal.ts") throw Error("Unexpected source snapshot binding");
+        return publicSdk("memory-core-host-engine-fs");
+      });
+    case "published-headings-runtime":
+    case "index-lifecycle-runtime": {
+      const result = await runIndexLifecycle(input, {
+        runtimeRoot: packageRoot, evidenceDirectory: process.cwd(), openclawVersion: "v2026.12.3",
+      });
+      evidence.diagnostic = JSON.parse(fs.readFileSync("native-raw.json","utf8"));
+      if (operation === "published-headings-runtime") {
+        return {provider:result.provider, snapshots:result.snapshots.map(({label,error,state}) => ({label,error,chunks:state.chunks}))};
+      }
+      return result;
+    }
     case "index-publication":
       return runIndexPublication(input, importReference, publicationMetadata);
     default:

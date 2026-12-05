@@ -25,7 +25,8 @@ from memory_core.project_name import PACKAGE_NAME
 from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
 from memory_core.consolidation.origins import IndexRevisionFence, MemoryIndexRevisionConflictError
 from memory_core.embeddings.base import EmbeddingProvider
-from memory_core.index.chunking import MemoryChunk, chunk_markdown
+from memory_core.embeddings.input_format import embedding_input_format_version, embedding_input_prefixes
+from memory_core.index.chunking import MemoryChunk, attach_memory_headings, chunk_markdown
 from memory_core.index.embedding_limits import enforce_embedding_max_input_tokens
 from memory_core.index.embedding_cache import (
     clear_memory_embedding_cache_identities,
@@ -74,11 +75,12 @@ from memory_core.index.identity import (
     FTS_ONLY_MODEL,
     INDEX_SOURCES_TABLE,
     INDEX_SYNC_TABLE,
-    MEMORY_CHUNKING_VERSION,
+    chunking_version,
     MEMORY_INDEX_META_KEY,
     MEMORY_INDEX_PROVENANCE_VERSION,
     MEMORY_INDEX_META_TABLE,
     NO_PROVIDER_ID,
+    lexical_format_upgrade,
     parse_index_meta,
     resolve_configured_scope_hash,
     resolve_configured_sources_for_meta,
@@ -645,6 +647,9 @@ class SQLiteMemoryStore:
             provider,
             cache_key_data=cache_key_data if provider is not None else None,
             aliases=aliases if provider is not None else (),
+            document_prefix=(self.config.embedding_input_format.document
+                             if self.config.embedding_input_format is not None else None),
+            openclaw_version=self.config.openclaw_version,
         )
 
     def _provider_key(self) -> str:
@@ -699,21 +704,25 @@ class SQLiteMemoryStore:
             vector_ready=self._index_provider() is not None,
             has_indexed_chunks=db.execute("SELECT 1 FROM chunks LIMIT 1").fetchone() is not None,
             fts_tokenizer=DEFAULT_FTS_TOKENIZER,
+            openclaw_version=self.config.openclaw_version,
         )
 
     def _build_index_meta(
         self, vector_dims: int | None, *, provider: dict[str, str] | None, provider_key: str,
     ) -> dict:
-        # manager-sync-ops.ts nextMeta (same key order).
+        model = provider["model"] if provider is not None else FTS_ONLY_MODEL
+        versions = {"chunkingVersion": chunking_version(self.config.openclaw_version)}
+        if self.config.openclaw_version == "v2026.12.3":
+            versions["embeddingInputFormatVersion"] = embedding_input_format_version(model)
         meta = {
-            "model": provider["model"] if provider is not None else FTS_ONLY_MODEL,
+            "model": model,
             "provider": provider["id"] if provider is not None else NO_PROVIDER_ID,
             "providerKey": provider_key,
             "sources": resolve_configured_sources_for_meta(CONFIGURED_SOURCES),
             "scopeHash": resolve_configured_scope_hash(),
             "chunkTokens": CHUNK_TOKENS,
             "chunkOverlap": CHUNK_OVERLAP,
-            "chunkingVersion": MEMORY_CHUNKING_VERSION,
+            **versions,
             "ftsTokenizer": DEFAULT_FTS_TOKENIZER,
             "provenanceVersion": MEMORY_INDEX_PROVENANCE_VERSION,
         }
@@ -800,6 +809,8 @@ class SQLiteMemoryStore:
         embedding_provider = self.embeddings
         provider = self._index_provider()
         identities = self._provider_identities()
+        document_prefix = (embedding_input_prefixes(self.config, provider["model"]).document
+                           if provider is not None else "")
         provider_key = identities[0]["providerKey"]
         next_meta = self._build_index_meta(None, provider=provider, provider_key=provider_key)
         chunk_tokens, chunk_overlap = next_meta["chunkTokens"], next_meta["chunkOverlap"]
@@ -1043,6 +1054,8 @@ class SQLiteMemoryStore:
                 entry = candidate
                 prepared_snapshots[key] = candidate
             source_chunks = self._prepare_source_chunks(entry, chunk_tokens, chunk_overlap)
+            if self.config.openclaw_version == "v2026.12.3" and entry.source == "memory":
+                source_chunks = attach_memory_headings(source_chunks, entry.text, chunk_tokens)
             if provider is not None:
                 source_chunks = enforce_embedding_max_input_tokens(embedding_provider, source_chunks)
             prepared[key] = source_chunks
@@ -1079,7 +1092,7 @@ class SQLiteMemoryStore:
                     run_memory_embedding_batch_retry_with_split(
                         batch,
                         lambda items: embedding_provider.embed_documents(
-                            [chunks[item["index"]].text for item in items]
+                            [document_prefix + chunks[item["index"]].text for item in items]
                         ),
                         on_success=lambda items, values: accept_generated(items, values, entry),
                     )
@@ -1219,8 +1232,8 @@ class SQLiteMemoryStore:
     ) -> list[HybridResult]:
         """Search the index; ``signal`` aborts it at the next checkpoint.
 
-        Returns no hits while :meth:`index_identity` is not valid (a store
-        built with another provider/model/settings, or one never reindexed).
+        Incompatible indexes pause retrieval. A December format upgrade can
+        still serve lexical rows with a matching corpus until rebuild finishes.
         Checkpoints mirror where OpenClaw's manager honours the tool's
         AbortSignal (``memory/manager.ts`` search, ``embedQueryWithRetry``):
         before and after the query embedding and between FTS probes; an abort
@@ -1241,9 +1254,11 @@ class SQLiteMemoryStore:
         if not normalized:
             return []
         _checkpoint(signal)
-        # memory/manager.ts:680-685: no hits unless the index identity is valid.
         prepared_db = self._prepared_search_db()
-        if self.index_identity(db=prepared_db)["status"] != "valid":
+        identity = self.index_identity(db=prepared_db)
+        pending_format_upgrade = (self.config.openclaw_version == "v2026.12.3"
+                                  and self.flags.text_search and lexical_format_upgrade(identity))
+        if identity["status"] != "valid" and not pending_format_upgrade:
             if prepared_db is not None:
                 # No probes will use this generation. A partial-result callback
                 # may synchronously repair the refused index in rollback mode.
@@ -1270,6 +1285,7 @@ class SQLiteMemoryStore:
             signal=signal,
             active_project_keys=active_project_keys,
             on_partial_results=publish_partial if on_partial_results is not None else None,
+            pending_format_upgrade=pending_format_upgrade,
         )
         return [dataclasses.replace(result, source_mtime=HYBRID_METADATA_MISSING)
                 for result in results[:max_results]]
@@ -1535,11 +1551,12 @@ class SQLiteMemoryStore:
         signal: CancellationSignal | None,
         active_project_keys: Sequence[str] | None = None,
         on_partial_results: Callable[[list[HybridResult] | None], None] | None = None,
+        pending_format_upgrade: bool = False,
     ) -> list[HybridResult]:
         source_filter = _source_filter_clause(sources)
         candidates = min(200, max(1, max_results * HYBRID_CANDIDATE_MULTIPLIER))
         keyword: list[KeywordHit] = []
-        vector_ready = self.flags.vector_search
+        vector_ready = self.flags.vector_search and not pending_format_upgrade
         query_embedding: list[float] = []
         provider_identity = self._provider_identities() if vector_ready else None
         query_provider = self.embeddings
@@ -1571,8 +1588,9 @@ class SQLiteMemoryStore:
                 on_partial_results(partial)
         if vector_ready:
             try:
+                query_prefix = embedding_input_prefixes(self.config, query_provider.model).query
                 query_embedding = run_memory_embedding_retry_loop(
-                    lambda: query_provider.embed_query(query), profile="query", signal=signal,
+                    lambda: query_provider.embed_query(query_prefix + query), profile="query", signal=signal,
                 )
                 _checkpoint(signal)
             except BaseException:
@@ -1589,7 +1607,11 @@ class SQLiteMemoryStore:
                 if on_partial_results is not None:
                     on_partial_results(None)
                 return []
-            if self.index_identity(db=db)["status"] != "valid":
+            identity = self.index_identity(db=db)
+            if identity["status"] != "valid" and not (
+                pending_format_upgrade and lexical_format_upgrade(identity)
+                and db.execute("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='chunks_fts'").fetchone()
+            ):
                 if on_partial_results is not None:
                     on_partial_results(None)
                 return []

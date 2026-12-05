@@ -31,7 +31,7 @@
   },
   {
     "conditions": ["indexing.identity.outcomes"],
-    "observation": "The independent index identity comparison recorded 34 exact results, 42 differences and three blocked cases across 79 registered inputs.",
-    "evidence": "https://github.com/DorukhanArslan/memory-core/blob/f044534003dc5ceb094988c7807654e3e4ac1026/independent-review/december-2026/index-identity.json"
+    "observation": "On the index-upgrade SDK, 76 of 79 original identity cases matched. For three stored records without a model the release threw an error while the SDK returned a diagnostic.",
+    "evidence": "https://github.com/DorukhanArslan/memory-core/blob/098a940c319bdb92a60fb31d83166387bd8a2111/independent-review/december-2026/index-identity-after-upgrade.json"
   }
 ]

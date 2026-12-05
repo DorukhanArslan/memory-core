@@ -1,8 +1,8 @@
 # OpenClaw v2026.12.3 bellek eşdeğerliği
 
-**49/128 koşul doğrulandı, 79 koşul açık.** Birleşik koşuda 805 örneğin 804 tanesi eşleşti. 1 örnekte davranış farkı görüldü. Ölçümü engellenen örnek olmadı. [128 koşulun Türkçe listesi](https://github.com/DorukhanArslan/memory-core/blob/3d0419b71d43d4ccbfd9903578c43de680a8cc1a/independent-review/december-2026/durum.md) · [Ölçüm raporu](https://github.com/DorukhanArslan/memory-core/blob/3d0419b71d43d4ccbfd9903578c43de680a8cc1a/independent-review/december-2026/comparison.json)
+**51/128 koşul doğrulandı, 77 koşul açık.** Birleşik koşuda 808 örneğin 807 tanesi eşleşti. 1 örnekte davranış farkı görüldü. Ölçümü engellenen örnek olmadı. [128 koşulun Türkçe listesi](https://github.com/DorukhanArslan/memory-core/blob/20b9b3ee97df8d4dd50c1813a74d5a54848b5fcd/independent-review/december-2026/durum.md) · [Ölçüm raporu](https://github.com/DorukhanArslan/memory-core/blob/20b9b3ee97df8d4dd50c1813a74d5a54848b5fcd/independent-review/december-2026/comparison.json)
 
-Bağımsız Eylül sonucu **125/128**. Aralık karşılaştırması aynı 1.674 girdiyi ve aynı kapsamı kullanıyor. Yukarıdaki puan SDK `2c259af4` ve OpenClaw `v2026.12.3` için ölçüldü. Ek kontrollerin 3 tanesi de geçti. Bu kontroller 1.674 örneğe eklenmiyor. [Doğrulanan sürüm](https://github.com/DorukhanArslan/memory-core/blob/f044534003dc5ceb094988c7807654e3e4ac1026/independent-review/december-2026/release-auth.json)
+Bağımsız Eylül sonucu **125/128**. Aralık karşılaştırması aynı 1.674 girdiyi ve aynı kapsamı kullanıyor. Yukarıdaki puan SDK `3af0a74a` ve OpenClaw `v2026.12.3` için ölçüldü. Ek kontrollerin 3 tanesi de geçti. Bu kontroller 1.674 örneğe eklenmiyor. [Doğrulanan sürüm](https://github.com/DorukhanArslan/memory-core/blob/f044534003dc5ceb094988c7807654e3e4ac1026/independent-review/december-2026/release-auth.json)
 
 ## Kullanıcı açısından ne değişti?
 
@@ -20,8 +20,11 @@ Bağımsız Eylül sonucu **125/128**. Aralık karşılaştırması aynı 1.674 
 | Eski ve yeni notları birleştirme | Yedi örnekte ekleme, birleştirme, eski notun yerini alma ve son anda yapılan düzenlemeyi koruma kararları eşleşti. |
 | Arka planda not seçme | Yedi senaryoda iki sistem de aynı notları seçti. On kontrol anında yazılan dosyalar, olaylar ve notların durumu eşleşti. |
 | Not değiştiğinde aramayı yenileme | Not ekleme, değiştirme, adlandırma, silme ve yeniden açma örnekleri eşleşti. Eski dizin yenilendiğinde başlık uzun paragrafıyla birlikte bulunabiliyor. |
+| Notun hangi bölümünün değiştiğini hatırlama | Bir metnin yalnızca bir bölümü değiştiğinde yeniden yazılan bölümün tarihi güncelleniyor. Aynı kalan bölümün önceki tarihi ve kaynağı korunuyor. |
 
 ## Açık kalan işler
+
+**Mevcut 128 koşulun tamamı Aralık sürümünde sağlanamıyor.** Örneğin eski bir arama dizinini açtık. OpenClaw ve SDK dizini onardı ve istenen notu buldu. Eylül koşulu tam bu örnekte aramayı reddetmeyi ve dizini olduğu gibi bırakmayı zorunlu kılıyor. Başka bir örnekte uygulama yeniden açıldığında doğru not bulundu. OpenClaw dizinin güncellenmeyi beklediğini de bildirdi. Eski koşul bu uyarıya izin vermiyor. [Eski dizin örneği](https://github.com/DorukhanArslan/memory-core/blob/92c8c75b22ad3f0d8d191e438962415b82e95d95/independent-review/december-2026/index-identity-boundary.json) · [Yeniden açma örnekleri](https://github.com/DorukhanArslan/memory-core/blob/92c8c75b22ad3f0d8d191e438962415b82e95d95/independent-review/december-2026/restart-dec3-comparison.json)
 
 - **Sohbet kayıtlarındaki şifreler.** Yapay bir örnekte Aralık sürümü araçtan gelen şifre metnini hem modele hem sohbet kaydına geçirdi. SDK şifreyi maskeliyor. Altı günlükleme biçiminde 468 örnekten 467’si eşleşti. [Gözlemler](https://github.com/DorukhanArslan/memory-core/blob/fb7022abd2fc6559826d10a0d1b6c5ba34c13b46/independent-review/december-2026/redaction.json)
 - **Otomatik bakım ve kullanıcı ayrımı.** Paylaşılan kurulumda OpenClaw’ın onarım komutu iki kullanıcıyı da değiştirdi. SDK seçilen kullanıcının kayıtlarını değiştirdi. Depolama ve taşıma sonuçları 39 örneğin 24’ünde aynıydı. [Bakım ölçümü](https://github.com/DorukhanArslan/memory-core/blob/fb7022abd2fc6559826d10a0d1b6c5ba34c13b46/independent-review/december-2026/heartbeat.zip)

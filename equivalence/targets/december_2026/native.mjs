@@ -2,6 +2,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { observeEntryMemory } from "./entry-memory.mjs";
+import { observeEntryProvider } from "./entry-provider.mjs";
 import { observeBudget } from "./memory-budget.mjs";
 import { observeApplyFamily } from "./promotion-apply.mjs";
 import { runDreamLightRuntime } from "../../dream-light-runtime.mjs";
@@ -52,6 +54,11 @@ async function publicationMetadata(sourcePath) {
 async function observe(definition, evidence) {
   const {operation, input} = definition;
   switch (operation) {
+    case "entry-memory-publication-runtime":
+    case "entry-session-publication-runtime":
+      return observeEntryMemory(input, {fromRelease, evidence});
+    case "entry-provider-preparation-runtime":
+      return observeEntryProvider(input, {fromRelease, importReference, evidence});
     case "dream-light-runtime":
       return runDreamLightRuntime(input, {
         runtimeRoot: packageRoot, evidenceDirectory: process.cwd(), openclawVersion: "v2026.12.3",
@@ -141,7 +148,7 @@ async function observe(definition, evidence) {
       return result;
     }
     case "index-publication":
-      return runIndexPublication(input, importReference, publicationMetadata);
+      return runIndexPublication(input, importReference, { preparePublication: publicationMetadata });
     default:
       return lexical(operation, input, evidence.witnesses, importReference);
   }

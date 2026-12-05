@@ -51,6 +51,7 @@ class PreparedChunk:
     updated_at: int
     provenance: ChunkProvenance = field(default_factory=ChunkProvenance)
     recall: ChunkRecallMetadata = field(default_factory=ChunkRecallMetadata)
+    retained: bool = False
 
     def __post_init__(self) -> None:
         object.__setattr__(self, "embedding", tuple(self.embedding))
@@ -144,6 +145,10 @@ def write_prepared_index(db: sqlite3.Connection, prepared: PreparedIndexRevision
     keys = [(entry.source, entry.path) for entry in prepared.sources]
     if len(set(keys)) != len(keys):
         raise ValueError("Duplicate prepared memory source")
+    retained = {(entry.source, entry.path): {chunk.id for chunk in entry.chunks if chunk.retained}
+                for entry in prepared.sources}
+    if prepared.replace_all and any(retained.values()):
+        raise ValueError("Full index replacement cannot retain rows from the previous index")
     if prepared.replace_all:
         db.execute("DELETE FROM chunks")
         db.execute("DELETE FROM chunks_fts")
@@ -158,11 +163,21 @@ def write_prepared_index(db: sqlite3.Connection, prepared: PreparedIndexRevision
         for table in (CHUNK_DETAILS_TABLE, CHUNK_PROVENANCE_TABLE, CHUNK_RECALL_TABLE):
             db.execute(f"DELETE FROM {table} WHERE chunk_id NOT IN (SELECT id FROM chunks)")
         for source, path in set(keys) | set(prepared.removed_sources):
-            db.execute(
-                "DELETE FROM chunks_fts WHERE id IN "
-                "(SELECT id FROM chunks WHERE source=? AND path=?)", (source, path),
-            )
-            db.execute("DELETE FROM chunks WHERE source=? AND path=?", (source, path))
+            keep_ids = retained.get((source, path))
+            if keep_ids:
+                current = {row[0] for row in db.execute(
+                    "SELECT id FROM chunks WHERE source=? AND path=?", (source, path))}
+                if not keep_ids.issubset(current):
+                    raise ValueError("A retained memory chunk no longer exists in its source")
+                stale = [(chunk_id,) for chunk_id in current - keep_ids]
+                db.executemany("DELETE FROM chunks_fts WHERE id=?", stale)
+                db.executemany("DELETE FROM chunks WHERE id=?", stale)
+            else:
+                db.execute(
+                    "DELETE FROM chunks_fts WHERE id IN "
+                    "(SELECT id FROM chunks WHERE source=? AND path=?)", (source, path),
+                )
+                db.execute("DELETE FROM chunks WHERE source=? AND path=?", (source, path))
             db.execute("DELETE FROM paths_fts WHERE source=? AND path=?", (source, path))
             db.execute(f"DELETE FROM {INDEX_SOURCES_TABLE} WHERE source=? AND path=?", (source, path))
     for entry in prepared.sources:
@@ -171,24 +186,34 @@ def write_prepared_index(db: sqlite3.Connection, prepared: PreparedIndexRevision
         for chunk in entry.chunks:
             if (chunk.path, chunk.source) != (entry.path, entry.source):
                 raise ValueError("Prepared chunk does not belong to its source")
-            # Equal fragments on one long source line share the native
-            # canonical ID. Its chunk writer updates the existing row and
-            # metadata; keep one corresponding FTS row here as its triggers do.
-            existing = db.execute("SELECT 1 FROM chunks WHERE id = ?", (chunk.id,)).fetchone()
-            db.execute(
-                "INSERT INTO chunks VALUES (?, ?, ?, ?, ?, ?, ?) "
-                "ON CONFLICT(id) DO UPDATE SET text=excluded.text, embedding=excluded.embedding",
-                (chunk.id, chunk.path, chunk.start_line, chunk.end_line, chunk.source,
-                 chunk.text, json.dumps(list(chunk.embedding), allow_nan=False)),
-            )
-            if existing is not None:
-                db.execute("DELETE FROM chunks_fts WHERE id = ?", (chunk.id,))
-            db.execute("INSERT INTO chunks_fts(id, text) VALUES (?, ?)", (chunk.id, chunk.text))
-            db.execute(f"INSERT INTO {CHUNK_DETAILS_TABLE} VALUES (?, ?, ?, ?) "
-                       "ON CONFLICT(chunk_id) DO UPDATE SET "
-                       "hash=excluded.hash, model=excluded.model, updated_at=excluded.updated_at",
-                       (chunk.id, chunk.hash, chunk.model, chunk.updated_at))
+            if not chunk.retained:
+                # Equal fragments on one long source line share the native
+                # canonical ID. Its chunk writer updates the existing row and
+                # metadata; keep one corresponding FTS row here as its triggers do.
+                existing = db.execute("SELECT 1 FROM chunks WHERE id = ?", (chunk.id,)).fetchone()
+                db.execute(
+                    "INSERT INTO chunks VALUES (?, ?, ?, ?, ?, ?, ?) "
+                    "ON CONFLICT(id) DO UPDATE SET text=excluded.text, embedding=excluded.embedding",
+                    (chunk.id, chunk.path, chunk.start_line, chunk.end_line, chunk.source,
+                     chunk.text, json.dumps(list(chunk.embedding), allow_nan=False)),
+                )
+                if existing is not None:
+                    db.execute("DELETE FROM chunks_fts WHERE id = ?", (chunk.id,))
+                db.execute("INSERT INTO chunks_fts(id, text) VALUES (?, ?)", (chunk.id, chunk.text))
+                db.execute(f"INSERT INTO {CHUNK_DETAILS_TABLE} VALUES (?, ?, ?, ?) "
+                           "ON CONFLICT(chunk_id) DO UPDATE SET "
+                           "hash=excluded.hash, model=excluded.model, updated_at=excluded.updated_at",
+                           (chunk.id, chunk.hash, chunk.model, chunk.updated_at))
             p, r = chunk.provenance, chunk.recall
+            if chunk.retained:
+                current_metadata = db.execute(
+                    "SELECT origin_class, session_kind, observed_at, supersedes_key, importance, triggers, project_key "
+                    f"FROM {CHUNK_PROVENANCE_TABLE} JOIN {CHUNK_RECALL_TABLE} USING (chunk_id) WHERE chunk_id=?",
+                    (chunk.id,),
+                ).fetchone()
+                if current_metadata == (p.origin_class, p.session_kind, p.observed_at, p.supersedes_key,
+                                        r.importance, r.triggers, r.project_key):
+                    continue
             db.execute(f"INSERT INTO {CHUNK_PROVENANCE_TABLE} VALUES (?, ?, ?, ?, ?) "
                        "ON CONFLICT(chunk_id) DO UPDATE SET origin_class=excluded.origin_class, "
                        "session_kind=excluded.session_kind, observed_at=excluded.observed_at, "

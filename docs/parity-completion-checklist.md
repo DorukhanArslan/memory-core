@@ -4,9 +4,11 @@
 
 ## Aralık 2026
 
-**49/128 koşul doğrulandı, 79 koşul açık.** Birleşik koşuda 805 örneğin 804 tanesi eşleşti. 1 örnekte davranış farkı görüldü. Ölçümü engellenen örnek olmadı. [128 koşulun Türkçe listesi](https://github.com/DorukhanArslan/memory-core/blob/3d0419b71d43d4ccbfd9903578c43de680a8cc1a/independent-review/december-2026/durum.md) · [Ölçüm raporu](https://github.com/DorukhanArslan/memory-core/blob/3d0419b71d43d4ccbfd9903578c43de680a8cc1a/independent-review/december-2026/comparison.json)
+**51/128 koşul doğrulandı, 77 koşul açık.** Birleşik koşuda 808 örneğin 807 tanesi eşleşti. 1 örnekte davranış farkı görüldü. Ölçümü engellenen örnek olmadı. [128 koşulun Türkçe listesi](https://github.com/DorukhanArslan/memory-core/blob/20b9b3ee97df8d4dd50c1813a74d5a54848b5fcd/independent-review/december-2026/durum.md) · [Ölçüm raporu](https://github.com/DorukhanArslan/memory-core/blob/20b9b3ee97df8d4dd50c1813a74d5a54848b5fcd/independent-review/december-2026/comparison.json)
 
 İki sohbet aynı anda kapandığında iki not da doğru kaynaktan geri okundu. Şifrelerin sohbet kaydındaki görünürlüğü, bakımın kullanıcılar arasındaki etkisi ve bir kayıt hatasından toparlanma açık. [Davranışlar ve kalan işler](openclaw-2026-12-3-equivalence.md)
+
+**128/128 için sürüm farkı var.** Eski bir dizini açarken iki sistem de onu onarıp doğru notu buldu. Aynı örneğin Eylül koşulu, aramanın reddedilmesini istiyor. Bu koşul açık. [Örnek ve iki sistemin yanıtları](https://github.com/DorukhanArslan/memory-core/blob/92c8c75b22ad3f0d8d191e438962415b82e95d95/independent-review/december-2026/index-identity-boundary.json)
 
 ## Eylül 2026 sürümünün geçmiş ölçümleri
 

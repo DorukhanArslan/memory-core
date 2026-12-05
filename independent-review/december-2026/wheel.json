@@ -1,0 +1,50 @@
+{
+  "diagnosisFields": [
+    "hasTruncation",
+    "nearLimitFiles",
+    "totalNearLimit",
+    "totals",
+    "truncatedFiles"
+  ],
+  "excerpt": {
+    "from": 2,
+    "lines": 1,
+    "nextFrom": 3,
+    "path": "memory/meeting.md",
+    "status": "ok",
+    "text": "second\n\n[More content available. Use from=3 to continue.]",
+    "truncated": true
+  },
+  "fileTruncationLogs": [
+    true,
+    false
+  ],
+  "found": [
+    "memory/meeting.md"
+  ],
+  "productCommit": "97d540808629c04d647d304a0b223b181d7e21df",
+  "productTree": "d9b2d797015cd916fd8d53201fb16b18cf8b7175",
+  "promptWarnings": [
+    true,
+    true
+  ],
+  "python": "3.12.14",
+  "verifiedPackageFiles": 188,
+  "versions": {
+    "anyio": "4.14.1",
+    "bracex": "3.2.2",
+    "certifi": "2026.6.17",
+    "h11": "0.16.0",
+    "httpcore": "1.0.9",
+    "httpx": "0.28.1",
+    "icu4py": "1.2.0",
+    "idna": "3.18",
+    "memory-core": "0.2.0",
+    "quickjs-ng": "0.18.0.2",
+    "typing-extensions": "4.16.0",
+    "wcmatch": "10.2.1",
+    "zstandard": "0.25.0"
+  },
+  "wheel": "memory_core-0.2.0-py3-none-any.whl",
+  "wheelSha256": "d5833cd2515bef74e4ffb01935e4b0b7392334555276e542df43ac2de1b89c47"
+}

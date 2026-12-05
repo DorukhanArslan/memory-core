@@ -1,5 +1,7 @@
 # OpenClaw v2026.12.3 memory comparison
 
+**Final combined measurement for this batch: 39/128**, with 692 exact pairs, one transcript mismatch and zero blocked cases in 693 frozen inputs. The additional persisted ranking threshold control matched. [Türkçe 128 koşul](durum.md) · [Full summary](comparison.json) · [Clean wheel check](wheel.json)
+
 [First combined measurement, 26/128](run-26.json). All 427 registered cases returned equal observations at SDK commit `bbf640c`. The summary links to the compressed original inputs and results and records their SHA-256. Subsequent measurements use their own files.
 
 [Combined measurement, 35/128](run-35.json). The published package was installed from the checked-in lock using npm ci. Of 618 original cases, 617 matched and the transcript containing synthetic credentials differed. All 13 memory-budget histories and all 16 promotion ranking histories completed using the release-owned shared state database. [Earlier combined run, 30/128](run-30.json) retains three genuine state database opening failures. Their original nested causes were unavailable.

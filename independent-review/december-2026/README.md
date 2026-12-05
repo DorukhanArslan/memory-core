@@ -4,6 +4,8 @@
 
 All nine original repair scenarios matched in the new combined run, including a repeated repair. The physical observations cover seven artifact histories and two search-index histories. [Previous 57-point run](run-57.json)
 
+A separate September check on the current SDK matched all seven query-sync histories with the validator from the original 125-point run. The December score remains 59/128. [Seven-case receipt](september-query-sync-seven.json) · [Original validator](https://github.com/DorukhanArslan/memory-core/commit/1620af4b01a5346c57c7893373fed45aa3b094a5)
+
 [Follow-up observations](after-57/README.md) · [Maximum of 94/128 under the frozen catalog and acceptance rules](sabit-liste-hesabi.md)
 
 Since the [55-point comparison](run-55.json), all 55 registered flush-trigger scenarios matched. A current-counter retry control also matched across three failed attempts, a pause, and a new cycle. The 19 blocked direct helper calls have no assigned points.

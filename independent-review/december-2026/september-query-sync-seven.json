@@ -1,0 +1,63 @@
+{
+  "sdk": "1bd7a0e",
+  "nativeRelease": "v2026.9.9",
+  "nativeCommit": "bcfc88812a35243893585dbeca87ca41b48272ca",
+  "restoredValidatorCommit": "1620af4b01a5346c57c7893373fed45aa3b094a5",
+  "smoke": true,
+  "code": 0,
+  "status": "passed",
+  "errors": [],
+  "querySyncOutcomesFamilyComplete": true,
+  "fullScopePassed": false,
+  "summary": {
+    "matched": 7,
+    "mismatched": 0,
+    "blocked": 0,
+    "uncoveredAcceptance": 127
+  },
+  "rows": [
+    {
+      "id": "query-sync-outcomes-cold-existing-no-index",
+      "status": "matched",
+      "validated": true,
+      "errors": null
+    },
+    {
+      "id": "query-sync-outcomes-cold-empty-then-add",
+      "status": "matched",
+      "validated": true,
+      "errors": null
+    },
+    {
+      "id": "query-sync-outcomes-warm-unchanged",
+      "status": "matched",
+      "validated": true,
+      "errors": null
+    },
+    {
+      "id": "query-sync-outcomes-warm-edit",
+      "status": "matched",
+      "validated": true,
+      "errors": null
+    },
+    {
+      "id": "query-sync-outcomes-warm-delete",
+      "status": "matched",
+      "validated": true,
+      "errors": null
+    },
+    {
+      "id": "query-sync-outcomes-warm-rename",
+      "status": "matched",
+      "validated": true,
+      "errors": null
+    },
+    {
+      "id": "query-sync-outcomes-warm-touch-same-bytes",
+      "status": "matched",
+      "validated": true,
+      "errors": null
+    }
+  ],
+  "reportSha256": "d9c99c639d8d7f192243a694f5c6583ddfc2dc203d145193c176a0b44deec5d9"
+}

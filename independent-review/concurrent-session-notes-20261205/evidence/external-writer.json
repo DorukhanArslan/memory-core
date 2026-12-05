@@ -1,0 +1,101 @@
+{
+  "sdkCommit": "babb8fd0877d14b611f4b6d950428e240b21cf38",
+  "sdkFileSha256": "3e0c7433879ef88ef5e8d25363ab389c1a797fad66e1c8414f00a4572f52449b",
+  "release": {
+    "version": "2026.11.10",
+    "commit": "6ea542fd97e2876aa4c871ccc494ed5419a03c5c",
+    "compiledSha256": {
+      "dist/bundled/session-memory/handler.js": "365d649e514611c5813bbc4d2939bac802b5bb76a8f3256fece97958059e98df",
+      "dist/session-accessor-D_ODwBZ_.mjs": "ca0dd2aba270f6a684d69beef2b308f1799598929c5b709700ae53342de89c63",
+      "dist/internal-hooks-ZsVb-CoV.mjs": "7f46393e30439eac5a23546de1e5d95ed5b0be094022297198e4c509aa7d8ca3",
+      "dist/memory-artifact-provenance-DZ7xIz2z.mjs": "bb3a4f17b0b1b184b49615e42d97b878ebcf28881de6a5b68c4e447d588c6a99",
+      "dist/plugin-sdk/runtime-config-snapshot.js": "d240d3f56c916654f72165fb3db60c6c606b4a84f589bc7925013ed6aa4f80ba"
+    },
+    "nodeVersion": "v24.16.0",
+    "nodeSha256": "b2959781cc5a74c357ffa02367efa8a0330cbb1c9cb347732fdfaaaca381cbcd"
+  },
+  "externalFileSha256": "03ac8c0594a0a90c080ad792c705f48ed96b82c2190327cd4cd80032fccd43f8",
+  "native": {
+    "files": {
+      "2026-11-18-1106-2.md": "7b4386117f7ba6d25814101f3cf8a46543a16aea925c765a617db9db0f865bb7",
+      "2026-11-18-1106.md": "03ac8c0594a0a90c080ad792c705f48ed96b82c2190327cd4cd80032fccd43f8"
+    },
+    "provenance": {
+      "memory/2026-11-18-1106-2.md": {
+        "fileHash": "7b4386117f7ba6d25814101f3cf8a46543a16aea925c765a617db9db0f865bb7",
+        "originClass": "untrusted",
+        "observedAt": 1795000000000,
+        "sessionId": "probe-right",
+        "sessionKey": "agent:main:reset-probe-right"
+      }
+    },
+    "firstAvailable": "2026-11-18-1106.md",
+    "overlap": {
+      "firstAvailable": "2026-11-18-1106.md",
+      "overlappingLock": {
+        "file": ".session-memory.lock",
+        "syscall": "openat2",
+        "flag": "O_EXCL",
+        "errno": "EEXIST"
+      },
+      "secondPublication": {
+        "name": "2026-11-18-1106-2.md",
+        "syscall": "renameat2",
+        "flag": "RENAME_NOREPLACE",
+        "result": 0
+      }
+    },
+    "hookErrors": [
+      "file already exists"
+    ]
+  },
+  "sdk": {
+    "files": {
+      "2026-11-18-1106-2.md": "f60c8d9f8c4c2ed13a1b9547cd957888ddb7877f1e77b221824b89159aff94b2",
+      "2026-11-18-1106-3.md": "7b4386117f7ba6d25814101f3cf8a46543a16aea925c765a617db9db0f865bb7",
+      "2026-11-18-1106.md": "03ac8c0594a0a90c080ad792c705f48ed96b82c2190327cd4cd80032fccd43f8"
+    },
+    "provenance": {
+      "memory/2026-11-18-1106-3.md": {
+        "sessionId": "probe-right",
+        "sessionKey": "agent:main:reset-probe-right",
+        "originClass": "untrusted",
+        "fileHash": "7b4386117f7ba6d25814101f3cf8a46543a16aea925c765a617db9db0f865bb7",
+        "observedAt": 1795000000000
+      },
+      "memory/2026-11-18-1106-2.md": {
+        "sessionId": "probe-left",
+        "sessionKey": "agent:main:reset-probe-left",
+        "originClass": "untrusted",
+        "fileHash": "f60c8d9f8c4c2ed13a1b9547cd957888ddb7877f1e77b221824b89159aff94b2",
+        "observedAt": 1795000000000
+      }
+    },
+    "saves": [
+      {
+        "pid": 159078,
+        "path": "memory/2026-11-18-1106-2.md",
+        "candidates": [
+          "2026-11-18-1106.md",
+          "2026-11-18-1106-2.md"
+        ],
+        "reservations": [
+          "memory/2026-11-18-1106-2.md"
+        ]
+      },
+      {
+        "pid": 159102,
+        "path": "memory/2026-11-18-1106-3.md",
+        "candidates": [
+          "2026-11-18-1106.md",
+          "2026-11-18-1106-3.md"
+        ],
+        "reservations": [
+          "memory/2026-11-18-1106-3.md"
+        ]
+      }
+    ]
+  },
+  "sameNotes": false,
+  "sameProvenance": false
+}

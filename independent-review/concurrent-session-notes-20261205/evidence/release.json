@@ -1,0 +1,45 @@
+{
+  "source": "6ea542fd97e2876aa4c871ccc494ed5419a03c5c",
+  "npmSignatureKeyId": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+  "archiveIntegrity": "sha512-/FKDjxY1ZdUSXHx1a9b4EUpPRZywM3uv4181g22XImJfp/5+h+fFUZ7B7HthNrdYzq//05zH0Yf7mefzIlWFaQ==",
+  "package": "2026.11.10",
+  "nodeSha256": "b2959781cc5a74c357ffa02367efa8a0330cbb1c9cb347732fdfaaaca381cbcd",
+  "build": {
+    "version": "2026.11.10",
+    "commit": "6ea542fd97e2876aa4c871ccc494ed5419a03c5c",
+    "builtAt": "2026-11-24T23:17:47.129Z",
+    "buildId": "2026.11.10-release-6ea542fd97e2-2026-11-24T23-17-47.129Z"
+  },
+  "tagObject": "891104d3aa179575da9ed39cf3db1b287ac92759",
+  "sourceLockGitBlob": "feb9d6a725822ec72846d726f91a4c94a50b598e",
+  "sourceLockSha256": "3027d2ac7f818617d3d5e4358a442af455f5db15c6c1156ba9e752dbf62dfae3",
+  "nodeVersion": "24.16.0",
+  "archiveSha256": "19c923bc781ea06de56888b2a4690967aaa641a4832d1f2112b3f779870cfc30",
+  "archiveUrl": "https://registry.npmjs.org/openclaw/-/openclaw-2026.11.10.tgz",
+  "installedPackageVerification": {
+    "officialArchiveFileCount": 21249,
+    "archiveFileSetSha256": "ba94bf562d273a4dee97bb9d9c538d4a35fc93162b6b2e63a0951fce0c92f0f3",
+    "verifiedInstalledFileCount": 21248,
+    "installedFileSetSha256": "e323f92d9fdb58843cfce4fd649209a60b25576f5f0f695a95d2fcf885bfcbf0",
+    "missing": [
+      ".openclaw-lifecycle-pending"
+    ],
+    "changed": [],
+    "extra": []
+  },
+  "dependencyReceipt": {
+    "kind": "release-dependency-installation",
+    "packageLocations": 130,
+    "verifiedFiles": 17456,
+    "fullTreeSha256": "cc71b2554596ab5d4147120f7437c9a114c76d948fbab46d48279f0433e20ed0"
+  },
+  "probeCompiledSha256": {
+    "dist/bundled/session-memory/handler.js": "365d649e514611c5813bbc4d2939bac802b5bb76a8f3256fece97958059e98df",
+    "dist/session-accessor-D_ODwBZ_.mjs": "ca0dd2aba270f6a684d69beef2b308f1799598929c5b709700ae53342de89c63",
+    "dist/internal-hooks-ZsVb-CoV.mjs": "7f46393e30439eac5a23546de1e5d95ed5b0be094022297198e4c509aa7d8ca3",
+    "dist/memory-artifact-provenance-DZ7xIz2z.mjs": "bb3a4f17b0b1b184b49615e42d97b878ebcf28881de6a5b68c4e447d588c6a99",
+    "dist/capture-717YJfiL.mjs": "e3f068012dfbd4cf7cefc787c59ce22005f2cf23ff2ae70992afe5a20aecda75",
+    "dist/embedded-agent-CSEHHQp1.mjs": "b704e9fb2490d409679480874c75827561a4d37afcbd3703871e747f02000ecd",
+    "dist/plugin-sdk/runtime-config-snapshot.js": "d240d3f56c916654f72165fb3db60c6c606b4a84f589bc7925013ed6aa4f80ba"
+  }
+}

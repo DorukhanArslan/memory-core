@@ -21,8 +21,21 @@ def test_archive_decoding_preserves_raw_jsonl_and_the_native_first_frame_boundar
     encoded = _compress(first) + _compress(second)
     path.write_bytes(encoded)
     assert read_session_transcript_bytes(path) == first
+    assert read_session_transcript_bytes(path, openclaw_version="v2026.12.3") == first + second
     assert path.read_bytes() == encoded
     assert list(tmp_path.iterdir()) == [path]
+
+
+def test_december_rejects_an_incomplete_final_frame_before_publishing_any_bytes(tmp_path):
+    path = tmp_path / "transcript.zst"
+    complete = _compress(b"first\n")
+    final = _compress(b"second\n")
+    for invalid in (b"", final[:-1], complete + final[:-1]):
+        path.write_bytes(invalid)
+        with pytest.raises(ValueError, match="Incomplete Zstandard"):
+            read_session_transcript_bytes(path, openclaw_version="v2026.12.3")
+    path.write_bytes(_compress(b""))
+    assert read_session_transcript_bytes(path, openclaw_version="v2026.12.3") == b""
 
 
 def test_plain_transcripts_are_read_without_encoding_or_newline_changes(tmp_path):
@@ -79,6 +92,7 @@ def test_compat_archive_reopen_strict_freshness_and_forget(tmp_path, monkeypatch
     assert len(write(b"B")) == len(first)
     assert corpus().read_index_entry(file).content == "User: A"
     assert corpus(cache_compressed_archives=False).read_index_entry(file).content == "User: B"
+    assert corpus(openclaw_version="v2026.12.3").read_index_entry(file).content == "User: B"
     other_tmp = tmp_path / "other-temp"
     other_tmp.mkdir()
     monkeypatch.setattr(tempfile, "tempdir", str(other_tmp))
@@ -93,6 +107,7 @@ def test_compat_archive_reopen_strict_freshness_and_forget(tmp_path, monkeypatch
             assert ledger.record_session_tombstones("main", ["example"]) == 1
         assert corpus().read_index_entry(file) is None
         assert corpus(cache_compressed_archives=False).read_index_entry(file) is None
+        assert corpus(openclaw_version="v2026.12.3").read_index_entry(file) is None
         db.execute("COMMIT")
         assert corpus().read_index_entry(file) is None
         assert db.execute("SELECT count(*) FROM archives").fetchone() == (0,)

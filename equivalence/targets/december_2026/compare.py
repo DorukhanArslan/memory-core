@@ -451,9 +451,11 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
                     )
     points = Counter(c["status"] for c in conditions.values())
     counts = Counter(r["status"] for r in rows)
-    complete = (
-        points["verified"] == len(conditions) == 128 and counts["matched"] == catalog["cases"]
-    )
+    differences = json.loads((HERE / "known-differences.json").read_bytes())
+    if any(point not in conditions for difference in differences for point in difference["conditions"]):
+        raise ValueError("External comparison refers to an unknown condition")
+    complete = (points["verified"] == len(conditions) == 128 and counts["matched"] == catalog["cases"]
+                and not differences)
     adapter_hashes = {
         p.name: digest(p.read_bytes())
         for p in sorted(HERE.iterdir())
@@ -493,6 +495,7 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
         "supplementalCases": {row["id"]: row["status"] for row in supplemental},
         "unmeasuredCases": catalog["cases"] - len(cases),
         "fullScopePassed": complete,
+        "separateOpenFindings": differences,
         "nodeSha256": node_sha,
         "sdkUnicode": icu,
         "adapterSha256": adapter_hashes,

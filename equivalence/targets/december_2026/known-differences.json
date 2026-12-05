@@ -1,0 +1,17 @@
+[
+  {
+    "conditions": ["sessions.reset-hook.outcomes", "sessions.reset-hook.boundaries"],
+    "observation": "Concurrent notes survived with correct provenance. The release's final file-publication component refused an already occupied destination. The protected failure fixture did not reach the release's worker connection.",
+    "evidence": "https://github.com/DorukhanArslan/memory-core/tree/fb7022abd2fc6559826d10a0d1b6c5ba34c13b46/independent-review/december-2026"
+  },
+  {
+    "conditions": ["trust.secret-redaction.outcomes"],
+    "observation": "Synthetic secret text remained visible in the release's model-bound tool content and transcript. The SDK masked the same text.",
+    "evidence": "https://github.com/DorukhanArslan/memory-core/blob/fb7022abd2fc6559826d10a0d1b6c5ba34c13b46/independent-review/december-2026/redaction.json"
+  },
+  {
+    "conditions": ["heartbeat.scratch.outcomes", "heartbeat.scratch.boundaries"],
+    "observation": "In a shared profile the release's Doctor migrated both agents. The SDK preserved agent-specific scope. Store or migration outcomes matched in 24 of the 39 registered scenarios.",
+    "evidence": "https://github.com/DorukhanArslan/memory-core/blob/fb7022abd2fc6559826d10a0d1b6c5ba34c13b46/independent-review/december-2026/heartbeat.zip"
+  }
+]

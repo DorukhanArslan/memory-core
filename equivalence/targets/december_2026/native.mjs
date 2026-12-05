@@ -102,6 +102,16 @@ async function observe({operation, input}, evidence) {
   }
 }
 
+function describeError(error) {
+  const description = {name: error?.name, message: String(error?.message ?? error)};
+  if (typeof error?.code === "string") description.code = error.code;
+  if (typeof error?.toJSON === "function") description.details = error.toJSON();
+  if (error?.cause && error.cause !== error) {
+    description.cause = {name: error.cause.name, message: String(error.cause.message ?? error.cause)};
+  }
+  return description;
+}
+
 const rows = [];
 for (const definition of JSON.parse(fs.readFileSync(0, "utf8"))) {
   const evidence = {witnesses: []};
@@ -109,7 +119,7 @@ for (const definition of JSON.parse(fs.readFileSync(0, "utf8"))) {
     const result = await observe(definition, evidence);
     rows.push({id: definition.id, ok: true, result, evidence});
   } catch (error) {
-    rows.push({id: definition.id, ok: false, error: {name: error.name, message: error.message}, evidence});
+    rows.push({id: definition.id, ok: false, error: describeError(error), evidence});
   }
 }
 const preserveNumber = (_key, value) => typeof value === "number" && !Number.isFinite(value)

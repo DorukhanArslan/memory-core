@@ -114,6 +114,20 @@ MEMORY_SEARCH_TOOL_DESCRIPTION_TEMPLATE = (
     "indexing is disabled. " + MEMORY_TOOL_CORPUS_OUTCOME_GUIDANCE + " If response has "
     "disabled=true or stale=true, tell the user and include the warning/action guidance."
 )
+DECEMBER_SEARCH_DESCRIPTION_TEMPLATE = (
+    "Semantically search {search} when an answer depends on prior work, decisions, dates, people, "
+    "preferences, or todos not already present in the current turn. Do not repeat memory retrieval "
+    "when supplied context fully answers the question. Omit `corpus` to search those configured "
+    "sources. Session results are transcript search references, not readable memory-file paths. "
+    "Optional `corpus=wiki` or `corpus=all` also searches registered compiled-wiki supplements; use "
+    "`corpus=all` only when compiled wiki supplements are needed. `corpus=memory` restricts hits to "
+    "indexed memory files (excludes session transcript chunks from ranking). `corpus=sessions` "
+    "searches indexed session transcripts under the same visibility rules as session history tools "
+    "and returns unavailable when semantic session indexing is disabled. "
+    + DECEMBER_CORPUS_OUTCOME_GUIDANCE +
+    " If response has disabled=true or stale=true, tell the user and include the warning/action "
+    "guidance."
+)
 MEMORY_SEARCH_TOOL_DESCRIPTION = MEMORY_SEARCH_TOOL_DESCRIPTION_TEMPLATE.format(
     search=MEMORY_TOOL_FILES_DESCRIPTION
 )
@@ -189,9 +203,9 @@ def memory_search_tool_definition(
         sources += ", configured extra paths"
     if index_sessions:
         sources += ", indexed session transcripts"
-    description = MEMORY_SEARCH_TOOL_DESCRIPTION_TEMPLATE.format(search=sources)
-    if openclaw_version == "v2026.12.3":
-        description = description.replace(MEMORY_TOOL_CORPUS_OUTCOME_GUIDANCE, DECEMBER_CORPUS_OUTCOME_GUIDANCE)
+    template = (DECEMBER_SEARCH_DESCRIPTION_TEMPLATE if openclaw_version == "v2026.12.3"
+                else MEMORY_SEARCH_TOOL_DESCRIPTION_TEMPLATE)
+    description = template.format(search=sources)
     return {
         "name": MEMORY_SEARCH_TOOL_NAME,
         "description": description,

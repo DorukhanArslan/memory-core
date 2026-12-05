@@ -108,10 +108,38 @@ async function executeSearchContractRuntime(input, runtimeConfig) {
     if (cfg.memory.search.sources.includes("sessions")) cfg.memory.search.experimental = { sessionMemory: true };
     // This real construction/publication occurs even for a step that is rejected
     // before dispatch. It does not claim that rejected step searched the index.
-    const manager = await MemoryIndexManager.get({ cfg, agentId: "main" });
+    let manager, decemberTool;
+    if (december) {
+      const { loadPluginMetadataSnapshot } = await imp("dist/plugin-metadata-snapshot-Dp8-kX5B.mjs");
+      const { loadAndActivateRootPluginRegistry } = await imp("dist/loader-runtime-load-58WR6Xz8.mjs");
+      const metadata = loadPluginMetadataSnapshot({config: cfg, workspaceDir: workspace});
+      const registry = await loadAndActivateRootPluginRegistry({
+        config: cfg, workspaceDir: workspace, onlyPluginIds: ["memory-core"],
+        manifestRegistry: metadata.manifestRegistry, activate: true,
+      });
+      const registration = registry.tools.find(entry =>
+        entry.pluginId === "memory-core" && entry.names.includes("memory_search"));
+      if (!registration) throw Error("The memory plugin did not register its search tool");
+      decemberTool = getRuntimeConfig => registration.factory({
+        config: cfg, agentId: "main", getRuntimeConfig,
+        sessionKey: input.options?.agentSessionKey, activeProjectKeys: input.options?.activeProjectKeys,
+        conversationRecall: input.options?.conversationRecall,
+      });
+      const host = await imp("dist/plugin-sdk/memory-host-search.js");
+      const active = await host.getActiveMemorySearchManager({cfg, agentId: "main"});
+      if (!active.manager) throw Error(active.error ?? "Memory search plugin unavailable");
+      manager = active.manager;
+      closeManagers = () => host.closeActiveMemorySearchManagers(cfg);
+    } else {
+      manager = await MemoryIndexManager.get({ cfg, agentId: "main" });
+    }
     if (!manager) throw Error("The native provider-none memory manager was unavailable");
-    manager.markMemoryWatchDirty();
-    await manager.sync({ reason: "fixture" });
+    if (december) {
+      await manager.sync({ reason: "fixture", force: true });
+    } else {
+      manager.markMemoryWatchDirty();
+      await manager.sync({ reason: "fixture" });
+    }
     raw.constructorExecuted = true;
     raw.provider = "none";
     const originalSearch = manager.search;
@@ -133,7 +161,7 @@ async function executeSearchContractRuntime(input, runtimeConfig) {
     }
     const { createMemorySearchTool } = await imp(tools);
     let liveConfig = cfg;
-    const tool = createMemorySearchTool({ config: cfg, getConfig: () => liveConfig,
+    const tool = december ? await decemberTool(() => liveConfig) : createMemorySearchTool({ config: cfg, getConfig: () => liveConfig,
       agentId: "main", ...structuredClone(input.options ?? {}) });
     if (!tool) throw Error("The native memory search tool was unavailable");
     const steps = [];

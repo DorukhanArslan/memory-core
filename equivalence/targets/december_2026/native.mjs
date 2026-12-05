@@ -17,6 +17,8 @@ import { runExactPathRuntime } from "../../exact-path-runtime.mjs";
 import { observeGet } from "./get.mjs";
 import { runSessionProjection } from "./transcript-projection.mjs";
 import { runTranscriptBoundaryRuntime } from "../../transcript-boundary-runtime.mjs";
+import { loadWorkspaceOwners } from "./workspace-isolation.mjs";
+import { runWorkspaceIsolationRuntime } from "../../workspace-isolation-runtime.mjs";
 import { runStorageDiscovery } from "../../storage-discovery.mjs";
 import { runEngineUnicodeCollation } from "../../engine-unicode-collation.mjs";
 import { runIncrementalIndex } from "../../incremental-index.mjs";
@@ -70,6 +72,10 @@ async function observe(definition, evidence) {
     case "forget-boundaries-runtime":
     case "forget-lineage-runtime":
       return observeForgetLineage(definition, {packageRoot, evidence});
+    case "workspace-isolation-runtime":
+      return runWorkspaceIsolationRuntime(input, {
+        runtimeRoot: packageRoot, evidenceDirectory: process.cwd(), openclawVersion: "v2026.12.3", loadWorkspaceOwners,
+      });
     case "durable-session-runtime":
       return runDurableSessionRuntime(input, {
         runtimeRoot: packageRoot, evidenceDirectory: process.cwd(), openclawVersion: "v2026.12.3",

@@ -1722,6 +1722,7 @@ def _replace_regex(text: str, pattern: _Pattern) -> str:
             _redact_match(match.group(0), [g or "" for g in match.groups()], match.start(), pattern, match)
         )
         last = match.end()
+        position = last if last > match.start() else last + 1
     if not parts:
         return text
     parts.append(text[last:])

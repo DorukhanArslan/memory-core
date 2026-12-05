@@ -87,9 +87,11 @@ Her satır doğrulandığında **+1** getirir. Üç koşul için de kayıtlı ö
 | --- | --- | ---: |
 | **Aynı adlı iki sohbet notu** · `sessions.reset-hook.outcomes` | Aynı dakikada kapanan iki sohbet için v2026.9.9 tek not bıraktı. SDK ikisini sakladı. Yeni sürümlerde doğrulanan çözüm aşağıda ayrı hedef olarak izleniyor. | Yeni sürüm araştırması tamamlandı. Sabit sürüm için süre verilemiyor. |
 | **Aynı araç cevabındaki gizli bilgiyi temizlemek** · `trust.secret-redaction.outcomes` | F08 ve F09, SDK `3054d16` ile yeniden denendi. OpenClaw v2026.9.9 kaydıyla tek fark ikinci çağrıdaydı. Aynı ham cevap tekrar verilince OpenClaw ilk temiz kopyayı döndürdü, SDK aynı içerikle yeni bir kopya üretti. | Mevcut çağrı biçiminde ham şifreyi daha uzun tutmadan aynı kopyayı bulmanın güvenli bir yolu doğrulanamadı. Süre henüz tahmin edilemiyor. |
-| **Kesilen takip notu taşıması** · `heartbeat.scratch.boundaries` | OpenClaw’ın önerdiği `openclaw doctor --fix`, A ve B ayrı profillerdeyken yalnız A’nın notunu taşıdı. Aynı profildeyken iki notu da taşıdı. SDK’nın gösterdiği `migrate_heartbeat_md()` çağrısı klasör ve depo eksik olduğu için durdu. A’nın klasörü ve deposu verilince A düzeldi, B korundu. [Kaynak klasörü denemesi](https://github.com/DorukhanArslan/memory-core/pull/39) | Koşul açık. SDK’nın kendi onarım talimatını çalışır hâle getirmek, sabit ölçümdeki komut farkını tek başına kapatmıyor. 126. puan için süre henüz tahmin edilemiyor. |
+| **Kesilen takip notu taşıması** · `heartbeat.scratch.boundaries` | OpenClaw’ın `openclaw doctor --fix` komutu ayrı profillerde yalnız A’nın, ortak profilde iki projenin de notunu taşıdı. SDK artık seçilen proje ve depoyla çalışan bir komut gösteriyor. A’nın komutu B’nin klasöründen çalıştırıldığında A’nın notu geri geldi ve B korundu. [OpenClaw denemesi](https://github.com/DorukhanArslan/memory-core/pull/39) · [SDK onarımı](heartbeat_doctor_sdk_fix.md#run-the-repair-for-one-project) | **Açık, +0.** Ortak profilde hangi projelerin onarıldığı ve gösterilen komut hâlâ farklı. Son tam ölçüm 125/128. |
 
 [İlk arama denemeleri](https://github.com/DorukhanArslan/memory-core/blob/3a287e8725b016b5d15e14df38629fc6d9829b26/independent-review/remaining-memory-conditions/flush-review.md) · [Gizli bilgi denemesi](https://github.com/DorukhanArslan/memory-core/blob/3a287e8725b016b5d15e14df38629fc6d9829b26/independent-review/remaining-memory-conditions/redaction-input-identity.json) · [Diğer dört davranışın ölçümü](https://github.com/DorukhanArslan/memory-core/blob/3a287e8725b016b5d15e14df38629fc6d9829b26/independent-review/remaining-memory-conditions/four-point-review.md)
+
+5 Aralık’taki ek denemede aynı klasördeki SDK deposunda operatörün yazdığı bir not vardı. SDK onarımı bu notu ve taşınacak dosyayı korudu. OpenClaw kendi deposunu boş gördü, dosyayı oraya taşıdı ve klasörden kaldırdı. Dosya yolu aynı olsa da komutları birbirinin yerine kullanmak bu durumda farklı sonuç veriyor. [SDK onarımı ve doğrulama](https://github.com/DorukhanArslan/memory-core/pull/42)
 
 ## Ayrı sürüm araştırması · Aynı anda kapanan iki sohbet
 
@@ -120,7 +122,7 @@ Bu davranış için doğrulanmış güncel hedef **v2026.11.10**. Deneme iki Ope
 - [ ] **B2 — 128 koşulun tamamı doğrulandı.** Şimdi 125/128.
   Kalan 3 koşul mevcut başlıkları altında kapanmalı; yalnızca kodun mevcut
   olması veya bir yardımcı fonksiyonun geçmesi yeterli değil.
-- [ ] **B3 — Kayıtlı açık fark kalmadı.** Aşağıda 3 açık fark izleniyor.
+- [ ] **B3 — Kayıtlı açık fark kalmadı.** Son tam ölçümde üç fark vardı. F15 daha sonra hedefli karşılaştırmada geçti. F08 ve F09 açık.
   Puansız olması bir farkı çözülmüş yapmaz. Başarısız örnekler silinerek,
   çıktının alanları atılarak veya kurallar gevşetilerek bu kutu kapatılamaz.
 - [ ] **B4 — Kapsam ve çalışma modları denetlendi.** Tüm 64 başlıktaki sınır
@@ -179,8 +181,8 @@ durum bilgisi listelenir; bekletilen eski rapor incelemeleri yeniden başlatılm
 - [x] **F12 — Başlangıçta bellek dosyalarını seçme:** `bootstrap-discovery-memory-core-layout-extension`. [Doğrulayan koşu](https://github.com/DorukhanArslan/memory-core/actions/runs/45840190038)
 - [x] **F13 — Eski çalışma alanında başlangıç seçimi:** `bootstrap-discovery-legacy-state-gate`. [Doğrulayan koşu](https://github.com/DorukhanArslan/memory-core/actions/runs/45840190038)
 - [x] **F14 — Kaynağın güven bilgisini değerlendirme:** `promotion-ranking-primitive-provenance-safety-diagnostic`. [Doğrulayan koşu](https://github.com/DorukhanArslan/memory-core/actions/runs/45840190038)
-- [ ] **F15 — Eski tarih yazımını okuma** `engine-datetime-unverified-legacy-grammar`.
-  OpenClaw bir girdiyi tarih olarak okudu. SDK kaydın zamanını kullandı. [Ölçülen fark](https://github.com/DorukhanArslan/memory-core/actions/runs/44214324963)
+- [x] **F15 — Eski tarih yazımını okuma** · `engine-datetime-unverified-legacy-grammar`.
+  Sabit OpenClaw v2026.9.9 ve SDK, UTC ortamında `-000000-01-01` yazımını 1 Ocak 2001 olarak okudu. İkisi de `January 32 2026` için kaydın kendi zamanını kullandı. Aynı oturum dosyası yeniden açıldığında sonuçlar korundu. Beş sabit örneğin tamamı eşleşti. Bu hedefli kontrolün puan etkisi +0. [Önceki genel ölçüm](https://github.com/DorukhanArslan/memory-core/actions/runs/46170496898) · [Karşılaştırılan örnekler](../equivalence/datetime_boundary_cases.py)
 
 - [x] **F16 — Arama hatasından sonra yeniden deneme** · `query-sync-boundaries-warm-failure-natural-retry`. Güncelleme arama sırasında tamamlansa da ilk yeniden deneme başladığı listedeki sonuçları ve o listenin uyarısını veriyor. Sonraki arama güncellenen notu buluyor. [Önceki fark](https://github.com/DorukhanArslan/memory-core/blob/5bd9ac41dfa66b7732a6898b6a4e02366dd836de/independent-review/heartbeat-home/query-retry-difference.json) · [Doğrulayan koşu](https://github.com/DorukhanArslan/memory-core/actions/runs/45153594838)
 

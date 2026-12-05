@@ -33,7 +33,8 @@ NOW = 2_000_000_000_000
 ADAPTERS = ("equivalence/heartbeat-doctor-preload.mjs", "equivalence/heartbeat-doctor-runtime.mjs",
             "equivalence/heartbeat_doctor_probe.py", "equivalence/heartbeat_doctor_authority.py",
             "equivalence/heartbeat_doctor_bindings.py", "equivalence/heartbeat_dependency.py")
-SDK_FILES = ("memory_core/heartbeat_migration.py", "memory_core/automation.py", "memory_core/heartbeat_ownership.py",
+SDK_FILES = ("memory_core/heartbeat_migration.py", "memory_core/heartbeat_repair.py",
+             "memory_core/automation.py", "memory_core/heartbeat_ownership.py",
              "memory_core/heartbeat_scratch.py", "memory_core/_heartbeat_constants.py", "memory_core/bootstrap/_js.py",
              "memory_core/bootstrap/tools_md.py", "memory_core/consolidation/file_lock.py",
              "memory_core/_memory_scan_io.py", "memory_core/_memory_scan_error_facts.py")
@@ -218,6 +219,9 @@ def sdk_doctor_phase(request, *, configured_state=False):
     if configured_state and not store_options:
         store_options = {"store_path": root / "state" / "automation.json"}
     store = FileAutomationStore(workspace, **store_options)
+    host_options = {"agent_ids": input_value["host"]["agentIds"], "retain_source": input_value["host"]["retainSource"],
+                    "monitor_agent_ids": [agent["id"] for agent in input_value["agents"]]}
+    state_request = {k: str(v) for k, v in state_options.items()}
     raw = {"fixtureDirectory": str(root), "hostMapping": input_value["host"], "calls": [], "snapshots": [],
            "pid": os.getpid(), "sourceBuildReproduced": False,
            "storeConfiguration": {"root": str(workspace), **{key: str(value) for key, value in store_options.items()}},
@@ -235,17 +239,17 @@ def sdk_doctor_phase(request, *, configured_state=False):
             raw["calls"].append(call)
             try:
                 if operation["op"] == "findings":
-                    call["request"] = {"root": str(workspace), "agentIds": input_value["host"]["agentIds"],
-                                       "retain_source": input_value["host"]["retainSource"]}
-                    call["result"] = [finding.to_json() for agent in input_value["host"]["agentIds"]
-                        for finding in heartbeat_md_migration_findings(workspace, agent_id=agent,
-                            retain_source=input_value["host"]["retainSource"])]
+                    call["requests"], call["result"] = [], []
+                    for agent_id in host_options["agent_ids"]:
+                        call["requests"].append({"root": str(workspace), "agent_id": agent_id,
+                                                 "store_path": str(store.path), **host_options, **state_request})
+                        findings = heartbeat_md_migration_findings(workspace, agent_id=agent_id, store=store,
+                                                                   **host_options, **state_options)
+                        call["result"].extend(finding.to_json() for finding in findings)
                 elif operation["op"] in {"preview", "repair"}:
-                    arguments = {"agent_ids": input_value["host"]["agentIds"],
-                                 "retain_source": input_value["host"]["retainSource"], "now_ms": input_value["nowMs"],
-                                 "monitor_agent_ids": [agent["id"] for agent in input_value["agents"]],
+                    arguments = {**host_options, "now_ms": input_value["nowMs"],
                                  "should_repair": operation["op"] == "repair"}
-                    call["request"] = {"root": str(workspace), **arguments, **{k: str(v) for k, v in state_options.items()}}
+                    call["request"] = {"root": str(workspace), **arguments, **state_request}
                     returned = migrate_heartbeat_md(workspace, store, **arguments, **state_options)
                     call["result"] = {"changes": list(returned.changes), "warnings": list(returned.warnings)}
                 else:

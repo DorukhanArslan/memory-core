@@ -24,7 +24,7 @@ def test_default_error_lane_retains_all_four_original_literal_inputs():
 @pytest.mark.parametrize("value", [{}, {"error": {"message": "unknown"}},
                                    {"registeredSecrets": ["not-declared"], "error": {"message": "unknown"}}])
 def test_arbitrary_errors_or_registry_inputs_reject_before_execution(value, tmp_path):
-    with pytest.raises(ValueError, match="Only the four declared synthetic"):
+    with pytest.raises(ValueError, match="^Only the declared synthetic formatter/tool error inputs are admitted$"):
         run_tool_error_profile(value, evidence_directory=tmp_path)
     assert not list(tmp_path.iterdir())
 

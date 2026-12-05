@@ -250,7 +250,7 @@ print(json.dumps({'kind':'official-release-runtime-comparison','sources':[],
     monkeypatch.setattr(runtime_oracle, "ReleaseOracleExecution", Context)
     monkeypatch.setenv("NODE_OPTIONS", "UNREVIEWED_NODE_FLAG")
     monkeypatch.setenv("OPENROUTER_API_KEY", "LABELLED_PRIVATE_VALUE")
-    case = {"id": "labelled-case", "operation": operation, "input": {}}
+    case = {"id": "labelled-case", "operation": operation, "covers": [], "input": {}}
     if mode == "valid":
         result = harness._oracle(node, runner, tmp_path, [case], 5, release_runtime={"fixture": True})
         assert result["sources"] == []

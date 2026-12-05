@@ -5,7 +5,10 @@ import json
 
 import pytest
 
+from equivalence import heartbeat_scratch_acceptance, interrupted_turn_acceptance
 from equivalence.cases import build_cases, run_python
+
+_BATCH_FAMILIES = (heartbeat_scratch_acceptance, interrupted_turn_acceptance)
 
 
 def test_case_catalog_is_deterministic_unique_and_standard_json():
@@ -36,6 +39,13 @@ def test_case_catalog_is_deterministic_unique_and_standard_json():
         "prompt.bootstrap-discovery", "promotion.ranking-gates", "promotion.apply-reconcile",
         "host.restart-recall", "host.update-isolation", "host.turn-barrier",
         "forget.lineage-tombstones",
+        "automation.job-state", "heartbeat.scratch", "heartbeat.turn-decisions",
+        "compaction.context-assembly", "compaction.provider-overflow", "concurrency.workspace-locks",
+        "dreaming.light", "dreaming.rem", "dreaming.deep", "dreaming.diary-provenance",
+        "engine.datetime-regex", "engine.numeric-boundaries",
+        "promotion.deep-consolidation", "promotion.recall-signals",
+        "prompt.history-repair", "prompt.runtime-context", "sessions.reset-hook",
+        "recovery.failure-publication", "recovery.repair-diagnostics",
     }
 
 
@@ -51,11 +61,21 @@ def test_default_catalog_registers_each_reviewed_atomic_case_once_with_unchanged
 
 
 def test_python_adapters_preserve_inputs_and_return_standard_json():
+    batch_operations = {family.OPERATION for family in _BATCH_FAMILIES}
     for case in build_cases():
+        if case["operation"] in batch_operations:
+            continue  # The differential harness sends these rows directly to the batch runners.
         before = deepcopy(case)
         result = run_python(case)
         json.dumps(result, allow_nan=False)
         assert case == before
+
+
+@pytest.mark.parametrize("family", _BATCH_FAMILIES, ids=lambda family: family.OPERATION)
+def test_batch_runners_receive_their_complete_registered_fixtures(family):
+    catalog = build_cases()
+    family.validate_registration(catalog)
+    assert [case for case in catalog if case["operation"] == family.OPERATION] == family.build_cases()
 
 
 def test_generated_lexical_coverage_is_backed_by_reproducible_seeded_strings():

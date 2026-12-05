@@ -30,9 +30,8 @@ their own state directory for migration backups, as in OpenClaw. One call
 migrates the agents sharing one workspace root, and ``retain_source`` (of the migration and
 of its findings) stands for upstream's "a heartbeat owner of this file is disabled".
 FileAutomationStore prepares durable monitor ownership on repair without adding scheduler
-jobs. Legacy custom scratch stores retain their small host-owned ABI. Fix hints and the job
-description name the memory-core
-helpers instead of ``openclaw doctor``; the legacy task timestamps come in as
+jobs. File migration findings offer a repair bound to the host's store and, for the built-in
+file store, a command that reopens it. The legacy task timestamps come in as
 ``legacy_task_state`` and the cleaned map comes back in the result for the host to persist;
 the file store rechecks planned job identities and declarations at the scratch commit.
 Custom stores retain their host-owned write contract. OS error texts are Python's.
@@ -48,8 +47,9 @@ import stat
 import tempfile
 import time
 import uuid
-from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, replace
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, field, replace
+from functools import partial
 from pathlib import Path
 from typing import Any, Literal
 
@@ -136,6 +136,7 @@ from memory_core.bootstrap._js import (
 )
 from memory_core.bootstrap.tools_md import _format_error_message, _make_private_dirs, _shorten_home_path
 from memory_core.heartbeat import parse_duration_ms
+from memory_core.heartbeat_repair import repair_command
 from memory_core.heartbeat_scratch import (
     HeartbeatMonitorOwner,
     HeartbeatScratch,
@@ -165,7 +166,7 @@ __all__ = [
 _ARCHIVE_SUBDIR = ("backups", "heartbeat-migration")
 HEARTBEAT_MIGRATION_ARCHIVE_PARTS = (STATE_DIRNAME, *_ARCHIVE_SUBDIR)
 # Named where upstream names `openclaw doctor --fix` / `openclaw doctor`.
-MIGRATE_HEARTBEAT_MD_COMMAND = f"{PACKAGE_NAME}.heartbeat_migration.migrate_heartbeat_md()"
+MIGRATE_HEARTBEAT_MD_COMMAND = "finding.repair()"
 MIGRATE_HEARTBEAT_TASKS_COMMAND = f"{PACKAGE_NAME}.heartbeat_migration.migrate_heartbeat_tasks()"
 LEGACY_HEARTBEAT_FILE_REQUIREMENT = "legacy-heartbeat-file"
 HEARTBEAT_FILE_MIGRATION_BLOCKED_REQUIREMENT = "heartbeat-file-migration-blocked"
@@ -408,6 +409,9 @@ class HeartbeatMigrationFinding:
     target: str
     requirement: str
     fix_hint: str
+    repair: Callable[[], HeartbeatMigrationResult] | None = field(
+        default=None, kw_only=True, compare=False, repr=False
+    )
 
     def to_json(self) -> dict[str, str]:
         return {
@@ -517,7 +521,9 @@ def _restore_claim_no_clobber(claim: Path, destination: Path) -> None:
         ) from exc
 
 
-def _read_heartbeat_source(workspace: Path, *, recover_claims: bool) -> _Source | None:
+def _read_heartbeat_source(
+    workspace: Path, *, recover_claims: bool, command: str = MIGRATE_HEARTBEAT_MD_COMMAND
+) -> _Source | None:
     # doctor-heartbeat-scratch-migration.ts readHeartbeatSource
     heartbeat_path = workspace / LEGACY_HEARTBEAT_FILENAME
     try:
@@ -533,9 +539,9 @@ def _read_heartbeat_source(workspace: Path, *, recover_claims: bool) -> _Source 
             return None
         if not recover_claims:
             raise HeartbeatMigrationError(
-                HEARTBEAT_SCRATCH_ERROR_STALE_CLAIM.format(claim=stale).replace(
-                    "openclaw doctor --fix", MIGRATE_HEARTBEAT_MD_COMMAND
-                )
+                HEARTBEAT_SCRATCH_ERROR_STALE_CLAIM.replace(
+                    "openclaw doctor --fix", "{command}"
+                ).format(claim=stale, command=command)
             ) from exc
         _restore_claim_no_clobber(stale, heartbeat_path)
         info = os.lstat(heartbeat_path)
@@ -707,7 +713,9 @@ def _display_heartbeat_source(path: str) -> str:
 
 
 def heartbeat_md_migration_findings(
-    root: str | os.PathLike[str], *, agent_id: str = "main", retain_source: bool = False
+    root: str | os.PathLike[str], *, agent_id: str = "main", retain_source: bool = False,
+    store: HeartbeatScratchStore | None = None, agent_ids: Sequence[str] | None = None,
+    monitor_agent_ids: Sequence[str] | None = None, state_dir: str | os.PathLike[str] | None = None,
 ) -> tuple[HeartbeatMigrationFinding, ...]:
     """Port of ``collectHeartbeatScratchMigrationFindings`` for one agent (read-only).
 
@@ -716,12 +724,32 @@ def heartbeat_md_migration_findings(
     ``retain_source`` is :func:`migrate_heartbeat_md`'s flag (upstream: a heartbeat owner of the
     file is disabled): the file is meant to stay, so a readable one reports nothing
     (``disabledEntryKeys.has(source.entryKey)``); an unreadable one still reports its error.
+
+    Omit ``store`` to use the workspace's default file store. A host with its own store,
+    shared agent roster or archive directory passes the same settings it uses for repair.
+    Each finding's ``repair()`` applies that selection. For the built-in file store the
+    displayed command also works in a new process.
     """
     workspace = Path(os.path.abspath(os.path.expanduser(os.fspath(root))))
     heartbeat_path = workspace / LEGACY_HEARTBEAT_FILENAME
-    fix_hint = HEARTBEAT_SCRATCH_MIGRATION_FIX_HINT.format(command=MIGRATE_HEARTBEAT_MD_COMMAND)
+    selected_store = FileAutomationStore(workspace) if store is None else store
+    agents = (agent_id,) if agent_ids is None else tuple(agent_ids)
+    monitors = None if monitor_agent_ids is None else tuple(monitor_agent_ids)
+    state = None if state_dir is None else Path(os.path.abspath(os.path.expanduser(state_dir)))
+    repair = partial(
+        migrate_heartbeat_md, workspace, selected_store, agent_ids=agents,
+        monitor_agent_ids=monitors, retain_source=retain_source, state_dir=state,
+    )
+    # A subclass or host store can have behavior that reopening its filename cannot reproduce.
+    command = MIGRATE_HEARTBEAT_MD_COMMAND
+    if type(selected_store) is FileAutomationStore:
+        command = repair_command(
+            workspace, store_path=selected_store.path, state_dir=state, agent_ids=agents,
+            monitor_agent_ids=monitors, retain_source=retain_source,
+        )
+    fix_hint = HEARTBEAT_SCRATCH_MIGRATION_FIX_HINT.format(command=command)
     try:
-        source = _read_heartbeat_source(workspace, recover_claims=False)
+        source = _read_heartbeat_source(workspace, recover_claims=False, command=command)
     except Exception as exc:
         return (
             HeartbeatMigrationFinding(
@@ -734,6 +762,7 @@ def heartbeat_md_migration_findings(
                 agent_id,
                 HEARTBEAT_FILE_MIGRATION_BLOCKED_REQUIREMENT,
                 fix_hint,
+                repair=repair,
             ),
         )
     if source is None or retain_source:
@@ -747,6 +776,7 @@ def heartbeat_md_migration_findings(
             agent_id,
             LEGACY_HEARTBEAT_FILE_REQUIREMENT,
             fix_hint,
+            repair=repair,
         ),
     )
 
@@ -813,7 +843,10 @@ def migrate_heartbeat_md(
         raise TypeError("should_repair must be a boolean")
     if not should_repair:
         for agent_id in agent_ids:
-            for finding in heartbeat_md_migration_findings(workspace, agent_id=agent_id):
+            for finding in heartbeat_md_migration_findings(
+                workspace, agent_id=agent_id, store=store, agent_ids=agent_ids,
+                monitor_agent_ids=monitor_agent_ids, retain_source=retain_source, state_dir=state_dir,
+            ):
                 if finding.severity == "error":
                     warnings.append(finding.message)
         return HeartbeatMigrationResult((), tuple(warnings))

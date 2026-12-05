@@ -8598,7 +8598,6 @@ def test_real_openclaw_oracle_automation_job_schedule_matches_python():
 # --- HEARTBEAT.md and tasks: migrations (memory_core.heartbeat_migration) --------------------------
 
 from memory_core.heartbeat_migration import (  # noqa: E402
-    MIGRATE_HEARTBEAT_MD_COMMAND,
     MIGRATE_HEARTBEAT_TASKS_COMMAND,
     analyze_legacy_heartbeat_tasks,
     heartbeat_md_migration_findings,
@@ -8607,6 +8606,7 @@ from memory_core.heartbeat_migration import (  # noqa: E402
     migrate_heartbeat_md,
     migrate_heartbeat_tasks,
 )
+from memory_core.heartbeat_repair import repair_command  # noqa: E402
 
 _TASK_OPERATIONS_SCRATCH = """# Operations
 
@@ -8756,7 +8756,7 @@ def _write_heartbeat_fixture(root: Path, files: dict) -> None:
             os.link(root / content[1], root / name)
 
 
-def _normalize_migration_step(step, root: Path):
+def _normalize_migration_step(step, root: Path, *, native_repair_command: str | None = None):
     step = _replace_root(step, root)
     if isinstance(step, dict) and "archives" in step:
         scratch = step["scratch"].get("scratch")
@@ -8766,14 +8766,12 @@ def _normalize_migration_step(step, root: Path):
             _ARCHIVE_DIR_RE.sub(r"\1.<random>/", name): value
             for name, value in step["archives"].items()
         }
-    if isinstance(step, list):  # findings
+    if isinstance(step, list) and native_repair_command is not None:
+        # v2026.9.6 findings name OpenClaw's command. Only translate that reference output.
+        command = _replace_root(native_repair_command, root)
         for finding in step:
-            finding["fixHint"] = finding["fixHint"].replace(
-                "openclaw doctor --fix", MIGRATE_HEARTBEAT_MD_COMMAND
-            )
-            finding["message"] = finding["message"].replace(
-                "openclaw doctor --fix", MIGRATE_HEARTBEAT_MD_COMMAND
-            )
+            finding["fixHint"] = finding["fixHint"].replace("openclaw doctor --fix", command)
+            finding["message"] = finding["message"].replace("openclaw doctor --fix", command)
     return step
 
 
@@ -8815,6 +8813,10 @@ def test_real_openclaw_oracle_heartbeat_scratch_migration_matches_python(
 
     assert result["ok"] is True, result
     store = FileAutomationStore(py_root)
+    expected_command = repair_command(
+        ts_root, store_path=FileAutomationStore(ts_root).path, state_dir=None,
+        agent_ids=("main",), monitor_agent_ids=None, retain_source=bool(options.get("retainSource")),
+    )
     python_steps = []
     for step in step_payloads:
         if step["op"] == "write":
@@ -8849,9 +8851,8 @@ def test_real_openclaw_oracle_heartbeat_scratch_migration_matches_python(
             for side in (ts_step, py_step):
                 if side.get("scratch"):
                     side["scratch"]["updatedAtMs"] = "<ms>"
-        assert _normalize_migration_step(ts_step, ts_root) == _normalize_migration_step(
-            py_step, py_root
-        ), step
+        expected = _normalize_migration_step(ts_step, ts_root, native_repair_command=expected_command)
+        assert expected == _normalize_migration_step(py_step, py_root), step
 
 
 _TASK_NOW_MS = 2_000_000_000_000

@@ -5,7 +5,6 @@ from pathlib import Path
 
 import pytest
 
-from equivalence.cases import build_cases as build_catalog
 from equivalence.harness import HarnessError, _host_update_isolation_family_complete, _validate_scope
 from equivalence.host_update_isolation import (
     CASE_HASHES, FAULTS, MANIFEST, OPERATION, POINTS, REQUIREMENT, build_cases, validate_case, validate_registration,
@@ -29,8 +28,8 @@ from equivalence.query_sync_boundaries import (
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_catalog_registers_all_four_exact_hosts_for_both_existing_conditions():
-    complete = build_catalog()
+def test_catalog_registers_all_four_exact_hosts_for_both_existing_conditions(reviewed_query_sync_catalog):
+    complete = reviewed_query_sync_catalog
     validate_query_sync_boundary_registration(complete)
     assert complete[1444:] == query_sync_boundary_cases()
     registered = complete[:1444]

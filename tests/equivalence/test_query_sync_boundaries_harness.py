@@ -11,7 +11,7 @@ from types import ModuleType
 import pytest
 
 from equivalence import harness
-from equivalence.cases import build_cases as catalog, run_python
+from equivalence.cases import run_python
 from equivalence.harness import (
     HarnessError, _oracle, _query_sync_boundaries_family_complete,
     _query_sync_outcomes_family_complete, _validate_scope,
@@ -39,20 +39,21 @@ def _outcome_rows():
     return [dict(case, status="matched", runtimeEvidenceValidated=True) for case in outcome_cases()]
 
 
-def test_boundary_family_keeps_the_original_scope_and_seven_outcome_members_independent():
+def test_boundary_family_keeps_the_original_scope_and_seven_outcome_members_independent(reviewed_query_sync_catalog):
     cases = build_cases()
     assert len(cases) == len(CASE_HASHES) == 8
     assert [case["id"] for case in cases] == list(CASE_HASHES)
     assert POINTS == ("indexing.query-sync.boundaries",)
     assert OUTCOME_POINTS == ("indexing.query-sync.outcomes",)
-    registered = catalog()
+    registered = reviewed_query_sync_catalog
     assert len(registered) == 1452 and registered[1444:] == cases
     validate_registration(registered)
     prior = [case for case in registered if case["operation"] != OPERATION]
     assert len(prior) == 1444 and registered[:1444] == prior
+    # Exact prefix digest reproduced from the catalog at f31a288 (PR #22).
     wire = json.dumps(prior, sort_keys=True, ensure_ascii=True,
                       separators=(",", ":"), allow_nan=False).encode()
-    assert hashlib.sha256(wire).hexdigest() == "feea3f91ed24646488b241e6dd739d737c05d25d5c71e724e2febd14b349ece7"
+    assert hashlib.sha256(wire).hexdigest() == "e9470bd504d68c03f39566d550a09535c13613174c36dcec0066947fbd66b46f"
     assert sum("fixtureSource" in case for case in prior) == 79
     assert sum("diagnosticOnly" in case for case in prior) == 1
     assert prior[1437:] == outcome_cases()

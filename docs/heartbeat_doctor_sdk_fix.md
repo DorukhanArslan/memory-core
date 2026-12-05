@@ -1,5 +1,32 @@
 # Fixed #53 Doctor SDK repair
 
+## Run the repair for one project
+
+When a `HEARTBEAT.md` import stops halfway, the SDK finding now gives the
+operator a command for the workspace and file store that produced the finding.
+The command includes absolute paths, so it can be run from another directory.
+For example, a host that keeps project A's jobs in a separate file can show the
+repair instruction from its configured paths.
+
+```python
+from memory_core.automation import FileAutomationStore
+from memory_core.heartbeat_migration import heartbeat_md_migration_findings
+
+project_a = "/srv/projects/a"
+store = FileAutomationStore(project_a, store_path="/srv/jobs/a.json")
+for finding in heartbeat_md_migration_findings(project_a, store=store, agent_id="ops"):
+    print(finding.fix_hint)
+```
+
+With the default file store, the host can omit `store`. For shared workspaces,
+pass the same `agent_ids`, `monitor_agent_ids`, `retain_source` and `state_dir`
+used for migration. Inspecting findings is read-only. Hosts that supply their
+own store implementation can call `finding.repair()` on the original Python
+finding to apply the repair through that store. The result contains changes
+and warnings.
+
+## Earlier measurements
+
 This change follows the sealed, independently reviewed before-fix observations
 at clean producer `4178ceff0610c5ca3c70c8266acd164e6d95307b`. The ordinary pilot
 and full 22-case/44-phase packet remain unchanged. The full before report SHA256

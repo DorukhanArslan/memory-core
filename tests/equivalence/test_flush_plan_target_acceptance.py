@@ -30,15 +30,16 @@ def test_boundary_append_keeps_old_outcome_credit_and_rejects_missing_preparatio
         boundaries_complete, boundary_prerequisites_complete, build_boundary_cases,
     )
 
-    full = catalog()
+    family = [case for case in catalog() if case["requirement"] == "flush.plan-target"]
     cases = build_boundary_cases()
-    assert full[-len(cases):] == cases
+    validate_registration(family)
+    assert family[-len(cases):] == cases
     with pytest.raises(ValueError, match="complete frozen host family"):
         validate_registration(cases[:-1])
 
     rows = [dict(case, status="matched", runtimeEvidenceValidated=True,
                  referenceMode="authenticated-official-release")
-            for case in full if case["requirement"] == "flush.plan-target"]
+            for case in family]
     assert not boundary_prerequisites_complete(rows)
     for row in rows:
         row.update(openclaw={"sample": True}, python={"sample": True})

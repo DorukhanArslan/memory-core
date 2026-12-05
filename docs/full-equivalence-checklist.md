@@ -70,7 +70,7 @@ Four additional cases controlled when the real index update completed. Both syst
 | Between the searches | Old note | Updated note |
 | After both searches | Old note | No result |
 
-Three diagnostic cases still differ. F08 and F09 cover tool-result redaction. F15 covers legacy date parsing. [Completion tracker](parity-completion-checklist.md)
+Three diagnostics differed in the last full run. F08 and F09 still differ on reuse of a sanitized tool result. On 5 December the focused date/regex comparison matched all five original cases, including F15 after reopening the transcript. F15 carries zero acceptance points. [Completion tracker](parity-completion-checklist.md)
 
 **Earlier measurements**
 

@@ -1,6 +1,7 @@
 """Fixture/transport integrity; genuine native execution proves equivalence."""
 from copy import deepcopy
 import json
+import tempfile
 
 import pytest
 
@@ -217,14 +218,18 @@ def test_private_path_codec_preserves_all_fields_error_words_and_order_without_t
     assert mapped["content"][1:] == envelope["content"][1:] and mapped["other"] == envelope["other"]
 
 
-def test_fs_comparison_validates_wire_first_and_keeps_original_wire_text(tmp_path):
+def test_fs_comparison_validates_wire_first_and_keeps_original_wire_text(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
     case = _case("tool-filesystem-policy")
     result = run_get_contract(case["input"], evidence_directory=tmp_path)
     raw = json.loads((tmp_path / "python-raw.json").read_text())
     for observed, evidence in zip(result["steps"], raw, strict=True):
         envelope = evidence["result"]
         assert isinstance(envelope["content"][0]["text"], str)
-        assert map_get_fixture_paths(decode_search_tool_envelope(envelope), evidence["fixtureBase"]) == observed["result"]
+        assert map_get_fixture_paths(
+            decode_search_tool_envelope(envelope), evidence["fixtureBase"], fixture_home=evidence["fixtureHome"],
+        ) == observed["result"]
         assert "$FIXTURE" not in envelope["content"][0]["text"]
     malformed = {"content": [{"type": "text", "text": '{"path":"/tmp/one/workspace/a.md"}'}],
                  "details": {"path": "/tmp/two/workspace/a.md"}}

@@ -44,6 +44,8 @@ def test_metadata_rejects_missing_or_accidental_runtime_dependencies():
     metadata["Provides-Extra"] = "demo"
     metadata["Provides-Extra"] = "langgraph"
     metadata["Requires-Dist"] = "httpx>=0.27"
+    metadata["Requires-Dist"] = "icu4py==1.2.0"
+    metadata["Requires-Dist"] = "quickjs-ng==0.18.0.2"
     metadata["Requires-Dist"] = "wcmatch>=10.1,<11"
     metadata["Requires-Dist"] = "bracex>=3.2.2,<4"
     metadata["Requires-Dist"] = "zstandard>=0.23; python_version < '3.14'"

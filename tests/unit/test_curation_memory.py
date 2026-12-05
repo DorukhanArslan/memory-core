@@ -5,6 +5,7 @@ from __future__ import annotations
 import pytest
 
 from memory_core import FeatureFlags, Memory, MemoryConfig, MemoryToolInputError
+from memory_core.bootstrap import EXTENDED_WORKSPACE_LAYOUT
 from memory_core.curation import CurationUnavailableError, MemoryCurator
 from memory_core.embeddings import FakeEmbeddingProvider
 from memory_core.tools.memory_search import execute_memory_search_tool
@@ -35,7 +36,7 @@ def test_curated_memory_writes_are_searchable_right_away(tmp_path):
 
 def test_only_indexed_files_trigger_a_reindex(tmp_path, monkeypatch):
     memory = _memory(tmp_path)
-    curator = memory.curator(now_ms=lambda: NOW_MS)
+    curator = memory.curator(layout=EXTENDED_WORKSPACE_LAYOUT, now_ms=lambda: NOW_MS)
     calls = []
     monkeypatch.setattr(memory.store, "reindex", lambda workspace: calls.append(workspace))
 

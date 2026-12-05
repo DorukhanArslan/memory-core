@@ -1852,16 +1852,17 @@ def test_heartbeat_state_skips_job_rows_the_store_cannot_load(client, lab):
     client.get("/api/lab/state")
     store = lab.root / ".memory-core" / "automation.json"
     store.parent.mkdir(parents=True, exist_ok=True)
-    store.write_text(json.dumps({"version": 1, "scratch": {}, "jobs": [
-        {"id": "cron-1", "schedule": {"kind": "cron", "expr": "0 * * * *"}, "payload": {"kind": "systemEvent", "text": "x"}},
-    ]}), encoding="utf-8")
+    cron_job = {"id": "cron-1", "schedule": {"kind": "cron", "expr": "0 * * * *"},
+                "payload": {"kind": "systemEvent", "text": "x"}}
+    invalid_job = {**cron_job, "id": "cron-2", "state": {"lastRunAtMs": -5}}
+    store.write_text(json.dumps({"version": 1, "scratch": {}, "jobs": [cron_job, invalid_job]}), encoding="utf-8")
 
     state = client.get("/api/lab/heartbeat")
 
     assert state.status_code == 200, state.text
-    assert state.json()["jobs"] == []
+    assert [job["id"] for job in state.json()["jobs"]] == ["cron-1"]
     assert state.json()["skippedJobRows"] == [
-        {"index": 0, "id": "cron-1", "reason": "only every-schedule systemEvent jobs are supported"}
+        {"index": 1, "id": "cron-2", "reason": "invalid persisted job"}
     ]
 
 

@@ -19,7 +19,7 @@ ORACLE = {"kind": "official-release-runtime-comparison", "sources": [], "results
 
 
 def _execution(root):
-    value = ReleaseOracleExecution.__new__(ReleaseOracleExecution)
+    value = ReleaseOracleExecution(config={}, adapter_hashes={})
     value.root = root
     value.evidence_directory = root / "evidence"
     value.trace_directory = root / "traces"

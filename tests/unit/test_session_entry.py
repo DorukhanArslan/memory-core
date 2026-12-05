@@ -1,7 +1,14 @@
+import math
+import time
+
+import pytest
+
+from memory_core._js_date import date_parse_profile
 from memory_core.session_entry import (
     build_session_entry,
     js_date_parse,
     matches_session_entry_prefix_hash,
+    parse_session_timestamp_ms,
     resolve_session_reset_recall_cutoff,
     split_long_session_line,
     strip_inbound_metadata,
@@ -10,6 +17,37 @@ from memory_core.session_entry import (
 
 def _msg(role, text, **extra):
     return {"type": "message", "message": {"role": role, "content": text, **extra}}
+
+
+def test_legacy_date_only_fields_and_record_timestamp_fallback():
+    for stamp, iso in (
+        ("-000000-01-01Z", "2001-01-01"),
+        ("-000000-02-29Z", "2001-03-01"),
+        ("-000000-32-02Z", "2032-02-01"),
+        ("FEB 29, 2024 GMT", "2024-02-29"),
+        ("February 29 2026 UTC", "2026-03-01"),
+        ("January 32 0003 UTC", "2032-01-03"),
+    ):
+        assert date_parse_profile(stamp) == "legacy"
+        assert js_date_parse(stamp) == js_date_parse(iso)
+
+    for stamp in ("January 32 2026", "-000000-13-01", "-000000-01-32"):
+        assert date_parse_profile(stamp) == "legacy"
+        assert math.isnan(js_date_parse(stamp))
+        fallback = 1_600_000_000_002
+        assert parse_session_timestamp_ms({"timestamp": fallback}, {"timestamp": stamp}) == fallback
+
+
+@pytest.mark.skipif(not hasattr(time, "tzset"), reason="requires changing the process time zone")
+def test_legacy_dates_without_a_zone_use_local_midnight(monkeypatch):
+    try:
+        with monkeypatch.context() as env:
+            env.setenv("TZ", "America/New_York")
+            time.tzset()
+            assert js_date_parse("-000000-01-01") == js_date_parse("2001-01-01T05:00:00Z")
+            assert js_date_parse("July 4 2026") == js_date_parse("2026-07-04T04:00:00Z")
+    finally:
+        time.tzset()
 
 
 def test_long_lines_wrap_at_800_utf16_units_without_splitting_pairs():

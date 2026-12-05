@@ -12,7 +12,7 @@ import types
 import pytest
 
 from equivalence import harness, release_runtime
-from equivalence.cases import build_cases as catalog, run_python
+from equivalence.cases import run_python
 from equivalence.harness import HarnessError, _oracle
 from equivalence.host_turn_barrier import POINTS as OUTCOME_POINTS, build_cases as outcome_cases
 from equivalence.host_turn_barrier_boundaries import OPERATION, POINTS, build_cases
@@ -35,8 +35,8 @@ ROOT = Path(__file__).resolve().parents[2]
 RUNNER = "equivalence.host_turn_barrier_boundaries_native.run_native_case"
 
 
-def test_closed_six_cases_append_to_the_prior_catalog_and_keep_outcome_literals():
-    complete = catalog()
+def test_closed_six_cases_append_to_the_prior_catalog_and_keep_outcome_literals(reviewed_query_sync_catalog):
+    complete = reviewed_query_sync_catalog
     validate_query_sync_boundary_registration(complete)
     assert complete[1444:] == query_sync_boundary_cases()
     registered = complete[:1444]

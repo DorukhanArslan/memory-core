@@ -40,7 +40,7 @@
       <div id="thread" class="thread" role="log" aria-label="Conversation" tabindex="0"></div>
       <div class="compose-zone">
         <div id="tool-picker" class="picker" hidden><div class="picker-head"><h2>Tool library</h2><button class="icon-button" id="close-picker" aria-label="Close tools"><i data-icon="x"></i></button></div><label class="picker-filter"><i data-icon="search"></i><input type="search" id="tool-filter" placeholder="Find an operation or SDK method" aria-label="Search tools"></label><div class="picker-groups" id="tool-groups"></div><div id="tool-list"></div></div>
-        <form id="composer" class="composer">
+        <form id="composer" class="composer" inert>
           <div id="selected-tool" hidden></div><div id="extra-fields" class="fields"></div>
           <label class="sr" for="utterance">Message</label><textarea id="utterance" rows="2" maxlength="16000" placeholder="Search your memory…" required></textarea>
           <div class="compose-foot"><button id="pick" type="button" class="cmd-button" title="Browse SDK tools"><i data-icon="terminal"></i>Tools</button><button id="model" type="button" class="model-button" disabled><i data-icon="cpu"></i><span>Model settings</span></button><button type="submit" id="send" class="send-btn">Send <i data-icon="arrow"></i></button></div>

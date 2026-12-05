@@ -26,7 +26,22 @@ Local commands run directly against the SDK. Use `/journal` to append to the dai
 
 ## Model access
 
-Choose **Connect GPT** and enter a key for the current tab, or set `OPENAI_API_KEY` in the server environment. The tab key takes precedence and clears on reload. The dialog shows the configured model and destination host. Override the defaults with `OPENAI_MODEL`, `OPENAI_EMBEDDING_MODEL`, and `OPENAI_BASE_URL`.
+From the repository checkout, pass your application’s key directly to the panel when you create it. This example prompts once in the terminal. An application that already holds the key can pass that value directly.
+
+```python
+from getpass import getpass
+
+import uvicorn
+
+from demo.app import create_app
+
+app = create_app(api_key=getpass("OpenAI API key: "))
+uvicorn.run(app, host="127.0.0.1", port=3000)
+```
+
+Open the panel and send a plain message such as “Remember that our project review is on Thursday.” The server calls the model and runs its requested memory tools through the SDK. The browser receives the reply, tool activity, and connection status. The supplied key stays on the server.
+
+The panel uses a tab key from **Connect GPT** first, then the key passed to `create_app`, then the server’s `OPENAI_API_KEY`. A tab key clears on reload. The dialog shows the configured model and destination host. Override the defaults with `OPENAI_MODEL`, `OPENAI_EMBEDDING_MODEL`, and `OPENAI_BASE_URL`.
 
 **SDK online** indicates the local workspace is available. **GPT offline** means the console has no key. **Key configured** means a credential is available. **Check access** looks up the configured model with the provider and can report **Model accessible**. A successful chat turn displays **Chat verified**. A compatible provider may support chat without supporting the model lookup.
 

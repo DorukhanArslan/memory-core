@@ -237,7 +237,7 @@ python -m pip install ".[demo]"
 python -m uvicorn demo.app:app --host 127.0.0.1 --port 3000
 ```
 
-Open [localhost:3000](http://127.0.0.1:3000). Send `/remember Our project review is on Thursday.`, then `/search project review`. Click the citation to open the source beside the chat. Local commands work offline. Choose **Connect GPT** to add a tab key, or set `OPENAI_API_KEY` on the server. **Check access** asks the provider about the selected model without sending notes. Existing personal and work notebooks open in place. [Console guide](docs/lab.md)
+Open [localhost:3000](http://127.0.0.1:3000). Send `/remember Our project review is on Thursday.`, then `/search project review`. Click the citation to open the source beside the chat. Local commands work offline. To start the panel with a key your Python app already holds, pass it to `demo.app.create_app(api_key=key)`. You can also set `OPENAI_API_KEY` on the server or use **Connect GPT** for one tab. **Check access** asks the provider about the selected model without sending notes. Existing personal and work notebooks open in place. [Console guide](docs/lab.md)
 
 ## OpenClaw reference
 

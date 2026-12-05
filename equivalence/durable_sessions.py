@@ -19,7 +19,7 @@ from equivalence.get_contract import map_get_fixture_paths
 from equivalence.transcript_boundaries import _entry_payload, _error
 
 
-def run_durable_session_phase(request: dict[str, Any]) -> dict[str, Any]:
+def run_durable_session_phase(request: dict[str, Any], *, openclaw_version="v2026.9.9") -> dict[str, Any]:
     import memory_core
     from memory_core.config import MemoryConfig
     from memory_core.flags import FeatureFlags
@@ -43,7 +43,7 @@ def run_durable_session_phase(request: dict[str, Any]) -> dict[str, Any]:
     workspace.mkdir(parents=True, exist_ok=True)
     store_path = state / "agents" / agent / "sessions" / "sessions.json"
     catalog = MemorySessionCatalog(store_path.parent / "session-authority.sqlite", agent_id=agent,
-                                   store_path=store_path, clock_ms=lambda: now)
+                                   store_path=store_path, clock_ms=lambda: now, openclaw_version=openclaw_version)
     corpus = MemoryCoreSessionCorpus(state, agent_id=agent, catalog=catalog,
                                     runtime_identity=OPENCLAW_COMPAT_RUNTIME_IDENTITY)
     raw: dict[str, Any] = {"label": phase["label"], "pid": os.getpid(), "ppid": os.getppid(),
@@ -82,14 +82,14 @@ def run_durable_session_phase(request: dict[str, Any]) -> dict[str, Any]:
         appends.append(output)
         raw["appendWrites"].append({"sessionId": identifier, "message": deepcopy(append["message"]),
                                      "options": options, **deepcopy(output)})
-    config = MemoryConfig(workspace_dir=workspace, agent_id=agent,
+    config = MemoryConfig(workspace_dir=workspace, agent_id=agent, openclaw_version=openclaw_version,
                           store_path=state / "agents" / agent / "agent" / "openclaw-agent.sqlite",
                           session_search=True, search_max_results=200, search_min_score=0,
                           temporal_decay_half_life_days=30,
                           flags=FeatureFlags(vector_search=False, text_search=True, mmr=False, temporal_decay=True))
     store = SQLiteMemoryStore(config, None)
     owner_workspace = MemoryWorkspace(workspace, openclaw_state_dir=state, agent_id=agent,
-                                       session_catalog=catalog, index_sources=["sessions"])
+                                       session_catalog=catalog, index_sources=["sessions"], openclaw_version=openclaw_version)
     raw["indexBeforeSync"] = store.read_published_index()
     raw["syncRequest"] = {"force": phase["label"] != "verify"}
     store.reindex(owner_workspace, force=phase["label"] != "verify")
@@ -164,7 +164,8 @@ def run_durable_session_phase(request: dict[str, Any]) -> dict[str, Any]:
     return {"result": map_get_fixture_paths(snapshot, root), "raw": raw}
 
 
-def run_durable_sessions(arguments: dict[str, Any], *, evidence_directory: Path | None = None) -> dict[str, Any]:
+def run_durable_sessions(arguments: dict[str, Any], *, evidence_directory: Path | None = None,
+                         openclaw_version="v2026.9.9") -> dict[str, Any]:
     value = deepcopy(arguments)
     if value.get("kind") != "durable" or [phase.get("label") for phase in value.get("phases", [])] != ["write", "continue", "verify"]:
         raise ValueError("Durability requires exactly three fresh ordered OS processes")
@@ -182,7 +183,10 @@ def run_durable_sessions(arguments: dict[str, Any], *, evidence_directory: Path 
                           "requestSha256": hashlib.sha256(wire.encode()).hexdigest(), "startedAtNs": str(time.monotonic_ns())}
                 # Each child imports the working checkout and receives only its own
                 # literal instructions. Persisted storage is the sole shared state.
-                process = subprocess.Popen([sys.executable, "-m", "equivalence.durable_sessions", "--phase"],
+                command = [sys.executable, "-m", "equivalence.durable_sessions", "--phase"]
+                if openclaw_version != "v2026.9.9":
+                    command.append(openclaw_version)
+                process = subprocess.Popen(command,
                                            cwd=Path(__file__).resolve().parents[1],
                                            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
                 stdout, stderr = process.communicate(wire)
@@ -206,7 +210,7 @@ def run_durable_sessions(arguments: dict[str, Any], *, evidence_directory: Path 
 
 if __name__ == "__main__":
     try:
-        output = run_durable_session_phase(json.load(sys.stdin))
+        output = run_durable_session_phase(json.load(sys.stdin), openclaw_version=sys.argv[2] if len(sys.argv) > 2 else "v2026.9.9")
         json.dump(output, sys.stdout, ensure_ascii=False, default=str)
         sys.stdout.write("\n")
     except Exception as error:

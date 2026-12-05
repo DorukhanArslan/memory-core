@@ -16,12 +16,23 @@ from equivalence.search_contract import _same_json
 
 
 def validate_durable_session_raw(row, case, diagnostic, evidence_directory, *, runtime_root,
-                                 bootstrap, release_by_pid, local_by_pid, worker_imports, process_parents):
+                                 bootstrap, release_by_pid, local_by_pid, worker_imports, process_parents,
+                                 openclaw_version="v2026.9.9"):
     from equivalence.runtime_oracle import RuntimeOracleError
 
     def require(condition, message):
         if not condition:
             raise RuntimeOracleError(message)
+
+    if openclaw_version == "v2026.12.3":
+        from equivalence.targets.december_2026.durable_context import OWNER_GROUPS, COORDINATOR, HELPER_OWNERS
+        owners, coordinator_module, helper_owners = OWNER_GROUPS, COORDINATOR, HELPER_OWNERS
+    else:
+        owners = {"phase": REQUIRED_PHASE_ARTIFACTS, "projection": METADATA_PROJECTION_ARTIFACTS,
+                  "rotation": ROTATED_PRIVATE_FIELDS_ARTIFACTS, "ranking": RANKING_DEFAULT_ARTIFACTS,
+                  "append": APPEND_PHASE_ARTIFACTS, "worker": MEMORY_INDEX_WORKER_ARTIFACTS}
+        coordinator_module = "equivalence/release-oracle.mjs"
+        helper_owners = {"dist/infra/sqlite-integrity.worker.js": "dist/openclaw-agent-db-maintenance-DBuIm8El.mjs"}
 
     value = case["input"]
     require(value.get("kind") == "durable" and isinstance(value.get("phases"), list)
@@ -52,14 +63,14 @@ def validate_durable_session_raw(row, case, diagnostic, evidence_directory, *, r
             "Every durable child OS process must inherit the trusted preload and retain its real parent.")
     for helper in main_pids - {coordinator, *pids}:
         require(process_parents.get(helper) in pids
-                and "dist/infra/sqlite-integrity.worker.js" in release_by_pid.get(helper, set())
-                and "dist/openclaw-agent-db-maintenance-DBuIm8El.mjs"
-                in release_by_pid.get(process_parents.get(helper), set())
+                and any(child in release_by_pid.get(helper, set())
+                        and parent in release_by_pid.get(process_parents[helper], set())
+                        for child, parent in helper_owners.items())
                 and not local_by_pid.get(helper),
-                "An incidental native process has no genuine protected SQLite integrity owner and phase lineage.")
+                "An incidental native process lacks its released owner or genuine phase lineage.")
     from equivalence.runtime_oracle import ROOT
 
-    require({str(ROOT / "equivalence/release-oracle.mjs"),
+    require({str(ROOT / coordinator_module),
              str(ROOT / "equivalence/durable-session-runtime.mjs"),
              str(ROOT / "equivalence/durable-session-codec.mjs")} <= local_by_pid.get(coordinator, set()),
             "The original coordinator and exact anchor codec must execute in the protected parent.")
@@ -101,31 +112,31 @@ def validate_durable_session_raw(row, case, diagnostic, evidence_directory, *, r
                 and str(ROOT / "equivalence/get-contract-runtime.mjs") in local_by_pid.get(pid, set()),
                 "A fresh durable child did not execute its authenticated phase and owned-root codecs.")
         loaded = release_by_pid.get(pid, set())
-        require(set(REQUIRED_PHASE_ARTIFACTS) <= loaded,
+        require(set(owners["phase"]) <= loaded,
                 "A durable process omitted its original persisted-read, branch, model-context or manager owner.")
-        require(set(METADATA_PROJECTION_ARTIFACTS) <= loaded,
+        require(set(owners["projection"]) <= loaded,
                 "A durable getter omitted its actual canonical metadata or participant projection owner.")
         if phase.get("sessions"):
-            require(set(ROTATED_PRIVATE_FIELDS_ARTIFACTS) <= loaded,
+            require(set(owners["rotation"]) <= loaded,
                     "A durable upsert omitted its actual generation-private-field and recovery-clear owner.")
         settings = observed.get("resolvedManagerSettings")
         require(isinstance(settings, dict)
-                and set(RANKING_DEFAULT_ARTIFACTS) <= loaded
+                and set(owners["ranking"]) <= loaded
                 and _same_json(settings.get("query", {}).get("hybrid", {}).get("temporalDecay"),
                                {"enabled": True, "halfLifeDays": 30})
                 and settings.get("store", {}).get("databasePath") == str(
                     Path(base) / "state" / "agents" / value.get("agentId", "main") / "agent/openclaw-agent.sqlite"),
                 "The actual resolved manager settings must retain the original enabled/30-day decay policy and store identity.")
         if phase.get("appendMessages"):
-            require(set(APPEND_PHASE_ARTIFACTS) <= loaded,
+            require(set(owners["append"]) <= loaded,
                     "An append phase omitted its real message, header, mutation or anchor owner.")
         by_thread = {}
         for item in worker_imports:
             if item["pid"] == pid:
                 by_thread.setdefault(item["threadId"], set()).add(item["path"])
         index_threads = [paths for paths in by_thread.values()
-                         if set(MEMORY_INDEX_WORKER_ARTIFACTS) & paths]
-        require(all(set(MEMORY_INDEX_WORKER_ARTIFACTS) <= paths for paths in index_threads)
+                         if set(owners["worker"]) & paths]
+        require(all(set(owners["worker"]) <= paths for paths in index_threads)
                 and (label == "verify" or bool(index_threads)),
                 "Actual durable index work requires the wrapper and implementation in one protected child worker.")
         require(observed.get("syncRequest") == {"reason": "durable-session-reopen", "force": label != "verify"},

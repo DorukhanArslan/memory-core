@@ -10,6 +10,27 @@ def _message(text="Saved fact", *, entry_id="m1"):
             "message": {"role": "user", "content": text, "__openclaw": {"senderIsOwner": True}}}
 
 
+def test_december_session_rotation_preserves_public_abort_presence_and_private_owner(tmp_path):
+    with pytest.raises(ValueError, match="Unsupported OpenClaw version"):
+        MemorySessionCatalog(tmp_path / "unused.sqlite", openclaw_version="v2026.13.1")
+    assert not (tmp_path / "unused.sqlite").exists()
+    catalog = MemorySessionCatalog(tmp_path / "catalog.sqlite", clock_ms=lambda: 1000,
+                                   openclaw_version="v2026.12.3")
+    key = "agent:main:main"
+    catalog.upsert_session(key, {"sessionId": "first", "abortedLastRun": True})
+    catalog.upsert_session(key, {"sessionId": "second"})
+    assert "abortedLastRun" not in catalog.get_session_entry(key)
+    catalog.upsert_session(key, {"sessionId": "third", "abortedLastRun": True, "resumeAfterRestart": True})
+    current = catalog.get_session_entry(key)
+    assert current["abortedLastRun"] is True
+    assert "resumeAfterRestart" not in current
+
+    private = "agent:main:dashboard:incognito-private"
+    catalog.upsert_session(private, {"sessionId": "secret", "incognito": False})
+    assert catalog.get_session_entry(private)["incognito"] is True
+    assert private not in catalog.snapshot().entries
+
+
 def test_persisted_catalog_reopens_and_returns_independent_metadata_and_event_snapshots(tmp_path):
     path = tmp_path / "catalog.sqlite"
     catalog = MemorySessionCatalog(path, clock_ms=lambda: 1000)

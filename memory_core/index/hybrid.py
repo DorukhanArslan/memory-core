@@ -10,7 +10,7 @@ index ingestion and persistence of those annotations are separate responsibiliti
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, field, replace
+from dataclasses import InitVar, dataclass, field, replace
 from enum import Enum
 import math
 from typing import Any, TypeVar
@@ -89,7 +89,13 @@ class HybridResult:
     source_mtime: float | None | _MissingHybridMetadata = HYBRID_METADATA_MISSING
     _vector_id: str | _MissingHybridMetadata = field(default=HYBRID_METADATA_MISSING, repr=False)
     _retrieval_mode: str = field(default="hybrid", repr=False, compare=False)
-    eligibility_score: _MetadataNumber = HYBRID_METADATA_MISSING
+    eligibility_score: InitVar[_MetadataNumber] = HYBRID_METADATA_MISSING
+
+    def __post_init__(self, eligibility_score: _MetadataNumber) -> None:
+        # Only intermediate December results carry this score. The September
+        # return and the selected December hit have the same stored fields.
+        if eligibility_score is not HYBRID_METADATA_MISSING:
+            object.__setattr__(self, "eligibility_score", eligibility_score)
 
     @property
     def id(self) -> str:

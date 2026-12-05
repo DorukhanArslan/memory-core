@@ -1,4 +1,6 @@
 """December ranking keeps pre-decay eligibility and the original vector candidate window."""
+from dataclasses import asdict, replace
+
 from memory_core.index.hybrid import (
     HybridKeywordResult, HybridResult, HybridVectorResult, merge_hybrid_results, select_hybrid_search_results,
 )
@@ -19,6 +21,24 @@ def test_keyword_scores_are_scaled_only_against_returnable_entries():
     assert by_path["weaker"]["textScore"] == 0.5
     assert by_path["strong"]["eligibilityScore"] == 0.25
     assert abs(by_path["weaker"]["eligibilityScore"] - 0.0625) < 1e-15
+
+
+def test_september_and_selected_rows_keep_the_original_typed_search_shape():
+    keyword = HybridKeywordResult("k", "MEMORY.md", 1, 2, "memory", "saved fact", 0.8)
+
+    def merge(version):
+        return merge_hybrid_results(
+            vector=[], keyword=[keyword], vector_weight=0.5, text_weight=0.5, openclaw_version=version,
+        )
+
+    september, = merge("v2026.9.9")
+    assert "eligibility_score" not in asdict(september)
+    december, = merge("v2026.12.3")
+    assert replace(december, score=0).to_payload()["eligibilityScore"] == december.eligibility_score
+    final, = select_hybrid_search_results(merged=[december], keyword=[keyword], vector_candidates=[],
+                                          min_score=0, max_results=1, openclaw_version="v2026.12.3")
+    assert vars(final).keys() == asdict(september).keys()
+    assert "eligibilityScore" not in final.to_payload()
 
 
 def test_selection_keeps_completed_keyword_hit_and_hides_private_score():

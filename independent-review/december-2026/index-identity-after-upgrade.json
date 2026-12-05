@@ -1,0 +1,88 @@
+{
+  "target": "v2026.12.3",
+  "nativeCommit": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+  "sdkCommit": "e63be4871427f7065fccd23cd624f08a6a45b70a",
+  "sdkTree": "58f94e2858b16490416dd3aaff4055bbb8512284",
+  "node": "v24.22.1",
+  "inputDigest": "1aab29ca50ff645795546000cb628d88d13fc96eee8cb1b468899d6d5d279c7c",
+  "nativeUnchangedVsBaseline": true,
+  "counts": {
+    "matched": 76,
+    "public-throw-vs-return": 3
+  },
+  "baselineCounts": {
+    "mismatched": 42,
+    "matched": 34,
+    "blocked": 3
+  },
+  "baselineRawSHA256": "21ad660aac3f97829376b48a6360aed2b6f6dd0dda3fbb18a4719561a7bfa479",
+  "rawSHA256": "c83be95f5aa6f96e39d67c59c6899446745db4cd07db522891edd6fef9b34c4d",
+  "scoreCreditRequested": false,
+  "restartBoundariesRun": 0,
+  "observedDifferences": [
+    {
+      "id": "identity-metadata-empty-object",
+      "native": {
+        "id": "identity-metadata-empty-object",
+        "ok": false,
+        "error": {
+          "type": "TypeError",
+          "message": "Cannot read properties of undefined (reading 'trim')"
+        }
+      },
+      "sdk": {
+        "ok": true,
+        "result": {
+          "status": "mismatched",
+          "reason": "index provenance classifier changed",
+          "code": "provenance_version",
+          "owner": "openclaw",
+          "versionOrder": "older"
+        }
+      }
+    },
+    {
+      "id": "identity-metadata-empty-array",
+      "native": {
+        "id": "identity-metadata-empty-array",
+        "ok": false,
+        "error": {
+          "type": "TypeError",
+          "message": "Cannot read properties of undefined (reading 'trim')"
+        }
+      },
+      "sdk": {
+        "ok": true,
+        "result": {
+          "status": "mismatched",
+          "reason": "index provenance classifier changed",
+          "code": "provenance_version",
+          "owner": "openclaw",
+          "versionOrder": "older"
+        }
+      }
+    },
+    {
+      "id": "identity-missing-field-model",
+      "native": {
+        "id": "identity-missing-field-model",
+        "ok": false,
+        "error": {
+          "type": "TypeError",
+          "message": "Cannot read properties of undefined (reading 'trim')"
+        }
+      },
+      "sdk": {
+        "ok": true,
+        "result": {
+          "status": "mismatched",
+          "reason": "index chunking implementation changed",
+          "code": "chunking_version",
+          "owner": "openclaw",
+          "versionOrder": "older",
+          "chunkingVersionOnly": true
+        }
+      }
+    }
+  ]
+}

@@ -161,3 +161,17 @@ def test_supplemental_controls_gate_only_their_own_family(scope, cases, search_s
     for family, status in [(exact_path.REQUIREMENT, search_status), ("engine.numeric-boundaries", numeric_status)]:
         expected = "verified" if status == "matched" else "blocked"
         assert {v["status"] for k, v in scores.items() if k.startswith(family + ".")} == {expected}
+
+
+def test_managed_heading_control_and_all_incremental_inputs_are_required(scope, cases):
+    from equivalence.targets.december_2026 import incremental
+
+    selected = {"requirements": [r for r in scope["requirements"] if r["id"] in incremental.HEADING_FAMILIES]}
+    rows = [dict(c, status="matched") for c in cases]
+    assert all(v["status"] == "blocked" for v in compare.tally(selected, rows).values())
+    control = [{"id": incremental.CONTROL_ID, "status": "matched"}]
+    assert all(v["status"] == "verified" for v in compare.tally(selected, rows, control).values())
+    helper = next(r for r in rows if r["requirement"] == incremental.FAMILY and not r["covers"])
+    helper["status"] = "mismatched"
+    scores = compare.tally(selected, rows, control)
+    assert scores["indexing.incremental-sync.outcomes"]["status"] == "mismatched"

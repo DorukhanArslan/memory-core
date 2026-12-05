@@ -30,3 +30,5 @@ The following targeted comparisons were run with the December release and remain
 | [Memory flush usage threshold](flush-trigger.json.gz) | With 176,000 tokens recorded under the original counter format, the release skipped the flush. The SDK attempted the flush and persisted one failed attempt. |
 
 [Fresh and customized workspaces](bootstrap-fresh-and-custom.json) · [Flush with the December SDK profile](flush-trigger-sdk.json.gz) · [REM source and SDK](rem-source.json.gz) · [REM with the December SDK profile](rem-sdk.json.gz)
+
+The [subsequent index identity check](index-identity-after-upgrade.json) compares all 79 source-level cases on the index-upgrade candidate. Of these, 76 agreed and three records with missing model information produced distinct error behavior. The published profile and model-input controls are in [the format report](index-format-models.json). The two scheduled deep-dreaming conditions, diary publication and durable session restoration have separate [scheduled](scheduled-deep.json), [diary](diary.json) and [session](durable-sessions.json) records.

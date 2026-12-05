@@ -1,0 +1,194 @@
+{
+  "scope": "Versioned text embedding provider input and stale SDK index cache separation; no new equivalence points or claim of cross-project raw DB identity.",
+  "input": {
+    "input": {
+      "kind": "embedding-cache-lifecycle",
+      "nowMs": 1794787200000,
+      "files": {
+        "memory/plan.md": "Irrigation starts at dawn."
+      },
+      "providers": {
+        "base": {
+          "id": "ollama",
+          "model": "local/embeddinggemma-300m",
+          "dimensions": 2,
+          "cacheKeyData": {
+            "provider": "ollama",
+            "model": "local/embeddinggemma-300m",
+            "endpoint": "fixture://a",
+            "dimensions": 2
+          },
+          "indexIdentityAliases": []
+        }
+      },
+      "provider": "base",
+      "cacheEnabled": true,
+      "operations": [
+        {
+          "op": "sync",
+          "force": false,
+          "nowMs": 1794787200000
+        },
+        {
+          "op": "query",
+          "query": "irrigation",
+          "nowMs": 1794787201000
+        },
+        {
+          "op": "reopen",
+          "nowMs": 1794787202000
+        },
+        {
+          "op": "sync",
+          "force": false,
+          "nowMs": 1794787203000
+        }
+      ]
+    }
+  },
+  "release": {
+    "version": "v2026.12.3",
+    "gitCommit": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+    "node": {
+      "version": "v24.22.1",
+      "executable": "/workspace/scratch/parity-dec3/release-bin/node"
+    },
+    "releaseSealSha256": "c30c00a4259927075a698117cfcb2700fc24f00641a2f39af0e5844d2c3b5e0e",
+    "driverSha256": "9b21047c409d272495cc567350811b770a6c30db3760e2e6765f226c8db9b9bd",
+    "runtimeRoot": "/workspace/scratch/parity-dec3/lock-replay/node_modules/openclaw",
+    "provider": "Local deterministic plugin (fixture-embedding-cache) registered through the released loader; no external requests.",
+    "fullRawSha256": "1cf0079a2ff9ed9fafbba8bea4359879fdd903e07c22feb153cbc8548726b7d1",
+    "operations": [
+      {
+        "input": {
+          "op": "sync",
+          "force": false,
+          "nowMs": 1794787200000
+        },
+        "outcome": "return"
+      },
+      {
+        "input": {
+          "op": "query",
+          "query": "irrigation",
+          "nowMs": 1794787201000
+        },
+        "outcome": "return"
+      },
+      {
+        "input": {
+          "op": "reopen",
+          "nowMs": 1794787202000
+        },
+        "outcome": "return"
+      },
+      {
+        "input": {
+          "op": "sync",
+          "force": false,
+          "nowMs": 1794787203000
+        },
+        "outcome": "return"
+      }
+    ],
+    "providerInputs": [
+      {
+        "kind": "document",
+        "inputs": [
+          "title: none | text: Irrigation starts at dawn."
+        ]
+      },
+      {
+        "kind": "query",
+        "inputs": [
+          "task: search result | query: irrigation"
+        ]
+      }
+    ],
+    "closed": true,
+    "meta": {
+      "model": "local/embeddinggemma-300m",
+      "provider": "ollama",
+      "providerKey": "b9fdb072c3758ef6c4fd648137fb164211e67b02e80d3dcea33cd135e91b1218",
+      "sources": [
+        "memory"
+      ],
+      "scopeHash": "e861c1d291b583b9f4bf96233b72b9e6984cc92320671a0805e1063946e4b1a1",
+      "chunkTokens": 400,
+      "chunkOverlap": 80,
+      "chunkingVersion": 7,
+      "embeddingInputFormatVersion": 1,
+      "ftsTokenizer": "unicode61",
+      "provenanceVersion": 1,
+      "vectorDims": 2
+    },
+    "canonicalChunkRowsHex": [
+      [
+        "2aff344daee73f1feb02823d9a34220098d23a6d65252134b2858690dd11b545",
+        1,
+        1,
+        "Irrigation starts at dawn.",
+        "000000000000F03F0000000000004740"
+      ]
+    ],
+    "afterNativeAgentCacheRows": 0
+  },
+  "sdk": {
+    "beforeProduct": "d4bf3e23b4a7f1f1c207fe0527c59aa72ca50536",
+    "beforeProductWheelSha256": "6fca5be8ad9fa7e1228a00f2386a05ee1bc99debffdbc05a491bf3f3180c1798",
+    "newProfileCommit": "e63be4871427f7065fccd23cd624f08a6a45b70a",
+    "newProfileTree": "58f94e2858b16490416dd3aaff4055bbb8512284",
+    "beforeReceiptSha256": "ceea4cf7ab35677070ea3081c4e121f0336ca4be3bbbd431a86ec18ccde2c7e2",
+    "newReceiptSha256": "5e4c6084632d038956791d2d63266dd744cb68fa394e37b949d11bc0622ca9cf",
+    "beforeIndexProviderKey": "84652d955d1784b68d990a59043e22d6935b5cb32822540241ea80a1c0d534d4",
+    "afterIndexProviderKey": "b9fdb072c3758ef6c4fd648137fb164211e67b02e80d3dcea33cd135e91b1218",
+    "prior": [
+      {
+        "kind": "document",
+        "inputs": [
+          "Irrigation starts at dawn."
+        ]
+      },
+      {
+        "kind": "query",
+        "inputs": [
+          "irrigation"
+        ]
+      }
+    ],
+    "new": [
+      {
+        "kind": "document",
+        "inputs": [
+          "title: none | text: Irrigation starts at dawn."
+        ]
+      },
+      {
+        "kind": "query",
+        "inputs": [
+          "task: search result | query: irrigation"
+        ]
+      }
+    ],
+    "findBeforeRepair": {
+      "results": [
+        "memory/plan.md"
+      ],
+      "providerCalls": []
+    },
+    "staleIdentity": {
+      "status": "mismatched",
+      "reason": "index chunking implementation changed",
+      "code": "chunking_version",
+      "owner": "openclaw",
+      "versionOrder": "older",
+      "chunkingVersionOnly": true
+    },
+    "afterIdentity": {
+      "status": "valid"
+    },
+    "oldCacheRows": 1,
+    "newCacheRows": 2
+  },
+  "limitations": "Native profile selected memory only. SDK defaults include sessions. This measures concrete text provider arguments and provider keys; native agent cache retained zero rows, SDK retains 2 in distinct formats. Heading behavior is covered separately. No model weights were downloaded."
+}

@@ -1,0 +1,534 @@
+{
+  "check": "sessions.durable-context",
+  "scoreChange": 0,
+  "release": "v2026.12.3",
+  "releaseCommit": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+  "sdkCommit": "d6fae75e6284ea44fc2ae458e506c0f1fdd42766",
+  "nodeSha256": "e32e2d16081cf644f88392934288086e7662529d0d43277c34f7aad2207cfafb",
+  "releaseAuthSha256": "c30c00a4259927075a698117cfcb2700fc24f00641a2f39af0e5844d2c3b5e0e",
+  "originalFixturesSha256": "e1eb1db62d65acc0648f9b0dafd86b5d52a473740fbc48ebf1b748617be48019",
+  "lane": "two frozen literal histories; fresh write, continue, verify child processes per implementation and side; all state in disposable selected profile",
+  "notes": [
+    "The December transcript wholesale replacement used by the September package is now test-support only. SDK uses its public bulk replace after metadata. On the December primary controls metadata is saved before the original header, events and messages through the admissible event/message writers. The private session is created through the public incognito-aware creation path. Inputs round-trip byte-for-byte as JSON values.",
+    "The atomic combined entry+transcript creation alternate is reported separately: the original tea transcript survives by explicit identity, but its window has no captured provenance, and so is omitted by that written order from the native catalog. This is not evidence that December generally loses old conversations.",
+    "The untouched frozen input includes a durable memoryFlush failed-to-succeeded transition; pending-input custody was not part of this registration.",
+    "Selected fields and diagnostic counterexamples only; not a full registered acceptance receipt. The package and release DB were never patched. No SDK or product files changed."
+  ],
+  "driverSha256": {
+    "pilot.py": "c7afa600205430de329bd4bc824ddce1738571d6bcd184bf624d7906e9154f0a",
+    "capture.mjs": "03f66aac7435cdf52b4b36ece67eacde55b8ab26eed07c5782b7759e6839de11",
+    "worker-clock.mjs": "3f10d87fd85fd8b5035283a1c9a4553f22d786d6f89e27e12301b7cadab838c4",
+    "index.mjs": "649fbc1797ddbdd01c2e372494111688fa562c77a483fca4e13efcb2bb2f7aaa",
+    "pilot-ordered.py": "f4bebdb629d85779318fb4fb8877f18ea201cf2c364f261ba5810e928cd532bd",
+    "capture-ordered.mjs": "1d94daf15aebf3c3cb309ab5db66ec8b2cd1951e54e4c52c5141ae9fae28d6f7",
+    "pilot-ordered-reset.py": "2d640a2a2531d61ce196c93897168bf6bdaa0be59b2b496965102ea9a7c14ef9",
+    "capture-ordered-reset.mjs": "9c05b0a9af0a367cb253ccfdcfd4df5038c753d84be36703d71dab5c5a0cb185",
+    "pilot-suffix.py": "e185fd4997472a8e9e2f7005f031cb0ddf6c043a5725a10599a2ed645e7c3bd2",
+    "capture-suffix.mjs": "e2d716f4aa008b0222faa4f15a5478675544e769dbfe1789c8a60277ce91ca27"
+  },
+  "histories": [
+    {
+      "id": "durable-session-reset-and-private-reopen",
+      "phases": [
+        {
+          "phase": "write",
+          "pidNativeSdk": [
+            376721,
+            375285
+          ],
+          "bothPublicSearchOutputsExactlyEqual": true,
+          "bothAdmittedExactlyEqual": true,
+          "bothIndexSourceListsExactlyEqual": true,
+          "bothParticipantsExactlyEqual": true,
+          "currentTranscript": {
+            "events": true,
+            "visibleEvents": true,
+            "modelMessages": true,
+            "context": true
+          },
+          "identityReads": [
+            {
+              "id": "process-private",
+              "eventCountsNativeSdk": [
+                2,
+                2
+              ],
+              "modelMessageCountsNativeSdk": [
+                1,
+                1
+              ],
+              "bothTranscriptEventAndModelListsEqual": true
+            }
+          ],
+          "memoryFlushNativeSdk": [
+            {
+              "kind": "failed",
+              "compactionCount": 1,
+              "failureCount": 1
+            },
+            {
+              "kind": "failed",
+              "compactionCount": 1,
+              "failureCount": 1
+            }
+          ],
+          "catalogNativeSdk": [
+            [
+              [
+                "durable-reset-active",
+                "active-session",
+                1794268800000
+              ]
+            ],
+            [
+              [
+                "durable-reset-active",
+                "active-session",
+                1794268800000
+              ]
+            ]
+          ],
+          "sessionEntryAbortedLastRunNativeSdk": [
+            "<absent>",
+            "<absent>"
+          ],
+          "firstAdmittedRevisionMsNativeSdk": [
+            1794268800013,
+            1794268800003.0
+          ],
+          "alternateAtomicNativeCatalogIds": [
+            "durable-reset-active"
+          ],
+          "alternateAtomicNativeFirstAdmittedRevisionMs": 1794268800002,
+          "orderedDurableSeedCount": 11,
+          "allOrderedDurableSeedEventsEqual": true,
+          "appendAndAnchorResultsEqualUnderOriginalIdentityCodec": true
+        },
+        {
+          "phase": "continue",
+          "pidNativeSdk": [
+            376813,
+            375288
+          ],
+          "bothPublicSearchOutputsExactlyEqual": true,
+          "bothAdmittedExactlyEqual": true,
+          "bothIndexSourceListsExactlyEqual": true,
+          "bothParticipantsExactlyEqual": true,
+          "currentTranscript": {
+            "events": true,
+            "visibleEvents": true,
+            "modelMessages": true,
+            "context": true
+          },
+          "identityReads": [
+            {
+              "id": "process-private",
+              "eventCountsNativeSdk": [
+                0,
+                0
+              ],
+              "modelMessageCountsNativeSdk": [
+                0,
+                0
+              ],
+              "bothTranscriptEventAndModelListsEqual": true
+            }
+          ],
+          "memoryFlushNativeSdk": [
+            {
+              "kind": "succeeded",
+              "compactionCount": 1
+            },
+            {
+              "kind": "succeeded",
+              "compactionCount": 1
+            }
+          ],
+          "catalogNativeSdk": [
+            [
+              [
+                "durable-reset-active",
+                "active-session",
+                1794268860000
+              ]
+            ],
+            [
+              [
+                "durable-reset-active",
+                "active-session",
+                1794268860000
+              ]
+            ]
+          ],
+          "sessionEntryAbortedLastRunNativeSdk": [
+            "<absent>",
+            "<absent>"
+          ],
+          "firstAdmittedRevisionMsNativeSdk": [
+            1794268860001,
+            1794268860001.0
+          ],
+          "alternateAtomicNativeCatalogIds": [
+            "durable-reset-active"
+          ],
+          "alternateAtomicNativeFirstAdmittedRevisionMs": 1794268860001,
+          "appendAndAnchorResultsEqualUnderOriginalIdentityCodec": true
+        },
+        {
+          "phase": "verify",
+          "pidNativeSdk": [
+            376879,
+            375291
+          ],
+          "bothPublicSearchOutputsExactlyEqual": true,
+          "bothAdmittedExactlyEqual": true,
+          "bothIndexSourceListsExactlyEqual": true,
+          "bothParticipantsExactlyEqual": true,
+          "currentTranscript": {
+            "events": true,
+            "visibleEvents": true,
+            "modelMessages": true,
+            "context": true
+          },
+          "identityReads": [
+            {
+              "id": "process-private",
+              "eventCountsNativeSdk": [
+                0,
+                0
+              ],
+              "modelMessageCountsNativeSdk": [
+                0,
+                0
+              ],
+              "bothTranscriptEventAndModelListsEqual": true
+            }
+          ],
+          "memoryFlushNativeSdk": [
+            {
+              "kind": "succeeded",
+              "compactionCount": 1
+            },
+            {
+              "kind": "succeeded",
+              "compactionCount": 1
+            }
+          ],
+          "catalogNativeSdk": [
+            [
+              [
+                "durable-reset-active",
+                "active-session",
+                1794268860000
+              ]
+            ],
+            [
+              [
+                "durable-reset-active",
+                "active-session",
+                1794268860000
+              ]
+            ]
+          ],
+          "sessionEntryAbortedLastRunNativeSdk": [
+            "<absent>",
+            "<absent>"
+          ],
+          "firstAdmittedRevisionMsNativeSdk": [
+            1794268860001,
+            1794268860001.0
+          ],
+          "alternateAtomicNativeCatalogIds": [
+            "durable-reset-active"
+          ],
+          "alternateAtomicNativeFirstAdmittedRevisionMs": 1794268860001,
+          "appendAndAnchorResultsEqualUnderOriginalIdentityCodec": true
+        }
+      ],
+      "files": {
+        "write": {
+          "ordered-reset-1q7m_u51/durable-session-reset-and-private-reopen/native/write.json": "829dbbf48e6798ca8793f907202941b566b4e9199e33754aecbfd2063dc15035",
+          "histories-s3iq81qy/durable-session-reset-and-private-reopen/sdk/write.json": "26adabb447ed878f4c5507746c6ed9e3bf0f3972139beba7b3f347d19b5dfe4b",
+          "histories-s3iq81qy/durable-session-reset-and-private-reopen/native/write.json": "5adefe538edf305176bb92ded6b5135fa9ff728b4205378f26936bc1143668f1"
+        },
+        "continue": {
+          "ordered-reset-1q7m_u51/durable-session-reset-and-private-reopen/native/continue.json": "38b2289c21a707842658954f8404c70735f5214babade204a5e62d97af16e37c",
+          "histories-s3iq81qy/durable-session-reset-and-private-reopen/sdk/continue.json": "13f60361863b116ac898110c56ff1cba0f71ce2a989fe8b648bf13564ae4d61c",
+          "histories-s3iq81qy/durable-session-reset-and-private-reopen/native/continue.json": "04fb16ffdd46227b328f2e6075957f2eadaf3b02188e21fd3756e00791c64636"
+        },
+        "verify": {
+          "ordered-reset-1q7m_u51/durable-session-reset-and-private-reopen/native/verify.json": "c2aaa4ac1697fc904dad4528e01b1e0d6a6d7e5d94f0522d00c103fcbaa8c26a",
+          "histories-s3iq81qy/durable-session-reset-and-private-reopen/sdk/verify.json": "c156104c9a99ab0cef10cfc396f64ff328e96db20dfe841a68c659a323f3ae6c",
+          "histories-s3iq81qy/durable-session-reset-and-private-reopen/native/verify.json": "e2e0b360dba160e5261a9266f9ceb1a4d8c49ad1005088b2a102a3903bfb4fee"
+        }
+      }
+    },
+    {
+      "id": "durable-session-retained-replay-continuation",
+      "phases": [
+        {
+          "phase": "write",
+          "pidNativeSdk": [
+            376419,
+            375250
+          ],
+          "bothPublicSearchOutputsExactlyEqual": true,
+          "bothAdmittedExactlyEqual": true,
+          "bothIndexSourceListsExactlyEqual": true,
+          "bothParticipantsExactlyEqual": true,
+          "currentTranscript": {
+            "events": true,
+            "visibleEvents": true,
+            "modelMessages": true,
+            "context": true
+          },
+          "identityReads": [
+            {
+              "id": "retained",
+              "eventCountsNativeSdk": [
+                3,
+                3
+              ],
+              "modelMessageCountsNativeSdk": [
+                2,
+                2
+              ],
+              "bothTranscriptEventAndModelListsEqual": true
+            }
+          ],
+          "memoryFlushNativeSdk": [
+            {
+              "kind": "failed",
+              "compactionCount": 2,
+              "failureCount": 1
+            },
+            {
+              "kind": "failed",
+              "compactionCount": 2,
+              "failureCount": 1
+            }
+          ],
+          "catalogNativeSdk": [
+            [
+              [
+                "durable-tea-active",
+                "active-session",
+                1794268800000
+              ],
+              [
+                "durable-tea-retained",
+                "retained-session",
+                1794268800002
+              ]
+            ],
+            [
+              [
+                "durable-tea-active",
+                "active-session",
+                1794268800000
+              ],
+              [
+                "durable-tea-retained",
+                "retained-session",
+                1794268800000.0
+              ]
+            ]
+          ],
+          "sessionEntryAbortedLastRunNativeSdk": [
+            "<absent>",
+            false
+          ],
+          "firstAdmittedRevisionMsNativeSdk": [
+            1794268800005,
+            1794268800005.0
+          ],
+          "alternateAtomicNativeCatalogIds": [
+            "durable-tea-active"
+          ],
+          "alternateAtomicNativeFirstAdmittedRevisionMs": 1794268800005,
+          "orderedDurableSeedCount": 3,
+          "allOrderedDurableSeedEventsEqual": true,
+          "appendAndAnchorResultsEqualUnderOriginalIdentityCodec": true
+        },
+        {
+          "phase": "continue",
+          "pidNativeSdk": [
+            376508,
+            375273
+          ],
+          "bothPublicSearchOutputsExactlyEqual": true,
+          "bothAdmittedExactlyEqual": true,
+          "bothIndexSourceListsExactlyEqual": true,
+          "bothParticipantsExactlyEqual": true,
+          "currentTranscript": {
+            "events": true,
+            "visibleEvents": true,
+            "modelMessages": true,
+            "context": true
+          },
+          "identityReads": [
+            {
+              "id": "retained",
+              "eventCountsNativeSdk": [
+                3,
+                3
+              ],
+              "modelMessageCountsNativeSdk": [
+                2,
+                2
+              ],
+              "bothTranscriptEventAndModelListsEqual": true
+            }
+          ],
+          "memoryFlushNativeSdk": [
+            {
+              "kind": "succeeded",
+              "compactionCount": 2
+            },
+            {
+              "kind": "succeeded",
+              "compactionCount": 2
+            }
+          ],
+          "catalogNativeSdk": [
+            [
+              [
+                "durable-tea-active",
+                "active-session",
+                1794268860000
+              ],
+              [
+                "durable-tea-retained",
+                "retained-session",
+                1794268800002
+              ]
+            ],
+            [
+              [
+                "durable-tea-active",
+                "active-session",
+                1794268860000
+              ],
+              [
+                "durable-tea-retained",
+                "retained-session",
+                1794268800000.0
+              ]
+            ]
+          ],
+          "sessionEntryAbortedLastRunNativeSdk": [
+            "<absent>",
+            "<absent>"
+          ],
+          "firstAdmittedRevisionMsNativeSdk": [
+            1794268860001,
+            1794268860001.0
+          ],
+          "alternateAtomicNativeCatalogIds": [
+            "durable-tea-active"
+          ],
+          "alternateAtomicNativeFirstAdmittedRevisionMs": 1794268860001,
+          "appendAndAnchorResultsEqualUnderOriginalIdentityCodec": true
+        },
+        {
+          "phase": "verify",
+          "pidNativeSdk": [
+            376559,
+            375274
+          ],
+          "bothPublicSearchOutputsExactlyEqual": true,
+          "bothAdmittedExactlyEqual": true,
+          "bothIndexSourceListsExactlyEqual": true,
+          "bothParticipantsExactlyEqual": true,
+          "currentTranscript": {
+            "events": true,
+            "visibleEvents": true,
+            "modelMessages": true,
+            "context": true
+          },
+          "identityReads": [
+            {
+              "id": "retained",
+              "eventCountsNativeSdk": [
+                3,
+                3
+              ],
+              "modelMessageCountsNativeSdk": [
+                2,
+                2
+              ],
+              "bothTranscriptEventAndModelListsEqual": true
+            }
+          ],
+          "memoryFlushNativeSdk": [
+            {
+              "kind": "succeeded",
+              "compactionCount": 2
+            },
+            {
+              "kind": "succeeded",
+              "compactionCount": 2
+            }
+          ],
+          "catalogNativeSdk": [
+            [
+              [
+                "durable-tea-active",
+                "active-session",
+                1794268860000
+              ],
+              [
+                "durable-tea-retained",
+                "retained-session",
+                1794268800002
+              ]
+            ],
+            [
+              [
+                "durable-tea-active",
+                "active-session",
+                1794268860000
+              ],
+              [
+                "durable-tea-retained",
+                "retained-session",
+                1794268800000.0
+              ]
+            ]
+          ],
+          "sessionEntryAbortedLastRunNativeSdk": [
+            "<absent>",
+            "<absent>"
+          ],
+          "firstAdmittedRevisionMsNativeSdk": [
+            1794268860001,
+            1794268860001.0
+          ],
+          "alternateAtomicNativeCatalogIds": [
+            "durable-tea-active"
+          ],
+          "alternateAtomicNativeFirstAdmittedRevisionMs": 1794268860001,
+          "appendAndAnchorResultsEqualUnderOriginalIdentityCodec": true
+        }
+      ],
+      "files": {
+        "write": {
+          "ordered-0epxmo4c/durable-session-retained-replay-continuation/native/write.json": "a85be1811cb048e5e3b8d4cee2ecd3bdf0e4a8f42bdd7b8b3c605addf3f0219a",
+          "histories-s3iq81qy/durable-session-retained-replay-continuation/sdk/write.json": "c1c942be5f269716e9b053c3620c14bbff9594921d2c5a7df6802b464eda7c3d",
+          "histories-s3iq81qy/durable-session-retained-replay-continuation/native/write.json": "0ef0ccaed25742a3d4679af3083cc9baf074b697b325cba4d541714b09be045e"
+        },
+        "continue": {
+          "ordered-0epxmo4c/durable-session-retained-replay-continuation/native/continue.json": "94b78d86d9dad7086432e255e1f66981cfa751c7281a71b8126c85cd14a9ccbb",
+          "histories-s3iq81qy/durable-session-retained-replay-continuation/sdk/continue.json": "031eeec8439441874b027c3cc0a326362997fe34e14d2dc776537440849a1643",
+          "histories-s3iq81qy/durable-session-retained-replay-continuation/native/continue.json": "fa4c18a630959153486fe7cc1fad7ea7f03f947496426b95d02ab4f504a8c324"
+        },
+        "verify": {
+          "ordered-0epxmo4c/durable-session-retained-replay-continuation/native/verify.json": "e1778466e42f8aa9401b0af3fa91eae84ee476dd21eb2d8e136945edddb383b7",
+          "histories-s3iq81qy/durable-session-retained-replay-continuation/sdk/verify.json": "ea80edb86edd952dae0b1598f93560428b73ff5a7b6f9206c5de4026fb06ac4d",
+          "histories-s3iq81qy/durable-session-retained-replay-continuation/native/verify.json": "ddd4d3455875fe0ba80f5350dbc09f8b6707d9720d8191d3c457e7a57af09120"
+        }
+      }
+    }
+  ],
+  "supplementalRejectedRoute": "The released suffix-replacement writer rejected an attempted bulk install into an empty current transcript, reporting “Transcript mutation is not a bounded suffix removal” in both cases. The emitter was not modified."
+}

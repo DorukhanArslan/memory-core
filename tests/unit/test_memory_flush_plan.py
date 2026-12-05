@@ -265,6 +265,17 @@ def test_build_memory_flush_plan_from_config_ignores_removed_keys():
     assert plan.system_prompt == DEFAULT_MEMORY_FLUSH_SYSTEM_PROMPT.replace("YYYY-MM-DD", "2026-05-03")
 
 
+def test_december_flush_uses_the_standard_daily_filename_and_default_model():
+    plan = build_memory_flush_plan_from_config(
+        workspace_dir=None, now_ms=NOW_MS, openclaw_version="v2026.12.3",
+        cfg={"agents": {"defaults": {"compaction": {"memoryFlush": {"model": "old-override"}}}}},
+    )
+    assert plan is not None
+    assert plan.model is None
+    assert "always use the standard 2026-05-03.md filename" in plan.prompt
+    assert plan.relative_path == "memory/2026-05-03.md"
+
+
 def test_build_memory_flush_plan_from_config_takes_the_context_window():
     plan = build_memory_flush_plan_from_config(
         workspace_dir=None, now_ms=NOW_MS, cfg={}, context_window_tokens=26_000

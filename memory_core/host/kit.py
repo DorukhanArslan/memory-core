@@ -1018,6 +1018,7 @@ class HostKit:
 
     def _flush_plan(self, context_window_tokens: int) -> MemoryFlushPlan | None:
         return build_memory_flush_plan_from_config(
+            openclaw_version=self._memory.config.openclaw_version,
             workspace_dir=self._root,
             now_ms=self._clock(),
             cfg={"agents": {"defaults": {

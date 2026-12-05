@@ -34,13 +34,13 @@ def validate_registration(cases):
         raise ValueError("Numeric conditions require all four complete cases in order")
 
 
-def validate_source_pair(case, imports, sources, native, sdk):
+def validate_source_pair(case, imports, sources, native, sdk, *, openclaw_version="v2026.9.9"):
     from equivalence.engine_numeric_boundaries import validate_numeric_flush
 
     if imports != list(SOURCE_OWNERS) or not set(SOURCE_OWNERS) <= {source["path"] for source in sources}:
         raise ValueError("The original flush planner and time-format owner must be loaded for this case")
-    validate_numeric_flush(case, native)
-    validate_numeric_flush(case, sdk)
+    validate_numeric_flush(case, native, openclaw_version=openclaw_version)
+    validate_numeric_flush(case, sdk, openclaw_version=openclaw_version)
 
 
 def family_complete(rows):

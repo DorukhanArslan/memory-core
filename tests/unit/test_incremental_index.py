@@ -249,15 +249,22 @@ def test_default_cache_capacity_is_applied_at_store_writes(tmp_path, monkeypatch
         "memory/a.md": "alpha", "memory/b.md": "beta", "memory/c.md": "gamma",
     })
     store.reindex(workspace)
-    assert len(cache_rows(store)) == 2
-    cached = {row[3] for row in cache_rows(store)}
-    missing_texts = {text for text in ("alpha", "beta", "gamma")
-                     if hashlib.sha256(text.encode()).hexdigest() not in cached}
-    before = len(provider.calls)
+    retained = sorted(hashlib.sha256(text.encode()).hexdigest() for text in ("beta", "gamma"))
+    assert sorted(row[3] for row in cache_rows(store)) == retained
+    assert provider.calls == [["alpha"], ["beta"], ["gamma"]]
+    provider.calls.clear()
+
+    # The cache is read per file. Storing alpha evicts beta, then storing beta evicts gamma.
     store.reindex(workspace, force=True)
-    assert {text for call in provider.calls[before:] for text in call} == missing_texts
-    assert len(cache_rows(store)) == 2
+    assert provider.calls == [["alpha"], ["beta"], ["gamma"]]
+    assert sorted(row[3] for row in cache_rows(store)) == retained
     assert store.count_chunks() == 3
+
+    (workspace.root / "memory/a.md").unlink()
+    provider.calls.clear()
+    store.reindex(workspace, force=True)
+    assert provider.calls == []
+    assert store.count_chunks() == 2
 
 
 @pytest.mark.parametrize("response", [None, [], [[1, 2]], [[1, 2], []],

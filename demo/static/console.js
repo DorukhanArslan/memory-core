@@ -704,17 +704,17 @@ async function refresh(initial = false) {
   tree();
   catalog();
   contextPanel();
-  sessions();
   const chosen =
     state.data.files.find((f) => f.path === state.doc?.path) ||
     state.data.files.find((f) => f.path === "MEMORY.md") ||
     state.data.files[0];
   if (chosen && !state.editing) await openFile(chosen.path, 0, false);
   if (initial) {
-    choose(null, {}, false);
     await loadTurns();
+    choose(null, {}, false);
     if (state.turns.length) pane("trace");
   }
+  sessions();
 }
 function localCommand(text) {
   const command = text.match(

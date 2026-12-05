@@ -70,6 +70,27 @@ async function physical(root) {
   return { root, files: Object.fromEntries(Object.entries(files).map(([name, payload]) => [name, bytes(payload)])), databases };
 }
 
+export async function recallSourceWitnesses(workspace, items, normalizePath) {
+  const groups = new Map();
+  for (const item of items) {
+    const relative = normalizePath(item.path), ranges = groups.get(relative) ?? [];
+    ranges.push({ startLine: item.startLine, endLine: item.endLine }); groups.set(relative, ranges);
+  }
+  const result = [];
+  for (const [relative, ranges] of groups) {
+    const filename = owned(workspace, relative);
+    let payload, stat;
+    try { payload = await fs.readFile(filename); stat = await fs.stat(filename, { bigint: true }); }
+    catch (error) { if (error.code !== "ENOENT") throw error; }
+    const lines = payload?.toString("utf8").replace(/\r\n/g, "\n").split("\n");
+    result.push({ path: relative, absolutePath: filename, exists: Boolean(payload),
+      bytes: payload ? bytes(payload) : null, identity: stat ? { device: String(stat.dev), inode: String(stat.ino),
+        size: Number(stat.size), mtimeNs: String(stat.mtimeNs), ctimeNs: String(stat.ctimeNs) } : null,
+      ranges: ranges.map(range => ({ ...range, lines: lines ? lines.slice(range.startLine - 1, range.endLine) : null })) });
+  }
+  return result;
+}
+
 export async function runRecallSignalsRuntime(input, runtimeConfig) {
   if (input?.kind !== "recall-signals" || !Number.isSafeInteger(input.nowMs) ||
       !Array.isArray(input.operations) || !input.files || !input.store || !Array.isArray(input.tombstones))
@@ -182,26 +203,7 @@ export async function runRecallSignalsRuntime(input, runtimeConfig) {
         tombstones: { main: await call("listMemorySessionTombstones", origins.r, [{ agentId: "main" }]) },
         events: await call("readMemoryHostEventRecords", events.n, [{ workspaceDir: workspace, env: environment }]) };
     }
-    async function sources(items) {
-      const groups = new Map();
-      for (const item of items) {
-        const relative = store.D(item.path), ranges = groups.get(relative) ?? [];
-        ranges.push({ startLine: item.startLine, endLine: item.endLine }); groups.set(relative, ranges);
-      }
-      const result = [];
-      for (const [relative, ranges] of groups) {
-        const filename = owned(workspace, relative);
-        let payload, stat;
-        try { payload = await fs.readFile(filename); stat = await fs.stat(filename, { bigint: true }); }
-        catch (error) { if (error.code !== "ENOENT") throw error; }
-        const lines = payload?.toString("utf8").replace(/\r\n/g, "\n").split("\n");
-        result.push({ path: relative, absolutePath: filename, exists: Boolean(payload),
-          bytes: payload ? bytes(payload) : null, identity: stat ? { device: String(stat.dev), inode: String(stat.ino),
-            size: Number(stat.size), mtimeNs: String(stat.mtimeNs), ctimeNs: String(stat.ctimeNs) } : null,
-          ranges: ranges.map(range => ({ ...range, lines: lines ? lines.slice(range.startLine - 1, range.endLine) : null })) });
-      }
-      return result;
-    }
+    const sources = items => recallSourceWitnesses(workspace, items, store.D);
     raw.initialState = await state(input.nowMs); await capture("initial");
     const observations = [];
     for (let index = 0; index < input.operations.length; index++) {
@@ -266,3 +268,5 @@ export async function runRecallSignalsRuntime(input, runtimeConfig) {
     }
   }
 }
+
+export { bytes, database, failure, owned, returned, tree, TRIGGER, TRIGGER_SQL };

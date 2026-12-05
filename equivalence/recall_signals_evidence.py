@@ -36,7 +36,7 @@ def _same(left, right, message):
     _require(canonical(left) == canonical(right), message)
 
 
-def _state(raw, capture, observed, native):
+def _state(raw, capture, observed, native, file_reader):
     _require(set(observed) == {"recall", "origins", "tombstones", "events"},
              "the complete portable state interface changed")
     if native:
@@ -44,7 +44,7 @@ def _state(raw, capture, observed, native):
         _same(fixture["root"], raw["fixtureBase"], "Native fixture ownership changed")
         _same(state["root"], raw["stateDirectory"], "Native state ownership changed")
         _same(json.loads(_bytes(capture["config"])), raw["config"], "physical Native configuration changed")
-        files, state_files = _files(fixture), _files(state)
+        files, state_files = file_reader(fixture), file_reader(state)
         _tables(fixture, files)
         databases = _tables(state, state_files)
         _require("state/openclaw.sqlite" in databases, "the actual plugin state database is missing")
@@ -88,7 +88,7 @@ def _state(raw, capture, observed, native):
         database_path = "agents/main/agent/openclaw-agent.sqlite"
     else:
         _same(capture["root"], raw["fixtureRoot"], "SDK physical fixture ownership changed")
-        files = _files(capture)
+        files = file_reader(capture)
         databases = _tables(capture, files)
         _require(RECALL_FILE in files, "the full physical SDK recall file is missing")
         recall = json.loads(files[RECALL_FILE])
@@ -194,18 +194,20 @@ def _producer(raw, actual, request, files, previous_files, native):
     return items
 
 
-def _arguments(raw, actual, request, items, native):
+def _arguments(raw, actual, request, items, native, openclaw_version):
     grounded = request["op"] != "recall"
     if native:
         expected = {"workspaceDir": raw["workspace"], "nowMs": request["nowMs"],
                     "timezone": raw["input"]["timezone"], "query": request["query"]}
+        if grounded and openclaw_version == "v2026.12.3":
+            expected["signalType"] = "grounded"
         for key in ("dedupeByQueryPerDay", "dayBucket", "signalType"):
             if key in request:
                 expected[key] = request[key]
     else:
         from memory_core.config import MemoryConfig
 
-        config = json.loads(json.dumps(asdict(MemoryConfig(workspace_dir=Path(raw["workspace"]))), default=str))
+        config = json.loads(json.dumps(asdict(MemoryConfig(workspace_dir=Path(raw["workspace"]), openclaw_version=openclaw_version)), default=str))
         expected = {"config": config, "query": request["query"], "now_ms": request["nowMs"],
                     "timezone": raw["input"]["timezone"], "origins": {"owner": "MemoryEntryOriginLedger",
                     "databasePaths": {"main": str(Path(raw["fixtureRoot"]) / "agents/main/memory.sqlite")}}}
@@ -215,11 +217,11 @@ def _arguments(raw, actual, request, items, native):
         if not grounded:
             expected["signal_type"] = request.get("signalType", "recall")
             expected["on_event"] = {"owner": "_Owners.on_event", "path": str(Path(raw["fixtureRoot"]) / "host-events.jsonl")}
-    expected["items" if grounded else "results"] = items
+    expected["items" if grounded and (not native or openclaw_version != "v2026.12.3") else "results"] = items
     _same(actual["arguments"], expected, "the complete actual writer arguments changed")
 
 
-def _operations(case, raw, public, captures, native):
+def _operations(case, raw, public, captures, native, *, openclaw_version="v2026.9.9", file_reader=_files):
     value = case["input"]
     _require(set(public) == {"before", "observations"}, "the complete portable interface changed")
     _same(raw["input"], value, "the actual common input changed")
@@ -233,7 +235,7 @@ def _operations(case, raw, public, captures, native):
     _same(public["before"]["events"], [], "an initial host event was supplied")
     _require(len(raw["operations"]) == len(public["observations"]) == len(value["operations"])
              and len(captures) == len(value["operations"]) + 1, "a driven call or complete physical state is missing")
-    files, _ = _state(raw, captures[0], public["before"], native)
+    files, _ = _state(raw, captures[0], public["before"], native, file_reader)
     for name, text in value["files"].items():
         _same(files["workspace/" + name].hex(), text.encode().hex(), "an initial source fact changed")
     for entry in value["store"]["entries"].values():
@@ -248,7 +250,7 @@ def _operations(case, raw, public, captures, native):
         _same(actual["observed"], observed, "the complete public observation differs from actual raw")
         _require(set(observed) == {"operation", "completed", "state"}, "a public operation field disappeared")
         _same(observed["operation"], request, "the public operation differs from its common input")
-        files, database = _state(raw, capture, observed["state"], native)
+        files, database = _state(raw, capture, observed["state"], native, file_reader)
         appended_path = ("memory/.dreams/session-corpus/" + request["append"]["day"] + ".txt"
                          if request["op"] == "append-grounded" else None)
         for name in value["files"]:
@@ -257,7 +259,7 @@ def _operations(case, raw, public, captures, native):
                       "a recall writer changed an unrelated source file")
         items = (_producer(raw, actual, request, files, previous_files, native) if request["op"] == "append-grounded"
                  else request["results" if request["op"] == "recall" else "items"])
-        _arguments(raw, actual, request, items, native)
+        _arguments(raw, actual, request, items, native, openclaw_version)
         _source_map(actual["sourcesBefore"], items, raw["workspace"], files)
         _same(actual["sourcesAfter"], actual["sourcesBefore"], "a writer changed its visible source revision")
         if request.get("failOrigins"):
@@ -282,17 +284,17 @@ def _operations(case, raw, public, captures, native):
                      "the original void or SDK integer return was coerced")
         previous = observed["state"]
         previous_files = files
-    _call_bindings(raw, native)
+    _call_bindings(raw, native, openclaw_version)
 
 
-def _call_bindings(raw, native):
+def _call_bindings(raw, native, openclaw_version):
     key = "operation" if native else "owner"
     names = ({"recordShortTermRecalls", "recordGroundedShortTermCandidates"} if native
              else {"record_short_term_recalls", "record_grounded_short_term_candidates"})
     calls = [row for row in raw["calls"] if row.get(key) in names]
     _require(len(calls) == len(raw["operations"]), "an actual writer call was dropped or added")
     for call, actual in zip(calls, raw["operations"], strict=True):
-        owner = ("recordShortTermRecalls" if actual["operation"]["op"] == "recall"
+        owner = ("recordShortTermRecalls" if openclaw_version == "v2026.12.3" or actual["operation"]["op"] == "recall"
                  else "recordGroundedShortTermCandidates") if native else (
                      "record_short_term_recalls" if actual["operation"]["op"] == "recall"
                      else "record_grounded_short_term_candidates")

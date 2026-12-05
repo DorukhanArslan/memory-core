@@ -42,7 +42,23 @@ function published(db) {
       ({ ...row, provenance: { originClass, sessionKind, observedAt, supersedesKey } }));
 }
 
+async function loadSeptemberOwners(imp, cfg) {
+  const { i: resolveWorkspace } = await imp("dist/config-utils-DioOBKyj.mjs");
+  const { createMemorySearchTool, createMemoryGetTool } = await imp("dist/tools-DotaQGXh.mjs");
+  const configRuntime = await imp("dist/plugin-sdk/config-runtime.js");
+  const runtime = await imp("dist/extensions/memory-core/manager-runtime.js");
+  const { i: recordShortTermRecalls } = await imp("dist/short-term-promotion-record-DrLa1fiO.mjs");
+  const { a: readRecall } = await imp("dist/short-term-promotion-store-B6T388Bo.mjs");
+  const ingestion = await imp("dist/dreaming-ingestion-state-licbtf_y.mjs");
+  return { resolveWorkspace, createMemorySearchTool, createMemoryGetTool, configRuntime, recordShortTermRecalls, readRecall,
+    getManager: agentId => runtime.MemoryIndexManager.get({ cfg, agentId }), closeManagers: runtime.closeAllMemoryIndexManagers,
+    writeIngestion: (workspace, state) => ingestion.u(workspace, ingestion.i(state)), readIngestion: ingestion.c };
+}
+
 export async function runWorkspaceIsolationRuntime(input, runtimeConfig) {
+  const version = runtimeConfig?.openclawVersion ?? "v2026.9.9";
+  const december = version === "v2026.12.3";
+  if (!december && version !== "v2026.9.9") throw Error("Unsupported workspace isolation release: " + version);
   if (input.kind !== "flow" || !Number.isFinite(input.nowMs) || !Array.isArray(input.owners) ||
       !input.owners.length || !Array.isArray(input.steps) ||
       !["explicit", "legacy-default"].includes(input.config?.layout) ||
@@ -78,17 +94,9 @@ export async function runWorkspaceIsolationRuntime(input, runtimeConfig) {
   const imp = (relative) => import(pathToFileURL(path.join(runtimeConfig.runtimeRoot, relative)).href);
   try {
     const foundation = await imp("dist/plugin-sdk/memory-core-host-engine-foundation.js");
-    const hostConfig = await imp("dist/config-utils-DioOBKyj.mjs");
     const storage = await imp("dist/plugin-sdk/memory-core-host-engine-storage.js");
-    const { createMemorySearchTool, createMemoryGetTool } = await imp("dist/tools-DotaQGXh.mjs");
-    const configRuntime = await imp("dist/plugin-sdk/config-runtime.js");
-    const runtime = await imp("dist/extensions/memory-core/manager-runtime.js");
-    closeManagers = runtime.closeAllMemoryIndexManagers;
     const { configureMemoryCoreDreamingState } = await imp("dist/extensions/memory-core/runtime-api.js");
     const { createPluginStateKeyedStore } = await imp("dist/plugin-sdk/plugin-state-store-runtime.js");
-    const recallOwner = await imp("dist/short-term-promotion-record-DrLa1fiO.mjs");
-    const recallStore = await imp("dist/short-term-promotion-store-B6T388Bo.mjs");
-    const ingestion = await imp("dist/dreaming-ingestion-state-licbtf_y.mjs");
     configureMemoryCoreDreamingState((options) => createPluginStateKeyedStore("memory-core", options));
     const first = input.owners[0];
     const agentEntries = input.owners.map((item, index) => ({ id: item.agentId, ...(index === 0 ? { default: true } : {}),
@@ -102,18 +110,23 @@ export async function runWorkspaceIsolationRuntime(input, runtimeConfig) {
         query: { minScore: 0, maxResults: 200, hybrid: { temporalDecay: { enabled: false } } } } } };
     raw.configuration = cfg;
     await fs.writeFile(configPath, JSON.stringify(cfg));
+    const bindings = december
+      ? await runtimeConfig.loadWorkspaceOwners(imp, cfg, directory)
+      : await loadSeptemberOwners(imp, cfg);
+    const { configRuntime, createMemorySearchTool, createMemoryGetTool } = bindings;
+    closeManagers = bindings.closeManagers;
     configRuntime.setRuntimeConfigSnapshot(cfg); clearConfig = configRuntime.clearRuntimeConfigSnapshot;
     for (const item of input.owners) {
       if (owners.has(item.agentId)) throw Error("Declared workspace owners must be unique");
       const workspace = foundation.resolveAgentWorkspaceDir(cfg, item.agentId);
-      const hostWorkspace = hostConfig.i(cfg, item.agentId);
+      const hostWorkspace = bindings.resolveWorkspace(cfg, item.agentId);
       raw.workspaceResolutions.push({ agentId: item.agentId, requestedWorkspace: ownedFilename(directory, item.workspace),
         engineWorkspace: workspace, hostWorkspace, settings: foundation.resolveMemorySearchConfig(cfg, item.agentId) });
       await fs.mkdir(workspace, { recursive: true });
       owners.set(item.agentId, { ...item, workspace });
     }
     async function acquire(agentId, reason) {
-      const manager = await runtime.MemoryIndexManager.get({ cfg, agentId });
+      const manager = await bindings.getManager(agentId);
       if (!manager) throw Error(`The genuine provider-none manager is unavailable for ${agentId}`);
       managers.set(agentId, manager);
       raw.managerAcquisitions.push({ agentId, reason, workspace: owner(agentId).workspace,
@@ -143,7 +156,7 @@ export async function runWorkspaceIsolationRuntime(input, runtimeConfig) {
       }
       for (const item of step.maintenanceWrites ?? []) {
         const selected = owner(item.agentId);
-        await ingestion.u(selected.workspace, ingestion.i(item.state));
+        await bindings.writeIngestion(selected.workspace, item.state);
         raw.ledgerWrites.push({ label: step.label, input: item, selectedWorkspace: selected.workspace });
       }
       const queries = new Map(input.owners.map((item) => [item.agentId, []]));
@@ -159,7 +172,7 @@ export async function runWorkspaceIsolationRuntime(input, runtimeConfig) {
         const result = decodeSearchToolEnvelope(envelope);
         if (query.recordRecall) {
           const request = { workspaceDir: selected.workspace, query: query.query, results: candidates, nowMs: input.nowMs };
-          await recallOwner.i(request);
+          await bindings.recordShortTermRecalls(request);
           raw.recallRequests.push({ label: step.label, agentId: query.agentId, request });
         }
         queries.get(query.agentId).push({ id: query.id, candidates, result });
@@ -187,8 +200,8 @@ export async function runWorkspaceIsolationRuntime(input, runtimeConfig) {
           published: published(manager.db),
           indexSources: manager.db.prepare("SELECT path,source FROM memory_index_sources ORDER BY source,path").all(),
           queries: queries.get(selected.agentId), reads: reads.get(selected.agentId),
-          recallStore: await recallStore.a(selected.workspace, new Date(input.nowMs).toISOString()),
-          dailyIngestionState: await ingestion.c(selected.workspace) };
+          recallStore: await bindings.readRecall(selected.workspace, new Date(input.nowMs).toISOString()),
+          dailyIngestionState: await bindings.readIngestion(selected.workspace) };
         publicOwners.push(observable);
         snapshots.push({ ...observable, status: manager.status(), fullSql: fullSql(manager.db) });
       }

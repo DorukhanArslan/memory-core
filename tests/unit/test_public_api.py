@@ -8,9 +8,7 @@ import memory_core
 from memory_core import host
 from memory_core.curation import CurationConflictError, CurationUnavailableError
 
-# The package root since 0.2.0 (CHANGELOG.md); every other name imports from its submodule.
-ROOT_API = {
-    "__version__",
+ROOT_HOST_CLASSES = {
     "HostKit",
     "HostModelResult",
     "HostSessionRunner",
@@ -19,6 +17,8 @@ ROOT_API = {
     "HostTurnOutcome",
     "SessionState",
     "TurnUsage",
+    "RuntimePromptInput",
+    "HistoryReplayContext",
     "TurnContext",
     "TurnState",
     "TurnRecord",
@@ -29,6 +29,11 @@ ROOT_API = {
     "HeartbeatRun",
     "HeartbeatOutcome",
     "ToolCallRepair",
+}
+
+# CHANGELOG.md lists the root handles; docs/host_session_lifecycle.md adds prompt context.
+ROOT_API = ROOT_HOST_CLASSES | {
+    "__version__",
     "Memory",
     "MemoryConfig",
     "FeatureFlags",
@@ -52,12 +57,18 @@ def test_root_exports_exactly_the_host_surface():
         assert hasattr(memory_core, name), name
 
 
-def test_root_exports_every_host_kit_class():
+def test_host_kit_classes_have_their_expected_import_paths():
+    host_only = {
+        "FlushModelExecutor", "FlushModelRoute", "FlushModelSelection", "FlushModelUnavailable",
+        "HeartbeatDispatch", "ScheduledHeartbeatWake", "ProviderSummaryRequest", "ProviderTurnExecutor",
+    }
     kit_classes = {name for name in host.__all__ if isinstance(getattr(host, name), type)}
 
-    assert kit_classes <= ROOT_API
-    for name in kit_classes:
+    assert kit_classes == ROOT_HOST_CLASSES | host_only
+    for name in ROOT_HOST_CLASSES:
         assert getattr(memory_core, name) is getattr(host, name)
+    for name in host_only:
+        assert not hasattr(memory_core, name)
 
 
 def test_every_moved_name_is_exported_where_the_changelog_says():

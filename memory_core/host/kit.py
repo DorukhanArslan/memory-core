@@ -618,7 +618,8 @@ class HostKit:
         Supply a synchronous check that returns promptly; the host owns its authority state.
         """
         return self.prepare_flush(
-            apply_turn_usage(session, usage), transcript=transcript,
+            apply_turn_usage(session, usage, openclaw_version=self._memory.config.openclaw_version),
+            transcript=transcript,
             context_window_tokens=context_window_tokens, transcript_bytes=transcript_bytes,
             redact=redact, untrusted_turn=untrusted_turn, assert_current=assert_current,
             transcript_events=transcript_events, prompt_for_estimate=prompt_for_estimate,
@@ -670,6 +671,7 @@ class HostKit:
             {"type": "message", "message": dict(message)} for message in transcript
         )
         accounting = resolve_memory_flush_runtime_accounting(
+            openclaw_version=self._memory.config.openclaw_version,
             entry=entry, plan=plan, context_window_tokens=window,
             transcript_events=events, transcript_byte_size=transcript_bytes,
             prompt_for_estimate=prompt_for_estimate, session_key=recorded.session_key,

@@ -25,11 +25,6 @@
     "evidence": "https://github.com/DorukhanArslan/memory-core/blob/d3e28e64f86620481de20050d7d7bacb7fdd5c92/independent-review/december-2026/flush-plan.zip"
   },
   {
-    "conditions": ["flush.trigger-usage.outcomes", "flush.trigger-usage.boundaries"],
-    "observation": "At the registered 176,000-token threshold with a version-one usage counter, the release skipped the flush. The SDK attempted the flush and recorded one failed attempt.",
-    "evidence": "https://github.com/DorukhanArslan/memory-core/blob/d3e28e64f86620481de20050d7d7bacb7fdd5c92/independent-review/december-2026/flush-trigger.json.gz"
-  },
-  {
     "conditions": ["indexing.identity.outcomes"],
     "observation": "On the index-upgrade SDK, 76 of 79 original identity cases matched. For three stored records without a model the release threw an error while the SDK returned a diagnostic.",
     "evidence": "https://github.com/DorukhanArslan/memory-core/blob/098a940c319bdb92a60fb31d83166387bd8a2111/independent-review/december-2026/index-identity-after-upgrade.json"
@@ -55,8 +50,8 @@
     "evidence": "https://github.com/DorukhanArslan/memory-core/blob/92c8c75b22ad3f0d8d191e438962415b82e95d95/independent-review/december-2026/turn-runner.json"
   },
   {
-    "conditions": ["heartbeat.turn-decisions.boundaries", "flush.execute-finalize.outcomes"],
-    "observation": "The three transcript histories matched. In the registered ordinary flush with a version-one usage counter, the release skipped the write and the SDK wrote a note.",
+    "conditions": ["heartbeat.turn-decisions.boundaries"],
+    "observation": "The registered ordinary turn between two heartbeat polls uses a version-one usage counter. The release skipped the write, while the fixed boundary requires a completed write and one source record.",
     "evidence": "https://github.com/DorukhanArslan/memory-core/blob/92c8c75b22ad3f0d8d191e438962415b82e95d95/independent-review/december-2026/turn-filter-and-flush.json"
   }
 ]

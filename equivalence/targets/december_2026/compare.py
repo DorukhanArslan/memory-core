@@ -33,6 +33,7 @@ FAMILIES = {
     "engine.numeric-boundaries",
     "engine.unicode-collation",
     "forget.lineage-tombstones",
+    "flush.trigger-usage",
     "indexing.incremental-sync",
     "indexing.transaction-publication",
     "lexical.bm25",
@@ -138,6 +139,14 @@ def python_observation(case: dict, temporary: Path) -> tuple[object, dict | None
         from equivalence.targets.december_2026.incremental import observe_sdk
 
         return observe_sdk(case, temporary)
+    if op == "flush-trigger-runtime":
+        from equivalence.targets.december_2026.flush_usage import observe_sdk
+
+        return observe_sdk(case, temporary)
+    if op == "flush-contract":
+        from equivalence.targets.december_2026.flush_contract import observe_sdk
+
+        return observe_sdk(case)
     if op in {"forget-lineage-runtime", "forget-boundaries-runtime"}:
         from equivalence.targets.december_2026.forget_lineage import observe_sdk
 
@@ -261,6 +270,14 @@ def compare_results(cases: list[dict], packet: dict, temporary: Path) -> list[di
         if native["ok"] and sdk["ok"]:
             try:
                 comparable = native["result"], sdk["result"]
+                if case["operation"] == "flush-contract":
+                    from equivalence.targets.december_2026.flush_contract import validate_source
+
+                    validate_source(case, native["evidence"], packet["sources"])
+                if case["operation"] == "flush-trigger-runtime":
+                    from equivalence.targets.december_2026.flush_usage import validate_pair
+
+                    validate_pair(case, native, sdk, sdk_diag, packet["installed"])
                 if case["operation"] in {"forget-lineage-runtime", "forget-boundaries-runtime"}:
                     if case["operation"] == "forget-boundaries-runtime":
                         from equivalence.forget_boundaries_evidence import validate_december_pair
@@ -392,9 +409,10 @@ def compare_results(cases: list[dict], packet: dict, temporary: Path) -> list[di
 
 
 def tally(scope: dict, rows: list[dict], supplemental=()) -> dict:
-    from equivalence.targets.december_2026 import exact_path, incremental, promotion_reader
+    from equivalence.targets.december_2026 import exact_path, flush_usage, incremental, promotion_reader
 
     required_controls = {
+        flush_usage.FAMILY: (flush_usage.RETRY_CONTROL, "current-version usage with real persisted retries"),
         **{name: (incremental.CONTROL_ID, "published heading and paragraph")
            for name in incremental.HEADING_FAMILIES},
         "engine.numeric-boundaries": (promotion_reader.CONTROL_ID, "rank threshold"),
@@ -405,6 +423,10 @@ def tally(scope: dict, rows: list[dict], supplemental=()) -> dict:
     for family in scope["requirements"]:
         for point in family["acceptance"]:
             required = [r for r in rows if point["id"] in r["covers"]]
+            if family["id"] == flush_usage.FAMILY:
+                expected = flush_usage.registered_ids(point["id"])
+                if [row["id"] for row in required] != expected:
+                    raise ValueError("Missing registered flush accounting or retry history")
             if point["id"] == "forget.lineage-tombstones.outcomes":
                 from equivalence.forget_lineage_outcomes import CASE_HASHES
 
@@ -504,7 +526,10 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
 
     cases = checked_cases(scope, catalog)
     validate_numeric_registration(cases)
-    controls = [*promotion_reader.supplements(), exact_path.public_search_control(), incremental.heading_control()]
+    from equivalence.targets.december_2026 import flush_usage
+
+    controls = [*promotion_reader.supplements(), exact_path.public_search_control(), incremental.heading_control(),
+                flush_usage.retry_control()]
     measured = cases + controls
     with tempfile.TemporaryDirectory(prefix="memory-december-comparison-") as name:
         temporary = Path(name)
@@ -538,6 +563,8 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
                 worker_env = durable_context.worker_environment(group[0], home, package)
             elif entry:
                 worker_env = entry_provenance.worker_environment(group[0], home, package)
+            elif operation == "flush-trigger-runtime":
+                worker_env = flush_usage.worker_environment(home, package)
             elif physical or search or forget:
                 worker_env = transcript_sources.worker_environment(group[0], home, package, freeze_date=physical or forget)
             elif operation == "dream-light-runtime":
@@ -556,6 +583,9 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
                 _, workers, _ = transcript_sources.collect_workers(
                     batch, home, package, expected_now=group[0]["input"]["nowMs"] if forget else None,
                 )
+                batch["rows"][0]["evidence"]["workers"] = workers
+            if operation == "flush-trigger-runtime" and batch["rows"][0]["ok"]:
+                _, workers, _ = transcript_sources.collect_workers(batch, home, package, expected_now=flush_usage.NOW_MS)
                 batch["rows"][0]["evidence"]["workers"] = workers
             if entry and batch["rows"][0]["ok"]:
                 entry_provenance.collect_native(group[0], batch, home, package)

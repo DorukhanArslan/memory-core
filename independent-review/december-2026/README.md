@@ -1,6 +1,8 @@
 # OpenClaw v2026.12.3 memory comparison
 
-**The December comparison verified 55/128 conditions.** Of 814 original inputs, 813 matched. One transcript differed. All additional controls passed. [Türkçe 128 koşul](durum.md) · [Full summary](comparison.json) · [Clean wheel check](wheel.json)
+**The December comparison verified 57/128 conditions.** Of 910 original inputs, 890 matched, one transcript differed, and 19 direct calls to a removed helper were blocked. All four additional controls passed. [Türkçe 128 koşul](durum.md) · [Open work](acik-kosullar.md) · [Comparison](comparison.json) · [Installed wheel](wheel.json)
+
+Since the [55-point comparison](run-55.json), all 55 registered flush-trigger scenarios matched. A current-counter retry control also matched across three failed attempts, a pause, and a new cycle. The 19 blocked direct helper calls have no assigned points.
 
 Since the [54-point measurement](run-54.json), both December replay consumers excluded the forgotten conversation after reopening persisted state and kept the independent conversation eligible. This verified the remaining forget-lineage condition.
 

@@ -1,8 +1,8 @@
 # OpenClaw v2026.12.3 bellek eşdeğerliği
 
-**54/128 koşul doğrulandı, 74 koşul açık.** Birleşik koşuda 813 örneğin 812 tanesi eşleşti. 1 örnekte davranış farkı görüldü. Ölçümü engellenen örnek olmadı. [128 koşulun Türkçe listesi](https://github.com/DorukhanArslan/memory-core/blob/e58dd535fa4a9d0946e42bb2cd9a9f634686a07e/independent-review/december-2026/durum.md) · [Ölçüm raporu](https://github.com/DorukhanArslan/memory-core/blob/e58dd535fa4a9d0946e42bb2cd9a9f634686a07e/independent-review/december-2026/comparison.json)
+**55/128 koşul doğrulandı, 73 koşul açık.** Birleşik koşuda 814 örneğin 813 tanesi eşleşti. 1 örnekte davranış farkı görüldü. Ölçümü engellenen örnek olmadı. [128 koşulun Türkçe listesi](https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/durum.md) · [Ölçüm raporu](https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/comparison.json)
 
-Bağımsız Eylül sonucu **125/128**. Aralık karşılaştırması aynı 1.674 girdiyi ve aynı kapsamı kullanıyor. Yukarıdaki puan SDK `8b5100b6` ve OpenClaw `v2026.12.3` için ölçüldü. Ek kontrollerin 3 tanesi de geçti. Bu kontroller 1.674 örneğe eklenmiyor. [Doğrulanan sürüm](https://github.com/DorukhanArslan/memory-core/blob/f044534003dc5ceb094988c7807654e3e4ac1026/independent-review/december-2026/release-auth.json)
+Bağımsız Eylül sonucu **125/128**. Aralık karşılaştırması aynı 1.674 girdiyi ve aynı kapsamı kullanıyor. Yukarıdaki puan SDK `1ea0db49` ve OpenClaw `v2026.12.3` için ölçüldü. Ek kontrollerin 3 tanesi de geçti. Bu kontroller 1.674 örneğe eklenmiyor. [Doğrulanan sürüm](https://github.com/DorukhanArslan/memory-core/blob/f044534003dc5ceb094988c7807654e3e4ac1026/independent-review/december-2026/release-auth.json)
 
 ## Kullanıcı açısından ne değişti?
 
@@ -23,6 +23,8 @@ Bağımsız Eylül sonucu **125/128**. Aralık karşılaştırması aynı 1.674 
 | Notun hangi bölümünün değiştiğini hatırlama | Bir metnin yalnızca bir bölümü değiştiğinde yeniden yazılan bölümün tarihi güncelleniyor. Aynı kalan bölümün önceki tarihi ve kaynağı korunuyor. |
 | Bir sohbetten gelen notları unutma | Üç örnekte önizleme, silme ve tekrar silme sonuçları eşleşti. A sohbeti unutulunca yalnız B’ye ait not korundu. İkinci silmede kaldırılan kayıt sayısı sıfırdı. |
 | Sohbeti kapatıp yeniden açma | Eski mesajlar, sıraları ve arama sonuçları iki yeniden açılışta eşleşti. Özel sohbet yalnız ilk işlemde okunabildi. Diskte ve yeniden açılan arama dizininde görünmedi. |
+| Unutulan sohbeti yeniden işleme | Önizlemeden sonra A ve B kullanılabiliyordu. A unutulup kayıtlar yeniden açılınca iki bellek işlemi de A’yı dışarıda bıraktı. B her aşamada kullanılabildi. |
+| Sohbet geçmişini de arama | Beş sonuç istendiğinde Aralık SDK’sı, OpenClaw gibi en fazla 200 adayı değerlendirmeye alıyor. İki örnekte sonuçlar, sıralama ve puanlar eşleşti. [İki aramanın ölçümü](https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/session-search-window.json) |
 
 ## Açık kalan işler
 

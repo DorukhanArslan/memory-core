@@ -1,0 +1,1124 @@
+{
+  "baselineVerified": 55,
+  "baselineOpen": 73,
+  "scope": 128,
+  "release": "v2026.12.3",
+  "releaseCommit": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+  "releaseSource": "https://github.com/openclaw/openclaw/tree/c690870c055d6fa0c7b421b5e95ed207b2f79704",
+  "registeredInputsSha256": "785eafa7199e5b9c323f63c610b14f9c28694f5f4b1980a57bd7dbc578baa57b",
+  "frozenInputCommit": "d607da18f5cc5f140a44113558110ab30b1613af",
+  "historicalReport": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/comparison.json",
+  "currentReport": "comparison.json",
+  "currentReportSha256": "5d1626b92978b1ae2cec2dcade1e35122a606d6c0a23e495b48f631cc070f322",
+  "measuredSdkCommit": "ac01d709e81de8bebc9b4148529661918b432d5f",
+  "currentVerified": 57,
+  "publishedUpperBound": 109,
+  "publishedCeilingSource": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/frozen-criteria-index.json",
+  "historicalClassificationCounts": {
+    "input_probe": 2,
+    "observed_timing": 5,
+    "published_fixed": 19,
+    "sdk_difference": 10,
+    "unassigned": 3,
+    "undetermined": 21,
+    "witnessed_fixed": 13
+  },
+  "independentlySupportedAdditionalConflicts": 13,
+  "indexingNoteTr": "Zamanlamaya bağlı beş gözlem ve farklı giriş yolunda yapılan iki yapılandırma deneyi, bağımsız sabit çelişki sayısından çıkarıldı. Bu sınıflandırma yeni bir resmî tavan yayımlamaz.",
+  "inputDigestEncoding": "SHA-256 of input as sorted-key compact UTF-8 JSON with literal Unicode. recordSha256 covers original receipt bytes. Related public records may be supporting records from other stages; the exact compact witness is kept here.",
+  "witnesses": {
+    "compaction.provider-overflow": {
+      "case": "provider-overflow-advisory",
+      "inputSha256": "e1fc57c74219df46694bcdba3114dabd03b226f2ad44b1743b9d1e4cd47030ee",
+      "recordSha256": "2d9513705fe8a4f08d6c29b8f2622b04b6ea93c4d330fee77eb1841747efa820",
+      "observationTr": "Sabit model sayısı 1; gerçek sayı 0. canonical-recover örneğinde 3 yerine 0.",
+      "includedInIndependentCount": true,
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/provider_overflow_cases.py#L35",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/provider_overflow_native.py#L177"
+      ],
+      "relatedPublicRecord": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/context-overflow.json",
+      "nativePremodel": [
+        {
+          "id": "provider-overflow-advisory",
+          "nativeProviderOrSummaryRepliesConsumed": 0,
+          "nativeDatabaseSha256": "3c7557ec2454a03960eaf6284e3310818514a201418981341059123142ac25ff"
+        },
+        {
+          "id": "provider-overflow-canonical-recover",
+          "nativeProviderOrSummaryRepliesConsumed": 0,
+          "nativeDatabaseSha256": "1ffbc4775a66add846320b44889549a144a1aaa38936a407af2f962eb12f6bcf"
+        }
+      ]
+    },
+    "flush.execute-finalize.boundaries": {
+      "case": "flush-execution-model-failure-exhaustion",
+      "inputSha256": "9600429a6c6099bcb7bd6b5605fa81ed7142133cc6cb124a6b39ab3c7c205cd0",
+      "recordSha256": "5dce588edc8cdbb9f0604dad8b478d8e1f2c5fe8f287f97ce6b3cff447d8863f",
+      "observationTr": "İlk dönüş tarihsel kayıtta failed ve failureCount=1; Aralıkta skipped ve kayıt yok. Yeniden hesaplanan 14 sonuçluk SHA-256 19cf767effcb8de6a9ba343c6405f877dc7c3b913815cfc39ae11464c7de26ef.",
+      "includedInIndependentCount": true,
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/flush_first_recall.py#L21"
+      ],
+      "relatedPublicRecord": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/flush-first-write.json",
+      "historicalRecord": "https://github.com/DorukhanArslan/memory-core/blob/55431924b700793770516bb1dd50f7edf82f11e6/independent-review/first-recall/full-46170496898.zip",
+      "rawSha256": "dccb0ab84d04eabfcb7983f9255aa2dc7d233d26bff31b1d479f8e39b18da847",
+      "nativeFirstDrive": {
+        "publicReturn": {
+          "sessionEntry": {
+            "sessionId": "source-session",
+            "updatedAt": 1777824000000,
+            "compactionCount": 0,
+            "totalTokens": 176000,
+            "totalTokensFresh": true,
+            "totalTokensVersion": 1
+          },
+          "outcome": "skipped"
+        },
+        "modelPhases": [],
+        "entryFreshTokens": null,
+        "v2Comparison": 176000
+      }
+    },
+    "flush.plan-target.boundaries": {
+      "case": "flush-plan-boundary-single-name-read-only",
+      "inputSha256": "e4256f085c00122aea01d8662f76c4b97c60c6754251276b55d360fcb789c7fd",
+      "recordSha256": "1a6b78d61058eaea6f71acb5e4d0ad245fe4d15c0dd162a01bd70340eeecd296",
+      "observationTr": "CLI iki özel istem alanını reddetti. Asıl çalıştırma yolu doğrudan verilen ayarı kullanır.",
+      "includedInIndependentCount": false,
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/flush_plan_target_evidence.py#L92"
+      ],
+      "relatedPublicRecord": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/flush-plan.zip",
+      "configOutput": {
+        "id": "flush-plan-boundary-single-name-read-only",
+        "nativeConfigExit": 1,
+        "configIssues": [
+          {
+            "path": "agents.defaults.compaction.memoryFlush",
+            "message": "Unrecognized keys: \"prompt\", \"systemPrompt\""
+          }
+        ]
+      }
+    },
+    "flush.plan-target.outcomes": {
+      "case": "flush-plan-target-qualified-model",
+      "inputSha256": "0240a18b30c8daf3f5a987254af5e766126872b4603831c28cd54e0481bd5235",
+      "recordSha256": "1a6b78d61058eaea6f71acb5e4d0ad245fe4d15c0dd162a01bd70340eeecd296",
+      "observationTr": "CLI model anahtarını reddetti. Doğrudan özgün planlayıcıya bu girdiyle tam çalışma kaydı yok.",
+      "includedInIndependentCount": false,
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/flush_plan_target_evidence.py#L92"
+      ],
+      "relatedPublicRecord": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/flush-plan.zip",
+      "configOutput": {
+        "id": "flush-plan-target-qualified-model",
+        "nativeConfigExit": 1,
+        "configIssues": [
+          {
+            "path": "agents.defaults.compaction.memoryFlush",
+            "message": "Unrecognized key: \"model\""
+          }
+        ]
+      }
+    },
+    "automation.job-state.boundaries": {
+      "case": "automation-job-state-explicit-memory-task",
+      "inputSha256": "07f578c4005381757725117a9550700bd8635c6e084f20265e4656440aeab636",
+      "recordSha256": "be2177a49a11e7ca4cfeb8c45582cf18f7d27eba875f115b677bfb183cf55887",
+      "observationTr": "Yedi zaman adımında dört kabul ve dört sohbet olayı görüldü. Zorunlu dört heartbeat bildiriminin hiçbiri oluşmadı.",
+      "includedInIndependentCount": true,
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/automation_job_state_evidence.py#L21"
+      ],
+      "relatedPublicRecord": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/scheduled-jobs.json",
+      "counts": {
+        "nativeHeartbeatWakes": 0,
+        "nativeSessionCallbacks": 4
+      }
+    },
+    "automation.job-state.outcomes": {
+      "case": "automation-job-outcomes-scheduling",
+      "inputSha256": "35cf534a6b58bc931bf4ccc58aa113777448f714764ec71cf0c0aef83979e4f1",
+      "recordSha256": "215f0dac0c451fd1ea1f3a22f874546d9470419cabdf9ffdf36037ca5b8c8e8e",
+      "observationTr": "Zorlanan once işi ran=true döndürdü. Gerçek heartbeat callback sayısı 0; eşit bir SDK çıktısı için sabit kural tam 1 gerektiriyor.",
+      "includedInIndependentCount": true,
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/automation_job_outcomes_native.mjs#L31",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/automation_job_outcomes_replay.py#L40",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/automation_job_outcomes.py#L48"
+      ],
+      "relatedPublicRecord": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/scheduled-jobs.json",
+      "nativeCaptureSha256": "265be3b4144a82786a3251aa6d2d53104e0bd0c7cffdbe6d0a1276d97cab5870",
+      "secondDrive": {
+        "commonReceipt": {
+          "ok": true,
+          "ran": true
+        },
+        "nativeHeartbeatCalls": 0,
+        "nativeSessionEventJobIds": [
+          "once"
+        ],
+        "sdkHeartbeatCalls": 1
+      }
+    },
+    "host.restart-recall": {
+      "case": "host-restart-session-memory-ascii",
+      "inputSha256": "0a2a7c9fe4790d91d8859269a582d81b93f4bb1b9bc1c85467b9f1f3e03618dd",
+      "recordSha256": "a72204aff1f6c015d4c85e33f9c0a328438a3cd9e07a0bcd364ca4ba988f7f13",
+      "observationTr": "Üç belleğe özel geçmişte yasak uyarı görüldü. Aynı karma geçmiş farklı tekrar sonuçları verdi.",
+      "includedInIndependentCount": false,
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/host_restart_session_evidence.py#L103"
+      ],
+      "relatedPublicRecord": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/restart-dec3-comparison.json"
+    },
+    "host.update-isolation": {
+      "case": "host-update-isolation-ascii",
+      "inputSha256": "48345e1303a563ef2d54b338021663d4f5c163c91f8baf02f0442adb66d48694",
+      "recordSha256": "d1cb9a9e838b05385f34498ccfe46ad85d9251d612fd868a70ba7233cc020667",
+      "observationTr": "Yedi yanıt ve kaynak baytları eşleşti; ilk aramada stale=true. Zamanlamadan bağımsızlık kanıtlanmadı.",
+      "includedInIndependentCount": false,
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/host_update_isolation_evidence.py#L168"
+      ],
+      "nativeFirstRead": {
+        "session": "before",
+        "results": 1,
+        "stale": true,
+        "warning": "Memory index has pending updates. Results use the last published index."
+      }
+    },
+    "prompt.bootstrap-discovery": {
+      "case": "bootstrap-discovery-initial-whole-exports",
+      "inputSha256": "5ddbe0fca655560e27f88e2d24a0cb5bf8c7a202b064d10f788dc1c7368f4831",
+      "recordSha256": "03d65d9fd1f490a5b3410ed2d98b25d2c39e6062276e09fa137fdd3258763018",
+      "observationTr": "İmzalı paketteki 5 dosyanın 3 SHA-256 değeri sabit girişle farklı. Çalışma alanını özel şablonla başlatmak paket dosyalarını değiştirmez.",
+      "includedInIndependentCount": true,
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/bootstrap-discovery-runtime.mjs#L86",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/bootstrap_discovery_evidence.py#L98"
+      ],
+      "relatedPublicRecord": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/bootstrap-fresh-and-custom.json",
+      "templates": {
+        "AGENTS.md": {
+          "path": "docs/reference/templates/AGENTS.md",
+          "frozenBytes": 6581,
+          "frozenSha256": "bb3a60215f98503b63249097655da6f058c60eb86b5b969c7acf01ae2176db45",
+          "releasedBytes": 7334,
+          "releasedSha256": "520fdbf3f9c6b5cfe88b122e6a4a240c344dc6d168aa9b3ac386a14798bdd099",
+          "same": false
+        },
+        "BOOTSTRAP.md": {
+          "path": "docs/reference/templates/BOOTSTRAP.md",
+          "frozenBytes": 7612,
+          "frozenSha256": "bfc99ba9511b171dd09e769ce436cffff07f2175a2f8170853c439c5948c7b5a",
+          "releasedBytes": 7612,
+          "releasedSha256": "bfc99ba9511b171dd09e769ce436cffff07f2175a2f8170853c439c5948c7b5a",
+          "same": true
+        },
+        "IDENTITY.md": {
+          "path": "docs/reference/templates/IDENTITY.md",
+          "frozenBytes": 1520,
+          "frozenSha256": "62dd950cd38df58de3f585f85356f5bd20e36aca4463c4884a7b773344a11199",
+          "releasedBytes": 1575,
+          "releasedSha256": "9373128d189edebdc9d05efab27cc395d5f77b061d5409877eea427c7e2d043d",
+          "same": false
+        },
+        "SOUL.md": {
+          "path": "docs/reference/templates/SOUL.md",
+          "frozenBytes": 1660,
+          "frozenSha256": "e09be19ba4adb76ac77be00441933e03c7219876fbfaca107d49f8ed38c3e459",
+          "releasedBytes": 1660,
+          "releasedSha256": "e09be19ba4adb76ac77be00441933e03c7219876fbfaca107d49f8ed38c3e459",
+          "same": true
+        },
+        "USER.md": {
+          "path": "docs/reference/templates/USER.md",
+          "frozenBytes": 1277,
+          "frozenSha256": "ad942983dc5f87da98b51b01a07d463307ba35dd7328d0e92266b7561b71c69a",
+          "releasedBytes": 1217,
+          "releasedSha256": "deafd0f6ddfb6c4f64f6ae90098e84d57937ff1e4e222a3373d23b8659de99ec",
+          "same": false
+        }
+      }
+    },
+    "prompt.history-repair": {
+      "case": "prompt-history-repair-failed-turns",
+      "inputSha256": "a4a3fad995ae8d123c61a919d4b655cdc5ec392e57616ae4cd2b26897bdecc61",
+      "recordSha256": "88f680727a693ed3b48888dbd2878f47b0ecbc9504b14fb06248fd2d5567d066",
+      "observationTr": "Gerçek model çağrısı, failedoutputcedar ve abortedoutputcedar içerdi. Örnek bunları yasaklar.",
+      "includedInIndependentCount": true,
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/prompt_history_repair.py#L267",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/prompt_history_repair_evidence.py#L172"
+      ],
+      "relatedPublicRecord": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/history-repair.json",
+      "nativeCaptureSha256": "3a33fbc1870a9c61b2fbcb9174c2f1613414f302ae027d7c6a2df4f3c98caa9e"
+    },
+    "prompt.runtime-context": {
+      "case": "prompt-runtime-context-runtime-only",
+      "inputSha256": "aa43dfada8ba61597e48e0651c80ec2bd6e5d9908f412c0565ec789a88c7d6b0",
+      "recordSha256": "20da9799b46a744d0bb0be2ded1e993258304988ec130a764519a89c32fd40cf",
+      "observationTr": "Tek model çağrısı; kapatılmış DB’de 3 eski olayın ardından 10 olay, yeni openclaw.runtime-context olayında eventcedar.",
+      "includedInIndependentCount": true,
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/prompt_runtime_context.py#L221",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/prompt_runtime_context_evidence.py#L341"
+      ],
+      "relatedPublicRecord": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/model-runtime-guidance.json",
+      "captureSha256": "b0a182ced2e4be026cdcf1b2df9f5ba9ed4d6c7641a20dce1062dd64bb1423db",
+      "closedDatabaseSha256": "1d452c136a7bc6624f8524bb0ed55e0465bffdb84ca8f15bc34a9fd26250ad48"
+    },
+    "heartbeat.turn-decisions.outcomes": {
+      "case": "heartbeat-turn-outcomes-tasks",
+      "inputSha256": "2bc669ab9cdf06b70407227df07109df65da51c52dc0160cb4754dd9184959ff",
+      "recordSha256": "09016e79c3655772374ffc4a48fd18ebe4847fca9e575bd6c10aef406da91f03",
+      "observationTr": "İki gerçek zamanlayıcı olayı birer iş kimliği içerdi. Sabit kapı bir çağrıda iki görev ister. Ölçüm zamanlayıcı çıkışına kadar.",
+      "includedInIndependentCount": true,
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/heartbeat_turn_outcomes_native.py#L230",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/heartbeat_turn_outcomes_replay.py#L70"
+      ],
+      "relatedPublicRecord": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/turn-runner.json"
+    },
+    "heartbeat.turn-decisions.boundaries": {
+      "case": "heartbeat-turn-eligible-flush-control",
+      "inputSha256": "bf8e1c3e10c1ff9f02b1ef2da584ee532b55128cc66297dfaa0b696ecbb45a34",
+      "recordSha256": "9ecf426617c821a5c8201dad5c1a887a4f5aa49a527e3afd63b3364ded064efc",
+      "observationTr": "Zorunlu olağan adımda çıktı skipped; dosya ve oturum değişmedi. Aynı sayaç v2 olunca sahip değeri destekler, fakat bu ayrı bir girdidir.",
+      "includedInIndependentCount": true,
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/heartbeat_turn_boundaries.py#L143"
+      ],
+      "relatedPublicRecord": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/turn-filter-and-flush.json",
+      "counterVersion": 1,
+      "nativeOutcome": "skipped"
+    },
+    "indexing.query-sync.outcomes": {
+      "case": "query-sync-outcomes-warm-edit",
+      "inputSha256": "a3c79bfb2014160ed0d56a16d1461c5bdfbe87202c0a65f42efd4205fad463cb",
+      "recordSha256": "a6bc96ce3fa4ff6253bb1eda2b09afc1a788e3169a863925ec78da0ee7ec1a35",
+      "observationTr": "Dosyada new violet, yeniden açılan dizinde old amber. Tek bir bitiş sırasının gözlemi.",
+      "includedInIndependentCount": false,
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/query_sync_outcomes_evidence.py#L99",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/query_sync_outcomes_evidence.py#L132"
+      ]
+    }
+  },
+  "conditions": [
+    {
+      "id": "automation.job-state.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "witnessed_fixed",
+      "assignedCases": 1,
+      "descriptionTr": "Tamamlanan görevler gerçek sohbet olayı üretti. Sabit kural ise iş kimliğini taşıyan heartbeat bildirimi istiyor.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/automation_job_state_evidence.py#L21"
+      ],
+      "witness": "automation.job-state.boundaries"
+    },
+    {
+      "id": "automation.job-state.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "witnessed_fixed",
+      "assignedCases": 3,
+      "descriptionTr": "Tamamlanan görevler gerçek sohbet olayı üretti. Sabit kural ise iş kimliğini taşıyan heartbeat bildirimi istiyor.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/automation_job_outcomes_native.mjs#L31",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/automation_job_outcomes_replay.py#L40",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/automation_job_outcomes.py#L48"
+      ],
+      "witness": "automation.job-state.outcomes"
+    },
+    {
+      "id": "compaction.context-assembly.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "published_fixed",
+      "assignedCases": 3,
+      "descriptionTr": "Yeniden açılan sohbetin modele gönderdiği mesajlar sabit sıralama kuralını karşılamadı.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/compaction_assembly.py#L110"
+      ],
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/frozen-criteria-index.json"
+    },
+    {
+      "id": "compaction.context-assembly.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "published_fixed",
+      "assignedCases": 3,
+      "descriptionTr": "Yeniden açılan sohbetin modele gönderdiği mesajlar sabit sıralama kuralını karşılamadı.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/compaction_active_history.py#L89"
+      ],
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/frozen-criteria-index.json"
+    },
+    {
+      "id": "compaction.provider-overflow.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "witnessed_fixed",
+      "assignedCases": 7,
+      "descriptionTr": "Küçük bağlamda modelin çağrılması gerekirken sürüm isteği modelden önce reddetti.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/provider_overflow_cases.py#L35",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/provider_overflow_native.py#L177"
+      ],
+      "witness": "compaction.provider-overflow"
+    },
+    {
+      "id": "compaction.provider-overflow.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "witnessed_fixed",
+      "assignedCases": 7,
+      "descriptionTr": "Küçük bağlamda modelin çağrılması gerekirken sürüm isteği modelden önce reddetti.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/provider_overflow_cases.py#L35",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/provider_overflow_native.py#L177"
+      ],
+      "witness": "compaction.provider-overflow"
+    },
+    {
+      "id": "concurrency.workspace-locks.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "undetermined",
+      "assignedCases": 7,
+      "descriptionTr": "Aralık kaynağı süreç içi kuyruk kullanıyor. Yedi özgün yazıcı geçmişinin ölçümü yok.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/workspace_lock_native.py#L139"
+      ]
+    },
+    {
+      "id": "concurrency.workspace-locks.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "undetermined",
+      "assignedCases": 7,
+      "descriptionTr": "Aralık kaynağı süreç içi kuyruk kullanıyor. Yedi özgün yazıcı geçmişinin ölçümü yok.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/workspace_lock_native.py#L139"
+      ]
+    },
+    {
+      "id": "dreaming.deep.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "published_fixed",
+      "assignedCases": 7,
+      "descriptionTr": "Zamanlanmış bakımın kayıtlı dinleyicileri sabit listenin dışında kaldı.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/dream_deep.py#L99",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/dream_deep_bindings.py#L76",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/dream_deep_evidence.py#L178"
+      ],
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/frozen-criteria-index.json"
+    },
+    {
+      "id": "dreaming.deep.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "published_fixed",
+      "assignedCases": 7,
+      "descriptionTr": "Zamanlanmış bakımın kayıtlı dinleyicileri sabit listenin dışında kaldı.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/dream_deep.py#L99",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/dream_deep_bindings.py#L76",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/dream_deep_evidence.py#L178"
+      ],
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/frozen-criteria-index.json"
+    },
+    {
+      "id": "dreaming.diary-provenance.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "published_fixed",
+      "assignedCases": 7,
+      "descriptionTr": "Günlük yazılırken zorunlu kalıcı kilit kaydı oluşmadı.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/dream_diary_evidence.py#L230"
+      ],
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/frozen-criteria-index.json"
+    },
+    {
+      "id": "dreaming.diary-provenance.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "published_fixed",
+      "assignedCases": 7,
+      "descriptionTr": "Günlük yazılırken zorunlu kalıcı kilit kaydı oluşmadı.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/dream_diary_evidence.py#L230"
+      ],
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/frozen-criteria-index.json"
+    },
+    {
+      "id": "dreaming.rem.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "published_fixed",
+      "assignedCases": 8,
+      "descriptionTr": "Sürüm, zorunlu fern yerine fern-copy kaynağını seçti.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/dream_rem.py#L104",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/dream_rem_sdk_evidence.py#L14"
+      ],
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/frozen-criteria-index.json"
+    },
+    {
+      "id": "dreaming.rem.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "published_fixed",
+      "assignedCases": 8,
+      "descriptionTr": "Sürüm, zorunlu fern yerine fern-copy kaynağını seçti.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/dream_rem.py#L104",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/dream_rem_sdk_evidence.py#L14"
+      ],
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/frozen-criteria-index.json"
+    },
+    {
+      "id": "engine.datetime-regex.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "undetermined",
+      "assignedCases": 4,
+      "descriptionTr": "Açıkça yapılan metin maskeleme her iki üründe aynıydı. Normal oturum kaydını yeniden açınca Aralık örnek sözcükleri düz metin olarak, SDK maskeli olarak getirdi.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/datetime_boundary_evidence.py#L131"
+      ]
+    },
+    {
+      "id": "engine.datetime-regex.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "undetermined",
+      "assignedCases": 5,
+      "descriptionTr": "Açıkça yapılan metin maskeleme her iki üründe aynıydı. Normal oturum kaydını yeniden açınca Aralık örnek sözcükleri düz metin olarak, SDK maskeli olarak getirdi.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/datetime_regex_evidence.py#L59"
+      ]
+    },
+    {
+      "id": "flush.execute-finalize.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "witnessed_fixed",
+      "assignedCases": 4,
+      "descriptionTr": "Zorunlu kayıt failure-one için eski sabit çıktı failed, Aralık çıktısı skipped. Dört zamanlama denemesinden bağımsız olan 14 sonuçluk özet de sabittir.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/flush_first_recall.py#L21"
+      ],
+      "witness": "flush.execute-finalize.boundaries"
+    },
+    {
+      "id": "flush.execute-finalize.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "sdk_difference",
+      "assignedCases": 14,
+      "descriptionTr": "İlk adımı atlayan Aralık sürümüne karşı SDK not yazdı. Tüm örnek için en az bir gerçek model çağrısı koşulu ayrıca denetlenmeli.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/flush_execution.py#L41",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/runtime_oracle.py#L2153"
+      ]
+    },
+    {
+      "id": "flush.plan-target.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "input_probe",
+      "assignedCases": 3,
+      "descriptionTr": "CLI donmuş ayarı reddetti. Özgün test ayarı doğrudan planlayıcıya verir. CLI çıktısı tek başına bu yolu kanıtlamaz.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/flush_plan_target_evidence.py#L92"
+      ],
+      "witness": "flush.plan-target.boundaries"
+    },
+    {
+      "id": "flush.plan-target.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "input_probe",
+      "assignedCases": 13,
+      "descriptionTr": "CLI donmuş ayarı reddetti. Özgün test ayarı doğrudan planlayıcıya verir. CLI çıktısı tek başına bu yolu kanıtlamaz.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/flush_plan_target_evidence.py#L92"
+      ],
+      "witness": "flush.plan-target.outcomes"
+    },
+    {
+      "id": "flush.trigger-usage.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "sdk_difference",
+      "assignedCases": 32,
+      "descriptionTr": "Aralık sürümünün eski ve güncel token sayaçlarıyla verdiği karar, tam ölçümde SDK ile eşleşti.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/flush_runtime.py"
+      ],
+      "currentStatus": "verified"
+    },
+    {
+      "id": "flush.trigger-usage.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "sdk_difference",
+      "assignedCases": 39,
+      "descriptionTr": "Aralık sürümünün eski ve güncel token sayaçlarıyla verdiği karar, tam ölçümde SDK ile eşleşti.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/flush_runtime.py"
+      ],
+      "currentStatus": "verified"
+    },
+    {
+      "id": "forget.index-fence.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "undetermined",
+      "assignedCases": 13,
+      "descriptionTr": "Arama penceresi #49 ile düzeltildi. Eşzamanlı yeniden dizinleme, izleyici ve yeniden başlatma dahil 13 geçmiş açık.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/forget_index_fence_v6.py#L67"
+      ]
+    },
+    {
+      "id": "forget.index-fence.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "undetermined",
+      "assignedCases": 13,
+      "descriptionTr": "Arama penceresi #49 ile düzeltildi. Eşzamanlı yeniden dizinleme, izleyici ve yeniden başlatma dahil 13 geçmiş açık.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/forget_index_fence_v6.py#L67"
+      ]
+    },
+    {
+      "id": "heartbeat.scratch.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "unassigned",
+      "assignedCases": 0,
+      "descriptionTr": "Bu puana atanmış özgün örnek yok. 17 depolama ve 22 taşıma örneği scratch.outcomes puanına bağlı. Bunlardan çıkarılan sonuçlar ikinci bir puana aktarılamıyor.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/heartbeat_scratch_acceptance.py#L17"
+      ]
+    },
+    {
+      "id": "heartbeat.scratch.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "sdk_difference",
+      "assignedCases": 39,
+      "descriptionTr": "Depolama ve taşıma sonuçlarında 39 örnekten 24’ü eşleşti. Sıradan taşıma örneğinde OpenClaw yeni görevi “Proactive check”, SDK “Heartbeat” diye bildirdi. Paylaşılan profildeki ayrı operatör gözleminde Aralık Doctor iki kullanıcının verisini taşıdı, SDK seçili kullanıcıyla sınırlı kaldı. Tüm puan hâlâ açık.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/heartbeat_scratch_acceptance.py#L42"
+      ]
+    },
+    {
+      "id": "heartbeat.turn-decisions.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "witnessed_fixed",
+      "assignedCases": 4,
+      "descriptionTr": "176.000 tokenlık sürüm-1 sayaçla sıradan sohbet not yazmalıydı. Aralık sürümü yazmadı.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/heartbeat_turn_boundaries.py#L143"
+      ],
+      "witness": "heartbeat.turn-decisions.boundaries"
+    },
+    {
+      "id": "heartbeat.turn-decisions.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "witnessed_fixed",
+      "assignedCases": 4,
+      "descriptionTr": "İki iş iki ayrı sohbet olayına gitti. Özgün test iki bildirimi aynı model çalıştırmasında gerektiriyor.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/heartbeat_turn_outcomes_native.py#L230",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/heartbeat_turn_outcomes_replay.py#L70"
+      ],
+      "witness": "heartbeat.turn-decisions.outcomes"
+    },
+    {
+      "id": "host.restart-recall.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "observed_timing",
+      "assignedCases": 4,
+      "descriptionTr": "Üç sıcak aramada bekleyen dizin uyarısı döndü. Aynı karma kaynak örneğinin iki tekrarında farklı sonuç alındı.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/host_restart_session_evidence.py#L103"
+      ],
+      "witness": "host.restart-recall"
+    },
+    {
+      "id": "host.restart-recall.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "observed_timing",
+      "assignedCases": 4,
+      "descriptionTr": "Üç sıcak aramada bekleyen dizin uyarısı döndü. Aynı karma kaynak örneğinin iki tekrarında farklı sonuç alındı.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/host_restart_session_evidence.py#L103"
+      ],
+      "witness": "host.restart-recall"
+    },
+    {
+      "id": "host.turn-barrier.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "undetermined",
+      "assignedCases": 6,
+      "descriptionTr": "Altı ayrı kabul ve bakım zamanlaması gerekiyor. Olağan kayıt yalnızca sonuç koşuluna ait.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/host_turn_barrier_boundaries.py",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/host_turn_barrier_boundaries_evidence.py#L396"
+      ]
+    },
+    {
+      "id": "host.turn-barrier.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "published_fixed",
+      "assignedCases": 4,
+      "descriptionTr": "Not bulundu. Modelin gördüğü araç adı ve taşıdığı alanlar sabit iş kuralından farklıydı.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/host_turn_barrier_v4.py#L49",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/host_turn_barrier_v4_evidence.py#L330",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/host_turn_barrier_evidence.py#L214"
+      ],
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/frozen-criteria-index.json"
+    },
+    {
+      "id": "host.update-isolation.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "observed_timing",
+      "assignedCases": 4,
+      "descriptionTr": "Yayımlanan not ve yanıt doğruydu. Tek olağan ölçümde üretici arama dizininin beklediğini bildirdi.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/host_update_isolation_evidence.py#L168"
+      ],
+      "witness": "host.update-isolation"
+    },
+    {
+      "id": "host.update-isolation.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "observed_timing",
+      "assignedCases": 4,
+      "descriptionTr": "Yayımlanan not ve yanıt doğruydu. Tek olağan ölçümde üretici arama dizininin beklediğini bildirdi.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/host_update_isolation_evidence.py#L168"
+      ],
+      "witness": "host.update-isolation"
+    },
+    {
+      "id": "indexing.embedding-cache.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "published_fixed",
+      "assignedCases": 8,
+      "descriptionTr": "Özgün Aralık depolamasında sıfır satır görüldü. İki koşul da aynı örneği zorunlu tutuyor.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/embedding_cache_lifecycle_evidence.py#L401"
+      ],
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/frozen-criteria-index.json"
+    },
+    {
+      "id": "indexing.embedding-cache.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "published_fixed",
+      "assignedCases": 8,
+      "descriptionTr": "Özgün Aralık depolamasında sıfır satır görüldü. İki koşul da aynı örneği zorunlu tutuyor.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/embedding_cache_lifecycle_evidence.py#L401"
+      ],
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/frozen-criteria-index.json"
+    },
+    {
+      "id": "indexing.identity.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "published_fixed",
+      "assignedCases": 16,
+      "descriptionTr": "Aralık ve SDK eski saydıkları biçimi onarıp notu buldu. Sabit örnek onarım yapılmadan aramanın reddedilmesini istiyor.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/index_identity_boundaries_evidence.py#L746"
+      ],
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/frozen-criteria-index.json"
+    },
+    {
+      "id": "indexing.identity.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "published_fixed",
+      "assignedCases": 79,
+      "descriptionTr": "79 örneğin 76’sı uydu. Model alanı olmayan üç girdi Aralık sürümünde TypeError üretirken SDK geçersiz dizin için tanı döndürdü.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/index-identity.mjs#L8",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/index_identity.py#L25"
+      ],
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/frozen-criteria-index.json"
+    },
+    {
+      "id": "indexing.query-sync.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "published_fixed",
+      "assignedCases": 8,
+      "descriptionTr": "Aralık dosyayı 7 biçimine güncelleyip otomatik aramada notu buldu. SDK da notu buldu. Ayrı yedi sonuç örneği bu koşula atanmış değil.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/docs/query_sync_boundaries_closeout.md#L43",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/query_sync_boundaries_evidence.py#L1029"
+      ],
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/frozen-criteria-index.json"
+    },
+    {
+      "id": "indexing.query-sync.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "observed_timing",
+      "assignedCases": 7,
+      "descriptionTr": "Güncellenen dosya yeniden açıldığında eski arama sonucu alındı. Bu tek çalıştırma, bütün zamanlamaları belirlemiyor.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/query_sync_outcomes_evidence.py#L99",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/query_sync_outcomes_evidence.py#L132"
+      ],
+      "witness": "indexing.query-sync.outcomes"
+    },
+    {
+      "id": "prompt.bootstrap-discovery.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "witnessed_fixed",
+      "assignedCases": 11,
+      "descriptionTr": "İmzalı paketteki beş başlangıç şablonundan üçünün baytları, özgün denetimin zorunlu girdisinden farklı.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/bootstrap-discovery-runtime.mjs#L86",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/bootstrap_discovery_evidence.py#L98"
+      ],
+      "witness": "prompt.bootstrap-discovery"
+    },
+    {
+      "id": "prompt.bootstrap-discovery.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "witnessed_fixed",
+      "assignedCases": 9,
+      "descriptionTr": "İmzalı paketteki beş başlangıç şablonundan üçünün baytları, özgün denetimin zorunlu girdisinden farklı.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/bootstrap-discovery-runtime.mjs#L86",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/bootstrap_discovery_evidence.py#L98"
+      ],
+      "witness": "prompt.bootstrap-discovery"
+    },
+    {
+      "id": "prompt.history-repair.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "witnessed_fixed",
+      "assignedCases": 8,
+      "descriptionTr": "Başarısız eski dönüşten çıkarılması gereken metin, modelin gerçek isteğinde kaldı.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/prompt_history_repair.py#L267",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/prompt_history_repair_evidence.py#L172"
+      ],
+      "witness": "prompt.history-repair"
+    },
+    {
+      "id": "prompt.history-repair.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "witnessed_fixed",
+      "assignedCases": 8,
+      "descriptionTr": "Başarısız eski dönüşten çıkarılması gereken metin, modelin gerçek isteğinde kaldı.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/prompt_history_repair.py#L267",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/prompt_history_repair_evidence.py#L172"
+      ],
+      "witness": "prompt.history-repair"
+    },
+    {
+      "id": "prompt.runtime-context.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "witnessed_fixed",
+      "assignedCases": 10,
+      "descriptionTr": "Geçici eventcedar talimatı kapatılıp yeniden okunan sohbet kaydında bulundu.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/prompt_runtime_context.py#L221",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/prompt_runtime_context_evidence.py#L341"
+      ],
+      "witness": "prompt.runtime-context"
+    },
+    {
+      "id": "prompt.runtime-context.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "witnessed_fixed",
+      "assignedCases": 10,
+      "descriptionTr": "Geçici eventcedar talimatı kapatılıp yeniden okunan sohbet kaydında bulundu.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/prompt_runtime_context.py#L221",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/prompt_runtime_context_evidence.py#L341"
+      ],
+      "witness": "prompt.runtime-context"
+    },
+    {
+      "id": "recovery.failure-publication.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "undetermined",
+      "assignedCases": 4,
+      "descriptionTr": "Onarım işlevi farklı metin verdi. Özgün yeniden açma sırasında modelin ilk gerçek isteği kaydedilmedi.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/interrupted_turn_acceptance.py#L71"
+      ]
+    },
+    {
+      "id": "recovery.failure-publication.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "undetermined",
+      "assignedCases": 2,
+      "descriptionTr": "İki unutma kesintisi ve diğer yayımlayıcıların özgün örnekleri birlikte doğrulanmalı.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/recovery_failure.py#L12"
+      ]
+    },
+    {
+      "id": "recovery.repair-diagnostics.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "sdk_difference",
+      "assignedCases": 9,
+      "descriptionTr": "İki taraf yetim girdiyi temizledi. Kalan işaretin zaman damgası farklı. Dokuz geçmiş henüz doğrulanmadı.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/recovery_artifact_evidence.py#L145",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/recovery_index_evidence.py#L104"
+      ]
+    },
+    {
+      "id": "recovery.repair-diagnostics.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "sdk_difference",
+      "assignedCases": 9,
+      "descriptionTr": "İki taraf yetim girdiyi temizledi. Kalan işaretin zaman damgası farklı. Dokuz geçmiş henüz doğrulanmadı.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/recovery_artifact_evidence.py#L145",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/recovery_index_evidence.py#L104"
+      ]
+    },
+    {
+      "id": "retrieval.importance-project.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "undetermined",
+      "assignedCases": 25,
+      "descriptionTr": "İki tanıkta son sonuçlar eksiksiz eşleşti. Aralık’ın birleşik sıralayıcısı geçersiz proje etiketini önem puanını vermeden önce elemişti; eski tekli ara listede aynı satır vardı. Ayrı ara listeler için güncel özgün sahip doğrulanmadı.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/importance-project.mjs#L14",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/importance_project.py#L240"
+      ]
+    },
+    {
+      "id": "retrieval.importance-project.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "undetermined",
+      "assignedCases": 53,
+      "descriptionTr": "İki tanıkta son sonuçlar eksiksiz eşleşti. Aralık’ın birleşik sıralayıcısı geçersiz proje etiketini önem puanını vermeden önce elemişti; eski tekli ara listede aynı satır vardı. Ayrı ara listeler için güncel özgün sahip doğrulanmadı.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/importance-project.mjs#L14",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/importance_project.py#L240"
+      ]
+    },
+    {
+      "id": "sessions.corpus-admission.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "undetermined",
+      "assignedCases": 5,
+      "descriptionTr": "5 sabit akıştan birinin ilk arşiv adımında Bob için iki tüketici farklı karar verdi. Geçmişi dolduran işlem kaynağı kabul etti, düşleme işlemi dışarıda bıraktı. Eski kayıt her kaynak için tek karar tutuyor. Hangi tüketicinin çıktısının geçerli karşılık olduğu kanıtlanmadı. Tüm akışın arama ve erişim sonuçları ölçülmedi.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/session_contract.py#L96",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/session-contract-runtime.mjs#L297"
+      ]
+    },
+    {
+      "id": "sessions.corpus-admission.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "undetermined",
+      "assignedCases": 5,
+      "descriptionTr": "5 sabit akıştan birinin ilk arşiv adımında Bob için iki tüketici farklı karar verdi. Geçmişi dolduran işlem kaynağı kabul etti, düşleme işlemi dışarıda bıraktı. Eski kayıt her kaynak için tek karar tutuyor. Hangi tüketicinin çıktısının geçerli karşılık olduğu kanıtlanmadı. Tüm akışın arama ve erişim sonuçları ölçülmedi.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/session_contract.py#L96",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/session-contract-runtime.mjs#L297"
+      ]
+    },
+    {
+      "id": "sessions.reset-hook.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "undetermined",
+      "assignedCases": 7,
+      "descriptionTr": "Hedefe özel karşılaştırmada yedi örnekten altısı bütünüyle eşleşti. Kalan trust-failure-recovery örneğinde geçici hata koşulu üretim yazısını yapan bağlantıya ulaşmadı. Ayrı bir bağlantı deneyi özgün koşulun sonucunu kanıtlamıyor. Normal iki-not kayıtları bu örneği kapsamıyor.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/session_reset_boundaries_evidence.py#L122",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/session_reset_boundaries.py"
+      ]
+    },
+    {
+      "id": "sessions.reset-hook.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "unassigned",
+      "assignedCases": 0,
+      "descriptionTr": "1.674 girdinin hiçbiri bu puana atanmamış. Eylülde aynı anda kapanan iki sohbetten bir not kaybolmuştu. Aralık sürümü ve SDK iki notu ayrı dosyalarda, doğru kaynaklarıyla tuttu. Bu davranış doğrulandı. Önceden dolu hedefte yalnız dosya yazma bileşeni ayrıca ölçüldü.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/docs/full-equivalence-checklist.md#L154"
+      ]
+    },
+    {
+      "id": "sessions.transcript-filtering.outcomes",
+      "baselineStatus": "mismatched",
+      "classification": "sdk_difference",
+      "assignedCases": 73,
+      "descriptionTr": "Birleşik koşuda 79 örnekten 78’i eşleşti. session-projection-legacy-corpus-04 örneğinde OpenClaw yapay kimlik bilgisini aramaya hazırlanan metinde korudu, SDK maskeledi. Metin ve özeti farklı çıktı. Gizli ham veriyi daha uzun saklamak kullanıcının hedefiyle çelişiyor.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/equivalence/targets/december_2026/compare.py#L431"
+      ]
+    },
+    {
+      "id": "sessions.visibility-lineage.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "undetermined",
+      "assignedCases": 2,
+      "descriptionTr": "2 sabit akıştan birinin ilk arşiv adımında Alice için iki tüketici farklı karar verdi. Geçmişi dolduran işlem kaynağı kabul etti, düşleme işlemi dışarıda bıraktı. Eski kayıt her kaynak için tek karar tutuyor. Hangi tüketicinin çıktısının geçerli karşılık olduğu kanıtlanmadı. Tüm akışın arama ve erişim sonuçları ölçülmedi.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/session_contract.py#L96",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/session-contract-runtime.mjs#L297"
+      ]
+    },
+    {
+      "id": "sessions.visibility-lineage.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "undetermined",
+      "assignedCases": 7,
+      "descriptionTr": "7 sabit akıştan birinin ilk arşiv adımında Alice için iki tüketici farklı karar verdi. Geçmişi dolduran işlem kaynağı kabul etti, düşleme işlemi dışarıda bıraktı. Eski kayıt her kaynak için tek karar tutuyor. Hangi tüketicinin çıktısının geçerli karşılık olduğu kanıtlanmadı. Tüm akışın arama ve erişim sonuçları ölçülmedi.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/session_contract.py#L96",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/session-contract-runtime.mjs#L297"
+      ]
+    },
+    {
+      "id": "storage.atomic-writes.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "undetermined",
+      "assignedCases": 32,
+      "descriptionTr": "Bu puan için Aralık koşusunda ölçüm yok. Ayrı dizin yayımlama çalışması dosyaların atomik kaydı koşuluna atanmış değil.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/atomic_publication_cases.py#L1",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/atomic_publication_evidence.py#L591"
+      ]
+    },
+    {
+      "id": "storage.atomic-writes.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "undetermined",
+      "assignedCases": 41,
+      "descriptionTr": "Bu puan için Aralık koşusunda ölçüm yok. Ayrı dizin yayımlama çalışması dosyaların atomik kaydı koşuluna atanmış değil.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/atomic_publication_cases.py#L1",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/atomic_publication_evidence.py#L466"
+      ]
+    },
+    {
+      "id": "storage.path-safety.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "undetermined",
+      "assignedCases": 11,
+      "descriptionTr": "Ayrı Aralık ölçümünde 10 örnek eşleşti. Eşzamanlı dosya değişimi içeren kayıtlı örnek ölçülmedi.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/storage_path_acceptance.py#L45"
+      ]
+    },
+    {
+      "id": "storage.path-safety.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "undetermined",
+      "assignedCases": 11,
+      "descriptionTr": "Ayrı Aralık ölçümünde 10 örnek eşleşti. Eşzamanlı dosya değişimi içeren kayıtlı örnek ölçülmedi.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/storage_path_acceptance.py#L45"
+      ]
+    },
+    {
+      "id": "storage.workspace-isolation.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "sdk_difference",
+      "assignedCases": 3,
+      "descriptionTr": "SDK Bob’un klasörünü seçiyor ama önerdiği komutta ortak main kimliğini kullanabiliyor; Aralık sürümü bob diyor. SDK’nın bekleyen dizin bildirimi de farklı.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/workspace_isolation_evidence.py#L41",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/workspace_isolation_evidence.py#L149",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/workspace_isolation_evidence.py#L231"
+      ]
+    },
+    {
+      "id": "storage.workspace-isolation.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "sdk_difference",
+      "assignedCases": 3,
+      "descriptionTr": "SDK Bob’un klasörünü seçiyor ama önerdiği komutta ortak main kimliğini kullanabiliyor; Aralık sürümü bob diyor. SDK’nın bekleyen dizin bildirimi de farklı.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/workspace_isolation_evidence.py#L41",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/workspace_isolation_evidence.py#L149",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/workspace_isolation_evidence.py#L231"
+      ]
+    },
+    {
+      "id": "tools.deadline-cooldown.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "published_fixed",
+      "assignedCases": 5,
+      "descriptionTr": "Aralık ilk hatayı yeniden kullandı; sabit örneğin ikinci çağrısı başlamadı.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/deadline_contract.py#L160"
+      ],
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/frozen-criteria-index.json"
+    },
+    {
+      "id": "tools.deadline-cooldown.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "published_fixed",
+      "assignedCases": 15,
+      "descriptionTr": "Aralık ilk hatayı yeniden kullandı; sabit örneğin ikinci çağrısı başlamadı.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/deadline_contract.py#L160"
+      ],
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/frozen-criteria-index.json"
+    },
+    {
+      "id": "tools.unavailable-partial.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "published_fixed",
+      "assignedCases": 8,
+      "descriptionTr": "Aralık sonraki istekte sağlayıcıya yeni bir çağrı başlattı.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/deadline_contract.py#L198"
+      ],
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/frozen-criteria-index.json"
+    },
+    {
+      "id": "tools.unavailable-partial.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "published_fixed",
+      "assignedCases": 7,
+      "descriptionTr": "Aralık sonraki istekte sağlayıcıya yeni bir çağrı başlattı.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/deadline_contract.py#L198"
+      ],
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/frozen-criteria-index.json"
+    },
+    {
+      "id": "trust.configured-redaction.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "published_fixed",
+      "assignedCases": 2,
+      "descriptionTr": "Yayımlanmış 19 sabit uyumsuzluktan biri. Olağan bir yerel araç okumasında OpenClaw ilgili olayda yalnız araç adını verdi. Sabit kabul kuralı çağrı girdisi ve sonucu için doğrulama özetlerini de istiyor.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/turn_trust_evidence.py#L155"
+      ],
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/frozen-criteria-index.json"
+    },
+    {
+      "id": "trust.configured-redaction.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "sdk_difference",
+      "assignedCases": 2,
+      "descriptionTr": "İki ana örneğe ek olarak önkoşul olan ayarlı desen örnekleri de eşleşmeli. Ölçülen redaction-policy-configured-replaces-sensitive-merges-tool örneğinde sohbet kaydına gönderilen çıktı farklıydı. İki ana örnek aynı koşuda karşılaştırılmadı. SDK’da ham veriyi daha uzun saklamadan eşdeğerlik gösterilmedi.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/configured_redaction.py#L40",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/redaction_fixtures.py"
+      ]
+    },
+    {
+      "id": "trust.secret-redaction.boundaries",
+      "baselineStatus": "unmeasured",
+      "classification": "undetermined",
+      "assignedCases": 4,
+      "descriptionTr": "Koşul dört özgün girdiyi birlikte ister. Bunlar iki metin uzunluğu, yeniden açılan bir sohbet ve hata veren araçlardır. Mevcut gizlilik ölçümü farklı bir aracın ve sohbetin çıktısını inceliyor. Bu dört girdi için eksiksiz bir Aralık karşılaştırması yok.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/secret_boundary_inputs.py#L12",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/secret_boundary_evidence.py#L28"
+      ]
+    },
+    {
+      "id": "trust.secret-redaction.outcomes",
+      "baselineStatus": "unmeasured",
+      "classification": "unassigned",
+      "assignedCases": 0,
+      "descriptionTr": "Bu puana atanmış özgün örnek yok. Ayrı gözlemde OpenClaw yapay gizli metni hem modele giden araç sonucunda hem sohbet kaydında tuttu. SDK aynı alanları maskeledi. Ürün farkı açık. Günlükleme yardımcılarındaki 468 örneğin 467 eşleşmesi bu puanı doğrulamıyor.",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/redaction_fixtures.py#L160"
+      ]
+    }
+  ]
+}

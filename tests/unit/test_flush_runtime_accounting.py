@@ -217,3 +217,54 @@ def test_runtime_accounting_never_mutates_the_persisted_entry():
     result = accounting(entry, [event({"input": 190_000})])
     result.entry["memoryFlush"]["failureCount"] = 99
     assert entry == before
+
+
+def test_december_old_epoch_skips_and_current_usage_survives_reopen(tmp_path):
+    memory = Memory.from_workspace(
+        tmp_path, config=MemoryConfig(workspace_dir=tmp_path, openclaw_version="v2026.12.3",
+                                     flags=FeatureFlags(vector_search=False)), initialize=False,
+    )
+    host = HostKit(memory, now_ms=lambda: NOW)
+    prior = session(fresh(176_000))
+    skipped = host.prepare_flush(prior, context_window_tokens=200_000)
+    assert not skipped.flush_decision.should_flush
+    assert skipped.session.to_json() == prior.to_json()
+
+    record = host.after_turn(prior, transcript=(), usage=TurnUsage(175_990, 10),
+                             context_window_tokens=200_000)
+    reopened = SessionState.from_json(record.session.to_json())
+    assert reopened.entry["totalTokensVersion"] == 2
+    assert reopened.entry["totalTokens"] == 176_000
+    assert record.flush_decision.should_flush
+    assert host.prepare_flush(reopened, context_window_tokens=200_000).flush_decision.total_tokens == 176_000
+    assert reopened.after_compaction(tokens_after=0, openclaw_version="v2026.12.3").entry["totalTokensVersion"] == 2
+    stale = host.after_turn(reopened, transcript=(), usage=None, context_window_tokens=200_000)
+    assert stale.session.entry["totalTokensFresh"] is False
+    assert "totalTokensVersion" not in stale.session.entry
+
+
+def test_december_transcript_estimate_never_relabels_an_old_total():
+    old = fresh(250_000)
+    events = [event({"input": 300_000, "output": 100_000, "contextUsage": {
+        "state": "available", "promptTokens": 165_998, "totalTokens": 165_999,
+    }})]
+    observed = accounting(old, events, openclaw_version="v2026.12.3", prompt_for_estimate="next")
+    assert observed.decision.threshold == 166_000
+    assert observed.read_transcript_usage and observed.decision.total_tokens == 166_000
+    assert observed.entry == old
+    current = fresh(165_998, totalTokensVersion=2)
+    observed = accounting(current, events, openclaw_version="v2026.12.3", prompt_for_estimate="next")
+    assert not observed.read_transcript_usage and observed.decision.total_tokens == 165_999
+    assert not observed.decision.should_flush
+    assert observed.entry == current
+
+
+def test_december_estimates_unmetered_active_context_and_excludes_copied_chat():
+    old = fresh(220_000)
+    events = [event(role="user", text="maple")]
+    observed = accounting(old, events, openclaw_version="v2026.12.3")
+    assert observed.decision.total_tokens == 2
+    assert observed.entry == old
+    forked = {**old, "createdVia": "operator", "forkSource": {"sessionId": "original"}}
+    observed = accounting(forked, events, openclaw_version="v2026.12.3", session_key="agent:main:fork:x")
+    assert not observed.read_transcript_usage and observed.decision.total_tokens is None

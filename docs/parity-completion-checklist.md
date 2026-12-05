@@ -4,11 +4,11 @@
 
 ## Aralık 2026
 
-**54/128 koşul doğrulandı, 74 koşul açık.** Birleşik koşuda 813 örneğin 812 tanesi eşleşti. 1 örnekte davranış farkı görüldü. Ölçümü engellenen örnek olmadı. [128 koşulun Türkçe listesi](https://github.com/DorukhanArslan/memory-core/blob/e58dd535fa4a9d0946e42bb2cd9a9f634686a07e/independent-review/december-2026/durum.md) · [Ölçüm raporu](https://github.com/DorukhanArslan/memory-core/blob/e58dd535fa4a9d0946e42bb2cd9a9f634686a07e/independent-review/december-2026/comparison.json)
+**55/128 koşul doğrulandı, 73 koşul açık.** Birleşik koşuda 814 örneğin 813 tanesi eşleşti. 1 örnekte davranış farkı görüldü. Ölçümü engellenen örnek olmadı. [128 koşulun Türkçe listesi](https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/durum.md) · [Ölçüm raporu](https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/comparison.json)
 
 İki sohbet aynı anda kapandığında iki not da doğru kaynaktan geri okundu. Şifrelerin sohbet kaydındaki görünürlüğü, bakımın kullanıcılar arasındaki etkisi ve bir kayıt hatasından toparlanma açık. [Davranışlar ve kalan işler](openclaw-2026-12-3-equivalence.md)
 
-**Sabit koşullarla görülen üst sınır 114/128.** Dokuz zorunlu örnekte Aralık sürümünün davranışı Eylül listesindeki toplam on dört koşulla çelişiyor. Örneğin iki sistem de eski bir dizini onarıp notu buluyor. Eylül koşulu aynı aramanın reddedilmesini istiyor. [Örnekler ve kurallar](https://github.com/DorukhanArslan/memory-core/blob/e58dd535fa4a9d0946e42bb2cd9a9f634686a07e/independent-review/december-2026/durum.md)
+**Sabit koşullarla görülen üst sınır 109/128.** En az 19 ayrı koşul, Aralık sürümünün gözlenen davranışıyla çelişiyor. Örneğin eski kural, aramanın dizin elle onarılana kadar beklemesini istiyor. Aralık sürümü dizini ilk aramada onardı ve notu buldu. [Koşullar ve ölçüm kayıtları](https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/durum.md)
 
 ## Eylül 2026 sürümünün geçmiş ölçümleri
 

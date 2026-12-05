@@ -16,7 +16,8 @@ from types import MappingProxyType
 from typing import Any
 
 from memory_core.bootstrap.files import SESSION_KINDS, SessionKind
-from memory_core.memory_flush import SESSION_TOTAL_TOKENS_VERSION
+from memory_core.config import OpenClawVersion
+from memory_core.memory_flush import session_total_tokens_version
 
 # The entry fields the kit reads and the JSON type each has when present and not null.
 _ENTRY_FIELD_TYPES: dict[str, tuple[type, str]] = {
@@ -33,8 +34,8 @@ _ENTRY_FIELD_TYPES: dict[str, tuple[type, str]] = {
 class TurnUsage:
     """Token usage of a turn's last model call, as the provider reported it.
 
-    ``prompt_tokens`` becomes the session's fresh total (upstream ``totalTokens``);
-    ``completion_tokens`` the last output tokens the flush gate adds to it.
+    ``prompt_tokens`` and ``completion_tokens`` are from one model call. The session
+    stores the prompt in the September format and their sum in the December format.
     """
 
     prompt_tokens: int | None
@@ -81,7 +82,9 @@ class SessionState:
             entry={"sessionId": session_id, "compactionCount": 0},
         )
 
-    def after_compaction(self, *, tokens_after: int | float | None = None) -> SessionState:
+    def after_compaction(
+        self, *, tokens_after: int | float | None = None, openclaw_version: OpenClawVersion = "v2026.9.9",
+    ) -> SessionState:
         """The state after the host compacted the session's history (next compaction cycle).
 
         Port of the token part of upstream ``incrementCompactionCount``
@@ -100,7 +103,7 @@ class SessionState:
         ):
             entry["totalTokens"] = math.floor(tokens_after)
             entry["totalTokensFresh"] = True
-            entry["totalTokensVersion"] = SESSION_TOTAL_TOKENS_VERSION
+            entry["totalTokensVersion"] = session_total_tokens_version(openclaw_version)
         else:
             entry["totalTokensFresh"] = False
             entry.pop("totalTokensVersion", None)
@@ -155,23 +158,29 @@ class SessionState:
             raise ValueError(f"not a session state: {exc}") from exc
 
 
-def apply_turn_usage(session: SessionState, usage: TurnUsage | None) -> SessionState:
+def apply_turn_usage(
+    session: SessionState, usage: TurnUsage | None, *, openclaw_version: OpenClawVersion = "v2026.9.9",
+) -> SessionState:
     """The session after a completed turn: its token snapshot from the provider's usage.
 
-    A positive ``prompt_tokens`` becomes a fresh v1 total (upstream persists the run's prompt
-    usage as ``totalTokens`` with ``totalTokensFresh`` and ``totalTokensVersion``); without one
-    the total goes stale, so the flush gate reports ``missing_tokens``. ``completion_tokens``
+    The September format stores the last prompt. December includes its completion tokens.
+    Without a positive prompt the total goes stale. ``completion_tokens``
     becomes ``last_output_tokens``. No estimate is invented.
     """
     entry = copy.deepcopy(dict(session.entry))
     prompt = usage.prompt_tokens if usage is not None else None
     completion = usage.completion_tokens if usage is not None else None
     if _is_count(prompt) and prompt > 0:
-        entry["totalTokens"] = prompt
+        total = prompt
+        if openclaw_version == "v2026.12.3" and _is_count(completion):
+            total += completion
+        entry["totalTokens"] = total
         entry["totalTokensFresh"] = True
-        entry["totalTokensVersion"] = SESSION_TOTAL_TOKENS_VERSION
+        entry["totalTokensVersion"] = session_total_tokens_version(openclaw_version)
     else:
         entry["totalTokensFresh"] = False
+        if openclaw_version == "v2026.12.3":
+            entry.pop("totalTokensVersion", None)
     return replace(
         session, entry=entry, last_output_tokens=completion if _is_count(completion) else None
     )

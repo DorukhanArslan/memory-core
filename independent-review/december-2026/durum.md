@@ -1,21 +1,21 @@
 # OpenClaw bellek eşdeğerliği
 
-**Aralık sürümü · 55/128 doğrulandı, 73 koşul açık.** OpenClaw `v2026.12.3` ve Python SDK `1ea0db49` karşılaştırıldı. [Ölçüm raporu](comparison.json)
+**Aralık sürümü · 57/128 doğrulandı, 71 koşul açık.** OpenClaw `v2026.12.3` ve Python SDK `ac01d709` karşılaştırıldı. [Ölçüm raporu](comparison.json)
 
-1.674 kayıtlı örneğin 814 tanesi çalıştırıldı. 813 örnek eşleşti, 1 örnekte fark görüldü, 0 örnekte karşılaştırma engellendi. 860 örnek henüz çalıştırılmadı.
+1.674 kayıtlı örneğin 910 tanesi çalıştırıldı. 890 örnek eşleşti, 1 örnekte fark görüldü, 19 örnekte karşılaştırma engellendi. 764 örnek henüz çalıştırılmadı.
 
 Eylül sürümünün ayrı sonucu **125/128** (`v2026.9.9`). Aralık puanı yukarıdaki sürümde yeniden ölçülen koşullardan oluşur. [Eylül ölçümü](https://github.com/DorukhanArslan/memory-core/actions/runs/46170496898)
 
 | Durum | Koşul | Anlamı |
 |---|---:|---|
-| Geçti | 55 | Gerekli karşılaştırmalar geçti. |
+| Geçti | 57 | Gerekli karşılaştırmalar geçti. |
 | Fark var | 1 | Karşılaştırılan örneklerde en az bir davranış farklı çıktı. |
 | Engelli | 0 | Gerekli kanıt veya ölçüm koşulu sağlanamadı. |
-| Ölçülmedi | 72 | Birleşik koşuda bu koşul henüz ölçülmedi. |
+| Ölçülmedi | 70 | Birleşik koşuda bu koşul henüz ölçülmedi. |
 
 ## Sabit listeyle 128'e ulaşılabilir mi?
 
-Sabit Eylül kabul kurallarının en az **19 ayrı koşulu** Aralık sürümünde gözlenen davranışla çelişiyor. Aynı sürüm ve kurallarla ulaşılabilecek üst sınır **109/128**. Birleşik ölçümde doğrulanmış puan **55/128**. Aşağıdaki tabloda ilk 14 koşul yer alıyor. [Ek örnekler ve kurallar](ek-kosullar.md)
+Sabit Eylül kabul kurallarının en az **19 ayrı koşulu** Aralık sürümünde gözlenen davranışla çelişiyor. Aynı sürüm ve kurallarla ulaşılabilecek üst sınır **109/128**. Birleşik ölçümde doğrulanmış puan **57/128**. Aşağıdaki tabloda ilk 14 koşul yer alıyor. [Ek örnekler ve kurallar](ek-kosullar.md)
 
 | Konu | Etkilenen koşul | Aynı örnekte gözlenen davranış |
 |---|---:|---|
@@ -31,9 +31,13 @@ Sabit Eylül kabul kurallarının en az **19 ayrı koşulu** Aralık sürümünd
 
 - **Sohbetten hatırlanacak metni seçme.** Araç çıktıları, hatalı ve yinelenen mesajlar · 79 kayıtlı örnek, 1 örnekte fark.
 
+## Sohbet ne zaman günlük not hazırlıyor?
+
+Eski biçimde kaydedilen kullanım sayacı iki sistemde de tek başına not hazırlatmadı. Güncel kullanım bilgisi veya yeterince büyümüş bir sohbet hazırlığı başlatabildi. 55 kayıtlı senaryoda kararlar eşleşti. Aynı örnek bazı durumlarda iki koşulu da sınadığı için 39 sonuç ve 32 sınır örneği birlikte iki puan getirdi. Güncel sayaçla yapılan ilave denemede üç başarısız girişimden sonra iki sistem de durdu ve yeni döngüde yeniden denedi. Koşullara hiç atanmamış 19 yardımcı örnek, Aralık sürümünde kaldırılan bir işlevi doğrudan çağırdığı için ölçülemedi. [Önceki 55 puan](run-55.json) · [Kalan işlerin tek tek durumu](acik-kosullar.md)
+
 ## Unutulan sohbet yeniden açılınca
 
-Birleşik ölçümde yeni geçen koşul, silme işleminden sonra hangi sohbetin tekrar kullanılabileceğini sınadı. A ve B önce birlikte kullanılabiliyordu. Önizleme bunu değiştirmedi. A unutulup kayıtlar aynı işlemde yeniden açıldığında iki sistem de A’yı dışarıda bıraktı. B her aşamada kullanılabildi. [Birleşik ölçüm](comparison.json)
+55 puanlık ölçümde geçen koşul, silme işleminden sonra hangi sohbetin tekrar kullanılabileceğini sınadı. A ve B önce birlikte kullanılabiliyordu. Önizleme bunu değiştirmedi. A unutulup kayıtlar aynı işlemde yeniden açıldığında iki sistem de A’yı dışarıda bıraktı. B her aşamada kullanılabildi. [Birleşik ölçüm](comparison.json)
 
 ## Ayrı denemelerde görülenler
 
@@ -44,13 +48,12 @@ Bunlar birleşik koşudan ayrı ölçüldü. Tablodaki puanlar doğrudan birleş
 - **Düzenli kontrolün çalışma notu.** Ortak profilde OpenClaw’ın onarımı iki asistanın notlarını taşıdı. SDK seçilen asistanın notlarını taşıdı. Depolama ve taşıma sonuçları 39 örneğin 24’ünde eşleşti. [Deneme kaydı](https://github.com/DorukhanArslan/memory-core/blob/fb7022abd2fc6559826d10a0d1b6c5ba34c13b46/independent-review/december-2026/heartbeat.zip)
 - **Zamanlanmış bellek işleri.** Yedi zaman adımında dört görev doğru notları okudu. OpenClaw görevi doğrudan sohbete gönderdi. SDK her iş için bir düzenli kontrol bildirimi gönderdi. [Deneme kaydı](https://github.com/DorukhanArslan/memory-core/blob/d3e28e64f86620481de20050d7d7bacb7fdd5c92/independent-review/december-2026/scheduled-jobs.json)
 - **Sohbetten not almayı planlama.** Aralık sürümü, model veya talimat seçen dokuz eski ayarı reddetti. Komut satırında denenen iki özel ayarla SDK işlemi tamamladı. [Deneme kaydı](https://github.com/DorukhanArslan/memory-core/blob/d3e28e64f86620481de20050d7d7bacb7fdd5c92/independent-review/december-2026/flush-plan.zip)
-- **Not alma zamanını seçme.** Eski biçimdeki sayaç 176.000 sözcük parçası gösterdiğinde OpenClaw belleğe kayıt adımını atladı. SDK kayıt yapmayı denedi ve bir başarısız deneme kaydetti. [Deneme kaydı](https://github.com/DorukhanArslan/memory-core/blob/d3e28e64f86620481de20050d7d7bacb7fdd5c92/independent-review/december-2026/flush-trigger.json.gz)
 - **Arama dizininin doğru ayara ait olması.** Dizinin hangi ayarlara ait olduğunu sınayan 79 örnekten 76’sı eşleşti. Modeli belirtilmemiş üç kayıtta OpenClaw işlemi hatayla durdurdu. SDK sorunu bildiren bir sonuç döndürdü. [Deneme kaydı](https://github.com/DorukhanArslan/memory-core/blob/098a940c319bdb92a60fb31d83166387bd8a2111/independent-review/december-2026/index-identity-after-upgrade.json)
 - **Yeni sohbette eski bilgiyi hatırlama.** Dört örnekte yanıtlar ve okunan notlar eşleşti. Üçünde OpenClaw arama dizininin güncellenmeyi beklediğini bildirdi. Dördüncüde aynı örneğin iki koşusu farklı uyarı durumları verdi. Eski koşul sıcak aramada hiç uyarı olmamasını istiyor. [Deneme kaydı](https://github.com/DorukhanArslan/memory-core/blob/92c8c75b22ad3f0d8d191e438962415b82e95d95/independent-review/december-2026/restart-dec3-comparison.json)
 - **Arama dizininin doğru ayara ait olması.** Eski arama dizinini açan iki sistem de dizini onardı ve notu buldu. Özgün koşul aynı örnekte aramanın reddedilmesini ve dizinin değişmeden kalmasını istiyor. [Deneme kaydı](https://github.com/DorukhanArslan/memory-core/blob/92c8c75b22ad3f0d8d191e438962415b82e95d95/independent-review/december-2026/index-identity-boundary.json)
 - **Önceden hesaplanan metin vektörleri.** Aynı not yerindeyken önbellek kapatılıp açıldı. Sekiz adımda OpenClaw notu modele bir kez gönderdi, SDK dört kez gönderdi. OpenClaw’ın geçici önbelleği sekiz adımda da boştu. Eski koşul bu örnekte önbelleğin en az bir kez dolmasını istiyor. [Deneme kaydı](https://github.com/DorukhanArslan/memory-core/blob/92c8c75b22ad3f0d8d191e438962415b82e95d95/independent-review/december-2026/cache-disable-reopen.json)
 - **Düzenli kontrolün ne zaman çalışacağı.** Aralık sürümündeki yeni zamanlayıcı sırası gelen iki işi çalıştırdı ve yarının işini bekletti. SDK düzenli kontrol için eski ayarı kabul ediyor. [Deneme kaydı](https://github.com/DorukhanArslan/memory-core/blob/92c8c75b22ad3f0d8d191e438962415b82e95d95/independent-review/december-2026/turn-runner.json)
-- **Düzenli kontrolün ne zaman çalışacağı, Sohbet notunu yazma ve kaydı tamamlama.** Üç sohbet örneğinde belleğe alınan satırlar eşleşti. Eski kullanım sayacını içeren olağan kayıt adımında OpenClaw not yazmayı atladı, SDK dosyaya yazdı. [Deneme kaydı](https://github.com/DorukhanArslan/memory-core/blob/92c8c75b22ad3f0d8d191e438962415b82e95d95/independent-review/december-2026/turn-filter-and-flush.json)
+- **Düzenli kontrolün ne zaman çalışacağı.** İki düzenli kontrol arasındaki sıradan sohbet eski biçimdeki sayacı kullanıyor. OpenClaw bu durumda not yazmayı atlıyor. Sabit kabul kuralı notun yazılmasını ve tek kaynak kaydı oluşmasını istiyor. [Deneme kaydı](https://github.com/DorukhanArslan/memory-core/blob/92c8c75b22ad3f0d8d191e438962415b82e95d95/independent-review/december-2026/turn-filter-and-flush.json)
 
 ## 64 konu ve 128 koşul
 
@@ -130,7 +133,7 @@ Her satırdaki iki koşul ayrı puanlanır. Aynı örnek birden çok koşulu sı
 | Konu | Birinci koşul | İkinci koşul |
 |---|---|---|
 | Sohbetten not almayı planlama | [Ayar, model ve günlük notun hedefi](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L555) · **Ölçülmedi** | [Hedef hazırlanamadığında verilen karar](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L559) · **Ölçülmedi** |
-| Not alma zamanını seçme | [Kullanım miktarı, dosya boyutu ve sayaçlar](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L571) · **Ölçülmedi** | [Otomatik kontrolde atlama ve yeniden deneme](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L575) · **Ölçülmedi** |
+| Not alma zamanını seçme | [Kullanım miktarı, dosya boyutu ve sayaçlar](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L571) · **Geçti** | [Otomatik kontrolde atlama ve yeniden deneme](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L575) · **Geçti** |
 | Sohbet notunu yazma ve kaydı tamamlama | [Aynı model ve araç adımlarını yürütme](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L587) · **Ölçülmedi** | [Eklenen not, dizin ve işlemin son durumu](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L591) · **Ölçülmedi** |
 | Uzayan kalıcı notları kısaltma | [Kullanıcı metni ve boyut sınırı](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L603) · **Geçti** | [Korunan metin, çıkarılan bölüm ve erteleme](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L607) · **Geçti** |
 | Uzun sohbeti özetleyip yeniden kurma | [Özetler, kayıt noktaları ve araç çıktıları](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L619) · **Ölçülmedi** | [Yeniden açınca gerekli sonuçların korunması](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L623) · **Ölçülmedi** |

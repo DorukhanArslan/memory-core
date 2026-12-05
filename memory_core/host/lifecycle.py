@@ -1144,7 +1144,9 @@ class HostSessionRunner:
             # The visible model finished before optional maintenance was
             # interrupted. Retain its actual usage even though no flush
             # target or request may be created by this stale owner.
-            state = state if usage_applied else apply_turn_usage(state, result.usage)
+            state = state if usage_applied else apply_turn_usage(
+                state, result.usage, openclaw_version=self.kit.memory.config.openclaw_version,
+            )
             capture.state = state
             raise
         state = record.session
@@ -1445,7 +1447,9 @@ class HostSessionRunner:
             phase = "after-turn"
             continuation = self.catalog.read_continuation(state.session_id, session_key=state.session_key)
             if _memory_publication(receipts, None) == "uncertain":
-                state = apply_turn_usage(state, result.usage)
+                state = apply_turn_usage(
+                    state, result.usage, openclaw_version=self.kit.memory.config.openclaw_version,
+                )
                 capture.state = state
                 # Optional maintenance must not add writes to an unresolved
                 # publication. Settlement below records the real receipt first.

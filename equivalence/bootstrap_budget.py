@@ -7,8 +7,10 @@ by the existing Python functions; no expected OpenClaw snapshots live here.
 
 from __future__ import annotations
 
-from dataclasses import asdict
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from memory_core.config import OpenClawVersion
 
 
 def build_bootstrap_budget_cases() -> list[dict[str, Any]]:
@@ -116,15 +118,7 @@ def build_bootstrap_budget_cases() -> list[dict[str, Any]]:
     return cases
 
 
-def _json_fields(value: Any) -> dict[str, Any]:
-    """Translate dataclass field names; preserve all native result values."""
-    names = {"raw_chars": "rawChars", "injected_chars": "injectedChars",
-             "effective_file_limit": "effectiveFileLimit", "near_limit": "nearLimit"}
-    return {names.get(key, key): list(item) if isinstance(item, tuple) else item
-            for key, item in asdict(value).items()}
-
-
-def run_bootstrap_budget(arguments: dict[str, Any]) -> dict[str, Any]:
+def run_bootstrap_budget(arguments: dict[str, Any], *, openclaw_version: OpenClawVersion = "v2026.9.9") -> dict[str, Any]:
     """Call existing Python functions; only translate arguments and result shapes."""
     from memory_core.bootstrap.budget import (
         DEFAULT_BOOTSTRAP_MAX_CHARS, DEFAULT_BOOTSTRAP_TOTAL_MAX_CHARS, ContextFile,
@@ -137,26 +131,17 @@ def run_bootstrap_budget(arguments: dict[str, Any]) -> dict[str, Any]:
     files = [WorkspaceBootstrapFile(name=entry.get("name"), path=entry.get("path"),
         content=entry.get("content"), missing=entry.get("missing", False),
         personal_user=entry.get("personalUser", False)) for entry in arguments["files"]]
+    files = [file.with_origin(entry["origin"]) if "origin" in entry else file
+             for entry, file in zip(arguments["files"], files, strict=True)]
     if arguments.get("kind") == "stats":
-        return {"stats": [_json_fields(stat) for stat in build_bootstrap_injection_stats(
-            files, [ContextFile(**entry) for entry in arguments["injectedFiles"]])]}
+        return {"stats": [stat.to_openclaw_report() for stat in build_bootstrap_injection_stats(
+            files, [ContextFile(**entry) for entry in arguments["injectedFiles"]], openclaw_version=openclaw_version)]}
     maximum = arguments.get("maxChars", DEFAULT_BOOTSTRAP_MAX_CHARS)
     total = arguments.get("totalMaxChars", max(maximum, DEFAULT_BOOTSTRAP_TOTAL_MAX_CHARS))
-    built = build_bootstrap_context_files(files, max_chars=maximum, total_max_chars=total)
-    stats = build_bootstrap_injection_stats(files, built.files)
+    built = build_bootstrap_context_files(files, max_chars=maximum, total_max_chars=total, openclaw_version=openclaw_version)
+    stats = build_bootstrap_injection_stats(files, built.files, openclaw_version=openclaw_version)
     analysis = analyze_bootstrap_budget(stats, bootstrap_max_chars=maximum,
-        bootstrap_total_max_chars=total, near_limit_ratio=arguments.get("nearLimitRatio"))
-    diagnosis = {
-        "files": [_json_fields(file) for file in analysis.files],
-        "truncatedFiles": [_json_fields(file) for file in analysis.truncated_files],
-        "nearLimitFiles": [_json_fields(file) for file in analysis.near_limit_files],
-        "totalNearLimit": analysis.total_near_limit, "hasTruncation": analysis.has_truncation,
-        "totals": {"rawChars": analysis.raw_chars, "injectedChars": analysis.injected_chars,
-                   "truncatedChars": analysis.truncated_chars,
-                   "bootstrapMaxChars": analysis.bootstrap_max_chars,
-                   "bootstrapTotalMaxChars": analysis.bootstrap_total_max_chars,
-                   "nearLimitRatio": analysis.near_limit_ratio},
-    }
+        bootstrap_total_max_chars=total, near_limit_ratio=arguments.get("nearLimitRatio"), openclaw_version=openclaw_version)
     transitions = []
     previous = None
     for step in arguments.get("warningSteps", [{"mode": "always"}]):
@@ -173,5 +158,5 @@ def run_bootstrap_budget(arguments: dict[str, Any]) -> dict[str, Any]:
     return {"files": [{"path": file.path, "content": file.content,
                        **({"personalUser": True} if file.personal_user else {})}
                       for file in built.files], "warnings": list(built.warnings),
-            "stats": [_json_fields(stat) for stat in stats], "analysis": diagnosis,
+            "stats": [stat.to_openclaw_report() for stat in stats], "analysis": analysis.to_openclaw_report(),
             "warningTransitions": transitions}

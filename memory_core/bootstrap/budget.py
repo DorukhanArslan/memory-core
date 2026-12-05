@@ -21,12 +21,14 @@ truncated (``personalUser``). Authenticated overlay discovery is not ported.
 
 from __future__ import annotations
 
+import hashlib
 import math
 import re
 from functools import cmp_to_key
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
-from typing import Literal
+from threading import Lock
+from typing import Any, ClassVar, Literal
 
 from memory_core.bootstrap._bootstrap_constants import (
     AGENTS_POLICY_DIGEST_MAX_LINE_CHARS,
@@ -54,6 +56,7 @@ from memory_core.bootstrap._js import (
     JS_SPACE,
     js_iu_keyword_pattern,
     js_json_stringify,
+    js_utf8_encode,
     js_trim,
     js_trim_end,
     locale_compare,
@@ -62,6 +65,7 @@ from memory_core.bootstrap._js import (
     utf16_len,
 )
 from memory_core.bootstrap.files import WorkspaceBootstrapFile
+from memory_core.config import OpenClawVersion
 from memory_core.runtime_identity import MEMORY_CORE_RUNTIME_IDENTITY, RuntimeIdentity
 
 __all__ = [
@@ -390,11 +394,26 @@ class BootstrapContextFilesResult:
     warnings: tuple[str, ...]
 
 
+# The December original emits a file truncation log once per path, content and limit in the process.
+_warned_truncations: set[tuple[str, bytes, int]] = set()
+_warning_lock = Lock()
+
+
+def _first_truncation(path: str, content: str, limit: int) -> bool:
+    key = (path, hashlib.sha256(js_utf8_encode(content)).digest(), limit)
+    with _warning_lock:
+        if key in _warned_truncations:
+            return False
+        _warned_truncations.add(key)
+    return True
+
+
 def build_bootstrap_context_files(
     files: Sequence[WorkspaceBootstrapFile],
     *,
     max_chars: int = DEFAULT_BOOTSTRAP_MAX_CHARS,
     total_max_chars: int | None = None,
+    openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> BootstrapContextFilesResult:
     """Port of ``buildBootstrapContextFiles`` (bootstrap.ts).
 
@@ -450,7 +469,8 @@ def build_bootstrap_context_files(
         within_budget = clamp_to_budget(trimmed.content, remaining)
         if not within_budget:
             continue
-        if trimmed.truncated or utf16_len(within_budget) < utf16_len(trimmed.content):
+        truncated = trimmed.truncated or utf16_len(within_budget) < utf16_len(trimmed.content)
+        if truncated and (openclaw_version != "v2026.12.3" or _first_truncation(path_value, file.content or "", file_max_chars)):
             warnings.append(
                 f"workspace bootstrap file {file.name} is {trimmed.original_length} chars "
                 f"(limit {trimmed.max_chars}); truncating in injected context"
@@ -472,18 +492,34 @@ class BootstrapInjectionStat:
     injected_chars: int
     truncated: bool
 
+    def to_openclaw_report(self) -> dict[str, Any]:
+        result: dict[str, Any] = {"name": self.name, "path": self.path, "missing": self.missing, "rawChars": self.raw_chars,
+                  "injectedChars": self.injected_chars, "truncated": self.truncated}
+        origin = getattr(self, "origin", None)
+        if origin is not None:
+            result["origin"] = origin.copy()
+        return result
+
 
 @dataclass(frozen=True)
-class BootstrapAnalyzedFile:
-    name: str
-    path: str
-    missing: bool
-    raw_chars: int
-    injected_chars: int
-    truncated: bool
+class BootstrapAnalyzedFile(BootstrapInjectionStat):
     effective_file_limit: int
     near_limit: bool
     causes: tuple[BootstrapTruncationCause, ...]
+
+    def to_openclaw_report(self) -> dict[str, Any]:
+        return {**super().to_openclaw_report(), "effectiveFileLimit": self.effective_file_limit,
+                "nearLimit": self.near_limit, "causes": list(self.causes)}
+
+
+@dataclass(frozen=True, kw_only=True)
+class _SourcedInjectionStat(BootstrapInjectionStat):
+    origin: dict[str, str]
+
+
+@dataclass(frozen=True, kw_only=True)
+class _SourcedAnalyzedFile(BootstrapAnalyzedFile):
+    origin: dict[str, str]
 
 
 @dataclass(frozen=True)
@@ -499,6 +535,25 @@ class BootstrapBudgetAnalysis:
     bootstrap_max_chars: int
     bootstrap_total_max_chars: int
     near_limit_ratio: float
+    openclaw_version: ClassVar[OpenClawVersion] = "v2026.9.9"
+
+    def to_openclaw_report(self) -> dict[str, Any]:
+        """Return the selected release's public budget diagnosis, including its exact totals."""
+        totals: dict[str, int | float] = {"rawChars": self.raw_chars, "injectedChars": self.injected_chars,
+                  "bootstrapMaxChars": self.bootstrap_max_chars, "bootstrapTotalMaxChars": self.bootstrap_total_max_chars}
+        report: dict[str, Any] = {
+            "truncatedFiles": [file.to_openclaw_report() for file in self.truncated_files],
+            "nearLimitFiles": [file.to_openclaw_report() for file in self.near_limit_files],
+            "totalNearLimit": self.total_near_limit, "hasTruncation": self.has_truncation, "totals": totals,
+        }
+        if self.openclaw_version == "v2026.9.9":
+            report["files"] = [file.to_openclaw_report() for file in self.files]
+            totals.update(truncatedChars=self.truncated_chars, nearLimitRatio=self.near_limit_ratio)
+        return report
+
+
+class _DecemberBudgetAnalysis(BootstrapBudgetAnalysis):
+    openclaw_version: ClassVar[OpenClawVersion] = "v2026.12.3"
 
 
 @dataclass(frozen=True)
@@ -517,6 +572,8 @@ def _posix_basename(value: str) -> str:
 def build_bootstrap_injection_stats(
     bootstrap_files: Sequence[WorkspaceBootstrapFile],
     injected_files: Sequence[ContextFile],
+    *,
+    openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> tuple[BootstrapInjectionStat, ...]:
     """Port of ``buildBootstrapInjectionStats`` (bootstrap-budget.ts).
 
@@ -540,16 +597,18 @@ def build_bootstrap_injection_stats(
         raw_chars = 0 if file.missing else utf16_len(js_trim_end(file.content or ""))
         injected = injected_by_path.get(path_value) if path_value else None
         injected_chars = utf16_len(injected) if injected else 0
-        stats.append(
-            BootstrapInjectionStat(
-                name=name,
-                path=path_value or name,
-                missing=file.missing,
-                raw_chars=raw_chars,
-                injected_chars=injected_chars,
-                truncated=(not file.missing) and injected_chars < raw_chars,
-            )
+        stat = BootstrapInjectionStat(
+            name=name,
+            path=path_value or name,
+            missing=file.missing,
+            raw_chars=raw_chars,
+            injected_chars=injected_chars,
+            truncated=(not file.missing) and injected_chars < raw_chars,
         )
+        origin = getattr(file, "origin", None)
+        if openclaw_version == "v2026.12.3" and origin is not None:
+            stat = _SourcedInjectionStat(**vars(stat), origin=origin)
+        stats.append(stat)
     return tuple(stats)
 
 
@@ -572,6 +631,7 @@ def analyze_bootstrap_budget(
     bootstrap_max_chars: int,
     bootstrap_total_max_chars: int,
     near_limit_ratio: float | None = None,
+    openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> BootstrapBudgetAnalysis:
     """Port of ``analyzeBootstrapBudget`` (bootstrap-budget.ts).
 
@@ -583,7 +643,7 @@ def analyze_bootstrap_budget(
     total_max = _normalize_positive_limit(bootstrap_total_max_chars)
     ratio = (
         near_limit_ratio
-        if isinstance(near_limit_ratio, int | float)
+        if openclaw_version != "v2026.12.3" and isinstance(near_limit_ratio, int | float)
         and math.isfinite(near_limit_ratio)
         and 0 < near_limit_ratio < 1
         else DEFAULT_BOOTSTRAP_NEAR_LIMIT_RATIO
@@ -596,9 +656,10 @@ def analyze_bootstrap_budget(
         effective_limit = effective_bootstrap_file_limit(file.name, max_chars)
         available_total = remaining_total
         remaining_total = max(0, remaining_total - file.injected_chars)
+        analyzed_type = _SourcedAnalyzedFile if isinstance(file, _SourcedInjectionStat) else BootstrapAnalyzedFile
         if file.missing:
             analyzed.append(
-                BootstrapAnalyzedFile(
+                analyzed_type(
                     **vars(file), effective_file_limit=effective_limit, near_limit=False, causes=()
                 )
             )
@@ -612,7 +673,7 @@ def analyze_bootstrap_budget(
             if available_total < effective_limit and file.raw_chars > available_total:
                 causes.append("total-limit")
         analyzed.append(
-            BootstrapAnalyzedFile(
+            analyzed_type(
                 **vars(file),
                 effective_file_limit=effective_limit,
                 near_limit=file.raw_chars >= math.ceil(effective_limit * ratio),
@@ -620,7 +681,8 @@ def analyze_bootstrap_budget(
             )
         )
     truncated_files = tuple(file for file in analyzed if file.truncated)
-    return BootstrapBudgetAnalysis(
+    analysis_type = _DecemberBudgetAnalysis if openclaw_version == "v2026.12.3" else BootstrapBudgetAnalysis
+    return analysis_type(
         files=tuple(analyzed),
         truncated_files=truncated_files,
         near_limit_files=tuple(file for file in analyzed if file.near_limit),
@@ -677,6 +739,7 @@ def format_bootstrap_truncation_warning_lines(
     *,
     max_files: int | None = None,
     identity: RuntimeIdentity = MEMORY_CORE_RUNTIME_IDENTITY,
+    openclaw_version: OpenClawVersion | None = None,
 ) -> tuple[str, ...]:
     """Port of ``formatBootstrapTruncationWarningLines`` (bootstrap-budget-warning.ts).
 
@@ -689,6 +752,8 @@ def format_bootstrap_truncation_warning_lines(
     """
     if not analysis.has_truncation:
         return ()
+    if (openclaw_version or analysis.openclaw_version) == "v2026.12.3":
+        return ("\n".join(BOOTSTRAP_TRUNCATION_NOTICE_LINES),)
     limit = (
         math.floor(max_files)
         if isinstance(max_files, int | float) and math.isfinite(max_files) and max_files > 0
@@ -764,6 +829,7 @@ def build_bootstrap_prompt_warning(
     seen_signatures: Iterable[str] | None = None,
     max_files: int | None = None,
     identity: RuntimeIdentity = MEMORY_CORE_RUNTIME_IDENTITY,
+    openclaw_version: OpenClawVersion | None = None,
 ) -> BootstrapPromptWarning:
     """Port of ``buildBootstrapPromptWarning`` (bootstrap-budget-warning.ts).
 
@@ -774,6 +840,12 @@ def build_bootstrap_prompt_warning(
     seen = _normalize_seen_signatures(seen_signatures)
     if previous_signature and previous_signature not in seen:
         seen = _append_seen_signature(seen, previous_signature)
+    if (openclaw_version or analysis.openclaw_version) == "v2026.12.3":
+        return BootstrapPromptWarning(
+            signature=signature, warning_shown=bool(signature),
+            lines=("\n".join(BOOTSTRAP_TRUNCATION_NOTICE_LINES),) if signature else (),
+            warning_signatures_seen=tuple(_append_seen_signature(seen, signature) if signature else seen),
+        )
     has_seen = bool(signature and signature in seen)
     shown = mode != "off" and bool(signature) and (mode == "always" or not has_seen)
     signatures_seen = (
@@ -783,7 +855,7 @@ def build_bootstrap_prompt_warning(
         signature=signature,
         warning_shown=shown,
         lines=format_bootstrap_truncation_warning_lines(
-            analysis, max_files=max_files, identity=identity
+            analysis, max_files=max_files, identity=identity, openclaw_version=openclaw_version
         )
         if shown
         else (),

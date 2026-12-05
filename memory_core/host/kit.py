@@ -1116,6 +1116,7 @@ class HostKit:
             total_max_chars=self._bootstrap_total_max_chars,
             truncation_warning_mode=self._truncation_warning_mode,
             seen_truncation_signatures=session.seen_truncation_signatures,
+            openclaw_version=self._memory.config.openclaw_version,
             identity=self._identity,
             artifact_provenance=self._artifact_provenance,
         )

@@ -88,6 +88,16 @@ class WorkspaceBootstrapFile:
     unreadable_reason: str | None = None
     personal_user: bool = False
 
+    def with_origin(self, origin: Mapping[str, str]) -> WorkspaceBootstrapFile:
+        """Attach the December source label assigned by the workspace or personal file owner."""
+        return _SourcedWorkspaceBootstrapFile(self.name, self.path, self.content, self.missing,
+                                              self.unreadable_reason, self.personal_user, origin=dict(origin))
+
+
+@dataclass(frozen=True, kw_only=True)
+class _SourcedWorkspaceBootstrapFile(WorkspaceBootstrapFile):
+    origin: dict[str, str]
+
 
 def _is_inside(path: str, root: str) -> bool:
     return path == root or path.startswith(root.rstrip(os.sep) + os.sep)

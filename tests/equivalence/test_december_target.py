@@ -197,3 +197,20 @@ def test_flush_usage_requires_all_registered_attempts_and_current_retry_control(
     rows = [row for row in rows if row["id"] != "flush-runtime-at-threshold"]
     with pytest.raises(ValueError, match="Missing registered flush"):
         compare.tally(scope, rows, [control])
+
+
+def test_recovery_points_require_all_nine_pairs_and_their_physical_records(scope, cases):
+    from equivalence import recovery_repair
+
+    rows = [dict(case, status="matched", runtimeEvidenceValidated=True) for case in cases]
+    points = compare.tally(scope, rows)
+    for point in recovery_repair.POINTS:
+        assert points[point] == {"status": "verified", "cases": 9, "matched": 9}
+
+    repair = next(row for row in rows if row["operation"] == recovery_repair.INDEX)
+    repair["runtimeEvidenceValidated"] = False
+    points = compare.tally(scope, rows)
+    assert all(points[point]["status"] == "blocked" for point in recovery_repair.POINTS)
+    rows.remove(repair)
+    with pytest.raises(ValueError, match="Missing original recovery"):
+        compare.tally(scope, rows)

@@ -15,6 +15,7 @@ import subprocess
 import sys
 import tempfile
 
+from equivalence import recovery_repair
 from equivalence.cases import _Result, build_cases, run_python
 from equivalence.harness import ROOT, _same_json, _validate_reference
 from equivalence.storage_discovery_evidence import validate_storage_discovery_diagnostic
@@ -44,6 +45,7 @@ FAMILIES = {
     "promotion.ranking-gates",
     "promotion.recall-signals",
     "prompt.bootstrap-budget",
+    recovery_repair.REQUIREMENT,
     "retrieval.exact-path-priority",
     "retrieval.hybrid-scoring",
     "retrieval.mmr",
@@ -125,6 +127,15 @@ def checked_cases(scope: dict, catalog: dict) -> list[dict]:
     return [case for case in candidates if case["requirement"] in FAMILIES]
 
 
+def repair_observer(operation):
+    from equivalence.targets.december_2026 import recovery_artifacts, recovery_index
+
+    return {
+        recovery_repair.ARTIFACT: recovery_artifacts,
+        recovery_repair.INDEX: recovery_index,
+    }[operation]
+
+
 def python_observation(case: dict, temporary: Path) -> tuple[object, dict | None]:
     op, data = case["operation"], case["input"]
     if op == "durable-session-runtime":
@@ -139,6 +150,8 @@ def python_observation(case: dict, temporary: Path) -> tuple[object, dict | None
         from equivalence.targets.december_2026.incremental import observe_sdk
 
         return observe_sdk(case, temporary)
+    if case["requirement"] == recovery_repair.REQUIREMENT:
+        return repair_observer(op).observe_sdk(case, temporary)
     if op == "flush-trigger-runtime":
         from equivalence.targets.december_2026.flush_usage import observe_sdk
 
@@ -270,6 +283,10 @@ def compare_results(cases: list[dict], packet: dict, temporary: Path) -> list[di
         if native["ok"] and sdk["ok"]:
             try:
                 comparable = native["result"], sdk["result"]
+                if case["requirement"] == recovery_repair.REQUIREMENT:
+                    repair_observer(case["operation"]).validate_pair(
+                        case, native["result"], sdk["result"], native["evidence"], sdk_diag, packet,
+                    )
                 if case["operation"] == "flush-contract":
                     from equivalence.targets.december_2026.flush_contract import validate_source
 
@@ -401,6 +418,8 @@ def compare_results(cases: list[dict], packet: dict, temporary: Path) -> list[di
                 "status": status,
                 "native": native,
                 "sdk": sdk,
+                **({"runtimeEvidenceValidated": status != "blocked"}
+                   if case["requirement"] == recovery_repair.REQUIREMENT else {}),
                 **({"sdkDiagnostic": sdk_diag} if sdk_diag is not None else {}),
                 **({"validationError": validation_error} if validation_error else {}),
             }
@@ -423,6 +442,9 @@ def tally(scope: dict, rows: list[dict], supplemental=()) -> dict:
     for family in scope["requirements"]:
         for point in family["acceptance"]:
             required = [r for r in rows if point["id"] in r["covers"]]
+            if family["id"] == recovery_repair.REQUIREMENT:
+                if [r["id"] for r in required] != [case["id"] for case in recovery_repair.build_cases()]:
+                    raise ValueError("Missing original recovery audit, repair or repeat case")
             if family["id"] == flush_usage.FAMILY:
                 expected = flush_usage.registered_ids(point["id"])
                 if [row["id"] for row in required] != expected:
@@ -467,6 +489,9 @@ def tally(scope: dict, rows: list[dict], supplemental=()) -> dict:
             else:
                 status = "unmeasured"
             result = {"status": status, "cases": len(required), **counts}
+            if status == "verified" and family["id"] == recovery_repair.REQUIREMENT:
+                if not all(r.get("runtimeEvidenceValidated") is True for r in required):
+                    result.update(status="blocked", evidenceGate="physical recovery observations are incomplete")
             if status == "verified" and family["id"] in required_controls:
                 control_id, reason = required_controls[family["id"]]
                 if supplemental_status.get(control_id) != "matched":
@@ -525,6 +550,7 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
     from equivalence.targets.december_2026 import exact_path, incremental, promotion_reader
 
     cases = checked_cases(scope, catalog)
+    recovery_repair.validate_registration(cases)
     validate_numeric_registration(cases)
     from equivalence.targets.december_2026 import flush_usage
 
@@ -557,10 +583,16 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
             physical = operation == "transcript-boundary-runtime"
             search = operation == "search-contract-runtime"
             forget = operation in {"forget-lineage-runtime", "forget-boundaries-runtime"}
+            repair = (
+                repair_observer(operation) if operation and group[0]["requirement"] == recovery_repair.REQUIREMENT
+                else None
+            )
             worker_env = {}
             entry = bool(operation and group[0]["requirement"] == "chunking.entry-provenance")
             if operation == "durable-session-runtime":
                 worker_env = durable_context.worker_environment(group[0], home, package)
+            elif repair:
+                worker_env = repair.worker_environment(group[0], home, package)
             elif entry:
                 worker_env = entry_provenance.worker_environment(group[0], home, package)
             elif operation == "flush-trigger-runtime":
@@ -591,6 +623,8 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
                 entry_provenance.collect_native(group[0], batch, home, package)
             if operation == "durable-session-runtime":
                 durable_context.collect_native(group[0], batch, home, package)
+            elif repair and batch["rows"][0]["ok"]:
+                repair.collect_native(group[0], batch, home, package, checkout)
             elif physical:
                 transcript_sources.collect_native(group[0], batch, home, package)
             elif operation == "dream-light-runtime":

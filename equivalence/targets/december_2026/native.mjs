@@ -28,6 +28,8 @@ import { bootstrap } from "./bootstrap.mjs";
 import { hybridScoring } from "./hybrid-scoring.mjs";
 import { vectorScoring } from "./storage-search.mjs";
 import { install } from "./source-loader.mjs";
+import { observeRecoveryArtifact } from "./recovery-artifacts.mjs";
+import { observeRecoveryIndex } from "./recovery-index.mjs";
 import { observeFlushUsage } from "./flush-usage.mjs";
 import { observeFlushContract } from "./flush-contract.mjs";
 import { observeForgetLineage } from "./forget-lineage.mjs";
@@ -58,6 +60,10 @@ async function publicationMetadata(sourcePath) {
 async function observe(definition, evidence) {
   const {operation, input} = definition;
   switch (operation) {
+    case "recovery-artifact-repair-runtime":
+      return observeRecoveryArtifact(definition, {checkout, packageRoot, importReference, fromRelease, publicSdk, evidence});
+    case "recovery-index-repair-runtime":
+      return observeRecoveryIndex(definition, {checkout, packageRoot, importReference, fromRelease, publicSdk, evidence});
     case "entry-memory-publication-runtime":
     case "entry-session-publication-runtime":
       return observeEntryMemory(input, {fromRelease, evidence});

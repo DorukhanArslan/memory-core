@@ -5445,7 +5445,7 @@
           "path": "memory_core/consolidation/dreaming_repair.py",
           "symbol": "repair_dreaming_recall",
           "anchor": "def repair_dreaming_recall(",
-          "line": 116
+          "line": 128
         },
         {
           "path": "memory_core/consolidation/promotion.py",
@@ -6336,7 +6336,7 @@
           "path": "memory_core/consolidation/dreaming_repair.py",
           "symbol": "repair_workspace_recall",
           "anchor": "def repair_workspace_recall(",
-          "line": 75
+          "line": 91
         },
         {
           "path": "memory_core/consolidation/session_repair.py",

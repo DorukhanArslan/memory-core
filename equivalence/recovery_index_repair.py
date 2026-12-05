@@ -12,7 +12,7 @@ from unittest.mock import patch
 
 from equivalence.entry_provenance_runtime import _logical
 from equivalence.recovery_index_fixtures import recovery_index_cases
-from memory_core.config import MemoryConfig
+from memory_core.config import MemoryConfig, OpenClawVersion
 from memory_core.flags import FeatureFlags
 from memory_core.index.sqlite_store import SQLiteMemoryStore
 from memory_core.workspace import MemoryWorkspace
@@ -27,7 +27,7 @@ DAMAGE_SQL = {
 }
 
 
-def run_recovery_index_repair(value, *, evidence_directory):
+def run_recovery_index_repair(value, *, evidence_directory, openclaw_version: OpenClawVersion = "v2026.9.9"):
     if not any(value == row["input"] for row in recovery_index_cases()):
         raise ValueError("Unknown index recovery fixture")
     directory = Path(evidence_directory).resolve()
@@ -42,9 +42,10 @@ def run_recovery_index_repair(value, *, evidence_directory):
         filename.parent.mkdir(parents=True, exist_ok=True)
         filename.write_text(content)
         os.utime(filename, ns=(value["mtimeMs"] * 1_000_000,) * 2)
-    config = MemoryConfig(workspace_dir=workspace, store_path=base / "main.sqlite", flags=FeatureFlags(vector_search=False))
+    config = MemoryConfig(workspace_dir=workspace, store_path=base / "main.sqlite",
+                          flags=FeatureFlags(vector_search=False), openclaw_version=openclaw_version)
     store = SQLiteMemoryStore(config, None)
-    source = MemoryWorkspace(workspace, index_sources=["memory"])
+    source = MemoryWorkspace(workspace, index_sources=["memory"], openclaw_version=openclaw_version)
     raw = {"input": value, "fixtureBase": str(base), "pid": os.getpid(), "implementationRoot": str(Path(__file__).resolve().parents[1]),
            "calls": [], "snapshots": [], "blobs": {}}
     with patch("memory_core.index.sqlite_store.time.time_ns", return_value=value["nowMs"] * 1_000_000):

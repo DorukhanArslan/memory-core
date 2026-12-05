@@ -12,7 +12,7 @@ const digest = bytes => createHash("sha256").update(bytes).digest("hex");
 const search = "SELECT id,path,text FROM memory_index_chunks_fts WHERE memory_index_chunks_fts MATCH ? ORDER BY id,text";
 
 export async function runRecoveryIndexRepairRuntime(input, runtimeConfig) {
-  const { evidenceDirectory, runtimeRoot } = runtimeConfig;
+  const { evidenceDirectory, runtimeRoot, target } = runtimeConfig;
   if (![runtimeRoot, evidenceDirectory].every(p => path.isAbsolute(p))) throw Error("Absolute fixture roots required");
   await fs.mkdir(evidenceDirectory, { recursive: true });
   const base = await fs.mkdtemp(path.join(evidenceDirectory, "native-index-repair-"));
@@ -20,16 +20,17 @@ export async function runRecoveryIndexRepairRuntime(input, runtimeConfig) {
   await fs.mkdir(workspace);
   const env = { OPENCLAW_STATE_DIR: path.join(base, "state"), OPENCLAW_CONFIG_PATH: path.join(base, "openclaw.json"), OPENCLAW_HOME: base };
   const prior = Object.fromEntries(Object.keys(env).map(k => [k, process.env[k]]));
-  Object.assign(process.env, env);
-  const cfg = { agents: { defaults: { workspace } }, logging: { level: "silent", consoleLevel: "silent", file: path.join(base, "native.log") },
+  const cfg = { agents: target ? target.agents(workspace) : { defaults: { workspace } }, logging: { level: "silent", consoleLevel: "silent", file: path.join(base, "native.log") },
     memory: { search: { enabled: true, provider: "none", fallback: "none", sources: ["memory"],
       store: { vector: { enabled: false } } } } };
-  const raw = { input, fixtureBase: base, runtime: modelRuntimeIdentity(), pid: process.pid, ppid: process.ppid,
+  const raw = { input, fixtureBase: base, runtime: target ? await target.runtimeIdentity() : modelRuntimeIdentity(), pid: process.pid, ppid: process.ppid,
     config: cfg, calls: [], snapshots: [], blobs: {} };
   const load = relative => import(pathToFileURL(path.join(runtimeRoot, relative)).href);
-  let manager, config, authority, closeState;
-  mock.timers.enable({ apis: ["Date"], now: input.nowMs });
+  const cleanup = new AsyncDisposableStack();
   try {
+    Object.assign(process.env, env);
+    mock.timers.enable({ apis: ["Date"], now: input.nowMs });
+    cleanup.defer(() => mock.timers.reset());
     await fs.writeFile(env.OPENCLAW_CONFIG_PATH, JSON.stringify(cfg));
     for (const [relative, text] of Object.entries(input.files)) {
       if (path.isAbsolute(relative) || relative.split(/[\\/]/).includes("..")) throw Error("Invalid note path");
@@ -38,22 +39,34 @@ export async function runRecoveryIndexRepairRuntime(input, runtimeConfig) {
       await fs.writeFile(filename, text);
       await fs.utimes(filename, input.mtimeMs / 1000, input.mtimeMs / 1000);
     }
-    config = await load("dist/plugin-sdk/config-runtime.js");
-    config.setRuntimeConfigSnapshot(cfg);
-    const { configureMemoryCoreDreamingState } = await load("dist/extensions/memory-core/runtime-api.js");
-    const keyed = await load("dist/plugin-sdk/plugin-state-store-runtime.js");
-    configureMemoryCoreDreamingState(options => keyed.createPluginStateKeyedStore("memory-core", options));
-    closeState = keyed.closePluginStateDatabaseAsync;
-    authority = await load("dist/extensions/memory-core/manager-runtime.js");
+    if (target) {
+      await target.activate({load, cfg, workspace, cleanup});
+    } else {
+      const config = await load("dist/plugin-sdk/config-runtime.js");
+      cleanup.defer(() => config.clearRuntimeConfigSnapshot());
+      config.setRuntimeConfigSnapshot(cfg);
+      const { configureMemoryCoreDreamingState } = await load("dist/extensions/memory-core/runtime-api.js");
+      const keyed = await load("dist/plugin-sdk/plugin-state-store-runtime.js");
+      cleanup.defer(() => keyed.closePluginStateDatabaseAsync());
+      configureMemoryCoreDreamingState(options => keyed.createPluginStateKeyedStore("memory-core", options));
+    }
+    const authority = await load("dist/extensions/memory-core/manager-runtime.js");
+    cleanup.defer(() => authority.closeAllMemoryIndexManagers());
     const { decodeMemoryEmbedding } = await load("dist/plugin-sdk/memory-core-host-engine-storage.js");
-    manager = await authority.MemoryIndexManager.get({ cfg, agentId: "main", purpose: "cli" });
+    const manager = await authority.MemoryIndexManager.get({ cfg, agentId: "main", purpose: "cli" });
+    if (!manager) throw Error("Released CLI memory index manager unavailable");
+    cleanup.defer(async () => {
+      await manager.close();
+      raw.calls.push({ operation: "close", completed: true });
+    });
     const methods = { get: authority.MemoryIndexManager.get, markMemoryWatchDirty: manager.markMemoryWatchDirty,
       sync: manager.sync, close: manager.close, status: manager.status };
     raw.owners = Object.fromEntries(Object.entries(methods).map(([name, method]) => [name, digest(String(method))]));
     raw.calls.push({ operation: "get", agentId: "main", purpose: "cli", status: manager.status() });
     for (const stage of input.stages) {
       if (stage === "damaged") {
-        const result = manager.db.prepare(input.damage.sql).run(...input.damage.args);
+        const result = target ? await target.writeFixtureField({manager, base, damage: input.damage})
+          : manager.db.prepare(input.damage.sql).run(...input.damage.args);
         raw.calls.push({ operation: "inject", stage, sql: input.damage.sql, args: input.damage.args, result });
       } else {
         manager.markMemoryWatchDirty();
@@ -80,16 +93,14 @@ export async function runRecoveryIndexRepairRuntime(input, runtimeConfig) {
     return { observations: raw.snapshots.map(row => row.observation) };
   } finally {
     try {
-      if (manager) { await manager.close(); raw.calls.push({ operation: "close", completed: true }); }
-      await authority?.closeAllMemoryIndexManagers();
-      await closeState?.();
-      config?.clearRuntimeConfigSnapshot();
+      await cleanup.disposeAsync();
     } finally {
-      mock.timers.reset();
       for (const [key, value] of Object.entries(prior)) {
         if (value === undefined) delete process.env[key]; else process.env[key] = value;
       }
-      await fs.writeFile(path.join(evidenceDirectory, "native-raw.json"), JSON.stringify([raw]));
+      const capture = [raw];
+      await fs.writeFile(path.join(evidenceDirectory, "native-raw.json"), JSON.stringify(capture));
+      target?.recordCapture(capture);
     }
   }
 }

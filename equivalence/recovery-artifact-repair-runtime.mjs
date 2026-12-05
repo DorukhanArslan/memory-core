@@ -23,6 +23,16 @@ const stateMod = "dist/dreaming-state-VYUvbU-n.mjs", keyedMod = "dist/plugin-sta
       promotionMod = "dist/short-term-promotion-MX1vHJuE.mjs", corpusMod = "dist/dreaming-repair-IHhh4uIq.mjs",
       storeMod = "dist/short-term-promotion-store-B6T388Bo.mjs";
 
+async function septemberOwners({owner, env, corpus}) {
+  const configure = await owner(stateMod,"p"), open = await owner(keyedMod,"r");
+  const close=await owner(keyedMod,"u");
+  configure(options=>open("memory-core",{...options,env}));
+  const seed = await owner(stateMod,"b"), read = await owner(storeMod,"i");
+  const audit = corpus ? await owner(corpusMod,"t") : await owner(promotionMod,"n");
+  const repair = corpus ? await owner(corpusMod,"n") : await owner(promotionMod,"i");
+  return {close, openStore: options => open("memory-core", {...options, env}), seed, read, audit, repair};
+}
+
 export async function runRecoveryArtifactRepairRuntime(input, runtimeConfig) {
   const inputSha256 = hash(JSON.stringify(stable(input)));
   const directory = runtimeConfig.evidenceDirectory;
@@ -45,11 +55,14 @@ export async function runRecoveryArtifactRepairRuntime(input, runtimeConfig) {
     return Array.isArray(v) ? v.map(paths) : v && typeof v === "object"
       ? Object.fromEntries(Object.entries(v).map(([k,value])=>[k,paths(value)])) : v;
   }
-  async function owner(module, alias) {
+  const dateBefore = Date;
+  const december = runtimeConfig.openclawVersion === "v2026.12.3";
+  if (december) Object.assign(raw, {pid: process.pid, openclawVersion: runtimeConfig.openclawVersion});
+  async function owner(module, alias, inventory = raw.owners) {
     const file = path.join(runtimeConfig.runtimeRoot,module);
     const fn = (await import(pathToFileURL(file).href))[alias];
     if (typeof fn !== "function") throw Error("Missing official recovery owner "+module);
-    raw.owners.push({module,alias,name:fn.name,sourceSha256:hash(fn.toString()),artifactSha256:hash(await fs.readFile(file))});
+    inventory.push({module,alias,name:fn.name,sourceSha256:hash(Function.prototype.toString.call(fn)),artifactSha256:hash(await fs.readFile(file))});
     return fn;
   }
   async function call(fn, ...args) {
@@ -67,12 +80,10 @@ export async function runRecoveryArtifactRepairRuntime(input, runtimeConfig) {
       if (!target.startsWith(workspace+"/")) throw Error("Unowned workspace source");
       await fs.mkdir(path.dirname(target),{recursive:true}); await fs.writeFile(target,body,{flag:"wx"});
     }
-    const configure = await owner(stateMod,"p"), open = await owner(keyedMod,"r");
-    close=await owner(keyedMod,"u");
-    configure(options=>open("memory-core",{...options,env}));
-    const seed = await owner(stateMod,"b"), read = await owner(storeMod,"i");
-    const audit = input.kind==="corpus" ? await owner(corpusMod,"t") : await owner(promotionMod,"n");
-    const repair = input.kind==="corpus" ? await owner(corpusMod,"n") : await owner(promotionMod,"i");
+    const bindings = runtimeConfig.bindOwners ?? septemberOwners;
+    const bound = await bindings({owner, raw, workspace, env, corpus: input.kind === "corpus"});
+    close = bound.close;
+    const {openStore, seed, read, audit, repair} = bound;
     const recall={...input.recall};
     if (input.repeat) for (let i=0;i<input.repeat.count;i++) {
       const key="repeat-"+String(i).padStart(4,"0"); recall[key]={...input.repeat.entry,key};
@@ -81,7 +92,7 @@ export async function runRecoveryArtifactRepairRuntime(input, runtimeConfig) {
       ["short-term-meta",{recall:{updatedAt:input.updatedAt},phase:{updatedAt:input.updatedAt}}]]) {
       await call(seed,{workspaceDir:workspace,namespace,entries:Object.entries(data).map(([key,value])=>({key,value}))});
     }
-    const lock = open("memory-core",{env,namespace:"short-term-locks",maxEntries:4096});
+    const lock = openStore({namespace:"short-term-locks",maxEntries:4096});
     if (input.lock) await lock.register(storeKey,input.lock);
     async function stage(operation,returned) {
       const workBlobs={}, tree=await snapshot(workspace,workBlobs);
@@ -108,6 +119,7 @@ export async function runRecoveryArtifactRepairRuntime(input, runtimeConfig) {
   } finally {
     if (close) await close();
     mock.timers.reset();
+    if (december) raw.clockRestored = Date === dateBefore;
     await fs.writeFile(path.join(directory,"native-raw.json"),JSON.stringify([raw]));
     for(const [name,value] of Object.entries(saved)) { if(value===undefined) delete process.env[name]; else process.env[name]=value; }
   }

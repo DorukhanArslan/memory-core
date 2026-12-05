@@ -1,0 +1,51 @@
+{
+  "modules": {
+    "dist/dreaming-dreams-file-BDSlVgsf.mjs": "a26d294549cb54785de5f6f3f15c3b163969a976290163b8629342dd09d036cf",
+    "dist/dreaming-repair-Bh4XjnIb.mjs": "889c216799b3a44339924bd9533905a5d71ec9472ee1277ee2536d29ab5f5ad3",
+    "dist/dreaming-state-Cet9ZTRp.mjs": "e562252ab40a11065cc4671937ba72f958288fdac9762efac811bf242cc6d71f",
+    "dist/extensions/memory-core/index.js": "55afa35459f124c56f92b86fe19a9dbb4197c0e57fbb3df529c5c7ea2576692a",
+    "dist/extensions/memory-core/runtime-api.js": "6bd9b4945a1f014f09596c61b80b754c568c4e62de2759b09c88b8c6fa7dfc00",
+    "dist/infra/sqlite-store.worker.js": "630a827bf72a1ebcfa54c5fd25829d1404a6f4262a861f0203f9b66db4d44753",
+    "dist/loader-runtime-load-58WR6Xz8.mjs": "0265023effe4920eab0f3fa16ddb90cfd54e60e03ee70d9077d0b68a58fadbaf",
+    "dist/openclaw-state-db-BE8ZFbVw.mjs": "b9597c84f516ebf1a4c17ed463648a3987ba77e78d71ef8f97eb5059557b9b3b",
+    "dist/plugin-instance-scope-Cs0gETZa.mjs": "1707c3b64b0d8135ddf1e8f17603626df315409780472b597243ad7bbcf77903",
+    "dist/plugin-metadata-snapshot-Dp8-kX5B.mjs": "1ef288988793b8c33d50bdd40919d7a0f67513fad3453fcfbfa30fef18103613",
+    "dist/plugin-sdk/plugin-state-store-runtime.js": "433aa58c71896a47e724a4ed0fff42b2a2a479ec55b804f9275a67c831b8f770",
+    "dist/plugin-sdk/runtime-config-snapshot.js": "a88816d4a46b0307498b51a1f730495497f5e76b2fc3f9421e69ef7dca21097a",
+    "dist/plugin-setup-module-DMh05VYv.mjs": "13a4992b011fede008db82519417fc6879269929a6d1855ea59b4f9011d8e7b2",
+    "dist/plugin-state-store-sZIdNPzR.mjs": "6d13bf4823ca9eb3ac37a20276b46eb4667589e30d901806a4b21cde2324d718",
+    "dist/plugin-state-worker-client-CKXHvS-E.mjs": "d164abf358e99db1607e55574f96c4b4562098bac5346bf2e6bd80d4b303fa34",
+    "dist/plugin-state.worker-CFq6_47F.mjs": "69ca7e9751374fdf7eca2d946c7598e6e86e33948399749839317879d9d23c19",
+    "dist/short-term-promotion-CaW2XC84.mjs": "01e7c15211f53caa6de9789905188817d5f47c914a106cabdda7548a61cdc954",
+    "dist/state/openclaw-state.worker.js": "f2c1e6ad64a08f330d6886b8b336728184c03f79ed0b40df26b7df99708111ca"
+  },
+  "exports": {
+    "setRuntime": ["dist/dreaming-state-Cet9ZTRp.mjs", "f", "setRuntime", "c837982c576fe4fc1ba08f9bf695451bec4503872374f72fd0bc83d6440ac39f"],
+    "createPluginStateKeyedStore": ["dist/plugin-sdk/plugin-state-store-runtime.js", "createPluginStateKeyedStore", "createPluginStateKeyedStore", "615e2abc0ad2964c2b2ceb686ebecf6e5470244fdaec8856b416dd8e4dca56c9"],
+    "closeOpenClawStateDatabaseAsync": ["dist/openclaw-state-db-BE8ZFbVw.mjs", "closeOpenClawStateDatabaseAsync", "closeOpenClawStateDatabaseAsync", "67dadec88db761f38fc3684a47d560ac969a960e9f881971fe588db619b0494d"],
+    "writeMemoryCoreWorkspaceEntries": ["dist/dreaming-state-Cet9ZTRp.mjs", "x", "writeMemoryCoreWorkspaceEntries", "64bad8a5bb04ae20188ce22874dafff60f9c7f32d9360b9c50e3227a2fa9e27a"],
+    "readShortTermStore": ["dist/dreaming-dreams-file-BDSlVgsf.mjs", "_", "readShortTermStore", "2463f9861775527ba4a313c12d94b6f664623df30a604714beb148c469703347"],
+    "auditShortTermPromotionArtifacts": ["dist/extensions/memory-core/runtime-api.js", "auditShortTermPromotionArtifacts", "auditShortTermPromotionArtifacts", "f093ec61f784282c0d3fc4f3cfc6e98705f9364cf34fea77ac0d48d8ebd14697"],
+    "repairShortTermPromotionArtifacts": ["dist/extensions/memory-core/runtime-api.js", "repairShortTermPromotionArtifacts", "repairShortTermPromotionArtifacts", "f9eae389534557979bece4a12cfcd92219eba24888f66eb59c6fbb2825945836"],
+    "auditDreamingArtifacts": ["dist/extensions/memory-core/runtime-api.js", "auditDreamingArtifacts", "auditDreamingArtifacts", "ba64a82585d99fbdcc825865e35d824e90175ddc47a430b6b86c1c986b563d94"],
+    "repairDreamingArtifacts": ["dist/extensions/memory-core/runtime-api.js", "repairDreamingArtifacts", "repairDreamingArtifacts", "4cb120a4d803ec3c54a02cc9977d27e7fc22b1fb0e185baf8e55675e4abf45a1"]
+  },
+  "authorities": [
+    ["dist/plugin-sdk/runtime-config-snapshot.js", "setRuntimeConfigSnapshot", "setRuntimeConfigSnapshot", "1074e0b239e3d448c59451ed747e46853af96eb36d34c9b900babf54f89672cf"],
+    ["dist/plugin-sdk/runtime-config-snapshot.js", "clearRuntimeConfigSnapshot", "clearRuntimeConfigSnapshot", "91be93e0da956e818b036cdb23a255cd90b3f922d24f026025a04323a4f35530"],
+    ["dist/plugin-metadata-snapshot-Dp8-kX5B.mjs", "loadPluginMetadataSnapshot", "loadPluginMetadataSnapshot", "ff1cf49cef9c2ed55407122d01712ac9e8f52738db5c5411a63769bf2c3b83e6"],
+    ["dist/loader-runtime-load-58WR6Xz8.mjs", "loadAndActivateRootPluginRegistry", "loadAndActivateRootPluginRegistry", "531c2f4a5cd561e49c99d499f6a0eecf8b9984e91a929f806e6460dcc42251aa"],
+    ["dist/plugin-instance-scope-Cs0gETZa.mjs", "a", "getPluginInstance", "9407b47695a15326a4fa86e4b7261700a3744e0a77144ce0063ad509da88e530"],
+    ["dist/plugin-setup-module-DMh05VYv.mjs", "f", "capturePluginStateOperationModuleSource", "0cefd0b61183b0a144f33265fa01309067c462d306dcede1cad01211a8d912ac"],
+    ["dist/short-term-promotion-CaW2XC84.mjs", "n", "auditShortTermPromotionArtifacts", "f093ec61f784282c0d3fc4f3cfc6e98705f9364cf34fea77ac0d48d8ebd14697"],
+    ["dist/short-term-promotion-CaW2XC84.mjs", "a", "repairShortTermPromotionArtifacts", "f9eae389534557979bece4a12cfcd92219eba24888f66eb59c6fbb2825945836"],
+    ["dist/dreaming-repair-Bh4XjnIb.mjs", "t", "auditDreamingArtifacts", "ba64a82585d99fbdcc825865e35d824e90175ddc47a430b6b86c1c986b563d94"],
+    ["dist/dreaming-repair-Bh4XjnIb.mjs", "n", "repairDreamingArtifacts", "4cb120a4d803ec3c54a02cc9977d27e7fc22b1fb0e185baf8e55675e4abf45a1"]
+  ],
+  "referenceSources": {
+    "extensions/memory-core/src/dreaming-repair.ts": "ba1f1343d850430cb0375bcd0dbb154d391866d5c08fc3aed59c2422d06e29f1",
+    "extensions/memory-core/src/dreaming-state.ts": "71683761819c6dbfeaba309cd5567c259c39013927f1aff298735b8aef6be4c9",
+    "extensions/memory-core/src/short-term-promotion-artifacts.ts": "aae6d6f68d22a8c7b84082ad4f92ac24a6cca7de192d1c053193ea98ff2bae91",
+    "extensions/memory-core/src/short-term-promotion-store.ts": "9999b2c1687e0685fbd2045e9eba341588c711311056a0e0f99fd4a1d3b088db"
+  }
+}

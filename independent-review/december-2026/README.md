@@ -18,3 +18,11 @@ The release identity, source tag, Node, npm signatures and provenance are record
 The additional investigations identify differences beyond the families in the combined score. The archives contain synthetic fixtures and their drivers. They can be inspected independently of the full GitHub Actions artifact.
 
 [Embedding storage](embedding-cache.json) · [History repair](history-repair.json) · [Workspace templates](workspace-templates.json) · [Context overflow](context-overflow.json) · [Index identity](index-identity.json)
+
+The following targeted comparisons were run with the December release and remain outside the combined score.
+
+| Scenario | Observed behavior |
+| --- | --- |
+| [Scheduled jobs](scheduled-jobs.json) | The same four jobs read the same notes. December delivered them as session events. The SDK delivered four heartbeat notifications. The scheduling boundary was measured across seven timer advances. |
+| [Memory flush configuration](flush-plan.zip) | The release configuration checker rejected nine of sixteen old profiles containing model or prompt overrides. Its CLI rejected both selected override examples and accepted the baseline. The SDK completed all three examples. |
+| [Memory flush usage threshold](flush-trigger.json.gz) | With 176,000 tokens recorded under the original counter format, the release skipped the flush. The SDK attempted the flush and persisted one failed attempt. |

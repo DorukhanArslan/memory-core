@@ -420,7 +420,7 @@
           "path": "memory_core/index/fts.py",
           "symbol": "build_fts_query",
           "anchor": "def build_fts_query(",
-          "line": 75
+          "line": 76
         }
       ],
       "implementation": "present",
@@ -448,7 +448,7 @@
           "path": "memory_core/index/fts.py",
           "symbol": "bm25_rank_to_score",
           "anchor": "def bm25_rank_to_score(rank: float) -> float:",
-          "line": 87
+          "line": 105
         }
       ],
       "implementation": "present",
@@ -482,19 +482,19 @@
           "path": "memory_core/index/chunking.py",
           "symbol": "chunk_markdown",
           "anchor": "def chunk_markdown(",
-          "line": 73
+          "line": 104
         },
         {
           "path": "memory_core/index/chunking.py",
           "symbol": "curated_markdown_entry_kind",
           "anchor": "def curated_markdown_entry_kind(line: str) -> str | None:",
-          "line": 53
+          "line": 54
         },
         {
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore._prepare_source_chunks",
           "anchor": "    def _prepare_source_chunks(entry: IndexSourceSnapshot, tokens: int, overlap: int) -> list[MemoryChunk]:",
-          "line": 1157
+          "line": 1170
         }
       ],
       "implementation": "present",
@@ -580,19 +580,19 @@
           "path": "memory_core/index/chunking.py",
           "symbol": "MemoryChunk",
           "anchor": "class MemoryChunk:",
-          "line": 36
+          "line": 37
         },
         {
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.reindex",
           "anchor": "    def reindex(self, workspace: MemoryWorkspace, *, force: bool = False) -> int:",
-          "line": 724
+          "line": 733
         },
         {
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore._prepare_source_chunks",
           "anchor": "    def _prepare_source_chunks(entry: IndexSourceSnapshot, tokens: int, overlap: int) -> list[MemoryChunk]:",
-          "line": 1157
+          "line": 1170
         },
         {
           "path": "memory_core/index/preparation.py",
@@ -628,7 +628,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore._reindex_locked",
           "anchor": "    def _reindex_locked(",
-          "line": 795
+          "line": 804
         },
         {
           "path": "memory_core/client.py",
@@ -652,7 +652,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "read_index_source",
           "anchor": "def read_index_source(",
-          "line": 170
+          "line": 172
         }
       ],
       "implementation": "partial",
@@ -1019,31 +1019,31 @@
           "path": "memory_core/index/identity.py",
           "symbol": "resolve_memory_index_identity_state",
           "anchor": "def resolve_memory_index_identity_state(",
-          "line": 269
+          "line": 284
         },
         {
           "path": "memory_core/index/identity.py",
           "symbol": "resolve_memory_index_provider_identities",
           "anchor": "def resolve_memory_index_provider_identities(",
-          "line": 116
+          "line": 120
         },
         {
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.index_identity",
           "anchor": "    def index_identity(self, *, db: sqlite3.Connection | None = None) -> dict[str, Any]:",
-          "line": 668
+          "line": 673
         },
         {
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore._resolve_index_identity",
           "anchor": "    def _resolve_index_identity(",
-          "line": 682
+          "line": 687
         },
         {
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore._on_index_preparation_admitted",
           "anchor": "    def _on_index_preparation_admitted(",
-          "line": 553
+          "line": 555
         },
         {
           "path": "memory_core/host/managed_index.py",
@@ -1073,13 +1073,13 @@
           "path": "memory_core/tools/memory_search.py",
           "symbol": "resolve_paused_memory_index_identity",
           "anchor": "def resolve_paused_memory_index_identity(",
-          "line": 287
+          "line": 288
         },
         {
           "path": "memory_core/tools/memory_search.py",
           "symbol": "build_paused_memory_index_unavailable_result",
           "anchor": "def build_paused_memory_index_unavailable_result(",
-          "line": 305
+          "line": 306
         },
         {
           "path": "memory_core/tools/search_factory.py",
@@ -1123,7 +1123,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.reindex",
           "anchor": "    def reindex(self, workspace: MemoryWorkspace, *, force: bool = False) -> int:",
-          "line": 724
+          "line": 733
         },
         {
           "path": "memory_core/workspace.py",
@@ -1135,7 +1135,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "read_index_source",
           "anchor": "def read_index_source(file: MemoryFile) -> IndexSourceSnapshot | None:",
-          "line": 170
+          "line": 172
         },
         {
           "path": "memory_core/session_corpus.py",
@@ -1188,7 +1188,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.reindex",
           "anchor": "    def reindex(self, workspace: MemoryWorkspace, *, force: bool = False) -> int:",
-          "line": 724
+          "line": 733
         },
         {
           "path": "memory_core/consolidation/origins.py",
@@ -1200,7 +1200,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.publish_prepared_index",
           "anchor": "    def publish_prepared_index(",
-          "line": 557
+          "line": 559
         },
         {
           "path": "memory_core/index/publication.py",
@@ -1218,7 +1218,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.read_published_index",
           "anchor": "    def read_published_index(self, *, db: sqlite3.Connection | None = None) -> dict:",
-          "line": 530
+          "line": 532
         },
         {
           "path": "memory_core/index/publication.py",
@@ -1283,7 +1283,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.reindex",
           "anchor": "    def reindex(self, workspace: MemoryWorkspace, *, force: bool = False) -> int:",
-          "line": 724
+          "line": 733
         },
         {
           "path": "memory_core/consolidation/forget.py",
@@ -2021,25 +2021,25 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.search",
           "anchor": "    def search(",
-          "line": 1206
+          "line": 1219
         },
         {
           "path": "memory_core/tools/memory_search.py",
           "symbol": "_run_memory_search_tool",
           "anchor": "def _run_memory_search_tool(",
-          "line": 942
+          "line": 943
         },
         {
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore._search_connection",
           "anchor": "    def _search_connection(self, signal: CancellationSignal | None) -> Iterator[sqlite3.Connection]:",
-          "line": 302
+          "line": 304
         },
         {
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.index_identity",
           "anchor": "    def index_identity(self, *, db: sqlite3.Connection | None = None) -> dict[str, Any]:",
-          "line": 668
+          "line": 673
         },
         {
           "path": "memory_core/host/managed_index.py",
@@ -2099,7 +2099,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore._on_search_snapshot",
           "anchor": "    def _on_search_snapshot(",
-          "line": 348
+          "line": 350
         }
       ],
       "implementation": "partial",
@@ -2165,7 +2165,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.search_vector_candidates",
           "anchor": "    def search_vector_candidates(",
-          "line": 1393
+          "line": 1409
         },
         {
           "path": "memory_core/index/vector.py",
@@ -2183,7 +2183,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore._search_candidates",
           "anchor": "    def _search_candidates(",
-          "line": 1528
+          "line": 1544
         }
       ],
       "implementation": "present",
@@ -2303,7 +2303,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.search_path_candidates",
           "anchor": "    def search_path_candidates(",
-          "line": 1895
+          "line": 1927
         },
         {
           "path": "memory_core/index/keyword_search.py",
@@ -2510,13 +2510,13 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.attach_recall_metadata",
           "anchor": "    def attach_recall_metadata(",
-          "line": 1339
+          "line": 1355
         },
         {
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.read_recall_metadata",
           "anchor": "    def read_recall_metadata(",
-          "line": 1309
+          "line": 1325
         },
         {
           "path": "memory_core/index/hybrid.py",
@@ -2534,13 +2534,13 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore._finalize_keyword_only",
           "anchor": "    def _finalize_keyword_only(",
-          "line": 1730
+          "line": 1752
         },
         {
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.search",
           "anchor": "    def search(",
-          "line": 1206
+          "line": 1219
         },
         {
           "path": "memory_core/client.py",
@@ -2558,7 +2558,7 @@
           "path": "memory_core/tools/memory_search.py",
           "symbol": "memory_search",
           "anchor": "def memory_search(",
-          "line": 694
+          "line": 695
         }
       ],
       "implementation": "present",
@@ -2625,19 +2625,19 @@
           "path": "memory_core/tools/memory_search.py",
           "symbol": "memory_search_tool_definition",
           "anchor": "def memory_search_tool_definition(",
-          "line": 190
+          "line": 191
         },
         {
           "path": "memory_core/tools/memory_search.py",
           "symbol": "read_memory_search_params",
           "anchor": "def read_memory_search_params(params: object) -> MemorySearchParams:",
-          "line": 595
+          "line": 596
         },
         {
           "path": "memory_core/tools/memory_search.py",
           "symbol": "execute_memory_search_tool",
           "anchor": "def execute_memory_search_tool(",
-          "line": 619
+          "line": 620
         },
         {
           "path": "memory_core/tools/search_factory.py",
@@ -2982,19 +2982,19 @@
           "path": "memory_core/tools/memory_search.py",
           "symbol": "read_memory_search_tool_cooldown_failure",
           "anchor": "def read_memory_search_tool_cooldown_failure(",
-          "line": 418
+          "line": 419
         },
         {
           "path": "memory_core/tools/memory_search.py",
           "symbol": "record_memory_search_tool_cooldown",
           "anchor": "def record_memory_search_tool_cooldown(",
-          "line": 461
+          "line": 462
         },
         {
           "path": "memory_core/tools/memory_search.py",
           "symbol": "_search_configuration_key",
           "anchor": "def _search_configuration_key(",
-          "line": 755
+          "line": 756
         },
         {
           "path": "memory_core/cancellation.py",
@@ -3077,19 +3077,19 @@
           "path": "memory_core/tools/memory_search.py",
           "symbol": "build_memory_search_unavailable_result",
           "anchor": "def build_memory_search_unavailable_result(",
-          "line": 216
+          "line": 217
         },
         {
           "path": "memory_core/tools/memory_search.py",
           "symbol": "_settle_memory_attempt",
           "anchor": "def _settle_memory_attempt(",
-          "line": 1329
+          "line": 1332
         },
         {
           "path": "memory_core/tools/memory_search.py",
           "symbol": "_merge_corpus_results",
           "anchor": "def _merge_corpus_results(",
-          "line": 1427
+          "line": 1430
         },
         {
           "path": "memory_core/tools/corpus.py",
@@ -3119,13 +3119,13 @@
           "path": "memory_core/tools/memory_search.py",
           "symbol": "_run_memory_search_tool",
           "anchor": "def _run_memory_search_tool(",
-          "line": 942
+          "line": 943
         },
         {
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore._search_candidates",
           "anchor": "    def _search_candidates(",
-          "line": 1528
+          "line": 1544
         },
         {
           "path": "memory_core/tools/memory_get.py",
@@ -3580,7 +3580,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "read_index_source",
           "anchor": "def read_index_source(file: MemoryFile) -> IndexSourceSnapshot | None:",
-          "line": 170
+          "line": 172
         },
         {
           "path": "memory_core/session_catalog.py",
@@ -3790,7 +3790,7 @@
           "path": "memory_core/tools/memory_search.py",
           "symbol": "_run_memory_search_tool",
           "anchor": "def _run_memory_search_tool(",
-          "line": 942
+          "line": 943
         }
       ],
       "implementation": "partial",
@@ -5613,7 +5613,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.reindex",
           "anchor": "    def reindex(self, workspace: MemoryWorkspace, *, force: bool = False) -> int:",
-          "line": 724
+          "line": 733
         },
         {
           "path": "memory_core/consolidation/forget.py",
@@ -5625,7 +5625,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.publish_prepared_index",
           "anchor": "    def publish_prepared_index(",
-          "line": 557
+          "line": 559
         }
       ],
       "implementation": "partial",
@@ -6354,7 +6354,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "reindex",
           "anchor": "    def reindex(",
-          "line": 724
+          "line": 733
         }
       ],
       "implementation": "partial",
@@ -6406,7 +6406,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.reindex",
           "anchor": "    def reindex(self, workspace: MemoryWorkspace, *, force: bool = False) -> int:",
-          "line": 724
+          "line": 733
         },
         {
           "path": "memory_core/consolidation/artifacts.py",
@@ -6430,7 +6430,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.publish_prepared_index",
           "anchor": "    def publish_prepared_index(",
-          "line": 557
+          "line": 559
         }
       ],
       "implementation": "partial",
@@ -6484,7 +6484,7 @@
           "path": "memory_core/index/identity.py",
           "symbol": "_js_number",
           "anchor": "def _js_number(",
-          "line": 192
+          "line": 207
         },
         {
           "path": "memory_core/memory_flush.py",
@@ -6863,7 +6863,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.reindex_sources",
           "anchor": "    def reindex_sources(",
-          "line": 753
+          "line": 762
         },
         {
           "path": "memory_core/session_catalog.py",
@@ -6956,7 +6956,7 @@
           "path": "memory_core/tools/memory_search.py",
           "symbol": "stale index report",
           "anchor": "\"warning\": f\"Memory index is stale: {sync_error}. Search results may be incomplete.\",",
-          "line": 887
+          "line": 888
         }
       ],
       "implementation": "partial",

@@ -8,16 +8,16 @@
     "packageSha256": "10a12166a7a486cddc31362addf1140c022de46c6d9b14996a2d362eda00e5d1"
   },
   "sdk": {
-    "commit": "d4bf3e23b4a7f1f1c207fe0527c59aa72ca50536",
-    "tree": "e2b6b311436464ff6355fef5883cd7eaf21c255d",
-    "comparisonTree": "bd347911afa3b3ebbbf0bd1120396f37fd2b2ded"
+    "commit": "2c259af4681811b7bc4c459887beb623614a5d13",
+    "tree": "58f94e2858b16490416dd3aaff4055bbb8512284",
+    "comparisonTree": "8966987bb26698b861cec316775d80274c69421a"
   },
   "scopeSha256": "a8e066e63970dd0be734485d62a5932640894b8c0a42f47ac3eb67f784cbc7b9",
   "historicalInputCatalog": "d607da18f5cc5f140a44113558110ab30b1613af",
   "historicalInputSha256": "785eafa7199e5b9c323f63c610b14f9c28694f5f4b1980a57bd7dbc578baa57b",
   "conditionCounts": {
-    "verified": 47,
-    "unmeasured": 80,
+    "verified": 49,
+    "unmeasured": 78,
     "mismatched": 1
   },
   "conditions": {
@@ -122,12 +122,14 @@
       "cases": 0
     },
     "indexing.incremental-sync.outcomes": {
-      "status": "unmeasured",
-      "cases": 0
+      "status": "verified",
+      "cases": 26,
+      "matched": 26
     },
     "indexing.incremental-sync.boundaries": {
-      "status": "unmeasured",
-      "cases": 0
+      "status": "verified",
+      "cases": 26,
+      "matched": 26
     },
     "indexing.transaction-publication.outcomes": {
       "status": "verified",
@@ -584,15 +586,16 @@
     }
   },
   "caseCounts": {
-    "matched": 778,
+    "matched": 804,
     "mismatched": 1
   },
-  "measuredCases": 779,
+  "measuredCases": 805,
   "supplementalCases": {
     "december-weighted-persisted-adjacent-scores": "matched",
-    "december-full-filename-precedes-body-fallback": "matched"
+    "december-full-filename-precedes-body-fallback": "matched",
+    "december-indexed-heading-with-long-paragraph": "matched"
   },
-  "unmeasuredCases": 895,
+  "unmeasuredCases": 869,
   "fullScopePassed": false,
   "separateOpenFindings": [
     {
@@ -645,8 +648,8 @@
       "conditions": [
         "indexing.identity.outcomes"
       ],
-      "observation": "The independent index identity comparison recorded 34 exact results, 42 differences and three blocked cases across 79 registered inputs.",
-      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/f044534003dc5ceb094988c7807654e3e4ac1026/independent-review/december-2026/index-identity.json"
+      "observation": "On the index-upgrade SDK, 76 of 79 original identity cases matched. For three stored records without a model the release threw an error while the SDK returned a diagnostic.",
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/098a940c319bdb92a60fb31d83166387bd8a2111/independent-review/december-2026/index-identity-after-upgrade.json"
     }
   ],
   "nodeSha256": "e32e2d16081cf644f88392934288086e7662529d0d43277c34f7aad2207cfafb",
@@ -677,7 +680,7 @@
     "apply_reader.py": "38ff7569f88545eee60a8e1abbffa96f3764fa08b9cf8e30c76f849a9b6946a4",
     "bootstrap.mjs": "7aa4eac0b22994c23aabae93ce50f1d8e5301e7e1166f4d4aeabcf5b62dff4a2",
     "budget_case.py": "b25f0783f093273ffba42344d55faa6bc9f649b8bd6234b660a3b5622fd773e6",
-    "compare.py": "fa73d4bf64909d8c85a460d71807874f88d7980271a92ab9215b2cf1c08e6e4e",
+    "compare.py": "39786cd3334e4fd31e5ff436e0b333579bc5489a444698958b0523c0d684890d",
     "dreaming_light.py": "de572a724f475684188e64c2b0cc75b1d5c8fe15327394b13526652d75379d8a",
     "exact_path.py": "08f144c23a53b822ace29090eafbfef722763170487e005493e3ed0f4bbc3ef2",
     "file-chunks.mjs": "35b639adb0cc570995be3a300c2fb353e3f0da2bbd730a5ff8df0683339e7154",
@@ -685,11 +688,12 @@
     "get.mjs": "05a8f6e7c770b946c3082763c069c8e17b848a3a8407b46c92593c369d5fa35e",
     "get_reader.py": "7fb3a5737635a1b576a4a89cdda2de963c10ae479883c7f096137959785f8487",
     "hybrid-scoring.mjs": "efface732c2203e3bd58ec0744566feeac7511e11a79d113fc28cdef34032f72",
+    "incremental.py": "34fae283921839625ab60e0a01d92a837cebb967c8f23fdb1d1f23175da6b1d2",
     "installed_wheel.py": "21f9783d0e58e34bcb77535c19b2fbc6cfb6928a0fdd4273599cc39551a81960",
     "lexical.mjs": "8668d48170f26148694808a507372ebfe29d9dbd74b6e1a0ee1b6c5d5dd25a9f",
     "memory-budget.mjs": "b3dc6bc48f4c5f91bb11e5c1668d8087c9339b9d5decb663ba33401691a40b7e",
     "memory_budget.py": "129c38fc83bbc4db9b47d7055dd124ae3808800fc7d1c61b6b50a82daded4410",
-    "native.mjs": "d664595258cad7e251dea6613451473d5c8a8f4a658c300f8a6673956ad19c08",
+    "native.mjs": "77ededca29307c4d45c1b1824406e6edb67a4f4e48735c6f4e73a181d99539db",
     "promotion-apply.mjs": "24770daa3805b9a8cc65efa20eb478c9e31b8838f0311df1fa3487c7bebc72b6",
     "promotion-ranking.mjs": "03dc577ab2df3c5b0bbc22054ca5400af96ce33de8fccb303a30842024c882b4",
     "promotion_reader.py": "120bf0e13710ca2f2f77a4158653414c5a03d25918a78d9107c81806feba0784",
@@ -705,7 +709,7 @@
     "transcript_sources.py": "d26ca357307fb40276ac9b311e98d2a9ad33892dfe1c2f673241564aa6d9c38b"
   },
   "raw": {
-    "file": "followup.38991b3c0a46e73b.json.gz",
-    "sha256": "38991b3c0a46e73b7180e17bad8144137b8b4d3c2fb12ddcd8133075b5515cb5"
+    "file": "upgrade.043ab8e87dd360dc.json.gz",
+    "sha256": "043ab8e87dd360dc08554ae81e717dd6fbb7be47320c13f51c349481d56a6f34"
   }
 }

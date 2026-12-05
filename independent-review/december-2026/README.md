@@ -1,6 +1,8 @@
 # OpenClaw v2026.12.3 memory comparison
 
-**December comparison: 47/128 verified conditions.** Of 779 original inputs, 778 matched and one transcript differed. Both additional controls passed: the persisted ranking threshold and real file-path searches. There were no blocked cases. [Türkçe 128 koşul](durum.md) · [Full summary](comparison.json) · [Clean wheel check](wheel.json)
+**December comparison: 49/128 verified conditions.** Of 805 original inputs, 804 matched. One transcript differed. The ranking, exact-path and heading-with-long-paragraph controls all passed, with zero blocked cases. [Türkçe 128 koşul](durum.md) · [Full summary](comparison.json) · [Clean wheel check](wheel.json)
+
+The [47-point run](run-47.json) preceded the change to index updates. All 26 file and session update examples matched the release. The [upgrade record](heading-upgrade.json) follows the same SQLite database from an installed old December SDK through the upgrade, an ordinary refresh and a new process. The heading remained with its paragraph after the second open.
 
 The [previous combined run](run-39.json) verified 39 conditions. This run adds exact-path search, promotion application, deep consolidation and light memory maintenance. Each accounts for two conditions.
 

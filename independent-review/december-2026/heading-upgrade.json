@@ -1,0 +1,122 @@
+{
+  "old": "d4bf3e23b4a7f1f1c207fe0527c59aa72ca50536",
+  "new": "e63be4871427f7065fccd23cd624f08a6a45b70a",
+  "sameDatabase": true,
+  "sameSourceBytes": true,
+  "initialDecemberProfile": true,
+  "search": "irrigation",
+  "file": "memory/notes.md",
+  "phases": [
+    {
+      "phase": "original",
+      "identity": {
+        "status": "valid"
+      },
+      "format": null,
+      "chunking": 5,
+      "chunks": [
+        [
+          1,
+          1,
+          "1ee55b7ae632bd99dfea4f2d791ff06b1119975e96d4f822050923e7499f44cb"
+        ],
+        [
+          2,
+          2,
+          "48cea3f3fec2c43fc748fd432bdbafd14e66a0a6131df4f3edbcfb3aff7e049e"
+        ]
+      ],
+      "search": [
+        [
+          "memory/notes.md",
+          2,
+          2
+        ]
+      ]
+    },
+    {
+      "phase": "upgrade-open",
+      "identity": {
+        "status": "mismatched",
+        "reason": "index chunking implementation changed",
+        "code": "chunking_version",
+        "owner": "openclaw",
+        "versionOrder": "older",
+        "chunkingVersionOnly": true
+      },
+      "format": null,
+      "chunking": 5,
+      "chunks": [
+        [
+          1,
+          1,
+          "1ee55b7ae632bd99dfea4f2d791ff06b1119975e96d4f822050923e7499f44cb"
+        ],
+        [
+          2,
+          2,
+          "48cea3f3fec2c43fc748fd432bdbafd14e66a0a6131df4f3edbcfb3aff7e049e"
+        ]
+      ],
+      "search": [
+        [
+          "memory/notes.md",
+          2,
+          2
+        ]
+      ]
+    },
+    {
+      "phase": "after-refresh",
+      "identity": {
+        "status": "valid"
+      },
+      "format": 0,
+      "chunking": 7,
+      "chunks": [
+        [
+          1,
+          2,
+          "3eea474903f376864709110637c0015df8b2b57a403c1ccdf408297baf3f253f"
+        ]
+      ],
+      "search": [
+        [
+          "memory/notes.md",
+          1,
+          2
+        ]
+      ]
+    },
+    {
+      "phase": "after-close-reopen",
+      "identity": {
+        "status": "valid"
+      },
+      "format": 0,
+      "chunking": 7,
+      "chunks": [
+        [
+          1,
+          2,
+          "3eea474903f376864709110637c0015df8b2b57a403c1ccdf408297baf3f253f"
+        ]
+      ],
+      "search": [
+        [
+          "memory/notes.md",
+          1,
+          2
+        ]
+      ]
+    }
+  ],
+  "sha256": {
+    "seed.json": "1b65998ca682cf12941ce00ef79ac25e19114c3c79cd7ba9329164f82b7376cc",
+    "upgrade.json": "aea9124364f3403b4f2852a3df48e369485cd310575519d885ed4f9e9a876dea",
+    "reopen.json": "dde13459aa6fc8774d542cdf83b5e76f7cae02feec28de9d48da5345845aa7d0",
+    "old-wheel.json": "51485bb7689caf1abec75d4f9aaa4d360a4d75a740ace9a8bd4d107767a37135",
+    "new-wheel.json": "c300396b9f8a41c0083d8fa6f7894a7274dbc9200b8a02e58a8169dd4bdede6e",
+    "observe.py": "de27730192e536aa2aa43c31596d735edd9223517228862129981a988bd8b1ea"
+  }
+}

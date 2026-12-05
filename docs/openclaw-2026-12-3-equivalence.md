@@ -1,8 +1,8 @@
 # OpenClaw v2026.12.3 bellek eşdeğerliği
 
-**39/128 koşul doğrulandı, 89 koşul açık.** Birleşik koşuda 693 örneğin 692 tanesi eşleşti. 1 örnekte davranış farkı görüldü. Ölçümü engellenen örnek olmadı. [128 koşulun Türkçe listesi](https://github.com/DorukhanArslan/memory-core/blob/f044534003dc5ceb094988c7807654e3e4ac1026/independent-review/december-2026/durum.md) · [Ölçüm raporu](https://github.com/DorukhanArslan/memory-core/blob/f044534003dc5ceb094988c7807654e3e4ac1026/independent-review/december-2026/comparison.json)
+**47/128 koşul doğrulandı, 81 koşul açık.** Birleşik koşuda 779 örneğin 778 tanesi eşleşti. 1 örnekte davranış farkı görüldü. Ölçümü engellenen örnek olmadı. [128 koşulun Türkçe listesi](https://github.com/DorukhanArslan/memory-core/blob/dcbc83a95881b66d414fb9da04a58aac3edf3c8a/independent-review/december-2026/durum.md) · [Ölçüm raporu](https://github.com/DorukhanArslan/memory-core/blob/dcbc83a95881b66d414fb9da04a58aac3edf3c8a/independent-review/december-2026/comparison.json)
 
-Bağımsız Eylül sonucu **125/128**. Aralık karşılaştırması aynı 1.674 girdiyi ve aynı kapsamı kullanıyor. Yukarıdaki puan SDK `97d54080` ve OpenClaw `v2026.12.3` için ölçüldü. İlave eşik kontrolü kayıtlı örnek sayısına dahil edilmiyor. [Doğrulanan sürüm](https://github.com/DorukhanArslan/memory-core/blob/f044534003dc5ceb094988c7807654e3e4ac1026/independent-review/december-2026/release-auth.json)
+Bağımsız Eylül sonucu **125/128**. Aralık karşılaştırması aynı 1.674 girdiyi ve aynı kapsamı kullanıyor. Yukarıdaki puan SDK `d4bf3e23` ve OpenClaw `v2026.12.3` için ölçüldü. Eşik kararını ve tam dosya adıyla aramayı sınayan iki ek kontrol de geçti. Bu kontroller 1.674 örneğe eklenmiyor. [Doğrulanan sürüm](https://github.com/DorukhanArslan/memory-core/blob/f044534003dc5ceb094988c7807654e3e4ac1026/independent-review/december-2026/release-auth.json)
 
 ## Kullanıcı açısından ne değişti?
 
@@ -15,6 +15,10 @@ Bağımsız Eylül sonucu **125/128**. Aralık karşılaştırması aynı 1.674 
 | Arama listesinin yenilenmesi | Yayın başarılı olduğunda başka bir okuyucu yeni listeyi gördü. Yayın kesildiğinde hangi listenin ve hangi verilerin kaldığı iki tarafta eşleşti. |
 | Belirli satırları okumak | Notun istenen satırlarını ve okumaya nereden devam edileceğini gösteren araç 70 örnekte aynı cevabı verdi. |
 | Kaydın aranma sıklığı | Bir not farklı günlerde tekrar bulununca kalıcı belleğe aday seçilmesini belirleyen puan ve eşikler doğrulandı. |
+| Tam dosya adıyla arama | `memory/kitaplar.md` aranınca yalnızca o dosya geldi. `kitaplar` aranınca sözcüğü içeren ikinci not da bulundu. |
+| Bir notu kalıcı belleğe alma | Kaynak metin son anda değişirse iki sistem de yazmayı durdurdu. Daha önce kaydedilmiş bir not ikinci kez eklenmedi. |
+| Eski ve yeni notları birleştirme | Yedi örnekte ekleme, birleştirme, eski notun yerini alma ve son anda yapılan düzenlemeyi koruma kararları eşleşti. |
+| Arka planda not seçme | Yedi senaryoda iki sistem de aynı notları seçti. On kontrol anında yazılan dosyalar, olaylar ve notların durumu eşleşti. |
 
 ## Açık kalan işler
 

@@ -22,14 +22,14 @@
   "found": [
     "memory/meeting.md"
   ],
-  "productCommit": "d4bf3e23b4a7f1f1c207fe0527c59aa72ca50536",
-  "productTree": "e2b6b311436464ff6355fef5883cd7eaf21c255d",
+  "productCommit": "2c259af4681811b7bc4c459887beb623614a5d13",
+  "productTree": "58f94e2858b16490416dd3aaff4055bbb8512284",
   "promptWarnings": [
     true,
     true
   ],
   "python": "3.12.14",
-  "verifiedPackageFiles": 188,
+  "verifiedPackageFiles": 189,
   "versions": {
     "anyio": "4.14.1",
     "bracex": "3.2.2",
@@ -46,5 +46,5 @@
     "zstandard": "0.25.0"
   },
   "wheel": "memory_core-0.2.0-py3-none-any.whl",
-  "wheelSha256": "6fca5be8ad9fa7e1228a00f2386a05ee1bc99debffdbc05a491bf3f3180c1798"
+  "wheelSha256": "5ab012e11d20684b668aad5cab085d90dc69f10b567ced95722509f8a99d9e52"
 }

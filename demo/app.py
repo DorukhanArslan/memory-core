@@ -16,7 +16,7 @@ from fastapi.templating import Jinja2Templates
 
 from demo import CONSOLE_TITLE, NOTEBOOK_DIR_ENV
 from demo.console import Console, GROUPS, VERSION
-from demo.provider import check_model_access, configured, model_name
+from demo.provider import check_model_access, configured_key, model_name
 from demo import conversation
 from memory_core import CurationError, __version__
 from memory_core.project_name import DISPLAY_NAME, STATE_DIRNAME
@@ -74,7 +74,8 @@ def entries(memory):
         start = next_start
 
 
-def create_app(workspace: Path | None = None) -> FastAPI:
+def create_app(workspace: Path | None = None, *, api_key: str | None = None) -> FastAPI:
+    """Build the SDK console with an optional server-side OpenAI-compatible API key."""
     root = workspace or Path(
         os.environ.get(NOTEBOOK_DIR_ENV) or Path.home() / STATE_DIRNAME / "notebook"
     )
@@ -126,7 +127,7 @@ def create_app(workspace: Path | None = None) -> FastAPI:
                 "index": c.memory.store.index_identity(),
                 "version": VERSION,
                 "sdk": __version__,
-                "provider": configured(),
+                "provider": bool(configured_key(api_key)),
                 "model": model_name(),
                 "providerHost": urlsplit(
                     os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1")
@@ -135,15 +136,15 @@ def create_app(workspace: Path | None = None) -> FastAPI:
                 "sessions": [row["sessionId"] for row in c.sessions()],
             }
 
-    def tab_key(request):
+    def model_key(request: Request) -> str | None:
         key = request.headers.get("x-model-key")
         if key and len(key) > 2048:
             raise HTTPException(422, "Invalid model key.")
-        return key
+        return key or api_key
 
     @app.post("/api/{book}/model/check")
     def model_access(book: Book, request: Request):
-        return check_model_access(tab_key(request))
+        return check_model_access(model_key(request))
 
     @app.get("/api/{book}/conversation")
     def conversation_history(book: Book, session: str, before: int | None = None):
@@ -154,7 +155,7 @@ def create_app(workspace: Path | None = None) -> FastAPI:
         c = selected(book)
         if turn.name not in c.tools and turn.name not in c.ops:
             raise HTTPException(404, "Unknown SDK operation.")
-        key = tab_key(request)
+        key = model_key(request)
         return StreamingResponse(
             conversation.stream_turn(c, turn.name, turn.arguments, turn.message, turn.session, key),
             media_type="application/x-ndjson",

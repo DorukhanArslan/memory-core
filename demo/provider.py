@@ -24,16 +24,16 @@ def notify(kind, **data):
         callback({"type": kind, **data})
 
 
-def configured():
-    return bool(os.environ.get("OPENAI_API_KEY"))
+def configured_key(key: str | None = None) -> str | None:
+    return key or os.environ.get("OPENAI_API_KEY")
 
 
 def model_name():
     return os.environ.get("OPENAI_MODEL", "gpt-4.1-mini")
 
 
-def credentials(tab_key=None):
-    key = tab_key or request_key.get() or os.environ.get("OPENAI_API_KEY")
+def credentials(key=None):
+    key = configured_key(key or request_key.get())
     if not key:
         raise HTTPException(
             409, "Connect a tab key or set OPENAI_API_KEY on the server to use this operation."
@@ -41,8 +41,8 @@ def credentials(tab_key=None):
     return key, os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
 
 
-def check_model_access(tab_key=None):
-    key, base = credentials(tab_key)
+def check_model_access(key=None):
+    key, base = credentials(key)
     model = model_name()
     try:
         response = httpx.get(

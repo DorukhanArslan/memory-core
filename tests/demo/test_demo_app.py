@@ -2,6 +2,8 @@
 
 import json
 
+import pytest
+
 from fastapi.testclient import TestClient
 
 from demo.app import create_app
@@ -86,7 +88,10 @@ def test_conversation_evidence_survives_edit_and_session_change(tmp_path):
     assert conversation(client, "add_memory_entry", {}, session=session)[-1]["type"] == "error"
 
 
-def test_chat_stream_records_actual_sdk_tool_and_live_subject_events(tmp_path, monkeypatch):
+@pytest.mark.parametrize("key_source", ["tab", "python"])
+def test_chat_stream_records_actual_sdk_tool_and_live_subject_events(
+    tmp_path, monkeypatch, key_source
+):
     from demo import provider
 
     client = TestClient(create_app(tmp_path))
@@ -122,7 +127,13 @@ def test_chat_stream_records_actual_sdk_tool_and_live_subject_events(tmp_path, m
         return answer, {}
 
     monkeypatch.setattr(provider, "complete", model)
-    key = {"X-Model-Key": "offline-adapter-test"}
+    if key_source == "python":
+        client = TestClient(create_app(tmp_path, api_key="offline-adapter-test"))
+        status = client.get("/api/personal/workspace")
+        assert status.json()["provider"] and "offline-adapter-test" not in status.text
+        key = {}
+    else:
+        key = {"X-Model-Key": "offline-adapter-test"}
     frames = conversation(client, "chat", {"text": "Write in my test journal"}, headers=key)
     assert [f["type"] for f in frames] == [
         "start",
@@ -140,6 +151,8 @@ def test_chat_stream_records_actual_sdk_tool_and_live_subject_events(tmp_path, m
         or "+Test journal" in turn["changes"][0]["diff"]
     )
     assert "offline-adapter-test" not in json.dumps(frames)
+    history = client.get("/api/personal/conversation", params={"session": turn["session"]})
+    assert "offline-adapter-test" not in history.text
 
     async def chunks(messages):
         yield "Subject opened."
@@ -188,12 +201,18 @@ def test_model_access_checks_only_metadata_with_effective_key(tmp_path, monkeypa
     monkeypatch.setenv("OPENAI_API_KEY", "server-test")
     rejected = client.post("/api/personal/model/check")
     assert rejected.status_code == 403 and "server-test" not in rejected.text
-    accepted = client.post("/api/personal/model/check", headers={"X-Model-Key": "tab-test"})
+    configured = TestClient(create_app(tmp_path / "another-app", api_key="python-test"))
+    assert configured.post("/api/personal/model/check").status_code == 403
+    accepted = configured.post("/api/personal/model/check", headers={"X-Model-Key": "tab-test"})
     assert accepted.json() == {"model": "test/model"}
     assert calls == [
         (
             "https://provider.example/v1/models/test%2Fmodel",
             {"Authorization": "Bearer server-test"},
+        ),
+        (
+            "https://provider.example/v1/models/test%2Fmodel",
+            {"Authorization": "Bearer python-test"},
         ),
         ("https://provider.example/v1/models/test%2Fmodel", {"Authorization": "Bearer tab-test"}),
     ]

@@ -1843,7 +1843,7 @@ class SQLiteMemoryStore:
         fts_query = build_fts_query(query, openclaw_version=self.config.openclaw_version)
         if not fts_query:
             return []
-        matchers = prepare_query_matchers(ranking_query)
+        matchers = prepare_query_matchers(ranking_query, openclaw_version=self.config.openclaw_version)
         hits: list[KeywordHit] = []
         for row in db.execute(
             """
@@ -1869,7 +1869,8 @@ class SQLiteMemoryStore:
                     source=row[4],
                     snippet=truncate_utf16_safe(row[5], SNIPPET_MAX_CHARS),
                     score=score_fallback_keyword_result(
-                        query_matchers=matchers, path=row[1], text=row[5], fts_score=text_score
+                        query_matchers=matchers, path=row[1], text=row[5], fts_score=text_score,
+                        openclaw_version=self.config.openclaw_version,
                     ),
                     text_score=text_score,
                 )

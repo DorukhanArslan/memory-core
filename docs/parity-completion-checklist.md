@@ -120,7 +120,7 @@ Bu davranış için doğrulanmış güncel hedef **v2026.11.10**. Deneme iki Ope
 - [ ] **B2 — 128 koşulun tamamı doğrulandı.** Şimdi 125/128.
   Kalan 3 koşul mevcut başlıkları altında kapanmalı; yalnızca kodun mevcut
   olması veya bir yardımcı fonksiyonun geçmesi yeterli değil.
-- [ ] **B3 — Kayıtlı açık fark kalmadı.** Aşağıda 3 açık fark izleniyor.
+- [ ] **B3 — Kayıtlı açık fark kalmadı.** Son tam ölçümde üç fark vardı. F15 daha sonra hedefli karşılaştırmada geçti. F08 ve F09 açık.
   Puansız olması bir farkı çözülmüş yapmaz. Başarısız örnekler silinerek,
   çıktının alanları atılarak veya kurallar gevşetilerek bu kutu kapatılamaz.
 - [ ] **B4 — Kapsam ve çalışma modları denetlendi.** Tüm 64 başlıktaki sınır
@@ -179,8 +179,8 @@ durum bilgisi listelenir; bekletilen eski rapor incelemeleri yeniden başlatılm
 - [x] **F12 — Başlangıçta bellek dosyalarını seçme:** `bootstrap-discovery-memory-core-layout-extension`. [Doğrulayan koşu](https://github.com/DorukhanArslan/memory-core/actions/runs/45840190038)
 - [x] **F13 — Eski çalışma alanında başlangıç seçimi:** `bootstrap-discovery-legacy-state-gate`. [Doğrulayan koşu](https://github.com/DorukhanArslan/memory-core/actions/runs/45840190038)
 - [x] **F14 — Kaynağın güven bilgisini değerlendirme:** `promotion-ranking-primitive-provenance-safety-diagnostic`. [Doğrulayan koşu](https://github.com/DorukhanArslan/memory-core/actions/runs/45840190038)
-- [ ] **F15 — Eski tarih yazımını okuma** `engine-datetime-unverified-legacy-grammar`.
-  OpenClaw bir girdiyi tarih olarak okudu. SDK kaydın zamanını kullandı. [Ölçülen fark](https://github.com/DorukhanArslan/memory-core/actions/runs/44214324963)
+- [x] **F15 — Eski tarih yazımını okuma** · `engine-datetime-unverified-legacy-grammar`.
+  Sabit OpenClaw v2026.9.9 ve SDK, UTC ortamında `-000000-01-01` yazımını 1 Ocak 2001 olarak okudu. İkisi de `January 32 2026` için kaydın kendi zamanını kullandı. Aynı oturum dosyası yeniden açıldığında sonuçlar korundu. Beş sabit örneğin tamamı eşleşti. Bu hedefli kontrolün puan etkisi +0. [Önceki genel ölçüm](https://github.com/DorukhanArslan/memory-core/actions/runs/46170496898) · [Karşılaştırılan örnekler](../equivalence/datetime_boundary_cases.py)
 
 - [x] **F16 — Arama hatasından sonra yeniden deneme** · `query-sync-boundaries-warm-failure-natural-retry`. Güncelleme arama sırasında tamamlansa da ilk yeniden deneme başladığı listedeki sonuçları ve o listenin uyarısını veriyor. Sonraki arama güncellenen notu buluyor. [Önceki fark](https://github.com/DorukhanArslan/memory-core/blob/5bd9ac41dfa66b7732a6898b6a4e02366dd836de/independent-review/heartbeat-home/query-retry-difference.json) · [Doğrulayan koşu](https://github.com/DorukhanArslan/memory-core/actions/runs/45153594838)
 

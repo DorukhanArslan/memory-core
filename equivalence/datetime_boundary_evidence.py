@@ -11,7 +11,7 @@ from equivalence.datetime_regex_family import CLOCK_OWNERS, wire
 CORPUS_OWNERS = ['packages/memory-host-sdk/src/host/session-files.ts', 'packages/memory-host-sdk/src/host/session-reset-recall.ts']
 
 
-# Raw results from the first full five-case comparison; both numeric wire encodings are retained.
+# Exact public results of the frozen probes, including each runtime's numeric encoding.
 PUBLIC_DIGESTS = {'engine-datetime-boundary-stored-calendar': {'openclaw': 'b7743cf023195e643edf1cc6b18ba427b5f36459de725c289beebc37da05eef4',
                                               'python': 'df47e4d2760a9c837210df318d5f56fe200139ce7ddc29326cabc6dae069f11a'},
  'engine-datetime-boundary-zone-admission': {'openclaw': '0f52241662599d9179ad54d7f7cd1a06afd8aa51620b11563c0c6ea68384d035',
@@ -21,17 +21,17 @@ PUBLIC_DIGESTS = {'engine-datetime-boundary-stored-calendar': {'openclaw': 'b774
  'engine-datetime-boundary-invalid-flags': {'openclaw': '275facec42180075d0bf76cc8bb9b2741f6b8f57f4fe4a26e243ace329138905',
                                             'python': '275facec42180075d0bf76cc8bb9b2741f6b8f57f4fe4a26e243ace329138905'},
  'engine-datetime-unverified-legacy-grammar': {'openclaw': '2894a4e3507c76c6ae0262b13b5627903bcb966471bcd7df529f0a1c81afdb49',
-                                               'python': '6e70c4b4022bb834969d2d37855927adbeab4cd06c4503907cf57a8156941fe7'}}
+                                               'python': '061a2244f31b5565fe1421b350f33b609a426b0ba110337fca80a56bcc62d478'}}
 DIAGNOSTIC_CELLS = [{'probe': '-000000-01-01',
   'openclaw': {'status': 'accepted', 'value': 978307200000},
-  'python': {'status': 'rejected', 'value': 1600000000001},
-  'comparison': 'mismatched',
-  'sdkGrammar': None},
+  'python': {'status': 'accepted', 'value': 978307200000},
+  'comparison': 'matched',
+  'sdkGrammar': 'legacy'},
  {'probe': 'January 32 2026',
   'openclaw': {'status': 'rejected', 'value': 1600000000002},
   'python': {'status': 'rejected', 'value': 1600000000002},
-  'comparison': 'uncovered',
-  'sdkGrammar': None}]
+  'comparison': 'matched',
+  'sdkGrammar': 'legacy'}]
 
 def _decision(value, fallback):
     return {'status': 'rejected' if value == fallback else 'accepted', 'value': value}
@@ -132,7 +132,7 @@ def family_complete(rows):
             return False
         classified = row.get('datetimeBoundaryEvidence', [])
         if case['id'] == DIAGNOSTIC:
-            if not (row.get('status') == 'mismatched' and row['covers'] == []
+            if not (row.get('status') == 'matched' and row['covers'] == []
                     and _same_json(classified, DIAGNOSTIC_CELLS)):
                 return False
             continue

@@ -11,6 +11,37 @@ QUERY = "extensions/memory-core/src/memory/keyword-query.ts"
 HYBRID = "extensions/memory-core/src/memory/hybrid.ts"
 
 
+CONTROL_ID = "december-full-filename-precedes-body-fallback"
+REQUIREMENT = "retrieval.exact-path-priority"
+
+
+def public_search_control():
+    return {
+        "id": CONTROL_ID, "operation": "search-contract-runtime", "requirement": "tools.search-contract",
+        "covers": [], "driverScope": "Search the indexed notes through the public provider-none memory tool.",
+        "normalizationPolicy": "Decode both complete tool envelopes and compare every result and score.",
+        "input": {
+            "kind": "tool", "mtimeMs": 1745100000000, "nowMs": 1745200000000,
+            "files": {
+                "memory/kitaplar.md": "Shelf inventory lists three novels.\n",
+                "memory/other.md": "The word kitaplar appears in this note.\n",
+            },
+            "steps": [{"params": {"query": query, "minScore": 0, "maxResults": 3}}
+                      for query in ("memory/kitaplar.md", "kitaplar", "inventory missing")],
+        },
+    }
+
+
+def validate_public_search(case, native, sdk):
+    if not _same_json(case, public_search_control()):
+        raise ValueError("The mandatory December public path search fixture changed")
+    expected = [["memory/kitaplar.md"], ["memory/kitaplar.md", "memory/other.md"], ["memory/kitaplar.md"]]
+    for result in (native, sdk):
+        rows = [[hit["path"] for hit in step["result"]["details"]["results"]] for step in result["steps"]]
+        if rows != expected:
+            raise ValueError("The public search lost exact filename precision or empty-pool fallback")
+
+
 def observe_sdk(case, temporary):
     directory = Path(temporary) / "sdk-path-priority" / case["id"]
     result = run_exact_path_priority(

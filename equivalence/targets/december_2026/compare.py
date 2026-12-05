@@ -284,6 +284,11 @@ def compare_results(cases: list[dict], packet: dict, temporary: Path) -> list[di
                     from equivalence.targets.december_2026.search_reader import validate_pair
 
                     validate_pair(case, native["result"], sdk["result"], native["evidence"], sdk_diag)
+                if case["operation"] == "search-contract-runtime":
+                    from equivalence.targets.december_2026.exact_path import CONTROL_ID, validate_public_search
+
+                    if case["id"] == CONTROL_ID:
+                        validate_public_search(case, native["result"], sdk["result"])
                 if case["requirement"] == "tools.get-contract":
                     from equivalence.targets.december_2026.get_reader import validate_pair
 
@@ -331,7 +336,14 @@ def compare_results(cases: list[dict], packet: dict, temporary: Path) -> list[di
     return rows
 
 
-def tally(scope: dict, rows: list[dict]) -> dict:
+def tally(scope: dict, rows: list[dict], supplemental=()) -> dict:
+    from equivalence.targets.december_2026 import exact_path, promotion_reader
+
+    required_controls = {
+        "engine.numeric-boundaries": (promotion_reader.CONTROL_ID, "rank threshold"),
+        exact_path.REQUIREMENT: (exact_path.CONTROL_ID, "public filename search"),
+    }
+    supplemental_status = {row["id"]: row["status"] for row in supplemental}
     points = {}
     for family in scope["requirements"]:
         for point in family["acceptance"]:
@@ -361,7 +373,12 @@ def tally(scope: dict, rows: list[dict]) -> dict:
                 status = "verified"
             else:
                 status = "unmeasured"
-            points[point["id"]] = {"status": status, "cases": len(required), **counts}
+            result = {"status": status, "cases": len(required), **counts}
+            if status == "verified" and family["id"] in required_controls:
+                control_id, reason = required_controls[family["id"]]
+                if supplemental_status.get(control_id) != "matched":
+                    result.update(status="blocked", supplementalGate=reason)
+            points[point["id"]] = result
     return points
 
 
@@ -412,11 +429,11 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
     from equivalence.engine_numeric_family import (
         validate_registration as validate_numeric_registration,
     )
-    from equivalence.targets.december_2026.promotion_reader import supplements
+    from equivalence.targets.december_2026 import exact_path, promotion_reader
 
     cases = checked_cases(scope, catalog)
     validate_numeric_registration(cases)
-    controls = supplements()
+    controls = [*promotion_reader.supplements(), exact_path.public_search_control()]
     measured = cases + controls
     with tempfile.TemporaryDirectory(prefix="memory-december-comparison-") as name:
         temporary = Path(name)
@@ -482,14 +499,7 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
         supplemental = paired[len(cases) :]
     if sdk != check_sdk() or git(checkout, "status", "--porcelain", "--untracked-files=no"):
         raise ValueError("The measured source changed during comparison.")
-    conditions = tally(scope, rows)
-    if any(row["status"] != "matched" for row in supplemental):
-        for point in scope["requirements"]:
-            if point["id"] == "engine.numeric-boundaries":
-                for condition in point["acceptance"]:
-                    conditions[condition["id"]].update(
-                        status="blocked", supplementalGate="rank threshold"
-                    )
+    conditions = tally(scope, rows, supplemental)
     points = Counter(c["status"] for c in conditions.values())
     counts = Counter(r["status"] for r in rows)
     differences = json.loads((HERE / "known-differences.json").read_bytes())

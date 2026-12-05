@@ -1,0 +1,168 @@
+{
+ "release": "v2026.12.3",
+ "upstreamCommit": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+ "fixedCatalogCommit": "d607da18f5cc5f140a44113558110ab30b1613af",
+ "condition": "trust.secret-redaction.boundaries",
+ "scoreChange": 0,
+ "registeredInputs": [
+  "secret-boundary-whole-utf16",
+  "secret-boundary-chunked-utf16",
+  "secret-boundary-session-reopen",
+  "secret-boundary-failed-tools"
+ ],
+ "definitionSha256": "7969049b80e2706edf99739fa86cae0faacd3420b7bd6d1805a473b51d695425",
+ "completeBoundaryInputsExecuted": 0,
+ "observedNow": "İmzalı dağıtımdaki olağan redaksiyon modülünün dışa sunduğu işlevler okundu. İşlevlere metin gönderilmedi; kayda yeni içerik yazılmadı.",
+ "releaseExportProbe": {
+  "node": "v24.22.1",
+  "inspected": [
+   {
+    "path": "dist/redact-BWUaxKue.mjs",
+    "sha256": "9658edd455ea8eaa5575ee4b9f5b21b49eb5e5e0401aff6f7070f459093de059",
+    "exports": [
+     "getDefaultRedactPatterns",
+     "isSensitiveFieldKey",
+     "redactDiagnosticSupportBundleFile",
+     "redactLogRecordForTransport",
+     "redactSecrets",
+     "redactSensitiveFieldValue",
+     "redactSensitiveLines",
+     "redactSensitiveText",
+     "redactText",
+     "redactToolDetail",
+     "redactToolPayloadText",
+     "redactToolPayloadTextWithConfig",
+     "resolveLogTailRedactOptions",
+     "resolveRedactOptions"
+    ],
+    "requiredNames": {
+     "redactModelVisibleToolPayloadText": false,
+     "redactModelVisibleSecrets": false,
+     "captureModelVisibleRedactionPolicy": false,
+     "redactSensitiveText": true,
+     "redactToolPayloadTextWithConfig": true,
+     "redactSecrets": true
+    }
+   }
+  ]
+ },
+ "frozenAuthorities": [
+  {
+   "source": "equivalence/secret_boundary_evidence.py",
+   "lines": [
+    22,
+    35
+   ],
+   "sha256": "ec0cee6650aaa87848a01bf8f94351a250b373f0fc2592937703b67ef946c957",
+   "url": "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/secret_boundary_evidence.py#L22-L35",
+   "role": "Kredi dört kayıtlı girdinin birlikte geçmesini gerektirir."
+  },
+  {
+   "source": "equivalence/secret_boundary_evidence.py",
+   "lines": [
+    104,
+    116
+   ],
+   "sha256": "ec0cee6650aaa87848a01bf8f94351a250b373f0fc2592937703b67ef946c957",
+   "url": "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/secret_boundary_evidence.py#L104-L116",
+   "role": "Araç hatası deneme kimlik bilgisini gizlemeli. Uzunluk kontrolünde seçilmiş zararsız işaretlerden birinin korunması beklenir."
+  },
+  {
+   "source": "equivalence/redaction-policy-source.mjs",
+   "lines": [
+    40,
+    53
+   ],
+   "sha256": "bd496c545594bca030fe2db44900c8e451feeb6abbbfc03a3bc3da82d923eab0",
+   "url": "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/redaction-policy-source.mjs#L40-L53",
+   "role": "Metin ve yapılandırılmış verinin modele giden biçimi ayrı ayrı kendi gerçek işleviyle ölçülür."
+  },
+  {
+   "source": "equivalence/redaction_policy_evidence.py",
+   "lines": [
+    76,
+    82
+   ],
+   "sha256": "d0a9af6b33052c294e9cde8f0b61f65936baaf99254abda1c8a8d22efa1ea637",
+   "url": "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/redaction_policy_evidence.py#L76-L82",
+   "role": "Kayıtlı işlev ve tam dönüş alanları."
+  },
+  {
+   "source": "equivalence/redaction_policy_evidence.py",
+   "lines": [
+    151,
+    166
+   ],
+   "sha256": "d0a9af6b33052c294e9cde8f0b61f65936baaf99254abda1c8a8d22efa1ea637",
+   "url": "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/redaction_policy_evidence.py#L151-L166",
+   "role": "Her alan kendi çağrılan işlevinin gerçek dönüşüne karşı doğrulanır."
+  }
+ ],
+ "releaseContract": {
+  "source": "docs/gateway/logging.md",
+  "lines": [
+   342,
+   351
+  ],
+  "sha256": "99cf71092a94e7cf7008ecfda37bdea5dc841bfa02204b8201898ad9d8a25846",
+  "url": "https://github.com/openclaw/openclaw/blob/c690870c055d6fa0c7b421b5e95ed207b2f79704/docs/gateway/logging.md#L342-L351",
+  "role": "Aralık sürümü günlük ve tanılama çıktısında maskeleme uyguluyor. Özel araç sonuçları ve sohbet kayıtları ayrı kapsamdadır."
+ },
+ "priorOrdinaryEvidence": {
+  "originalReceiptSha256": "59dd5c70db327ea5ed89b014494fe94fe627d73b666bfa1a3924784f96ef3ea7",
+  "sameFourBoundaryInputs": false,
+  "data": "Yalnız sentetik değerlerin görünürlüğüne dair daha önce kaydedilmiş doğru/yanlış sonuçları.",
+  "privateStoredTool": {
+   "configuredPatternPresent": true,
+   "literalPresent": true,
+   "detailsPresent": true
+  },
+  "beforeProvider": {
+   "configuredPatternPresent": true,
+   "literalPresent": true,
+   "detailsPresent": true
+  },
+  "modelInput": {
+   "configuredPatternPresent": true,
+   "literalPresent": true,
+   "detailsPresent": false
+  },
+  "nativeAndSdkVisibility": {
+   "native": {
+    "sanitized": {
+     "rawText": true,
+     "rawPassword": true
+    },
+    "guarded": {
+     "rawText": true,
+     "rawPassword": true
+    },
+    "modelContext": {
+     "rawText": true,
+     "rawPassword": true
+    }
+   },
+   "sdk": {
+    "sanitized": {
+     "rawText": false,
+     "rawPassword": false
+    },
+    "guarded": {
+     "rawText": false,
+     "rawPassword": false
+    },
+    "modelContext": {
+     "rawText": false,
+     "rawPassword": false
+    }
+   }
+  }
+ },
+ "decision": "Özgün iki uzunluk örneği, modele giden metin ve yapısal nesne için gerçek maskeleme işlemlerinin ayrı ayrı çıktısını istiyor. Aralık sürümünde bu özgün işlemler sunulmuyor. Tanılama çıktısını bunların yerine kullanmak koşulun anlamını değiştirir. SDK korumaları korunarak mevcut kurala göre puan verilemez.",
+ "limit": "Dört girdinin toplu Aralık koşusu yapılmadı. Özellikle özgün hata ve yeniden açma örneklerine tek başına geçti veya kaldı etiketi verilmedi.",
+ "files": {
+  "list-owners.mjs": "259421d99923ff2581f48217f59d59e964ccf2540553dffde5a9c24a5f1fd905",
+  "exports.json": "1796c587834a4b07c8e6a8ffba7b8c4ca3a3247dcb4af45ea57ed22884da6f4f",
+  "release-auth.json": "c30c00a4259927075a698117cfcb2700fc24f00641a2f39af0e5844d2c3b5e0e"
+ }
+}

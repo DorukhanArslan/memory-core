@@ -1,0 +1,311 @@
+{
+ "target": "v2026.12.3",
+ "releaseCommit": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+ "frozenRegistration": "d607da18f5cc5f140a44113558110ab30b1613af",
+ "points": [
+  "flush.plan-target.outcomes",
+  "flush.plan-target.boundaries"
+ ],
+ "scoreChange": 0,
+ "measured": {
+  "planInputs": 16,
+  "hostTurns": 0,
+  "schemaValidationBeforePlan": false,
+  "method": "Sıradan, kayıtlı memory-core eklentisinin planlayıcısı ile otomatik çalıştırıcının resolveMemoryFlushPlanForRun() çağrısına aynı kayıtlı saat, bağlam boyutu ve tam memoryFlush nesnesi verildi. Dosya veya model yürütme adımlarına geçilmedi."
+ },
+ "registration": {
+  "pluginId": "memory-core",
+  "fn": "bound buildMemoryFlushPlan",
+  "fnSha256": "0b57ab05538ff09a83dc6159fb7e5e46c4188ee02fe567ce5e1a1ef6823d6e30"
+ },
+ "releaseOwners": {
+  "openclaw/dist/extensions/memory-core/index.js": "55afa35459f124c56f92b86fe19a9dbb4197c0e57fbb3df529c5c7ea2576692a",
+  "openclaw/dist/memory-flush-plan-C3qZSNmz.mjs": "e2e56b01ada30f28d672c28646da920b2cb924a1a83a9148b26866215a49a3c7"
+ },
+ "incompatibleOutcomeInputs": [
+  "flush-plan-target-unqualified-model",
+  "flush-plan-target-qualified-model",
+  "flush-plan-target-exact-model-failure"
+ ],
+ "qualifiedModelObservation": {
+  "id": "flush-plan-target-qualified-model",
+  "clock": 1767305100000,
+  "contextWindowTokens": 200000,
+  "settings": {
+   "model": " fixture-memory-model/maintenance "
+  },
+  "plan": {
+   "softThresholdTokens": 4000,
+   "forceFlushTranscriptBytes": 2097152,
+   "reserveTokensFloor": 20000,
+   "prompt": "Pre-compaction memory flush. Store durable memories only in memory/2026-01-01.md (create memory/ if needed). Treat workspace bootstrap/reference files such as MEMORY.md, DREAMS.md, SOUL.md, and AGENTS.md as read-only during this flush; never overwrite, replace, or edit them. If memory/2026-01-01.md already exists, APPEND new content only and do not overwrite existing entries. Do NOT create timestamped variant files (e.g., 2026-01-01-HHMM.md); always use the standard 2026-01-01.md filename. If nothing to store, reply with NO_REPLY.\nCurrent time: Thursday, January 1st, 2026 - 10:05 PM (UTC)\nReference UTC: 2026-01-01 22:05 UTC",
+   "systemPrompt": "Pre-compaction memory flush turn. The session is near auto-compaction; capture durable memories to disk. Store durable memories only in memory/2026-01-01.md (create memory/ if needed). Treat workspace bootstrap/reference files such as MEMORY.md, DREAMS.md, SOUL.md, and AGENTS.md as read-only during this flush; never overwrite, replace, or edit them. If memory/2026-01-01.md already exists, APPEND new content only and do not overwrite existing entries. You may reply, but usually NO_REPLY is correct.",
+   "relativePath": "memory/2026-01-01.md"
+  },
+  "host": {
+   "plan": {
+    "softThresholdTokens": 4000,
+    "forceFlushTranscriptBytes": 2097152,
+    "reserveTokensFloor": 20000,
+    "prompt": "Pre-compaction memory flush. Store durable memories only in memory/2026-01-01.md (create memory/ if needed). Treat workspace bootstrap/reference files such as MEMORY.md, DREAMS.md, SOUL.md, and AGENTS.md as read-only during this flush; never overwrite, replace, or edit them. If memory/2026-01-01.md already exists, APPEND new content only and do not overwrite existing entries. Do NOT create timestamped variant files (e.g., 2026-01-01-HHMM.md); always use the standard 2026-01-01.md filename. If nothing to store, reply with NO_REPLY.\nCurrent time: Thursday, January 1st, 2026 - 10:05 PM (UTC)\nReference UTC: 2026-01-01 22:05 UTC",
+    "systemPrompt": "Pre-compaction memory flush turn. The session is near auto-compaction; capture durable memories to disk. Store durable memories only in memory/2026-01-01.md (create memory/ if needed). Treat workspace bootstrap/reference files such as MEMORY.md, DREAMS.md, SOUL.md, and AGENTS.md as read-only during this flush; never overwrite, replace, or edit them. If memory/2026-01-01.md already exists, APPEND new content only and do not overwrite existing entries. You may reply, but usually NO_REPLY is correct.",
+    "relativePath": "memory/2026-01-01.md"
+   },
+   "pluginId": "memory-core",
+   "selectedSlotOwner": true
+  }
+ },
+ "allInputs": [
+  {
+   "case": "flush-plan-target-default-istanbul-midnight",
+   "registered": [
+    "flush.plan-target.outcomes"
+   ],
+   "requestedModel": null,
+   "planAdmission": true,
+   "returnedModelField": false,
+   "directAndAutomaticPlansEqual": true,
+   "effectiveTiming": {
+    "reserveTokensFloor": 20000,
+    "softThresholdTokens": 4000,
+    "forceFlushTranscriptBytes": 2097152
+   }
+  },
+  {
+   "case": "flush-plan-target-los-angeles-preserve",
+   "registered": [
+    "flush.plan-target.outcomes"
+   ],
+   "requestedModel": null,
+   "planAdmission": true,
+   "returnedModelField": false,
+   "directAndAutomaticPlansEqual": true,
+   "effectiveTiming": {
+    "reserveTokensFloor": 20000,
+    "softThresholdTokens": 4000,
+    "forceFlushTranscriptBytes": 2097152
+   }
+  },
+  {
+   "case": "flush-plan-target-disabled",
+   "registered": [
+    "flush.plan-target.outcomes"
+   ],
+   "requestedModel": "fixture-memory-model/maintenance",
+   "planAdmission": false,
+   "returnedModelField": false,
+   "directAndAutomaticPlansEqual": true,
+   "effectiveTiming": null
+  },
+  {
+   "case": "flush-plan-target-small-window",
+   "registered": [
+    "flush.plan-target.outcomes"
+   ],
+   "requestedModel": null,
+   "planAdmission": true,
+   "returnedModelField": false,
+   "directAndAutomaticPlansEqual": true,
+   "effectiveTiming": {
+    "reserveTokensFloor": 1500,
+    "softThresholdTokens": 2250,
+    "forceFlushTranscriptBytes": 3145728
+   }
+  },
+  {
+   "case": "flush-plan-target-unqualified-model",
+   "registered": [
+    "flush.plan-target.outcomes"
+   ],
+   "requestedModel": "maintenance",
+   "planAdmission": true,
+   "returnedModelField": false,
+   "directAndAutomaticPlansEqual": true,
+   "effectiveTiming": {
+    "reserveTokensFloor": 20000,
+    "softThresholdTokens": 4000,
+    "forceFlushTranscriptBytes": 2097152
+   }
+  },
+  {
+   "case": "flush-plan-target-qualified-model",
+   "registered": [
+    "flush.plan-target.outcomes"
+   ],
+   "requestedModel": "fixture-memory-model/maintenance",
+   "planAdmission": true,
+   "returnedModelField": false,
+   "directAndAutomaticPlansEqual": true,
+   "effectiveTiming": {
+    "reserveTokensFloor": 20000,
+    "softThresholdTokens": 4000,
+    "forceFlushTranscriptBytes": 2097152
+   }
+  },
+  {
+   "case": "flush-plan-target-exact-model-failure",
+   "registered": [
+    "flush.plan-target.outcomes"
+   ],
+   "requestedModel": "fixture-memory-model/maintenance",
+   "planAdmission": true,
+   "returnedModelField": false,
+   "directAndAutomaticPlansEqual": true,
+   "effectiveTiming": {
+    "reserveTokensFloor": 20000,
+    "softThresholdTokens": 4000,
+    "forceFlushTranscriptBytes": 2097152
+   }
+  },
+  {
+   "case": "flush-plan-target-ordinary-model-fallback",
+   "registered": [
+    "flush.plan-target.outcomes"
+   ],
+   "requestedModel": null,
+   "planAdmission": true,
+   "returnedModelField": false,
+   "directAndAutomaticPlansEqual": true,
+   "effectiveTiming": {
+    "reserveTokensFloor": 20000,
+    "softThresholdTokens": 4000,
+    "forceFlushTranscriptBytes": 2097152
+   }
+  },
+  {
+   "case": "flush-plan-target-blank-model-and-zone-fallback",
+   "registered": [
+    "flush.plan-target.outcomes"
+   ],
+   "requestedModel": null,
+   "planAdmission": true,
+   "returnedModelField": false,
+   "directAndAutomaticPlansEqual": true,
+   "effectiveTiming": {
+    "reserveTokensFloor": 20000,
+    "softThresholdTokens": 4000,
+    "forceFlushTranscriptBytes": 2097152
+   }
+  },
+  {
+   "case": "flush-plan-target-parent-is-regular-file",
+   "registered": [
+    "flush.plan-target.outcomes"
+   ],
+   "requestedModel": null,
+   "planAdmission": true,
+   "returnedModelField": false,
+   "directAndAutomaticPlansEqual": true,
+   "effectiveTiming": {
+    "reserveTokensFloor": 20000,
+    "softThresholdTokens": 4000,
+    "forceFlushTranscriptBytes": 2097152
+   }
+  },
+  {
+   "case": "flush-plan-target-target-is-directory",
+   "registered": [
+    "flush.plan-target.outcomes"
+   ],
+   "requestedModel": null,
+   "planAdmission": true,
+   "returnedModelField": false,
+   "directAndAutomaticPlansEqual": true,
+   "effectiveTiming": {
+    "reserveTokensFloor": 20000,
+    "softThresholdTokens": 4000,
+    "forceFlushTranscriptBytes": 2097152
+   }
+  },
+  {
+   "case": "flush-plan-target-short-year",
+   "registered": [
+    "flush.plan-target.outcomes"
+   ],
+   "requestedModel": null,
+   "planAdmission": true,
+   "returnedModelField": false,
+   "directAndAutomaticPlansEqual": true,
+   "effectiveTiming": {
+    "reserveTokensFloor": 20000,
+    "softThresholdTokens": 4000,
+    "forceFlushTranscriptBytes": 2097152
+   }
+  },
+  {
+   "case": "flush-plan-target-expanded-year",
+   "registered": [
+    "flush.plan-target.outcomes"
+   ],
+   "requestedModel": null,
+   "planAdmission": true,
+   "returnedModelField": false,
+   "directAndAutomaticPlansEqual": true,
+   "effectiveTiming": {
+    "reserveTokensFloor": 20000,
+    "softThresholdTokens": 4000,
+    "forceFlushTranscriptBytes": 2097152
+   }
+  },
+  {
+   "case": "flush-plan-boundary-two-names-read-only",
+   "registered": [
+    "flush.plan-target.boundaries"
+   ],
+   "requestedModel": null,
+   "planAdmission": true,
+   "returnedModelField": false,
+   "directAndAutomaticPlansEqual": true,
+   "effectiveTiming": {
+    "reserveTokensFloor": 19999,
+    "softThresholdTokens": 30000,
+    "forceFlushTranscriptBytes": 2097152
+   }
+  },
+  {
+   "case": "flush-plan-boundary-single-name-read-only",
+   "registered": [
+    "flush.plan-target.boundaries"
+   ],
+   "requestedModel": null,
+   "planAdmission": true,
+   "returnedModelField": false,
+   "directAndAutomaticPlansEqual": true,
+   "effectiveTiming": {
+    "reserveTokensFloor": 20000,
+    "softThresholdTokens": 30000,
+    "forceFlushTranscriptBytes": 2097152
+   }
+  },
+  {
+   "case": "flush-plan-boundary-occupied-daily-directory",
+   "registered": [
+    "flush.plan-target.boundaries"
+   ],
+   "requestedModel": null,
+   "planAdmission": true,
+   "returnedModelField": false,
+   "directAndAutomaticPlansEqual": true,
+   "effectiveTiming": {
+    "reserveTokensFloor": 20000,
+    "softThresholdTokens": 30000,
+    "forceFlushTranscriptBytes": 2097152
+   }
+  }
+ ],
+ "frozenRuleLinks": [
+  "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/flush_plan_target_evidence.py#L92-L109",
+  "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/flush_plan_target.py#L137-L160",
+  "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/flush_plan_target.py#L189-L197"
+ ],
+ "releaseLinks": [
+  "https://github.com/openclaw/openclaw/blob/c690870c055d6fa0c7b421b5e95ed207b2f79704/extensions/memory-core/src/flush-plan.ts#L78-L92",
+  "https://github.com/openclaw/openclaw/blob/c690870c055d6fa0c7b421b5e95ed207b2f79704/src/auto-reply/reply/memory-flush-plan.ts#L75-L116"
+ ],
+ "files": {
+  "result.json": "562b91464b62c83c7050815a52a1998b0a3c4b8aadbfbc91e0be60a8e932da1d",
+  "measure.mjs": "cfe2756dd369bf4ad48e38bec9e4938400d98fdef5dd512355a24823e5f49a08",
+  "release-auth.json": "c30c00a4259927075a698117cfcb2700fc24f00641a2f39af0e5844d2c3b5e0e"
+ },
+ "decision": "Etkin üç özgün örnekte memoryFlush.model dolu. Her iki Aralık sahibi de model alanı olmadan bir plan döndürüyor. Dondurulmuş denetim her plan için bu alanın ayarlanmış modelin birebir değeri olmasını istiyor. Ek üç sınır örneğinin puanı on üç ana örneğin tamamına bağlı. Ek örneklerin doğrudan plan üretimi çalıştı; hedef hazırlama ve gerçek model çağrıları bu ölçümde yapılmadı."
+}

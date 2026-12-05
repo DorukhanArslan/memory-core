@@ -12,8 +12,8 @@
   "currentReportSha256": "5d1626b92978b1ae2cec2dcade1e35122a606d6c0a23e495b48f631cc070f322",
   "measuredSdkCommit": "ac01d709e81de8bebc9b4148529661918b432d5f",
   "currentVerified": 57,
-  "publishedUpperBound": 109,
-  "publishedCeilingSource": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/frozen-criteria-index.json",
+  "publishedUpperBound": 103,
+  "publishedCeilingSource": "after-57/sabit-ust-sinir.md",
   "historicalClassificationCounts": {
     "input_probe": 2,
     "observed_timing": 5,
@@ -24,7 +24,7 @@
     "witnessed_fixed": 13
   },
   "independentlySupportedAdditionalConflicts": 13,
-  "indexingNoteTr": "Zamanlamaya bağlı beş gözlem ve farklı giriş yolunda yapılan iki yapılandırma deneyi, bağımsız sabit çelişki sayısından çıkarıldı. Bu sınıflandırma yeni bir resmî tavan yayımlamaz.",
+  "indexingNoteTr": "İlk sınıflandırma 55 puandaki listeyi korur. Sonraki altı doğrulanmış çelişkiyle tavan 103 oldu. Diğer zamanlama gözlemleri bu hesaba dahil edilmedi.",
   "inputDigestEncoding": "SHA-256 of input as sorted-key compact UTF-8 JSON with literal Unicode. recordSha256 covers original receipt bytes. Related public records may be supporting records from other stages; the exact compact witness is kept here.",
   "witnesses": {
     "compaction.provider-overflow": {
@@ -386,7 +386,12 @@
       "descriptionTr": "Aralık kaynağı süreç içi kuyruk kullanıyor. Yedi özgün yazıcı geçmişinin ölçümü yok.",
       "rules": [
         "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/workspace_lock_native.py#L139"
-      ]
+      ],
+      "currentFinding": {
+        "classification": "published_fixed",
+        "descriptionTr": "İlk yazma sırasında sıra yalnız süreç içinde tutuldu. Özgün sınır koşulu aynı anda diskte sahiplik kaydı istiyor.",
+        "source": "after-57/sabit-ust-sinir.md"
+      }
     },
     {
       "id": "concurrency.workspace-locks.outcomes",
@@ -396,7 +401,12 @@
       "descriptionTr": "Aralık kaynağı süreç içi kuyruk kullanıyor. Yedi özgün yazıcı geçmişinin ölçümü yok.",
       "rules": [
         "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/workspace_lock_native.py#L139"
-      ]
+      ],
+      "currentFinding": {
+        "classification": "published_fixed",
+        "descriptionTr": "İlk yazıcı yazma bölümüne girdi. Bu sırada eski koşulun istediği kalıcı sahiplik kaydı diskte yoktu.",
+        "source": "after-57/sabit-ust-sinir.md"
+      }
     },
     {
       "id": "dreaming.deep.boundaries",
@@ -510,7 +520,12 @@
       "rules": [
         "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/flush_execution.py#L41",
         "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/runtime_oracle.py#L2153"
-      ]
+      ],
+      "currentFinding": {
+        "classification": "published_fixed",
+        "descriptionTr": "Eski sayaçlı kısa sohbette Aralık sürümü model çağrısını atladı. Bu özgün girdi en az bir çağrı gerektiriyor.",
+        "source": "after-57/sabit-ust-sinir.md"
+      }
     },
     {
       "id": "flush.plan-target.boundaries",
@@ -521,7 +536,12 @@
       "rules": [
         "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/flush_plan_target_evidence.py#L92"
       ],
-      "witness": "flush.plan-target.boundaries"
+      "witness": "flush.plan-target.boundaries",
+      "currentFinding": {
+        "classification": "published_fixed",
+        "descriptionTr": "Sınır koşulu tüm plan sonuçlarının da doğrulanmasını istiyor. Üç planda zorunlu model adı dönmedi.",
+        "source": "after-57/sabit-ust-sinir.md"
+      }
     },
     {
       "id": "flush.plan-target.outcomes",
@@ -532,7 +552,12 @@
       "rules": [
         "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/flush_plan_target_evidence.py#L92"
       ],
-      "witness": "flush.plan-target.outcomes"
+      "witness": "flush.plan-target.outcomes",
+      "currentFinding": {
+        "classification": "published_fixed",
+        "descriptionTr": "Özel model seçen üç özgün girişte plan model adını döndürmedi. Sabit koşul bu adı istiyor.",
+        "source": "after-57/sabit-ust-sinir.md"
+      }
     },
     {
       "id": "flush.trigger-usage.boundaries",
@@ -923,7 +948,12 @@
       "rules": [
         "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/session_reset_boundaries_evidence.py#L122",
         "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/session_reset_boundaries.py"
-      ]
+      ],
+      "currentFinding": {
+        "classification": "published_fixed",
+        "descriptionTr": "Yazılamayan klasörde Aralık sürümü kaynak kaydı ayırmadan durdu. Koşul bu kaydın önce yazılıp sonra geri alınmasını istiyor.",
+        "source": "after-57/sabit-ust-sinir.md"
+      }
     },
     {
       "id": "sessions.reset-hook.outcomes",
@@ -1120,5 +1150,7 @@
         "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/redaction_fixtures.py#L160"
       ]
     }
-  ]
+  ],
+  "previousPublishedUpperBound": 109,
+  "previousPublishedCeilingSource": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/frozen-criteria-index.json"
 }

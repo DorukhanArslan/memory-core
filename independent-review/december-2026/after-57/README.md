@@ -1,6 +1,6 @@
 # 57 puandan sonra incelenen açık koşullar
 
-Birleşik ölçüm **57/128**. Aşağıdaki incelemeler, sıradaki puan için hangi işin gerektiğini gösteriyor. [Birleşik sonuç](../comparison.json) · [128 koşul](../durum.md)
+Birleşik ölçüm **57/128**. Aşağıdaki incelemeler, sıradaki puan için hangi işin gerektiğini gösteriyor. [Birleşik sonuç](../comparison.json) · [128 koşul](../durum.md) · [Güncel üst sınır 103/128](sabit-ust-sinir.md)
 
 | Kullanıcı ne görüyor? | Neden açık? | Kayıt |
 |---|---|---|

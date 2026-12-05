@@ -15,7 +15,7 @@ Eylül sürümünün ayrı sonucu **125/128** (`v2026.9.9`). Aralık puanı yuka
 
 ## Sabit listeyle 128'e ulaşılabilir mi?
 
-Sabit Eylül kabul kurallarının en az **19 ayrı koşulu** Aralık sürümünde gözlenen davranışla çelişiyor. Aynı sürüm ve kurallarla ulaşılabilecek üst sınır **109/128**. Birleşik ölçümde doğrulanmış puan **57/128**. Aşağıdaki tabloda ilk 14 koşul yer alıyor. [Ek örnekler ve kurallar](ek-kosullar.md)
+Sabit Eylül kabul kurallarının en az **25 ayrı koşulu** Aralık sürümünde gözlenen davranışla çelişiyor. Aynı sürüm ve kurallarla ulaşılabilecek üst sınır **103/128**. Birleşik ölçümde doğrulanmış puan **57/128**. Aşağıdaki tabloda ilk 14 koşul yer alıyor. [Sonraki beş koşul](ek-kosullar.md) · [Son altı koşul ve tavan hesabı](after-57/sabit-ust-sinir.md)
 
 | Konu | Etkilenen koşul | Aynı örnekte gözlenen davranış |
 |---|---:|---|

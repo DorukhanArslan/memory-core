@@ -2,7 +2,7 @@
 
 **The December comparison verified 57/128 conditions.** Of 910 original inputs, 890 matched, one transcript differed, and 19 direct calls to a removed helper were blocked. All four additional controls passed. [Türkçe 128 koşul](durum.md) · [Open work](acik-kosullar.md) · [Comparison](comparison.json) · [Installed wheel](wheel.json)
 
-[Follow-up observations on the open workspace, flush, ranking and session points](after-57/README.md).
+[Follow-up observations on the open conditions](after-57/README.md) · [25 fixed criteria cap the December score at 103/128](after-57/sabit-ust-sinir.md).
 
 Since the [55-point comparison](run-55.json), all 55 registered flush-trigger scenarios matched. A current-counter retry control also matched across three failed attempts, a pause, and a new cycle. The 19 blocked direct helper calls have no assigned points.
 

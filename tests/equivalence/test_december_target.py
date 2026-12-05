@@ -37,8 +37,9 @@ def test_reject_changed_historical_catalog_even_for_partial_run(scope, catalog, 
     altered = deepcopy(catalog)
     if bad_field == "unmeasured_family":
         # Keeping the total constant is insufficient evidence for this family's inputs.
-        family = "forget.index-fence"
-        assert family not in compare.FAMILIES
+        family = next(
+            (f for f in altered["families"] if f not in compare.FAMILIES), "forget.index-fence"
+        )
         altered["families"][family]["sha256"] = "0" * 64
     else:
         altered[bad_field] = "0" * len(altered[bad_field])

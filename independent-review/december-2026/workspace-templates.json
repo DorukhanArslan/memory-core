@@ -1,0 +1,57 @@
+[
+  {
+    "name": "AGENTS.md",
+    "packageBytes": 7334,
+    "packageSha256": "520fdbf3f9c6b5cfe88b122e6a4a240c344dc6d168aa9b3ac386a14798bdd099",
+    "seedBytes": 7203,
+    "seedSha256": "58ad1695f7b327adeb3a0f4e7b1ee3d5d3eb1aa6e3b89e5006ca94876f30da43",
+    "loadedSame": true,
+    "frozenBytes": 6581,
+    "frozenSha256": "bb3a60215f98503b63249097655da6f058c60eb86b5b969c7acf01ae2176db45",
+    "frozenSeedSha256": "490fc2b32865dd310a3af1225a409ac5c942d89ba456167feb0fd95e2807aaff"
+  },
+  {
+    "name": "SOUL.md",
+    "packageBytes": 1660,
+    "packageSha256": "e09be19ba4adb76ac77be00441933e03c7219876fbfaca107d49f8ed38c3e459",
+    "seedBytes": 1533,
+    "seedSha256": "f1ca0312afae15dee389671c566cb25c11290ccc344f4a97d306f7d9af85a438",
+    "loadedSame": true,
+    "frozenBytes": 1660,
+    "frozenSha256": "e09be19ba4adb76ac77be00441933e03c7219876fbfaca107d49f8ed38c3e459",
+    "frozenSeedSha256": "f1ca0312afae15dee389671c566cb25c11290ccc344f4a97d306f7d9af85a438"
+  },
+  {
+    "name": "USER.md",
+    "packageBytes": 1217,
+    "packageSha256": "deafd0f6ddfb6c4f64f6ae90098e84d57937ff1e4e222a3373d23b8659de99ec",
+    "seedBytes": 1077,
+    "seedSha256": "258f2d17167a3d4574d7c540e89ff598a705504fc16b3b081ece1bcc508438a5",
+    "loadedSame": true,
+    "frozenBytes": 1277,
+    "frozenSha256": "ad942983dc5f87da98b51b01a07d463307ba35dd7328d0e92266b7561b71c69a",
+    "frozenSeedSha256": "46e0d8c937df7b104de97a23c58537292672654194879ca9f76b02075e022555"
+  },
+  {
+    "name": "IDENTITY.md",
+    "packageBytes": 1575,
+    "packageSha256": "9373128d189edebdc9d05efab27cc395d5f77b061d5409877eea427c7e2d043d",
+    "seedBytes": 1456,
+    "seedSha256": "d1b9cea71ba4214fdd266b2b2a28adcada0489b2845858aaaae23eb4aaf4c981",
+    "loadedSame": true,
+    "frozenBytes": 1520,
+    "frozenSha256": "62dd950cd38df58de3f585f85356f5bd20e36aca4463c4884a7b773344a11199",
+    "frozenSeedSha256": "59b223766c8dd978162044e333a684c72e22af753d1ba3dc3bff4b2d915c54e2"
+  },
+  {
+    "name": "BOOTSTRAP.md",
+    "packageBytes": 7612,
+    "packageSha256": "bfc99ba9511b171dd09e769ce436cffff07f2175a2f8170853c439c5948c7b5a",
+    "seedBytes": 7479,
+    "seedSha256": "0bcb8c9187e32c87bc31dc3e2fa83c4569bfd13267c0bf9766a635dac3df33a3",
+    "loadedSame": true,
+    "frozenBytes": 7612,
+    "frozenSha256": "bfc99ba9511b171dd09e769ce436cffff07f2175a2f8170853c439c5948c7b5a",
+    "frozenSeedSha256": "0bcb8c9187e32c87bc31dc3e2fa83c4569bfd13267c0bf9766a635dac3df33a3"
+  }
+]

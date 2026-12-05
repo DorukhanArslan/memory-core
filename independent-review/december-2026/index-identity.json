@@ -1,0 +1,64 @@
+{
+  "reference": {
+    "tag": "v2026.12.3",
+    "commit": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+    "tree": "16c74b57159ecf53aa404277ac68cc83f7c54c67",
+    "node": "v24.22.1",
+    "nodeSha256": "e32e2d16081cf644f88392934288086e7662529d0d43277c34f7aad2207cfafb"
+  },
+  "sdk": {
+    "commit": "912879318008df0dc1fa88db1a5da73a4da63a71",
+    "memoryCoreTree": "71bee7788beda53d2f1afe1bfe7ee89c1e241bf2"
+  },
+  "catalog": {
+    "commit": "0ae4a17394b1c9e3a41553111bcfb46ada0c0f80",
+    "total": 1674,
+    "selected": 79,
+    "definitionsSha256": "1aab29ca50ff645795546000cb628d88d13fc96eee8cb1b468899d6d5d279c7c"
+  },
+  "caseCounts": {
+    "mismatched": 42,
+    "matched": 34,
+    "blocked": 3
+  },
+  "conditions": {
+    "indexing.identity.outcomes": {
+      "matched": 34,
+      "mismatched": 42,
+      "blocked": 3,
+      "status": "mismatched"
+    }
+  },
+  "verified": 0,
+  "additionalIndexRestartRowsNotMeasured": [
+    "index-identity-boundaries-matching",
+    "index-identity-boundaries-missing-metadata",
+    "index-identity-boundaries-malformed-metadata",
+    "index-identity-boundaries-older-provenance",
+    "index-identity-boundaries-older-chunker-only",
+    "index-identity-boundaries-newer-provenance-older-chunker",
+    "index-identity-boundaries-newer-chunker-older-provenance",
+    "index-identity-boundaries-provider-key-only",
+    "index-identity-boundaries-model-only",
+    "index-identity-boundaries-provider-only",
+    "index-identity-boundaries-sources-only",
+    "index-identity-boundaries-scope-only",
+    "index-identity-boundaries-chunk-tokens-only",
+    "index-identity-boundaries-chunk-overlap-only",
+    "index-identity-boundaries-tokenizer-only",
+    "index-identity-boundaries-older-chunker-scope-incompatible"
+  ],
+  "outOfScopeHere": 127,
+  "fullScopePassed": false,
+  "loadedSourceFiles": 1,
+  "loadedPackageFiles": 737,
+  "driverSha256": {
+    "compare.py": "256cf537766ef38474bcadc40ddcaa049babc5d29f87a31dc798df66d89e38ef",
+    "source-runner.mjs": "dd8daf918470f21b7f531eea7d82a596dd328d23af2b99323af459c75f6543ed",
+    "source-loader.mjs": "a60dc801af1f24a4ad0ffb43abba6924f2f2e6b075b0e98293dd15aba80ca258",
+    "seal.py": "0ba0900b89849433ce1cb976c81f9c33bb7c948fca0812d4fc756d7abcb66b40",
+    "candidate.py": "f57fb7bc4ef74d69f9b77a78ccf0125e609ed07fd3a0e4b76cf4c978e805bbe0",
+    "../../equivalence/index-identity.mjs": "80cfbb5a71d8ba7e133543d5259e262b23734f1181bdaf5c2f618d6221883bd5"
+  },
+  "rawObservationsSha256": "21ad660aac3f97829376b48a6360aed2b6f6dd0dda3fbb18a4719561a7bfa479"
+}

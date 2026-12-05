@@ -1,0 +1,223 @@
+{
+  "scope": "Seven registered December provider-overflow scenarios. Diagnostic only, no whole condition claimed. Full cross-language route/log codec not re-registered.",
+  "original": {
+    "version": "v2026.12.3",
+    "commit": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+    "sources": {
+      "src/agents/embedded-agent-runner/run/overflow-context-recovery.ts": "4aa6ec3d104a78b73b194a51211d40279bb5fa0982e54c4df932f61009adcd9b",
+      "packages/agent-core/src/harness/compaction/compaction-preparation.ts": "1b7c48edccfae77f1ccabcf50c3458fd1f5f31dc89647de71cd5c7278a2e2576",
+      "src/agents/harness/selection.ts": "86386c25e5757b38bb787ed502e93c3ab6e9ab514bc72db49a22835f05782cae",
+      "src/infra/gateway-state-owner-heartbeat.ts": "b3aaa5a0200607d77b1ac043a670dc20f4f4c3c0387b455721cbdcb99911942e"
+    },
+    "nodeSha256": "e32e2d16081cf644f88392934288086e7662529d0d43277c34f7aad2207cfafb",
+    "packageSha256": "10a12166a7a486cddc31362addf1140c022de46c6d9b14996a2d362eda00e5d1"
+  },
+  "sdk": {
+    "commit": "cbb9a3f0b54956ce58b16da4bde3546de07afb33",
+    "memoryCoreTree": "71bee7788beda53d2f1afe1bfe7ee89c1e241bf2",
+    "selectedOpenclawVersion": "v2026.12.3"
+  },
+  "caseCount": 7,
+  "awardedConditions": 0,
+  "facts": [
+    {
+      "id": "provider-overflow-advisory",
+      "definitionSha256": "db7df5b6c0ef66627eda09969039bdefa8ffb5d2e93180eff95aa7137b591ccd",
+      "nativeProviderOrSummaryRepliesConsumed": 0,
+      "sdkProviderOrSummaryRepliesConsumed": 1,
+      "nativeTerminal": {
+        "kind": "context_overflow",
+        "text": "This message exceeds the model's context window on its own. Send a smaller message or use a larger-context model."
+      },
+      "sdkTerminal": {
+        "kind": "completed",
+        "text": "The orchard received the full request."
+      },
+      "nativeSqliteRows": 4,
+      "sdkSqliteRows": 3,
+      "nativeDatabaseSha256": "3c7557ec2454a03960eaf6284e3310818514a201418981341059123142ac25ff",
+      "sdkDatabaseSha256": "03e18f2a138f9ae5daab3e51e801b336f4b28b6084644cbec767cc05fb8145f0"
+    },
+    {
+      "id": "provider-overflow-small-terminal",
+      "definitionSha256": "36c52e985f8e63ee46be0e9284d9849e652a76401944964fa0829eaa61826277",
+      "nativeProviderOrSummaryRepliesConsumed": 1,
+      "sdkProviderOrSummaryRepliesConsumed": 1,
+      "nativeTerminal": {
+        "kind": "context_overflow",
+        "text": "Context overflow: prompt too large for the model. Try /reset (or /new) to start a fresh session, or use a larger-context model."
+      },
+      "sdkTerminal": {
+        "kind": "context_overflow",
+        "text": "Context overflow: prompt too large for the model. Try /reset (or /new) to start a fresh session, or use a larger-context model."
+      },
+      "nativeSqliteRows": 12,
+      "sdkSqliteRows": 7,
+      "nativeDatabaseSha256": "65ac5adc22d68ec7f7501e9b627646d4cc71f723e195cfb29df034292a7b43ce",
+      "sdkDatabaseSha256": "1c9a4855e4a9ab4290acdc980d21e14039dc06340015c72b14adbf070062012c"
+    },
+    {
+      "id": "provider-overflow-compact-retry",
+      "definitionSha256": "56707debc110221492b93efa7911791636e5e037f094a1be0da90685acecb8c3",
+      "nativeProviderOrSummaryRepliesConsumed": 3,
+      "sdkProviderOrSummaryRepliesConsumed": 3,
+      "nativeTerminal": {
+        "kind": "incomplete_turn",
+        "text": "\u26a0\ufe0f OpenClaw couldn't finish this reply. For details, open Settings \u2192 Logs in the OpenClaw app or run `openclaw logs --follow` in your terminal."
+      },
+      "sdkTerminal": {
+        "kind": "completed",
+        "text": "This orchard is ready."
+      },
+      "nativeSqliteRows": 27,
+      "sdkSqliteRows": 8,
+      "nativeDatabaseSha256": "48dcdaa5c4d70619eecf14aa69cd46a604798cd3f6269da03cc12c5c61b93a39",
+      "sdkDatabaseSha256": "398097d35c55c65d7ed40608ddced7fd946192d9a1e980ae680970925a58a649"
+    },
+    {
+      "id": "provider-overflow-midturn-terminal",
+      "definitionSha256": "5190759b503620b984a5fbd7fa7a47dd53c8e77e258ccb504a5f95403dd3c93d",
+      "nativeProviderOrSummaryRepliesConsumed": 0,
+      "sdkProviderOrSummaryRepliesConsumed": 1,
+      "nativeTerminal": {
+        "kind": "compaction_failure",
+        "text": "No complete recent message fits beside the foreground prompt, tools, and summary. Reduce the request or select a larger context window."
+      },
+      "sdkTerminal": {
+        "kind": "compaction_failure",
+        "text": "Auto-compaction failed before the next model request. Try again or run /compact."
+      },
+      "nativeSqliteRows": 8,
+      "sdkSqliteRows": 4,
+      "nativeDatabaseSha256": "5c742f295ae35b8234380bd84d8fc3d39227ceaf419a81046dfdf34782903ed1",
+      "sdkDatabaseSha256": "00a191c6b8be8bee41c2cefe984543c3de0f14bc97d60fc37b2aa24a92584f49"
+    },
+    {
+      "id": "provider-overflow-midturn-truncate",
+      "definitionSha256": "8a99ab10bd037a6c59c68d3e78706734c2e3e220a4415ca35ef5e984d5671277",
+      "nativeProviderOrSummaryRepliesConsumed": 2,
+      "sdkProviderOrSummaryRepliesConsumed": 2,
+      "nativeTerminal": {
+        "kind": "completed",
+        "text": "The orchard is open."
+      },
+      "sdkTerminal": {
+        "kind": "completed",
+        "text": "The orchard is open."
+      },
+      "nativeSqliteRows": 38,
+      "sdkSqliteRows": 21,
+      "nativeDatabaseSha256": "93527338e264ddbb6e7ccc72a2ab9a943f20e3a30f4dce6878a7390389e56f12",
+      "sdkDatabaseSha256": "b70781958a5791cf88b2dea639089187e28184fce4b4695a9fa510e099ad0bea"
+    },
+    {
+      "id": "provider-overflow-canonical-checkpoint",
+      "definitionSha256": "dccee6cc1252dbd398946212d510746dfe9616e25bfcff76f47e3ba7c4fad380",
+      "nativeProviderOrSummaryRepliesConsumed": 0,
+      "sdkProviderOrSummaryRepliesConsumed": 0,
+      "nativeTerminal": {
+        "kind": "precheck",
+        "text": null
+      },
+      "sdkTerminal": {
+        "kind": "precheck",
+        "text": null
+      },
+      "nativeSqliteRows": 9,
+      "sdkSqliteRows": 8,
+      "nativeDatabaseSha256": "bb4008f9aac809fc24d55585f6c7d60079d7eac4a1d3029e618d489720b8a127",
+      "sdkDatabaseSha256": "38c359132575f3088c65d81190a6618fdb607dea379316b8fb9481a864933389"
+    },
+    {
+      "id": "provider-overflow-canonical-recover",
+      "definitionSha256": "1a9823ec556b63eb51d7bf971b039374992224a940fe9ad70600f45a88f84bd1",
+      "nativeProviderOrSummaryRepliesConsumed": 0,
+      "sdkProviderOrSummaryRepliesConsumed": 3,
+      "nativeTerminal": {
+        "kind": "context_overflow",
+        "text": "This message exceeds the model's context window on its own. Send a smaller message or use a larger-context model."
+      },
+      "sdkTerminal": {
+        "kind": "completed",
+        "text": "Ready."
+      },
+      "nativeSqliteRows": 9,
+      "sdkSqliteRows": 11,
+      "nativeDatabaseSha256": "1ffbc4775a66add846320b44889549a144a1aaa38936a407af2f962eb12f6bcf",
+      "sdkDatabaseSha256": "9e507f53517c611b06f734286d96dbdd6251ea27943e07a6ccd820b0e3387ae5"
+    }
+  ],
+  "retainedBytes": {
+    "drivers/compaction_assembly_native.mjs": "65593f78aa0757dc7ed9c22acab2446cce3f4c3fc0018a81dc92472499efa1bf",
+    "drivers/current.py": "eb47874a39b7580c9b4b3f1ef76d20a4de24626343914660697f91e1f3ad721e",
+    "drivers/lease-native.mjs": "26d8cd7695fac5c4da204bda4778ce950539120233578710e7706e89ef39925f",
+    "drivers/provider_overflow_checkpoint.mjs": "2e3c08e5c161e4c0830d780f723b03c8c189facbdb84196cb31097f1ced1648f",
+    "drivers/seed_current.py": "7bb1f80e10bf7235f0013a719b2e3cf60e83abfe95b290d48d5ddb12b2b82efa",
+    "drivers/six-native.mjs": "9b2484c0405fe3e3cf12b3373731e96411f8e88048efdce136bb9eb1b4c69701",
+    "provider-overflow-advisory/definition.json": "6bd6c421ee942c448e60ad6c60a6310f113d081cff4176c890324e40dd791080",
+    "provider-overflow-advisory/native/capture.json": "0c3ac2adbe96f57e086614b22c52f25b0a8111b9ef5a11bed247bedd1e6e47d8",
+    "provider-overflow-advisory/native/log.jsonl": "ddae46f17d49bc895d1d14736978bbf190dd7a28dbad24a0f5e100b978069ac4",
+    "provider-overflow-advisory/native/sqlite-reopened-rows.json": "a9b328a73a30ec0343fdf10600c37dfe0aba762fc3d0f1316c3f5466bf4f3d15",
+    "provider-overflow-advisory/sdk/before.json": "59cebd12809ed1f0b8a1eb3d6368d4dfcb46de93d5487582fd18176d87b353c2",
+    "provider-overflow-advisory/sdk/callback-receipts.jsonl": "a201052d320730901c1657f23cba7527f2bbb842405d883eda168fa9f4044bf2",
+    "provider-overflow-advisory/sdk/outcome.json": "d447deaf611ba1c46086b244155aa6893387b3e8414ad7684e6121f5016bd04b",
+    "provider-overflow-advisory/sdk/python-raw.json": "16eb215fa989d9818f3e988987459cab9c85657c0868f090fa6c439331c245a9",
+    "provider-overflow-advisory/sdk/result.json": "15d473af42b6e038b0e8b7223af95756702f600b393f2caff474ae584b8384d3",
+    "provider-overflow-canonical-checkpoint/definition.json": "ae77d25ea40637a08359a6361e83b252973a98b995ea51119f183f1454ce5d2b",
+    "provider-overflow-canonical-checkpoint/native/reopen.json": "2576b9c4f40d797220fccbb77d85c339c49584ecb030e432f3523d8ac2b4c81e",
+    "provider-overflow-canonical-checkpoint/native/reopen.log": "dd976f06681acdc999071f19ac2b69fe2b6dd4d5d3b714030440a4e4b90ff364",
+    "provider-overflow-canonical-checkpoint/native/seed.json": "bfcee182d7737b9f0ac41a66ae8aa78a2d518f39a5c0a30313de0c52311f5eb6",
+    "provider-overflow-canonical-checkpoint/native/sqlite-reopened-rows.json": "39349ffa4d3e7f559e6f741d5676d2cdd6fe732f8f2453557763aae00715d0bd",
+    "provider-overflow-canonical-checkpoint/sdk/before.json": "299fe25ba9f263e52b3a135f97bc37fa1686146b1b3523adc99976107120e4c9",
+    "provider-overflow-canonical-checkpoint/sdk/callback-receipts.jsonl": "9aa262400688fcd5304980e8d9d557c43cdcdff4c52a9f2ae7ebfc5731668e47",
+    "provider-overflow-canonical-checkpoint/sdk/outcome.json": "f6aa949c86143ab6a1962bf23a5abc3632a08e210171da9ab6c3c1c885235d33",
+    "provider-overflow-canonical-checkpoint/sdk/python-raw.json": "b174b9897af5bc97653c2ee723af903778c308466e886c71894addb656e1b59c",
+    "provider-overflow-canonical-checkpoint/sdk/result.json": "92213e1974cd8f73dca89ed2feb385432d61947af9398a525a866fc07c448978",
+    "provider-overflow-canonical-recover/definition.json": "6bfa2d7f68adeb4b9e0156c7fa136a372d5555ba7255555089cb2e01e9eca9f3",
+    "provider-overflow-canonical-recover/native/recovery.json": "9ba651a7f57aabfdb5af0929b4cc2fe02e504f4cb7463dee57488d3a160e121a",
+    "provider-overflow-canonical-recover/native/recovery.log": "7120dffca50dd597e7d2c7415725bfa53941d9b5adfcd2ed657e404619a2b632",
+    "provider-overflow-canonical-recover/native/seed.json": "8c6f2790dc22f1f12ffeb1c59dbd2e0a5770b1fba71e7d367395cf881b9a50a0",
+    "provider-overflow-canonical-recover/native/sqlite-reopened-rows.json": "a636c6de2576ebb0b2aee7e7c77141aa2fd7bb1074a8a1ae6da4883de2a1094d",
+    "provider-overflow-canonical-recover/sdk/before.json": "3aea3aab595f2be1741fb4c4e7c2c74442098c5c724a576f86fef1e26d9b9e30",
+    "provider-overflow-canonical-recover/sdk/callback-receipts.jsonl": "0548ff2fcff9d06b5abe6d920258abf1aadd19d2bd3d2986215d6e3ca27e3072",
+    "provider-overflow-canonical-recover/sdk/outcome.json": "ee76a5cd5d52dc74d5fa5364d2a11a688dcd1997d2dfa403b46096a3928aa57f",
+    "provider-overflow-canonical-recover/sdk/python-raw.json": "37e1c397218d6d8f545931f5c94dc192490f7dba7391a6fb5c30ada006e434c2",
+    "provider-overflow-canonical-recover/sdk/result.json": "ae9a7bd732d6039a79c963009937e6e547a1800a0270f9e7003e73e57c716faa",
+    "provider-overflow-compact-retry/definition.json": "6305d9b840b5adb23746a0ca5e6adba0420c1dc1f7f971a5e91b1fc348cf789e",
+    "provider-overflow-compact-retry/native/capture.json": "2a195ffdfac54d5846315927c8593b2308f445717e799f93a9ab8947fb5ab1d4",
+    "provider-overflow-compact-retry/native/log.jsonl": "3ac7cdbc2275c60ca696c9e285bd48505d695af0d6974cd61a4b911d31553668",
+    "provider-overflow-compact-retry/native/sqlite-reopened-rows.json": "09dde911aafb827552f4c633bf5ab372ee7706d54d5fa23d281de7a9b6505b4e",
+    "provider-overflow-compact-retry/sdk/before.json": "0ec178eedbe90cd4f9a144419c95a7c58e3976f8ae67f943ed7ee93e5abf6b78",
+    "provider-overflow-compact-retry/sdk/callback-receipts.jsonl": "94217f98b9dd945962f8b72353bf98b3ccb569a39c45f0fbd2c0fa56442c8840",
+    "provider-overflow-compact-retry/sdk/outcome.json": "5aac112f8ae110a08c27abb48a3a2fcf50547b722f0ffcb3cbd4373f507c8a46",
+    "provider-overflow-compact-retry/sdk/python-raw.json": "bf38aee744ad50eeed41ee6f2295c79ffe22d5bd9dd8d93114dc89e4fa1d3660",
+    "provider-overflow-compact-retry/sdk/result.json": "2d204378ad873fb92bee396f6becaf0a20d654c8425e844ca4ea859d18899e99",
+    "provider-overflow-midturn-terminal/definition.json": "b3c54964bd6072d5e6d55080ab5a4c64bbb8c405b45ce658c8c7e2c240e7442e",
+    "provider-overflow-midturn-terminal/native/capture.json": "fc2d7035fcb1ce7b6b940b6c45e95697fa90a22feb7cd0f39f10e9752c13c5c0",
+    "provider-overflow-midturn-terminal/native/log.jsonl": "3e64ee9d2330cbaebc96250f7ad5f25ba6924b079e970bd1969dd4f3d982e543",
+    "provider-overflow-midturn-terminal/native/sqlite-reopened-rows.json": "0400b5040702729ca2d7bb220d0a7be93414be9be6cf9772382054927aa4ae2b",
+    "provider-overflow-midturn-terminal/sdk/before.json": "1c73d436ada5f5b56f815b00a9c7194e0dc6da467b918edd3f56ff4831e809f2",
+    "provider-overflow-midturn-terminal/sdk/callback-receipts.jsonl": "a3854e3c248344fed106f54995ecaf1954c9ae63ad771fb4f02e00ad56f5f6fb",
+    "provider-overflow-midturn-terminal/sdk/outcome.json": "889801c206063a00c4e45834c7144f368f0d65f8aae386ea9e98f21c3163f662",
+    "provider-overflow-midturn-terminal/sdk/python-raw.json": "616aab3cfcc077e3f189be801b7e4e5836f5799fa46705ad0f2e0308a4a92337",
+    "provider-overflow-midturn-terminal/sdk/result.json": "8bae39f4ada081abcb91d6aaa4d87de60c39b1dfb863fa15b488d2930809db6f",
+    "provider-overflow-midturn-truncate/definition.json": "3ea80841781618c26e78f833413ea7145429bfc0bf145233154186c29c604256",
+    "provider-overflow-midturn-truncate/native/capture.json": "d1678e5e48f95e42fd58b233e12abc5c09a06152a03b0b168f1288e0830ab5a0",
+    "provider-overflow-midturn-truncate/native/log.jsonl": "58e1d1afdf971978b130f37d12ee07acca5f47929bc47679d6ec05eb93b8c8ac",
+    "provider-overflow-midturn-truncate/native/sqlite-reopened-rows.json": "d1bb45c3b799670e80b62aec62ba121ff96c05c7e11ade0c9a677815e80cbf42",
+    "provider-overflow-midturn-truncate/sdk/before.json": "a22c40ad974e36436ab505ceb1e2cd352c80b5bdda8934352719779b66a8d37c",
+    "provider-overflow-midturn-truncate/sdk/callback-receipts.jsonl": "59e0ad9f5da627240ff2c77ca8ab71010a9e5afb663060addeebbaf63c7d2d40",
+    "provider-overflow-midturn-truncate/sdk/outcome.json": "ea9507152738ee3c9389134959d9b967bfc102ca5b3fbfb57cc7fc48bd5fb1c0",
+    "provider-overflow-midturn-truncate/sdk/python-raw.json": "f30ed0cfcf372e08c3a0058c22bdcbfb07682d269606971744cd3068ba8fa0bf",
+    "provider-overflow-midturn-truncate/sdk/result.json": "a92ac98aa0650df5325e303e839484b3392237874befc084068e1a5f0a0ae76c",
+    "provider-overflow-small-terminal/definition.json": "067bbecd2e17807cc3fff6a1b3981f4394df054a490a010972bfd68d3af81ba9",
+    "provider-overflow-small-terminal/native/capture.json": "0a1f12b990358d5d61dafd3a96178de9b7c3db1bdb3291d3576ad7d057a680e8",
+    "provider-overflow-small-terminal/native/log.jsonl": "f6ee0201c55cb58f631bd477f32abe3dd5001ec6e50629868d4ecf9cc6d84b82",
+    "provider-overflow-small-terminal/native/sqlite-reopened-rows.json": "2774bea3613bba183a3de3430789b1517b72973fad0317d52193dccbbab44aa0",
+    "provider-overflow-small-terminal/sdk/before.json": "db6f9f0b8570c9be31c1b9498e65fa33204c3cae919c434b9cb0d38d43755cea",
+    "provider-overflow-small-terminal/sdk/callback-receipts.jsonl": "885e62a755842f44c56764090a707580d5b4d444d6445f4527ce7e200ae19320",
+    "provider-overflow-small-terminal/sdk/outcome.json": "d581f779bfe2afe94faf71c9ed34b00af67936fb29b583a4c3dd59f2b07b4dfa",
+    "provider-overflow-small-terminal/sdk/python-raw.json": "4920a6311a659f7e2ee94ed92266491acdcfca908f10f8a6d32171f1a17418c5",
+    "provider-overflow-small-terminal/sdk/result.json": "859017938d728f9217e8ecf9410a9d43b15afd28be2491d52305a5d5eab2b859"
+  }
+}

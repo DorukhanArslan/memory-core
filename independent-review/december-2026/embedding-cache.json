@@ -1,0 +1,1239 @@
+{
+  "release": "v2026.12.3",
+  "nodeVersion": "v24.22.1",
+  "sdk": "d17bbe58a77cb627838ce4277a8349ed627ce906",
+  "managedMatching": 0,
+  "managedTotal": 8,
+  "operations": 76,
+  "helpersMatching": 59,
+  "helpersTotal": 66,
+  "wholeFamilyPointsAwarded": [],
+  "helpers": [
+    {
+      "id": "embedding-cache-validate-empty",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-validate-zero-vector",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-validate-finite",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-validate-matching-dimensions",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-validate-wrong-dimensions",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-validate-null-dimensions",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-validate-string-dimensions",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-validate-zero-dimensions",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-validate-bool-dimensions",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-validate-bool-coordinate",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-validate-string-coordinate",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-validate-null-coordinate",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-validate-object-coordinate",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-validate-nan-coordinate",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-validate-infinite-coordinate",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-validate-negative-infinite-coordinate",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-validate-not-array",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-codec-empty",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-codec-finite",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-codec-subnormal",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-codec-bool",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-codec-string",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-codec-nan",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-codec-infinity",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-decode-malformed",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-decode-infinity",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-decode-nan",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-decode-empty",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-reuse-and-reopen",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-disabled-write",
+      "matched": false
+    },
+    {
+      "id": "embedding-cache-missing-provider",
+      "matched": false
+    },
+    {
+      "id": "embedding-cache-missing-provider-key",
+      "matched": false
+    },
+    {
+      "id": "embedding-cache-null-provider-key",
+      "matched": false
+    },
+    {
+      "id": "embedding-cache-empty-write",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-disabled-load",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-no-identities",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-empty-and-duplicate-hashes",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-last-occurrence",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-nullable-entries-and-vectors",
+      "matched": false
+    },
+    {
+      "id": "embedding-cache-provider-separation",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-alias-priority",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-invalid-primary-shadows-alias",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-null-dimensions-legacy",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-wrong-dimensions",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-unsafe-legacy-dimensions",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-invalid-vectors",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-scoped-clear",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-clear-empty-identities",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-capacity-clock-order",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-capacity-tie-order",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-capacity-deduplicates-before-trimming",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-capacity-reserves-globally",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-capacity-replaces-before-reservation",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-capacity-zero-disabled",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-capacity-fraction-floors-zero",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-capacity-negative-disabled",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-capacity-infinite-disabled",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-capacity-nan-disabled",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-capacity-bool-disabled",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-capacity-string-disabled",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-capacity-positive-fraction",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-transaction-rollback",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-invalid-write-rollback",
+      "matched": false
+    },
+    {
+      "id": "embedding-cache-transaction-commit-reopen",
+      "matched": true
+    },
+    {
+      "id": "embedding-cache-collection-preserves-order-and-duplicates",
+      "matched": false
+    },
+    {
+      "id": "embedding-cache-batched-lookups",
+      "matched": true
+    }
+  ],
+  "managed": [
+    {
+      "id": "embedding-cache-lifecycle-batch-split-retention",
+      "closed": true,
+      "exactPublicMatch": false,
+      "ops": [
+        {
+          "operation": "sync",
+          "index": 0,
+          "differences": [
+            "providerCalls"
+          ],
+          "nativeCacheRows": 7,
+          "sdkCacheRows": 7,
+          "nativeProviderCalls": 11,
+          "sdkProviderCalls": 16
+        },
+        {
+          "operation": "reopen",
+          "index": 1,
+          "differences": [
+            "providerCalls"
+          ],
+          "nativeCacheRows": 7,
+          "sdkCacheRows": 7,
+          "nativeProviderCalls": 11,
+          "sdkProviderCalls": 16
+        },
+        {
+          "operation": "sync",
+          "index": 2,
+          "differences": [
+            "cache",
+            "providerCalls"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 15,
+          "nativeProviderCalls": 13,
+          "sdkProviderCalls": 18
+        },
+        {
+          "operation": "sync",
+          "index": 3,
+          "differences": [
+            "cache",
+            "providerCalls"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 15,
+          "nativeProviderCalls": 13,
+          "sdkProviderCalls": 18
+        }
+      ],
+      "nativeRawSha256": "76cdebdef1d13452f8ff6be71c9cf660c32fb9b5e951116f09cb22dcfef34953",
+      "nativeOutputSha256": "52eee6963ed2a2d519aee2ff665060eab7715440005cb5b3bf219b52999549a4",
+      "sdkOutputSha256": "f8593177eff6e0121bca1d4751c5ff3175b85ec89808dc90fffe419d7c69457d",
+      "sdkRawSha256": "fd6426fca15cadfc7f95a32c98a15180afea6f3132b12a44921ff30a165385d7",
+      "workerClockParticipants": 10
+    },
+    {
+      "id": "embedding-cache-lifecycle-changed-renamed-removed",
+      "closed": true,
+      "exactPublicMatch": false,
+      "ops": [
+        {
+          "operation": "sync",
+          "index": 0,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 6,
+          "nativeProviderCalls": 2,
+          "sdkProviderCalls": 2
+        },
+        {
+          "operation": "write",
+          "index": 1,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 6,
+          "nativeProviderCalls": 2,
+          "sdkProviderCalls": 2
+        },
+        {
+          "operation": "reopen",
+          "index": 2,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 6,
+          "nativeProviderCalls": 2,
+          "sdkProviderCalls": 2
+        },
+        {
+          "operation": "sync",
+          "index": 3,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 7,
+          "nativeProviderCalls": 3,
+          "sdkProviderCalls": 3
+        },
+        {
+          "operation": "rename",
+          "index": 4,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 7,
+          "nativeProviderCalls": 3,
+          "sdkProviderCalls": 3
+        },
+        {
+          "operation": "reopen",
+          "index": 5,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 7,
+          "nativeProviderCalls": 3,
+          "sdkProviderCalls": 3
+        },
+        {
+          "operation": "sync",
+          "index": 6,
+          "differences": [
+            "cache",
+            "providerCalls"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 7,
+          "nativeProviderCalls": 5,
+          "sdkProviderCalls": 3
+        },
+        {
+          "operation": "remove",
+          "index": 7,
+          "differences": [
+            "cache",
+            "providerCalls"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 7,
+          "nativeProviderCalls": 5,
+          "sdkProviderCalls": 3
+        },
+        {
+          "operation": "reopen",
+          "index": 8,
+          "differences": [
+            "cache",
+            "providerCalls"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 7,
+          "nativeProviderCalls": 5,
+          "sdkProviderCalls": 3
+        },
+        {
+          "operation": "sync",
+          "index": 9,
+          "differences": [
+            "cache",
+            "providerCalls"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 7,
+          "nativeProviderCalls": 5,
+          "sdkProviderCalls": 3
+        }
+      ],
+      "nativeRawSha256": "e4bbbd434de07e28205575598ab6a76d86caf0dc78233d4557377e018e842282",
+      "nativeOutputSha256": "ee5d3161063ccebdbc08e2cb95c542e45ad42c97e60ef5af6b415596b424a7e5",
+      "sdkOutputSha256": "5fb5570261db0c5907ea63d31f157fb89ac9a1d8c29f169f1dbdc1c5d90485f5",
+      "sdkRawSha256": "5e8d5b31f3359e8968f1b4634dd2fed3ac285f4766f505e6870cc38ef4d703e1",
+      "workerClockParticipants": 8
+    },
+    {
+      "id": "embedding-cache-lifecycle-disabled-and-reenabled",
+      "closed": true,
+      "exactPublicMatch": false,
+      "ops": [
+        {
+          "operation": "sync",
+          "index": 0,
+          "differences": [],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 0,
+          "nativeProviderCalls": 1,
+          "sdkProviderCalls": 1
+        },
+        {
+          "operation": "sync",
+          "index": 1,
+          "differences": [
+            "providerCalls"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 0,
+          "nativeProviderCalls": 1,
+          "sdkProviderCalls": 2
+        },
+        {
+          "operation": "reopen",
+          "index": 2,
+          "differences": [
+            "providerCalls"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 0,
+          "nativeProviderCalls": 1,
+          "sdkProviderCalls": 2
+        },
+        {
+          "operation": "sync",
+          "index": 3,
+          "differences": [
+            "cache",
+            "providerCalls"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 1,
+          "nativeProviderCalls": 1,
+          "sdkProviderCalls": 3
+        },
+        {
+          "operation": "reopen",
+          "index": 4,
+          "differences": [
+            "cache",
+            "providerCalls"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 1,
+          "nativeProviderCalls": 1,
+          "sdkProviderCalls": 3
+        },
+        {
+          "operation": "sync",
+          "index": 5,
+          "differences": [
+            "cache",
+            "providerCalls"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 1,
+          "nativeProviderCalls": 1,
+          "sdkProviderCalls": 4
+        },
+        {
+          "operation": "reopen",
+          "index": 6,
+          "differences": [
+            "cache",
+            "providerCalls"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 1,
+          "nativeProviderCalls": 1,
+          "sdkProviderCalls": 4
+        },
+        {
+          "operation": "sync",
+          "index": 7,
+          "differences": [
+            "cache",
+            "providerCalls"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 1,
+          "nativeProviderCalls": 1,
+          "sdkProviderCalls": 4
+        }
+      ],
+      "nativeRawSha256": "fbaa065c9cdaadbd68a020621040f01593b9b3b13722af3c713e11a8f4f3f60d",
+      "nativeOutputSha256": "572b4073103dc7aac580f32cb6b64c9d4d974fa05b3fca3e30277c6dbe52129b",
+      "sdkOutputSha256": "4372ea665b2472a328ad2491a4bcf254addbda7e64dd1f9affe3ad76d469b8be",
+      "sdkRawSha256": "c9f8f5cdbbfce02f3d9c60c1102f07855c346a5e8046ecc52eb3ff7f94987cb4",
+      "workerClockParticipants": 12
+    },
+    {
+      "id": "embedding-cache-lifecycle-malformed-and-dimensions",
+      "closed": true,
+      "exactPublicMatch": false,
+      "ops": [
+        {
+          "operation": "sync",
+          "index": 0,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 8,
+          "nativeProviderCalls": 2,
+          "sdkProviderCalls": 2
+        },
+        {
+          "operation": "write",
+          "index": 1,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 8,
+          "nativeProviderCalls": 2,
+          "sdkProviderCalls": 2
+        },
+        {
+          "operation": "reopen",
+          "index": 2,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 8,
+          "nativeProviderCalls": 2,
+          "sdkProviderCalls": 2
+        },
+        {
+          "operation": "sync",
+          "index": 3,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 8,
+          "nativeProviderCalls": 3,
+          "sdkProviderCalls": 3
+        },
+        {
+          "operation": "reopen",
+          "index": 4,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 8,
+          "nativeProviderCalls": 3,
+          "sdkProviderCalls": 3
+        },
+        {
+          "operation": "sync",
+          "index": 5,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 9,
+          "nativeProviderCalls": 4,
+          "sdkProviderCalls": 4
+        },
+        {
+          "operation": "write",
+          "index": 6,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 9,
+          "nativeProviderCalls": 4,
+          "sdkProviderCalls": 4
+        },
+        {
+          "operation": "reopen",
+          "index": 7,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 9,
+          "nativeProviderCalls": 4,
+          "sdkProviderCalls": 4
+        },
+        {
+          "operation": "sync",
+          "index": 8,
+          "differences": [],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 0,
+          "nativeProviderCalls": 5,
+          "sdkProviderCalls": 5
+        },
+        {
+          "operation": "reopen",
+          "index": 9,
+          "differences": [],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 0,
+          "nativeProviderCalls": 5,
+          "sdkProviderCalls": 5
+        },
+        {
+          "operation": "sync",
+          "index": 10,
+          "differences": [
+            "cache",
+            "providerCalls"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 8,
+          "nativeProviderCalls": 6,
+          "sdkProviderCalls": 7
+        }
+      ],
+      "nativeRawSha256": "349b816c8dc3fe72bc79c16a3e6c1972f26ba8ce5eaa56c167dabea9a99884d0",
+      "nativeOutputSha256": "2de50f49fa95b82a6e0df318a3399a08a8851ce9d5f0efd4496a0d21517cd954",
+      "sdkOutputSha256": "222150122a0dd34e28b76d35502305c1d802c6e42c3e21af63d77453bda83ccf",
+      "sdkRawSha256": "0e25c16e417ce9037df71b33aa7309fdb019349228e36b55531fd9792f4e14a7",
+      "workerClockParticipants": 9
+    },
+    {
+      "id": "embedding-cache-lifecycle-provider-identities",
+      "closed": true,
+      "exactPublicMatch": false,
+      "ops": [
+        {
+          "operation": "sync",
+          "index": 0,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 1,
+          "nativeProviderCalls": 1,
+          "sdkProviderCalls": 1
+        },
+        {
+          "operation": "reopen",
+          "index": 1,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 1,
+          "nativeProviderCalls": 1,
+          "sdkProviderCalls": 1
+        },
+        {
+          "operation": "sync",
+          "index": 2,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 1,
+          "nativeProviderCalls": 1,
+          "sdkProviderCalls": 1
+        },
+        {
+          "operation": "sync",
+          "index": 3,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 1,
+          "nativeProviderCalls": 1,
+          "sdkProviderCalls": 1
+        },
+        {
+          "operation": "reopen",
+          "index": 4,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 1,
+          "nativeProviderCalls": 1,
+          "sdkProviderCalls": 1
+        },
+        {
+          "operation": "sync",
+          "index": 5,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 2,
+          "nativeProviderCalls": 2,
+          "sdkProviderCalls": 2
+        },
+        {
+          "operation": "reopen",
+          "index": 6,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 2,
+          "nativeProviderCalls": 2,
+          "sdkProviderCalls": 2
+        },
+        {
+          "operation": "sync",
+          "index": 7,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 3,
+          "nativeProviderCalls": 3,
+          "sdkProviderCalls": 3
+        },
+        {
+          "operation": "reopen",
+          "index": 8,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 3,
+          "nativeProviderCalls": 3,
+          "sdkProviderCalls": 3
+        },
+        {
+          "operation": "sync",
+          "index": 9,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 4,
+          "nativeProviderCalls": 4,
+          "sdkProviderCalls": 4
+        },
+        {
+          "operation": "reopen",
+          "index": 10,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 4,
+          "nativeProviderCalls": 4,
+          "sdkProviderCalls": 4
+        },
+        {
+          "operation": "sync",
+          "index": 11,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 5,
+          "nativeProviderCalls": 5,
+          "sdkProviderCalls": 5
+        },
+        {
+          "operation": "reopen",
+          "index": 12,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 5,
+          "nativeProviderCalls": 5,
+          "sdkProviderCalls": 5
+        },
+        {
+          "operation": "sync",
+          "index": 13,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 6,
+          "nativeProviderCalls": 6,
+          "sdkProviderCalls": 6
+        },
+        {
+          "operation": "reopen",
+          "index": 14,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 6,
+          "nativeProviderCalls": 6,
+          "sdkProviderCalls": 6
+        },
+        {
+          "operation": "sync",
+          "index": 15,
+          "differences": [
+            "cache",
+            "providerCalls"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 6,
+          "nativeProviderCalls": 7,
+          "sdkProviderCalls": 6
+        }
+      ],
+      "nativeRawSha256": "b8b8f3be3e33140fcd11e3ea41d955beb53f90bf00addc13f392aa5c89f0e81b",
+      "nativeOutputSha256": "302a161cfec78c59cb62af9cf39aa421879cf4a8283e95e487fb9052dfcff703",
+      "sdkOutputSha256": "406bb06d510978cafe95699555a47d567afa31ba0ac7625929a4e3d08d957f4e",
+      "sdkRawSha256": "0333db20189f8f312030becaef1fbe9ea0526c2f70f6e1c4e673c5fa488e4b3a",
+      "workerClockParticipants": 15
+    },
+    {
+      "id": "embedding-cache-lifecycle-publication-failure-recovery",
+      "closed": true,
+      "exactPublicMatch": false,
+      "ops": [
+        {
+          "operation": "sync",
+          "index": 0,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 1,
+          "nativeProviderCalls": 1,
+          "sdkProviderCalls": 1
+        },
+        {
+          "operation": "write",
+          "index": 1,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 1,
+          "nativeProviderCalls": 1,
+          "sdkProviderCalls": 1
+        },
+        {
+          "operation": "reopen",
+          "index": 2,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 1,
+          "nativeProviderCalls": 1,
+          "sdkProviderCalls": 1
+        },
+        {
+          "operation": "sync",
+          "index": 3,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 1,
+          "sdkCacheRows": 2,
+          "nativeProviderCalls": 2,
+          "sdkProviderCalls": 2
+        },
+        {
+          "operation": "reopen",
+          "index": 4,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 1,
+          "sdkCacheRows": 2,
+          "nativeProviderCalls": 2,
+          "sdkProviderCalls": 2
+        },
+        {
+          "operation": "sync",
+          "index": 5,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 1,
+          "sdkCacheRows": 2,
+          "nativeProviderCalls": 2,
+          "sdkProviderCalls": 2
+        },
+        {
+          "operation": "query",
+          "index": 6,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 1,
+          "sdkCacheRows": 2,
+          "nativeProviderCalls": 3,
+          "sdkProviderCalls": 3
+        }
+      ],
+      "nativeRawSha256": "a57c4324c2789ede345882e53c3a35bd544460e42cd88bf00c77a5b769a0151f",
+      "nativeOutputSha256": "6408d4342f89e6b7c62abc3bba7e811fdaa4f1f9dd0a2b0b86d0b1d6823ccb36",
+      "sdkOutputSha256": "d2a6006bdb504511dfaf2ad925cbd4b3abca7b631d786a7d562e410a54495f1e",
+      "sdkRawSha256": "885ece2b0e49eba671ad16374da7fd5451c0c4b1122dc47ce86a6b28ea2f5766",
+      "workerClockParticipants": 8
+    },
+    {
+      "id": "embedding-cache-lifecycle-reuse-query-reopen",
+      "closed": true,
+      "exactPublicMatch": false,
+      "ops": [
+        {
+          "operation": "sync",
+          "index": 0,
+          "differences": [
+            "cache",
+            "providerCalls"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 1,
+          "nativeProviderCalls": 2,
+          "sdkProviderCalls": 1
+        },
+        {
+          "operation": "query",
+          "index": 1,
+          "differences": [
+            "cache",
+            "providerCalls"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 1,
+          "nativeProviderCalls": 3,
+          "sdkProviderCalls": 2
+        },
+        {
+          "operation": "query",
+          "index": 2,
+          "differences": [
+            "cache",
+            "providerCalls"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 1,
+          "nativeProviderCalls": 4,
+          "sdkProviderCalls": 3
+        },
+        {
+          "operation": "sync",
+          "index": 3,
+          "differences": [
+            "cache",
+            "providerCalls"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 1,
+          "nativeProviderCalls": 4,
+          "sdkProviderCalls": 3
+        },
+        {
+          "operation": "sync",
+          "index": 4,
+          "differences": [
+            "cache",
+            "providerCalls"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 1,
+          "nativeProviderCalls": 4,
+          "sdkProviderCalls": 3
+        },
+        {
+          "operation": "reopen",
+          "index": 5,
+          "differences": [
+            "cache",
+            "providerCalls"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 1,
+          "nativeProviderCalls": 4,
+          "sdkProviderCalls": 3
+        },
+        {
+          "operation": "sync",
+          "index": 6,
+          "differences": [
+            "cache",
+            "providerCalls"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 1,
+          "nativeProviderCalls": 4,
+          "sdkProviderCalls": 3
+        },
+        {
+          "operation": "query",
+          "index": 7,
+          "differences": [
+            "cache",
+            "providerCalls"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 1,
+          "nativeProviderCalls": 6,
+          "sdkProviderCalls": 5
+        }
+      ],
+      "nativeRawSha256": "9a939ceacbbf15fb2f01d2c489f33a80fced31090390f402aec60ed67d54ef9b",
+      "nativeOutputSha256": "243f6cfcc62b46a27acc00c8c1c44e753fad2f3d12bb2f77f9627e587795dc84",
+      "sdkOutputSha256": "3f0a9a52e6b8d80846fa0d52869c35b3068f57b3b9db0c39b0a3d526761d7b69",
+      "sdkRawSha256": "206133c5be670689b883d82dcf69820906100256a47738ade85eaaa49209829a",
+      "workerClockParticipants": 10
+    },
+    {
+      "id": "embedding-cache-lifecycle-source-freshness",
+      "closed": true,
+      "exactPublicMatch": false,
+      "ops": [
+        {
+          "operation": "sync",
+          "index": 0,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 2,
+          "nativeProviderCalls": 2,
+          "sdkProviderCalls": 2
+        },
+        {
+          "operation": "write",
+          "index": 1,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 2,
+          "nativeProviderCalls": 2,
+          "sdkProviderCalls": 2
+        },
+        {
+          "operation": "reopen",
+          "index": 2,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 0,
+          "sdkCacheRows": 2,
+          "nativeProviderCalls": 2,
+          "sdkProviderCalls": 2
+        },
+        {
+          "operation": "sync",
+          "index": 3,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 1,
+          "sdkCacheRows": 2,
+          "nativeProviderCalls": 3,
+          "sdkProviderCalls": 3
+        },
+        {
+          "operation": "reopen",
+          "index": 4,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 1,
+          "sdkCacheRows": 2,
+          "nativeProviderCalls": 3,
+          "sdkProviderCalls": 3
+        },
+        {
+          "operation": "sync",
+          "index": 5,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 1,
+          "sdkCacheRows": 3,
+          "nativeProviderCalls": 4,
+          "sdkProviderCalls": 4
+        },
+        {
+          "operation": "write",
+          "index": 6,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 1,
+          "sdkCacheRows": 3,
+          "nativeProviderCalls": 4,
+          "sdkProviderCalls": 4
+        },
+        {
+          "operation": "write",
+          "index": 7,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 1,
+          "sdkCacheRows": 3,
+          "nativeProviderCalls": 4,
+          "sdkProviderCalls": 4
+        },
+        {
+          "operation": "reopen",
+          "index": 8,
+          "differences": [
+            "cache"
+          ],
+          "nativeCacheRows": 1,
+          "sdkCacheRows": 3,
+          "nativeProviderCalls": 4,
+          "sdkProviderCalls": 4
+        },
+        {
+          "operation": "sync",
+          "index": 9,
+          "differences": [
+            "cache",
+            "providerCalls"
+          ],
+          "nativeCacheRows": 3,
+          "sdkCacheRows": 5,
+          "nativeProviderCalls": 6,
+          "sdkProviderCalls": 6
+        },
+        {
+          "operation": "reopen",
+          "index": 10,
+          "differences": [
+            "cache",
+            "providerCalls"
+          ],
+          "nativeCacheRows": 3,
+          "sdkCacheRows": 5,
+          "nativeProviderCalls": 6,
+          "sdkProviderCalls": 6
+        },
+        {
+          "operation": "sync",
+          "index": 11,
+          "differences": [
+            "cache",
+            "providerCalls"
+          ],
+          "nativeCacheRows": 3,
+          "sdkCacheRows": 5,
+          "nativeProviderCalls": 7,
+          "sdkProviderCalls": 6
+        }
+      ],
+      "nativeRawSha256": "9b0ec82124f9986704142ea52442ea6bd4fd337927d07b74c5c552e0bd8ca51f",
+      "nativeOutputSha256": "a8aaea9c812503f3ebb00bdbce5b5fa2c50ee225edaf869655f3741451594083",
+      "sdkOutputSha256": "8d3f36cc51a15f9fe0fb264d631c2a88a6b5f79b7d81e276f9ee01fd501b0b77",
+      "sdkRawSha256": "5a1ceaa724586b7de997923778bb463b585a52cf13c12543506e93deebe580db",
+      "workerClockParticipants": 9
+    }
+  ],
+  "sourcesLoadedByHelpers": 14,
+  "installedModulesReadByHelpers": 1682,
+  "providerTransportSha256": {
+    "index.mjs": "c692c352828b05c43991f7c96a95119f6e83244e46839d5207431885cbe7701e",
+    "openclaw.plugin.json": "66ea471ac56d24949725e50fe60c53395bd6b478d1f65b9e6d725544e32b2873"
+  },
+  "protectedFamilyCoverage": [
+    "indexing.embedding-cache.outcomes",
+    "indexing.embedding-cache.boundaries"
+  ]
+}

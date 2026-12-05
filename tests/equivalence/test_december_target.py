@@ -180,3 +180,20 @@ def test_managed_heading_control_and_all_incremental_inputs_are_required(scope, 
     helper["status"] = "mismatched"
     scores = compare.tally(selected, rows, control)
     assert scores["indexing.incremental-sync.outcomes"]["status"] == "mismatched"
+
+
+def test_flush_usage_requires_all_registered_attempts_and_current_retry_control(scope, cases):
+    from equivalence.targets.december_2026 import flush_usage
+
+    rows = [dict(case, status="matched") for case in cases]
+    cases_by_point = {"flush.trigger-usage.outcomes": 39, "flush.trigger-usage.boundaries": 32}
+    before = compare.tally(scope, rows)
+    control = dict(flush_usage.retry_control(), status="matched")
+    after = compare.tally(scope, rows, [control])
+    for point, count in cases_by_point.items():
+        assert before[point]["status"] == "blocked"
+        assert after[point] == {"status": "verified", "cases": count, "matched": count}
+
+    rows = [row for row in rows if row["id"] != "flush-runtime-at-threshold"]
+    with pytest.raises(ValueError, match="Missing registered flush"):
+        compare.tally(scope, rows, [control])

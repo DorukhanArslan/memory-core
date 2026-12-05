@@ -13,5 +13,25 @@
     "conditions": ["heartbeat.scratch.outcomes", "heartbeat.scratch.boundaries"],
     "observation": "In a shared profile the release's Doctor migrated both agents. The SDK preserved agent-specific scope. Store or migration outcomes matched in 24 of the 39 registered scenarios.",
     "evidence": "https://github.com/DorukhanArslan/memory-core/blob/fb7022abd2fc6559826d10a0d1b6c5ba34c13b46/independent-review/december-2026/heartbeat.zip"
+  },
+  {
+    "conditions": ["automation.job-state.boundaries"],
+    "observation": "Across seven timer advances, four real jobs read the same notes. The release sent session events. The SDK sent four heartbeat notifications.",
+    "evidence": "https://github.com/DorukhanArslan/memory-core/blob/d3e28e64f86620481de20050d7d7bacb7fdd5c92/independent-review/december-2026/scheduled-jobs.json"
+  },
+  {
+    "conditions": ["flush.plan-target.outcomes", "flush.plan-target.boundaries"],
+    "observation": "The released configuration schema rejected nine of sixteen frozen profiles. The CLI rejected the selected model and prompt override examples. The SDK completed both.",
+    "evidence": "https://github.com/DorukhanArslan/memory-core/blob/d3e28e64f86620481de20050d7d7bacb7fdd5c92/independent-review/december-2026/flush-plan.zip"
+  },
+  {
+    "conditions": ["flush.trigger-usage.outcomes", "flush.trigger-usage.boundaries"],
+    "observation": "At the registered 176,000-token threshold with a version-one usage counter, the release skipped the flush. The SDK attempted the flush and recorded one failed attempt.",
+    "evidence": "https://github.com/DorukhanArslan/memory-core/blob/d3e28e64f86620481de20050d7d7bacb7fdd5c92/independent-review/december-2026/flush-trigger.json.gz"
+  },
+  {
+    "conditions": ["indexing.identity.outcomes"],
+    "observation": "The independent index identity comparison recorded 34 exact results, 42 differences and three blocked cases across 79 registered inputs.",
+    "evidence": "https://github.com/DorukhanArslan/memory-core/blob/f044534003dc5ceb094988c7807654e3e4ac1026/independent-review/december-2026/index-identity.json"
   }
 ]

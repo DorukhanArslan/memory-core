@@ -1,0 +1,29 @@
+{
+  "historicalSDK": "7e5ec26",
+  "rows": [
+    {
+      "caseId": "query-sync-outcomes-warm-edit",
+      "error": "ValueError: query-sync SDK actual publication job detached from its admitted pinned revision",
+      "sameAsRepaired": true,
+      "rawSha256": "450dd41edaea6114b9c6bf4b16eaec67fd07326997b71587c26cc32ade984011"
+    },
+    {
+      "caseId": "query-sync-outcomes-warm-delete",
+      "error": "ValueError: query-sync SDK actual publication job detached from its admitted pinned revision",
+      "sameAsRepaired": true,
+      "rawSha256": "a2197cc648ad307cd1e931347ab96f70389dcc391e282fe8b4eeace3513f2d7c"
+    },
+    {
+      "caseId": "query-sync-outcomes-warm-rename",
+      "error": "ValueError: query-sync SDK actual publication job detached from its admitted pinned revision",
+      "sameAsRepaired": true,
+      "rawSha256": "aa6906506200baef0ef63f6d5b6fdf64576a72b94caf14b7a7b4bb0a59fa8bc0"
+    },
+    {
+      "caseId": "query-sync-outcomes-warm-touch-same-bytes",
+      "error": "ValueError: query-sync SDK actual publication job detached from its admitted pinned revision",
+      "sameAsRepaired": true,
+      "rawSha256": "efd1413ea326e3ad2a8b11ac3634b6ea8f61d588a2fabcd4cb2d807114d784c6"
+    }
+  ]
+}

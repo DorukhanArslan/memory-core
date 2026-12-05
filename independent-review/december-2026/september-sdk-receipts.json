@@ -1,0 +1,231 @@
+{
+  "sdk": "e04f1f551af31fa606917d3c7e71bc939b9ca41e",
+  "scope": "Fixed historical SDK-only fresh capture/complete receipt validation, 29 new and two prior revalidated, no original-side or cross-runtime replay",
+  "rows": [
+    {
+      "id": "index-identity-boundaries-matching",
+      "caseSha256": "381a419ea18716e1241fa37855bc93d8d76e5186f11e53a718c4d85a40389b08",
+      "reusedEarlierFixedCapture": true,
+      "rawSHA256": "1f5dd088dc7e0922027f9e9e81120c07f417b960a2829ba9e4d9953d9f54062c",
+      "status": "validated"
+    },
+    {
+      "id": "index-identity-boundaries-missing-metadata",
+      "caseSha256": "10bf13b6dd14359e8c4b02af5c76edb9208c3471cd53a4a971db81429e8ca3a6",
+      "reusedEarlierFixedCapture": false,
+      "rawSHA256": "d4dcf1f309e7da340ee2868bcaca447fecfc868da9809eb421bcfe0a76c5f9bd",
+      "status": "validated"
+    },
+    {
+      "id": "index-identity-boundaries-malformed-metadata",
+      "caseSha256": "5ddcf36858622b043961cb5553c289f299b70c4d9dc06c393bf21f9d74038ab8",
+      "reusedEarlierFixedCapture": false,
+      "rawSHA256": "bada892c65d21da884b349539f3ed6b5e4a6b35ddf745916180b9c934420509b",
+      "status": "validated"
+    },
+    {
+      "id": "index-identity-boundaries-older-provenance",
+      "caseSha256": "c431319a6e14f8ecc617184fc3022bbaa082a3eafa8d7dfbbcfbd20d5d3aeb98",
+      "reusedEarlierFixedCapture": false,
+      "rawSHA256": "c971495d8fa646ba9377d1ce33fc8ebea7d56605a5076c4c1848c7f3f737c5e6",
+      "status": "validated"
+    },
+    {
+      "id": "index-identity-boundaries-older-chunker-only",
+      "caseSha256": "06fe0b81b48a2a97b9d3f7bf0847f33c7bf1cc737f0bbf9765c6d3a9403d5393",
+      "reusedEarlierFixedCapture": false,
+      "rawSHA256": "0d4b699788de3e606c026fc2f50578b16597837ef1efc0cea6dd6b27c62110d5",
+      "status": "validated"
+    },
+    {
+      "id": "index-identity-boundaries-newer-provenance-older-chunker",
+      "caseSha256": "6748e3304dbf989487b30612f8c1a90a92fb94b94b6b4561d33093c22759a992",
+      "reusedEarlierFixedCapture": false,
+      "rawSHA256": "9eb703fe492401b488d6b7377f61e62292d47710651328aef3ca9632b0b15e70",
+      "status": "validated"
+    },
+    {
+      "id": "index-identity-boundaries-newer-chunker-older-provenance",
+      "caseSha256": "792c7c0d5b66bcedf05d751996c0eb2096064204b0e4c20cd8063bcf3a254e69",
+      "reusedEarlierFixedCapture": false,
+      "rawSHA256": "f2cf411f551615408c276a946a33d323ee831977734bf04a0a4915b4459b025d",
+      "status": "validated"
+    },
+    {
+      "id": "index-identity-boundaries-provider-key-only",
+      "caseSha256": "cbaf3ac057c8d9b114c83209308fab2ddecbe6e91cbda8359bc6cbded1e0cc30",
+      "reusedEarlierFixedCapture": false,
+      "rawSHA256": "4a07993319d2ea8e48a2ed01fa1d43ae4d3fbe111ae3ae8c52e7d55bf60fee1a",
+      "status": "validated"
+    },
+    {
+      "id": "index-identity-boundaries-model-only",
+      "caseSha256": "726a450bad86e91bb13f85b16f1c28a79af98b95c0dd0e8e4b9db79d9e99cfac",
+      "reusedEarlierFixedCapture": false,
+      "rawSHA256": "fbb698b289bf0d3f1b5eca2e60018d26c67364b6485292c1f000e1c92d9060e9",
+      "status": "validated"
+    },
+    {
+      "id": "index-identity-boundaries-provider-only",
+      "caseSha256": "1e7bd9d59bc38260d278060ccbf74232a2ec5ff72679f0f2c198da231a831b83",
+      "reusedEarlierFixedCapture": false,
+      "rawSHA256": "7779c423dbc118564b9ff341363df0e0622833b3b4efded6f06354d9d6daa706",
+      "status": "validated"
+    },
+    {
+      "id": "index-identity-boundaries-sources-only",
+      "caseSha256": "17a0ada1e76cff49e5ae5278a4bcae29747130e2d4e155889b9704797ee0bf28",
+      "reusedEarlierFixedCapture": false,
+      "rawSHA256": "e93056e7c79f012583965c730108e33e5a2b06518230028a556fa496850b21a2",
+      "status": "validated"
+    },
+    {
+      "id": "index-identity-boundaries-scope-only",
+      "caseSha256": "6dc0d50cb377849d17c9351ee2faaacc04c77bad23f9c4d91f6adf0025fd6932",
+      "reusedEarlierFixedCapture": false,
+      "rawSHA256": "51f3e47ebc5fb8302c047b940055877a0374dbf895bc0181109c0c33a7c8cbe2",
+      "status": "validated"
+    },
+    {
+      "id": "index-identity-boundaries-chunk-tokens-only",
+      "caseSha256": "d99cb7728500a3a072643bbb4d90279a17cb705aafaf01382ea3601b8ba9077b",
+      "reusedEarlierFixedCapture": false,
+      "rawSHA256": "c2236afd4ac4b8d9ede2d58dbfa02455ec26fc531179e19c1a785c4e6df5454a",
+      "status": "validated"
+    },
+    {
+      "id": "index-identity-boundaries-chunk-overlap-only",
+      "caseSha256": "687ec468b1b3a8af9da72bf59e8fbc50d216545fce72a4e34ae7cdeeafee2552",
+      "reusedEarlierFixedCapture": false,
+      "rawSHA256": "0bb14971db7dc10a3d422bbd501297eea8390c5764053d592245dbe90ed9c3e3",
+      "status": "validated"
+    },
+    {
+      "id": "index-identity-boundaries-tokenizer-only",
+      "caseSha256": "5cbfc71c18837341ab36a314043a417bffc338472337f99ec64eb4ffc8cec1d5",
+      "reusedEarlierFixedCapture": false,
+      "rawSHA256": "b1b244e15db62c0499442238343ebc4775ffdb601943b8b77245d3d72938a54b",
+      "status": "validated"
+    },
+    {
+      "id": "index-identity-boundaries-older-chunker-scope-incompatible",
+      "caseSha256": "ba3a13c91c1c0a9898c3053921db7419d5f511dc388b235ec2394616a2a1cb9e",
+      "reusedEarlierFixedCapture": false,
+      "rawSHA256": "8a8344a4773deb5201c5b16560f159e3b5e1818271de6ffa27fdb6e739ff0c33",
+      "status": "validated"
+    },
+    {
+      "id": "query-sync-outcomes-cold-existing-no-index",
+      "caseSha256": "5ab020f73a83f9bbabf9679a1a2760847f1e76839d6b01cc40d2f282482e5dcd",
+      "reusedEarlierFixedCapture": true,
+      "rawSHA256": "e56015377cf67d650bd4c489a4e83d677cc9b9994bdf78d8761a52c2ac15febd",
+      "status": "validated"
+    },
+    {
+      "id": "query-sync-outcomes-cold-empty-then-add",
+      "caseSha256": "2686226b6bfcb6c7ef904ca7bb7438a755268e1b916bcd919b5f85c1fa3f614e",
+      "reusedEarlierFixedCapture": false,
+      "rawSHA256": "0c515e990fc23f84be7bd7a9f47d8ecd4c8acef3ad6b7ede384b12a5183b0b01",
+      "status": "validated"
+    },
+    {
+      "id": "query-sync-outcomes-warm-unchanged",
+      "caseSha256": "f6329452cdc4635680f93670ae08bf7bd2922e22cae23eaff08301685e007bad",
+      "reusedEarlierFixedCapture": false,
+      "rawSHA256": "a12887894128a103b8c8109b5c41a91324f042fa5cd9bd280de5d6dd63e93c7b",
+      "status": "validated"
+    },
+    {
+      "id": "query-sync-outcomes-warm-edit",
+      "caseSha256": "cffd0e084aba4f314e8bb7de7184234611876e8d80bd015c3b7a7aeb30266e24",
+      "reusedEarlierFixedCapture": false,
+      "rawSHA256": "fa2e8ab0ffffa034e0dcaafc4b15e6fb6607bc625dd586aa81e4a18ab7815667",
+      "status": "blocked",
+      "reason": "ValueError: query-sync SDK actual publication job detached from its admitted pinned revision",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/memory-repair-all-markers.py\", line 24, in invoke\n    ev.validate_capture(c,raw,actual,native=False)\n  File \"/workspace/memory-core-sdk-search-receipt/equivalence/query_sync_outcomes_evidence.py\", line 1012, in validate_capture\n    return _raw(case, capture, result, native=True, approved_node=approved_node) if native else _sdk(case, capture, result)\n                                                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/memory-core-sdk-search-receipt/equivalence/query_sync_outcomes_evidence.py\", line 999, in _sdk\n    return _raw(case, raw, result, native=False)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/memory-core-sdk-search-receipt/equivalence/query_sync_outcomes_evidence.py\", line 963, in _raw\n    (_native_reads if native else _sdk_reads)(case, raw, result, events, tools)\nValueError: query-sync SDK actual publication job detached from its admitted pinned revision\n"
+    },
+    {
+      "id": "query-sync-outcomes-warm-delete",
+      "caseSha256": "9dd1bdf2dbc706364e7f316e10579c7de96f0111e901b1d46afb62ca5c964416",
+      "reusedEarlierFixedCapture": false,
+      "rawSHA256": "fe8f83daeec3583e07233ad2f8f86c3f8eecab42849ad6f61c727847fe805e6c",
+      "status": "blocked",
+      "reason": "ValueError: query-sync SDK actual publication job detached from its admitted pinned revision",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/memory-repair-all-markers.py\", line 24, in invoke\n    ev.validate_capture(c,raw,actual,native=False)\n  File \"/workspace/memory-core-sdk-search-receipt/equivalence/query_sync_outcomes_evidence.py\", line 1012, in validate_capture\n    return _raw(case, capture, result, native=True, approved_node=approved_node) if native else _sdk(case, capture, result)\n                                                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/memory-core-sdk-search-receipt/equivalence/query_sync_outcomes_evidence.py\", line 999, in _sdk\n    return _raw(case, raw, result, native=False)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/memory-core-sdk-search-receipt/equivalence/query_sync_outcomes_evidence.py\", line 963, in _raw\n    (_native_reads if native else _sdk_reads)(case, raw, result, events, tools)\nValueError: query-sync SDK actual publication job detached from its admitted pinned revision\n"
+    },
+    {
+      "id": "query-sync-outcomes-warm-rename",
+      "caseSha256": "9cc856fe69ca46eed7606766e3e9ce9782d1a80fe5eb12f8de20198d0eef1d5a",
+      "reusedEarlierFixedCapture": false,
+      "rawSHA256": "a070656a27b069b63bd7b8ed3381dd1b34dda546ce91fe2db56341f7dcf8e756",
+      "status": "blocked",
+      "reason": "ValueError: query-sync SDK actual publication job detached from its admitted pinned revision",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/memory-repair-all-markers.py\", line 24, in invoke\n    ev.validate_capture(c,raw,actual,native=False)\n  File \"/workspace/memory-core-sdk-search-receipt/equivalence/query_sync_outcomes_evidence.py\", line 1012, in validate_capture\n    return _raw(case, capture, result, native=True, approved_node=approved_node) if native else _sdk(case, capture, result)\n                                                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/memory-core-sdk-search-receipt/equivalence/query_sync_outcomes_evidence.py\", line 999, in _sdk\n    return _raw(case, raw, result, native=False)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/memory-core-sdk-search-receipt/equivalence/query_sync_outcomes_evidence.py\", line 963, in _raw\n    (_native_reads if native else _sdk_reads)(case, raw, result, events, tools)\nValueError: query-sync SDK actual publication job detached from its admitted pinned revision\n"
+    },
+    {
+      "id": "query-sync-outcomes-warm-touch-same-bytes",
+      "caseSha256": "4abd2a0e26008f25f90142dda80042f5813a97e40b99e1d32f87ca2ee56c1336",
+      "reusedEarlierFixedCapture": false,
+      "rawSHA256": "f5ac99cf4ccefb440bc956d80f27a9fef69e8e36c2af16eac9ee5ca26eed7b6e",
+      "status": "blocked",
+      "reason": "ValueError: query-sync SDK actual publication job detached from its admitted pinned revision",
+      "traceback": "Traceback (most recent call last):\n  File \"/tmp/memory-repair-all-markers.py\", line 24, in invoke\n    ev.validate_capture(c,raw,actual,native=False)\n  File \"/workspace/memory-core-sdk-search-receipt/equivalence/query_sync_outcomes_evidence.py\", line 1012, in validate_capture\n    return _raw(case, capture, result, native=True, approved_node=approved_node) if native else _sdk(case, capture, result)\n                                                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/memory-core-sdk-search-receipt/equivalence/query_sync_outcomes_evidence.py\", line 999, in _sdk\n    return _raw(case, raw, result, native=False)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/workspace/memory-core-sdk-search-receipt/equivalence/query_sync_outcomes_evidence.py\", line 963, in _raw\n    (_native_reads if native else _sdk_reads)(case, raw, result, events, tools)\nValueError: query-sync SDK actual publication job detached from its admitted pinned revision\n"
+    },
+    {
+      "id": "query-sync-boundaries-clean-cold-repeat",
+      "caseSha256": "1819e5c69db45379c7f44d42095ac8e3840f8444f5f5238405d51a16e6b2b83a",
+      "reusedEarlierFixedCapture": false,
+      "rawSHA256": "357f1e931df7c82e2a2a359d3250addd0e2c3f72a5ed98f86d1e492478a1918d",
+      "status": "validated"
+    },
+    {
+      "id": "query-sync-boundaries-warm-force-unchanged",
+      "caseSha256": "0bdcdab77c4254bb77bcb703a7e92c4236b61d03694eaee50dd1f1bd720a5c5e",
+      "reusedEarlierFixedCapture": false,
+      "rawSHA256": "3d2a5ddece6075d4e3e74720d4eea905bc6741ac9769a85775358f57f104d557",
+      "status": "validated"
+    },
+    {
+      "id": "query-sync-boundaries-joined-force-and-query",
+      "caseSha256": "37cb50855f72242f65f1670c16a56e53959ceb8da113c7321b2a7955f6686ce8",
+      "reusedEarlierFixedCapture": false,
+      "rawSHA256": "67a088fe0117053d6bf2852df4b144f874e26171b8353fce08da2e9287f7b227",
+      "status": "validated"
+    },
+    {
+      "id": "query-sync-boundaries-joined-failure-persistent-cold-recovery",
+      "caseSha256": "031d589d652a60cf7923958b677562a49e3b209b9402ddab32a829d597b9643d",
+      "reusedEarlierFixedCapture": false,
+      "rawSHA256": "96d445a40afe03110bbc2b855b02441e2292a644853ed4c548965e91ccd6dd2e",
+      "status": "validated"
+    },
+    {
+      "id": "query-sync-boundaries-warm-failure-natural-retry",
+      "caseSha256": "c6af5cb8488332a63c423c0c83057ffd2f668fad713510c196e5967baf3f5de8",
+      "reusedEarlierFixedCapture": false,
+      "rawSHA256": "d33bf0226ba511067c6441480fd9807cf426ae3fe7d30e92a91b030ce1faad29",
+      "status": "validated"
+    },
+    {
+      "id": "query-sync-boundaries-typed-conflict-once-retry",
+      "caseSha256": "1dd6aa07ae3e713fe3dfd7749316fadc30452892e4c49e48bfbe64f25cbd7ab3",
+      "reusedEarlierFixedCapture": false,
+      "rawSHA256": "cd8ccba7bace829eb06ef4228b6d180dd976d51dd4bad5d1995b3df8c87b6be3",
+      "status": "validated"
+    },
+    {
+      "id": "query-sync-boundaries-typed-conflict-twice-exhaustion",
+      "caseSha256": "851bfa0c3c5670d1c5eefe7ba1e9c5bcaa99de6c3d6f35c050eb81fa78ee37db",
+      "reusedEarlierFixedCapture": false,
+      "rawSHA256": "e62f2c065b5c798a8c4e948fb4a2bfe4890b5b11c8483125f8e59a16c471226f",
+      "status": "validated"
+    },
+    {
+      "id": "query-sync-boundaries-newer-empty-public-refusal-cli-override",
+      "caseSha256": "714132613781c6f3607b533f16998e82686660097f91e5f0c9f7d4f752d92821",
+      "reusedEarlierFixedCapture": false,
+      "rawSHA256": "65ab1b22b7e40fe638e9ffee6b5f8fa69d9a3078ff53f618c6991a2dd1682677",
+      "status": "validated"
+    }
+  ]
+}

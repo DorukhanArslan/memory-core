@@ -31,6 +31,7 @@ FAMILIES = {
     "dreaming.light",
     "engine.numeric-boundaries",
     "engine.unicode-collation",
+    "indexing.incremental-sync",
     "indexing.transaction-publication",
     "lexical.bm25",
     "lexical.fts-query",
@@ -122,6 +123,10 @@ def checked_cases(scope: dict, catalog: dict) -> list[dict]:
 
 def python_observation(case: dict, temporary: Path) -> tuple[object, dict | None]:
     op, data = case["operation"], case["input"]
+    if op in {"index-lifecycle-runtime", "published-headings-runtime"}:
+        from equivalence.targets.december_2026.incremental import observe_sdk
+
+        return observe_sdk(case, temporary)
     if op == "dream-light-runtime":
         from equivalence.targets.december_2026.dreaming_light import observe_sdk
 
@@ -240,6 +245,10 @@ def compare_results(cases: list[dict], packet: dict, temporary: Path) -> list[di
         validation_error = None
         if native["ok"] and sdk["ok"]:
             try:
+                if case["operation"] in {"index-lifecycle-runtime", "published-headings-runtime"}:
+                    from equivalence.targets.december_2026.incremental import validate_pair
+
+                    validate_pair(case, native["result"], sdk["result"], native["evidence"], sdk_diag, packet)
                 if case["operation"] == "dream-light-runtime":
                     from equivalence.targets.december_2026.dreaming_light import validate_pair
 
@@ -347,9 +356,11 @@ def compare_results(cases: list[dict], packet: dict, temporary: Path) -> list[di
 
 
 def tally(scope: dict, rows: list[dict], supplemental=()) -> dict:
-    from equivalence.targets.december_2026 import exact_path, promotion_reader
+    from equivalence.targets.december_2026 import exact_path, incremental, promotion_reader
 
     required_controls = {
+        **{name: (incremental.CONTROL_ID, "published heading and paragraph")
+           for name in incremental.HEADING_FAMILIES},
         "engine.numeric-boundaries": (promotion_reader.CONTROL_ID, "rank threshold"),
         exact_path.REQUIREMENT: (exact_path.CONTROL_ID, "public filename search"),
     }
@@ -358,6 +369,10 @@ def tally(scope: dict, rows: list[dict], supplemental=()) -> dict:
     for family in scope["requirements"]:
         for point in family["acceptance"]:
             required = [r for r in rows if point["id"] in r["covers"]]
+            if family["id"] == incremental.FAMILY:
+                required = [r for r in rows if r["requirement"] == incremental.FAMILY]
+                if len(required) != 26:
+                    raise ValueError("Missing incremental source or managed index history")
             if family["id"] == "engine.unicode-collation":
                 # Both conditions also require the complete ordering of the shared hybrid case.
                 from equivalence.engine_unicode_collation import DIAGNOSTIC
@@ -439,11 +454,11 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
     from equivalence.engine_numeric_family import (
         validate_registration as validate_numeric_registration,
     )
-    from equivalence.targets.december_2026 import exact_path, promotion_reader
+    from equivalence.targets.december_2026 import exact_path, incremental, promotion_reader
 
     cases = checked_cases(scope, catalog)
     validate_numeric_registration(cases)
-    controls = [*promotion_reader.supplements(), exact_path.public_search_control()]
+    controls = [*promotion_reader.supplements(), exact_path.public_search_control(), incremental.heading_control()]
     measured = cases + controls
     with tempfile.TemporaryDirectory(prefix="memory-december-comparison-") as name:
         temporary = Path(name)

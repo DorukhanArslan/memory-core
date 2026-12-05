@@ -61,13 +61,16 @@ def validate_durable_session_raw(row, case, diagnostic, evidence_directory, *, r
             and {entry["pid"] for entry in bootstrap} <= main_pids
             and all(process_parents.get(pid) == coordinator for pid in pids),
             "Every durable child OS process must inherit the trusted preload and retain its real parent.")
+    helper_error = ("An incidental native process lacks its released owner or genuine phase lineage."
+                    if openclaw_version == "v2026.12.3" else
+                    "An incidental native process has no genuine protected SQLite integrity owner and phase lineage.")
     for helper in main_pids - {coordinator, *pids}:
         require(process_parents.get(helper) in pids
                 and any(child in release_by_pid.get(helper, set())
                         and parent in release_by_pid.get(process_parents[helper], set())
                         for child, parent in helper_owners.items())
                 and not local_by_pid.get(helper),
-                "An incidental native process lacks its released owner or genuine phase lineage.")
+                helper_error)
     from equivalence.runtime_oracle import ROOT
 
     require({str(ROOT / coordinator_module),

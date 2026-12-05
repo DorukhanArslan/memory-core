@@ -20,7 +20,7 @@ from typing import Any, TypeVar
 
 from memory_core.cancellation import CancellationSignal
 from memory_core.tools.deadline import MemorySearchDeadlineControl
-from memory_core.config import DEFAULT_MEMORY_WATCH_DEBOUNCE_MS, MemoryConfig
+from memory_core.config import DEFAULT_MEMORY_WATCH_DEBOUNCE_MS, MemoryConfig, OpenClawVersion
 from memory_core.project_name import PACKAGE_NAME
 from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
 from memory_core.consolidation.origins import IndexRevisionFence, MemoryIndexRevisionConflictError
@@ -1800,8 +1800,8 @@ class SQLiteMemoryStore:
         ]
         if not fallback_terms:
             return full
-        strict_query = (build_fts_query(query) or "").lower()
-        keyword_query = (build_fts_query(" ".join(fallback_terms)) or "").lower()
+        strict_query = (build_fts_query(query, openclaw_version=self.config.openclaw_version) or "").lower()
+        keyword_query = (build_fts_query(" ".join(fallback_terms), openclaw_version=self.config.openclaw_version) or "").lower()
         if full and strict_query == keyword_query:
             # The expansion did not normalize an already-matching keyword query.
             return full
@@ -1840,7 +1840,7 @@ class SQLiteMemoryStore:
         source_filter: _SourceFilter,
         ranking_query: str,
     ) -> list[KeywordHit]:
-        fts_query = build_fts_query(query)
+        fts_query = build_fts_query(query, openclaw_version=self.config.openclaw_version)
         if not fts_query:
             return []
         matchers = prepare_query_matchers(ranking_query)
@@ -1934,7 +1934,7 @@ class SQLiteMemoryStore:
         explicit_headroom = exact_path_limit is not None
         exact_limit = max(0, math.floor(limit if exact_path_limit is None else exact_path_limit))
         patterns = build_exact_path_candidate_patterns(exact_path_query)
-        plans = _path_plans(query)
+        plans = _path_plans(query, openclaw_version=self.config.openclaw_version)
         match_query, initial_terms, _ = plans[0] if plans else (None, [], query)
         path_filter = source_filter.and_sql.replace("c.source", "paths_fts.source")
         bounded_snippet = type(snippet_max_chars) is int and 0 < snippet_max_chars <= 2**53 - 1
@@ -2115,14 +2115,15 @@ def _normalized_contains(value: object, term: object) -> int:
     return normalized_literal_contains(value, term)
 
 
-def _path_plans(query: str) -> list[tuple[str | None, list[str], str]]:
+def _path_plans(query: str, *, openclaw_version: OpenClawVersion = "v2026.9.9") -> list[tuple[str | None, list[str], str]]:
     """``planPathKeywordSearch`` for the unicode61 tokenizer.
 
     The first plan is the FTS match of the query; for each canonical form a further plan
     matches the ASCII tokens and requires the non-ASCII ones as substrings (unicode61 matches
     whole tokens only).
     """
-    plans: list[tuple[str | None, list[str], str]] = [(build_fts_query(query), [], query)]
+    first_match = build_fts_query(query, openclaw_version=openclaw_version)
+    plans: list[tuple[str | None, list[str], str]] = [(first_match, [], query)]
     seen = {json.dumps([plans[0][0], []])}
     for form in dict.fromkeys(
         (unicodedata.normalize("NFC", query), unicodedata.normalize("NFD", query))

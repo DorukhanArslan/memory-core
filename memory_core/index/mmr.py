@@ -4,9 +4,10 @@ import re
 from collections.abc import Iterable
 from typing import TypeVar
 
-from memory_core._icu import character_category, lowercase, normalize_nfc
+from memory_core._icu import lowercase, normalize_nfc
 from memory_core.bootstrap._js import js_trim
 from memory_core.config import OpenClawVersion
+from memory_core.index.fts import unicode_word_tokens
 
 T = TypeVar("T", bound=dict)
 
@@ -16,28 +17,10 @@ CJK_RE = re.compile(
 ASCII_TOKEN_RE = re.compile(r"[a-z0-9_]+")
 
 
-def _unicode_words(text: str) -> list[str]:
-    words = []
-    current = []
-    for char in text:
-        category = character_category(char)
-        # Unicode letters/numbers or "_" start a word. A combining mark may continue it.
-        if not CJK_RE.fullmatch(char) and (
-            char == "_" or 1 <= category <= 5 or 9 <= category <= 11 or (current and 6 <= category <= 8)
-        ):
-            current.append(char)
-        elif current:
-            words.append("".join(current))
-            current = []
-    if current:
-        words.append("".join(current))
-    return words
-
-
 def tokenize(text: str, *, openclaw_version: OpenClawVersion = "v2026.9.9") -> set[str]:
     if openclaw_version == "v2026.12.3":
         lower = normalize_nfc(lowercase(js_trim(text or "")))
-        words = _unicode_words(lower)
+        words = unicode_word_tokens(CJK_RE.sub(" ", lower))
     else:
         lower = (text or "").lower()
         words = ASCII_TOKEN_RE.findall(lower)

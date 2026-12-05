@@ -1,0 +1,67 @@
+{
+  "referenceTag": "v2026.12.3",
+  "referenceCommit": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+  "combinedVerifiedScore": 59,
+  "scoreChange": 0,
+  "sdkProductBase": "ac01d709e81de8bebc9b4148529661918b432d5f",
+  "sdkProbe": "Unmerged workspace watcher prototype with generation-aware repeat of the forced source pass. One SDK pass over all three registered histories paired to the original authenticated in-memory host captures.",
+  "driverSha256": "4dc538ac34e9e2d3401c1ad84cf135339e56213915f44dc2596d502a7a16ac0c",
+  "nativeReleaseSource": "https://github.com/openclaw/openclaw/blob/c690870c055d6fa0c7b421b5e95ed207b2f79704/extensions/memory-core/src/memory/manager-reindex-ops.ts#L167-L191",
+  "histories": [
+    {
+      "id": "workspace-isolation-explicit-owner-workspaces",
+      "matchedQueryReturns": 8,
+      "queries": 9,
+      "matchedHistory": false,
+      "nativeWarned": [
+        "alice-updated",
+        "bob-after-reopen"
+      ],
+      "sdkWarned": [
+        "bob-after-reopen"
+      ],
+      "nativeRawSha256": "81e7638dec49d7da7d988b993c85a6b3fbc34475fddc279a010f4b15e9ac6d76",
+      "sdkRawSha256": "045e28ec9acfe98e47c1ec03c597f316c1d92da745118335fe3952c1637fb3d8"
+    },
+    {
+      "id": "workspace-isolation-legacy-default-and-nested-owner",
+      "matchedQueryReturns": 9,
+      "queries": 9,
+      "matchedHistory": true,
+      "nativeWarned": [
+        "bob-after-reopen"
+      ],
+      "sdkWarned": [
+        "bob-after-reopen"
+      ],
+      "nativeRawSha256": "38500c8d22e03344b5e39df0152030a29129e2dd521e1d25eeab82ff28e0b31a",
+      "sdkRawSha256": "8dafcad362782ebdbf59d975724059beaa52a2672b13fe1da470385427e00d17"
+    },
+    {
+      "id": "workspace-isolation-shared-config-relative-index-override",
+      "matchedQueryReturns": 8,
+      "queries": 9,
+      "matchedHistory": false,
+      "nativeWarned": [
+        "alice-updated",
+        "bob-after-reopen"
+      ],
+      "sdkWarned": [
+        "bob-after-reopen"
+      ],
+      "nativeRawSha256": "6f00011cc5cf402973b8b38779d0ea285bdd829785a520fd68ac308a1747f9f6",
+      "sdkRawSha256": "2c6207986895ae39a95541f9eec46806bd4d2ede3ee7638a15c81026f449171c"
+    }
+  ],
+  "result": "Üç senaryoda 27 aramanın 25 tam yanıtı eşleşti. Diğer iki yanıtta notlar aynıydı. Alice notunu güncelledikten sonra OpenClaw arama dizininin güncellenmeyi beklediğini bildirdi. SDK bu uyarıyı vermedi. Bob’un sohbetini yeniden açınca iki sistem de uyarı verdi. İki koşul açık.",
+  "prototypeSourceSha256": {
+    "memory_core/index/sqlite_store.py": "00b6066e5c73dd35f92bd9379e33b73c26abce4cc24cee036c5586c0996d8a3c",
+    "memory_core/index/workspace_observation.py": "63e99ab055029f257a2394ecf910ee8472c2e5712c4994178c16b50f37e063b1",
+    "tests/unit/test_subject_index_observation.py": "77da87bac28f007887af30a2d8ba4884f09e9ae55f7725a1d065381aee33bf6e"
+  },
+  "separateControls": {
+    "count": 8,
+    "passed": 8,
+    "detail": "If a note changes during the source pass, the index repeats the pass. A change after publication remains pending. A concurrent conflicting publication fails without overwriting the winning data."
+  }
+}

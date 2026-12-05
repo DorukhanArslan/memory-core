@@ -11,5 +11,6 @@
   "npmDependencySetSha256": "0b9624da04f145ade5009d85dd5f0f926bf328ef9303ad8d9e83d029b0f3522e",
   "gitTree": "16c74b57159ecf53aa404277ac68cc83f7c54c67",
   "inputCatalogCommit": "d607da18f5cc5f140a44113558110ab30b1613af",
-  "inputCatalogSha256": "785eafa7199e5b9c323f63c610b14f9c28694f5f4b1980a57bd7dbc578baa57b"
+  "inputCatalogSha256": "785eafa7199e5b9c323f63c610b14f9c28694f5f4b1980a57bd7dbc578baa57b",
+  "inputOrderSha256": "33cd5c2bcba11efd863a28c808264f024001eef2c8b5272c42ca5e1a582f2042"
 }

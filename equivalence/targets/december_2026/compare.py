@@ -46,6 +46,11 @@ FAMILIES = {
 }
 
 
+def transport(value) -> bytes:
+    # Property order can affect the actual serialized source consulted by a fixture.
+    return json.dumps(value, ensure_ascii=True, separators=(",", ":"), allow_nan=False).encode()
+
+
 def git(cwd: Path, *args: str) -> str:
     return subprocess.check_output(["git", "-C", cwd, *args], text=True).strip()
 
@@ -84,6 +89,8 @@ def checked_cases(scope: dict, catalog: dict) -> list[dict]:
         candidates.insert(index, original)
     if len(candidates) != catalog["cases"] or digest(wire(candidates)) != pin["inputCatalogSha256"]:
         raise ValueError("The complete frozen input catalog has changed")
+    if digest(transport(candidates)) != pin["inputOrderSha256"]:
+        raise ValueError("Frozen JSON input order has changed")
     grouped = defaultdict(list)
     for case in candidates:
         grouped[case["requirement"]].append(case)
@@ -403,7 +410,7 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
                 [node, "--experimental-transform-types", HERE / "native.mjs", checkout, package],
                 cwd=home,
                 env={**env, **worker_env, "HOME": str(home), "OPENCLAW_HOME": str(home), "TMPDIR": str(home)},
-                input=json.dumps(group, ensure_ascii=True, allow_nan=False).encode(),
+                input=transport(group),
                 capture_output=True,
                 check=True,
                 timeout=300,
@@ -453,7 +460,7 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
         if p.suffix in {".py", ".mjs"}
     }
     raw = gzip.compress(
-        wire(
+        transport(
             {
                 "definitions": cases,
                 "supplementalDefinitions": controls,

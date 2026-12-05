@@ -1,7 +1,6 @@
 # Promotion and heartbeat maintenance integration
 
-Use the [plain-language parity completion tracker](parity-completion-checklist.md)
-to follow the acceptance score, remaining comparison differences and final finish criteria.
+This page preserves the September integration history. In the December release, heartbeat storage and migration outcomes agreed in 24 of the 39 original scenarios. The shared-profile repair also affected a different set of users. [December findings](openclaw-2026-12-3-equivalence.md) · [Acceptance tracker](parity-completion-checklist.md)
 
 The 28 November comparison of `5d828c0` reached **125/128 conditions (+1)**. In the original first search after an automatic flush, OpenClaw and the SDK's standalone compatibility profile both returned the old note for an existing word and no result for a newly appended word. Both searches found the updated note after the keyword index refreshed. Four additional comparisons verified what happens when the refresh finishes before, during, between or after the two searches. All 124 earlier conditions passed. Of 1,674 cases, 1,671 matched and three differed (F08, F09 and F15), with zero blocked cases or engine errors. Three conditions still lack coverage, including heartbeat reconstruction and repair. The full gate returned exit code 1. [Full comparison](https://github.com/DorukhanArslan/memory-core/actions/runs/46170496898) · [Independent recount](https://github.com/DorukhanArslan/memory-core/blob/55431924b700793770516bb1dd50f7edf82f11e6/independent-review/first-recall/README.md)
 

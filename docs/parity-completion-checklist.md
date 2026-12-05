@@ -4,7 +4,9 @@
 
 ## Aralık 2026
 
-**26/128 koşul doğrulandı.** Birleşik koşuda ölçülen 427 örneğin tamamı eşleşti. İki sohbet aynı anda kapandığında iki not da doğru sohbet adıyla geri okunabildi. Dosya adı seçildikten sonra başka bir yazıcının aynı adı alması, şifrelerin sohbet kaydındaki görünürlüğü ve paylaşılan bakım kaydının hangi kullanıcı için değiştiği açık. [Ölçüm ve örnekler](openclaw-2026-12-3-equivalence.md)
+**39/128 koşul doğrulandı, 89 koşul açık.** Birleşik koşuda 693 örneğin 692 tanesi eşleşti. 1 örnekte davranış farkı görüldü. Ölçümü engellenen örnek olmadı. [128 koşulun Türkçe listesi](https://github.com/DorukhanArslan/memory-core/blob/f044534003dc5ceb094988c7807654e3e4ac1026/independent-review/december-2026/durum.md) · [Ölçüm raporu](https://github.com/DorukhanArslan/memory-core/blob/f044534003dc5ceb094988c7807654e3e4ac1026/independent-review/december-2026/comparison.json)
+
+İki sohbet aynı anda kapandığında iki not da doğru kaynaktan geri okundu. Şifrelerin sohbet kaydındaki görünürlüğü, bakımın kullanıcılar arasındaki etkisi ve bir kayıt hatasından toparlanma açık. [Davranışlar ve kalan işler](openclaw-2026-12-3-equivalence.md)
 
 ## Eylül 2026 sürümünün geçmiş ölçümleri
 

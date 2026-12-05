@@ -1,0 +1,48 @@
+name: December memory equivalence
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24.22.1"
+      - uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
+        with:
+          version: "0.9.18"
+      - name: Prepare pinned source and official package
+        run: |
+          scratch="$RUNNER_TEMP/openclaw-december"
+          mkdir -p "$scratch/runtime"
+          git clone --depth 1 --branch v2026.12.3 https://github.com/openclaw/openclaw.git "$scratch/upstream"
+          gzip -dc equivalence/targets/december_2026/npm-lock.json.gz > "$scratch/runtime/package-lock.json"
+          echo '{"private":true,"dependencies":{"openclaw":"2026.12.3"}}' > "$scratch/runtime/package.json"
+          npm ci --prefix "$scratch/runtime" --cache "$scratch/npm-cache" --ignore-scripts --no-audit --no-fund
+          npm pack openclaw@2026.12.3 --cache "$scratch/npm-cache" --pack-destination "$scratch" --ignore-scripts
+      - name: Measure the December contract
+        run: |
+          scratch="$RUNNER_TEMP/openclaw-december"
+          uv run --frozen python scripts/check_equivalence.py --target v2026.12.3 \
+            --reference "$scratch/upstream" --node "$(command -v node)" \
+            --dependencies "$scratch/npm-cache" --release-runtime "$scratch/runtime/node_modules/openclaw" \
+            --release-archive "$scratch/openclaw-2026.12.3.tgz" --report "$RUNNER_TEMP/december-results/comparison.json"
+      - name: Keep the comparison summary and observations
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: december-memory-comparison
+          path: ${{ runner.temp }}/december-results/
+          if-no-files-found: warn

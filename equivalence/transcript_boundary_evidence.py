@@ -39,7 +39,7 @@ def _input_bytes(value: dict) -> bytes:
 
 def validate_transcript_boundary_raw(
     row: dict, case: dict, diagnostic: list, evidence_directory: Path, *,
-    release_by_pid: dict[int, set[str]], worker_imports: list[dict],
+    release_by_pid: dict[int, set[str]], worker_imports: list[dict], openclaw_version: str = "v2026.9.9",
 ) -> None:
     """Validate transport and authority; never recompute transcript filtering."""
     from equivalence.runtime_oracle import RuntimeOracleError
@@ -79,7 +79,21 @@ def validate_transcript_boundary_raw(
         require(isinstance(release_by_pid, dict) and len(release_by_pid) == 1,
                 "A boundary read requires its single authenticated original native process")
         pid, loaded = next(iter(release_by_pid.items()))
-        require(set(REQUIRED_BOUNDARY_ARTIFACTS) <= loaded,
+        december = openclaw_version == "v2026.12.3"
+        if december:
+            from equivalence.targets.december_2026 import transcript_sources as owners
+            required = owners.REQUIRED
+            sqlite_owners = owners.SQLITE
+            archive_owners = owners.ARCHIVE
+            worker_parents = owners.WORKER_PARENTS
+            actual_reader = owners.WORKER_READER
+        else:
+            required, sqlite_owners, archive_owners = REQUIRED_BOUNDARY_ARTIFACTS, SQLITE_BOUNDARY_ARTIFACTS, ARCHIVE_ARTIFACTS
+            worker_parents = TRANSCRIPT_WORKER_PARENT_ARTIFACTS
+            actual_reader = set(TRANSCRIPT_WORKER_ARTIFACTS) | {
+                "dist/session-files-DVVT4Ngb.mjs", "dist/session-accessor.sqlite-read-BsSfe2AE.mjs",
+            }
+        require(set(required) <= loaded,
                 "The actual complete native transcript source owners did not execute")
         agent = arguments.get("agentId", "main")
         session = arguments.get("sessionId", "boundary")
@@ -139,7 +153,7 @@ def validate_transcript_boundary_raw(
         if compressed:
             require(arguments.get("environmentFault", {}).get("kind") == "preferred-temp-root-unavailable",
                     "Compressed reads did not declare the owned temporary-root fallback condition")
-            require(set(ARCHIVE_ARTIFACTS) <= loaded, "Actual archive materialization and Zstd owners did not execute")
+            require(set(archive_owners) <= loaded, "Actual archive materialization and Zstd owners did not execute")
         else:
             require(not fault["calls"], "A plain/SQLite source invented archive filesystem faults")
         for call in fault["calls"]:
@@ -204,10 +218,14 @@ def validate_transcript_boundary_raw(
             require(("label" in result) == ("label" in step) and ("label" not in step or result["label"] == step["label"]),
                     "A native source read changed its requested ordered step identity")
             if "error" in result:
-                require(source == "sqlite" and "entry" not in result and "resetRecallCutoff" not in result
+                declared_observer_error = step.get("observerError", arguments.get("observerError"))
+                file_observer_error = december and observing and declared_observer_error and _same_json(
+                    result["error"], {"name": "Error", **declared_observer_error})
+                require((source == "sqlite" or file_observer_error) and "entry" not in result and "resetRecallCutoff" not in result
                         and set(result) == {"error", "observedMessages", *(["label"] if "label" in step else [])}
                         and isinstance(result["error"], dict) and isinstance(result["error"].get("name"), str)
                         and isinstance(result["error"].get("message"), str),
+                        "A source read reported an undeclared or incomplete operational error" if december else
                         "File read errors must stay nullable; actual SQLite errors must retain their complete metadata")
             else:
                 entry = result.get("entry")
@@ -295,25 +313,25 @@ def validate_transcript_boundary_raw(
                             and item["sha256"] == hashlib.sha256(content).hexdigest(),
                             "Original materialization cache bytes, length or hash were changed")
                     seen.add(item["path"])
-                if result.get("entry") is not None:
+                if december:
+                    require(not cached["files"] and not fault["calls"],
+                            "December streams this source directly from its descriptor without a materialized cache")
+                elif result.get("entry") is not None:
                     require(state_kind == "file" and any(
                         Path(item["path"]).name == f"{cache_key}-{len(state_bytes)}-{int(capture['stat']['mtimeNs']) // 1_000_000}.jsonl"
                         for item in cached["files"]),
                         "A successful compressed read lost its actual source-identity materialization cache")
             read_index += 1
         if source == "sqlite":
-            require(set(SQLITE_BOUNDARY_ARTIFACTS) <= loaded,
+            require(set(sqlite_owners) <= loaded,
                     "The actual public SQLite transcript writer/read accessor owners did not execute")
         if worker_needed:
-            require(set(TRANSCRIPT_WORKER_PARENT_ARTIFACTS) <= loaded,
+            require(set(worker_parents) <= loaded,
                     "A default SQLite source read bypassed its actual public transcript worker launch owner")
             by_thread: dict[tuple[int, int], set[str]] = {}
             for item in worker_imports:
                 if item.get("package") == "node_modules/openclaw" and item.get("pid") == pid and item.get("threadId", 0) > 0:
                     by_thread.setdefault((item["pid"], item["threadId"]), set()).add(item["path"])
-            actual_reader = set(TRANSCRIPT_WORKER_ARTIFACTS) | {
-                "dist/session-files-DVVT4Ngb.mjs", "dist/session-accessor.sqlite-read-BsSfe2AE.mjs",
-            }
             require(any(actual_reader <= paths for paths in by_thread.values()),
                     "Incidental workers cannot stand in for the genuine protected transcript reader/projection worker")
     except RuntimeOracleError:

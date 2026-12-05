@@ -2,6 +2,14 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { observeBudget } from "./memory-budget.mjs";
+import { runEngineNumericBoundaries } from "../../engine-numeric-boundaries.mjs";
+import { observeRecallSignals } from "./recall-signals.mjs";
+import { promotionRanking } from "./promotion-ranking.mjs";
+import { observeSearch } from "./search.mjs";
+import { observeGet } from "./get.mjs";
+import { runSessionProjection } from "./transcript-projection.mjs";
+import { runTranscriptBoundaryRuntime } from "../../transcript-boundary-runtime.mjs";
 import { runStorageDiscovery } from "../../storage-discovery.mjs";
 import { runEngineUnicodeCollation } from "../../engine-unicode-collation.mjs";
 import { runIndexPublication } from "../../index-publication.mjs";
@@ -37,6 +45,28 @@ async function publicationMetadata(sourcePath) {
 
 async function observe({operation, input}, evidence) {
   switch (operation) {
+    case "memory-budget-runtime":
+    case "memory-budget-apply-runtime":
+      return observeBudget({operation, input}, {packageRoot, temporary: process.cwd(), evidence});
+    case "engine-numeric-boundaries": {
+      const owners = new Set();
+      const load = name => { owners.add(name); return importReference(name); };
+      const result = await runEngineNumericBoundaries(input, load);
+      evidence.sourceImports = [...owners].sort();
+      return result;
+    }
+    case "recall-signals-runtime":
+      return observeRecallSignals(input, fromRelease, publicSdk, evidence);
+    case "promotion-ranking-runtime":
+      return promotionRanking(input, fromRelease, publicSdk, evidence);
+    case "search-contract":
+    case "search-contract-runtime":
+    case "search-contract-helper-runtime":
+      return observeSearch({operation, input}, {importReference, packageRoot, temporary: process.cwd(), evidence});
+    case "get-contract":
+    case "get-contract-runtime":
+    case "get-contract-helper-runtime":
+      return observeGet({operation, input}, {importReference, packageRoot, temporary: process.cwd(), evidence});
     case "engine-unicode-collation": {
       const owners = new Set();
       const load = name => { owners.add(name); return importReference(name); };
@@ -47,6 +77,12 @@ async function observe({operation, input}, evidence) {
         locale: Intl.Collator().resolvedOptions().locale};
       return result;
     }
+    case "session-projection":
+      return runSessionProjection(input, importReference, publicSdk, evidence);
+    case "transcript-boundary-runtime":
+      return runTranscriptBoundaryRuntime(input, {
+        runtimeRoot: packageRoot, evidenceDirectory: process.cwd(), openclawVersion: "v2026.12.3",
+      });
     case "bootstrap-budget":
       return bootstrap(input, fromRelease);
     case "storage-discovery":
@@ -69,6 +105,16 @@ async function observe({operation, input}, evidence) {
   }
 }
 
+function describeError(error) {
+  const description = {name: error?.name, message: String(error?.message ?? error)};
+  if (typeof error?.code === "string") description.code = error.code;
+  if (typeof error?.toJSON === "function") description.details = error.toJSON();
+  if (error?.cause && error.cause !== error) {
+    description.cause = {name: error.cause.name, message: String(error.cause.message ?? error.cause)};
+  }
+  return description;
+}
+
 const rows = [];
 for (const definition of JSON.parse(fs.readFileSync(0, "utf8"))) {
   const evidence = {witnesses: []};
@@ -76,7 +122,7 @@ for (const definition of JSON.parse(fs.readFileSync(0, "utf8"))) {
     const result = await observe(definition, evidence);
     rows.push({id: definition.id, ok: true, result, evidence});
   } catch (error) {
-    rows.push({id: definition.id, ok: false, error: {name: error.name, message: error.message}, evidence});
+    rows.push({id: definition.id, ok: false, error: describeError(error), evidence});
   }
 }
 const preserveNumber = (_key, value) => typeof value === "number" && !Number.isFinite(value)

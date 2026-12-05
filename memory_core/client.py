@@ -115,6 +115,7 @@ class Memory:
                 session_visibility = SessionVisibilityContext.from_catalog(session_catalog)
         workspace = MemoryWorkspace(
             root, agent_id=resolved_config.agent_id, session_catalog=session_catalog,
+            openclaw_version=resolved_config.openclaw_version,
             index_sources=source_policy["sources"] if source_policy is not None else None,
         )
         # Raise on an invalid provider/flag/agent-id combination before any

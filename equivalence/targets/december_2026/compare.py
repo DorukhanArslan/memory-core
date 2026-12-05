@@ -27,18 +27,30 @@ VERSION = "v2026.12.3"
 FAMILIES = {
     "chunking.markdown-boundaries",
     "chunking.utf16-cjk-budget",
+    "compaction.memory-budget",
+    "engine.numeric-boundaries",
     "engine.unicode-collation",
     "indexing.transaction-publication",
     "lexical.bm25",
     "lexical.fts-query",
     "lexical.tokenization",
+    "promotion.ranking-gates",
+    "promotion.recall-signals",
     "prompt.bootstrap-budget",
     "retrieval.hybrid-scoring",
     "retrieval.mmr",
     "retrieval.temporal-decay",
     "retrieval.vector-scoring",
+    "sessions.transcript-filtering",
     "storage.discovery",
+    "tools.get-contract",
+    "tools.search-contract",
 }
+
+
+def transport(value) -> bytes:
+    # Property order can affect the actual serialized source consulted by a fixture.
+    return json.dumps(value, ensure_ascii=True, separators=(",", ":"), allow_nan=False).encode()
 
 
 def git(cwd: Path, *args: str) -> str:
@@ -46,11 +58,12 @@ def git(cwd: Path, *args: str) -> str:
 
 
 def check_sdk() -> dict:
-    if git(ROOT, "status", "--porcelain", "--untracked-files=all", "--", "memory_core"):
-        raise ValueError("Commit the SDK implementation before scoring it.")
+    if git(ROOT, "status", "--porcelain", "--untracked-files=all", "--", "memory_core", "equivalence", "scripts/check_equivalence.py"):
+        raise ValueError("Commit the SDK and comparison sources before scoring.")
     return {
         "commit": git(ROOT, "rev-parse", "HEAD"),
         "tree": git(ROOT, "rev-parse", "HEAD:memory_core"),
+        "comparisonTree": git(ROOT, "rev-parse", "HEAD:equivalence"),
     }
 
 
@@ -66,7 +79,20 @@ def json_numbers(value):
 
 
 def checked_cases(scope: dict, catalog: dict) -> list[dict]:
-    candidates = build_cases()
+    pin = json.loads((HERE / "reference.json").read_bytes())
+    if catalog["sourceCommit"] != pin["inputCatalogCommit"] or catalog["sha256"] != pin["inputCatalogSha256"]:
+        raise ValueError("Wrong historical catalog identity")
+    # The later SDK introduced four host fixtures and retired seventeen original inputs.
+    # Restore the exact published catalog without duplicating its 1,657 shared definitions.
+    archived = json.loads(gzip.decompress((HERE / "archived-inputs.json.gz").read_bytes()))
+    later = set(archived["afterFreeze"])
+    candidates = [row for row in build_cases() if row["id"] not in later]
+    for index, original in archived["archived"]:
+        candidates.insert(index, original)
+    if len(candidates) != catalog["cases"] or digest(wire(candidates)) != pin["inputCatalogSha256"]:
+        raise ValueError("The complete frozen input catalog has changed")
+    if digest(transport(candidates)) != pin["inputOrderSha256"]:
+        raise ValueError("Frozen JSON input order has changed")
     grouped = defaultdict(list)
     for case in candidates:
         grouped[case["requirement"]].append(case)
@@ -77,7 +103,7 @@ def checked_cases(scope: dict, catalog: dict) -> list[dict]:
         raise ValueError("December scope or catalog is incomplete")
     if sum(f["cases"] for f in catalog["families"].values()) != catalog["cases"]:
         raise ValueError("Historical catalog count differs")
-    for family in FAMILIES:
+    for family in catalog["families"]:
         rows = grouped[family]
         expected = catalog["families"][family]
         if len(rows) != expected["cases"] or digest(wire(rows)) != expected["sha256"]:
@@ -96,6 +122,34 @@ def python_observation(case: dict, temporary: Path) -> tuple[object, dict | None
         from equivalence.engine_unicode_collation import run_sdk
 
         return run_sdk(data, openclaw_version=VERSION), None
+    if op == "engine-numeric-boundaries":
+        from equivalence.engine_numeric_boundaries import run_engine_numeric_boundaries
+
+        return run_engine_numeric_boundaries(data, openclaw_version=VERSION), None
+    if op == "transcript-boundary-runtime":
+        from equivalence.targets.december_2026 import transcript_sources
+
+        return transcript_sources.observe_sdk(case, temporary)
+    if op == "recall-signals-runtime":
+        from equivalence.targets.december_2026.recall_reader import observe_sdk
+
+        return observe_sdk(case, temporary)
+    if op == "promotion-ranking-runtime":
+        from equivalence.targets.december_2026.promotion_reader import observe_sdk
+
+        return observe_sdk(case, temporary)
+    if case["requirement"] == "compaction.memory-budget":
+        from equivalence.targets.december_2026.memory_budget import observe_sdk
+
+        return observe_sdk(case, temporary)
+    if case["requirement"] == "tools.search-contract":
+        from equivalence.targets.december_2026.search_reader import observe_sdk
+
+        return observe_sdk(case, temporary)
+    if case["requirement"] == "tools.get-contract":
+        from equivalence.targets.december_2026.get_reader import observe_sdk
+
+        return observe_sdk(case, temporary)
     if op == "fts-query":
         from memory_core.index.fts import build_fts_query
 
@@ -170,6 +224,58 @@ def compare_results(cases: list[dict], packet: dict, temporary: Path) -> list[di
         validation_error = None
         if native["ok"] and sdk["ok"]:
             try:
+                if case["operation"] == "transcript-boundary-runtime":
+                    from equivalence.transcript_boundary_acceptance import review_pair
+
+                    review_pair(case, native["result"], sdk["result"], native["evidence"]["diagnostic"], [sdk_diag])
+                if case["operation"] == "recall-signals-runtime":
+                    from equivalence.targets.december_2026.recall_reader import validate_pair
+
+                    validate_pair(case, native["result"], sdk["result"], native["evidence"], sdk_diag)
+                if case["operation"] == "promotion-ranking-runtime":
+                    from equivalence.targets.december_2026.promotion_reader import (
+                        CONTROL_ID,
+                        validate_pair,
+                        validate_supplement,
+                    )
+
+                    validate = validate_supplement if case["id"] == CONTROL_ID else validate_pair
+                    validate(case, native["result"], sdk["result"], native["evidence"], sdk_diag)
+                if case["operation"] == "engine-numeric-boundaries":
+                    from equivalence.engine_numeric_family import validate_source_pair
+
+                    validate_source_pair(
+                        case,
+                        native["evidence"]["sourceImports"],
+                        [{"path": path} for path in packet["sources"]],
+                        native["result"],
+                        sdk["result"],
+                        openclaw_version=VERSION,
+                    )
+                if case["requirement"] == "compaction.memory-budget":
+                    from equivalence.targets.december_2026.memory_budget import validate_pair
+
+                    validate_pair(
+                        case,
+                        native["result"],
+                        sdk["result"],
+                        native["evidence"]["diagnostic"],
+                        sdk_diag,
+                    )
+                if case["requirement"] == "tools.search-contract":
+                    from equivalence.targets.december_2026.search_reader import validate_pair
+
+                    validate_pair(case, native["result"], sdk["result"], native["evidence"], sdk_diag)
+                if case["requirement"] == "tools.get-contract":
+                    from equivalence.targets.december_2026.get_reader import validate_pair
+
+                    validate_pair(
+                        case,
+                        native["result"],
+                        sdk["result"],
+                        native["evidence"].get("diagnostic"),
+                        sdk_diag,
+                    )
                 if case["operation"] == "engine-unicode-collation":
                     from equivalence.engine_unicode_collation import validate_source_pair
 
@@ -189,7 +295,7 @@ def compare_results(cases: list[dict], packet: dict, temporary: Path) -> list[di
                         side="native",
                     )
                 status = "matched" if _same_json(native["result"], sdk["result"]) else "mismatched"
-            except (KeyError, ValueError) as exc:
+            except (KeyError, IndexError, TypeError, ValueError) as exc:
                 validation_error = str(exc)
         rows.append(
             {
@@ -221,6 +327,13 @@ def tally(scope: dict, rows: list[dict]) -> dict:
                 ]
                 if len(required) != 4:
                     raise ValueError("Missing Unicode ordering comparison")
+            if family["id"] == "sessions.transcript-filtering":
+                # Include the diagnostic cases for the same reader, including all archive/observer boundaries.
+                boundary = point["id"] == "sessions.transcript-filtering.boundaries"
+                required = [r for r in rows if r["requirement"] == family["id"]
+                            and r["id"].startswith("transcript-boundary-") == boundary]
+                if len(required) != (9 if boundary else 79):
+                    raise ValueError("The complete transcript reader comparison is missing")
             counts = Counter(r["status"] for r in required)
             if counts["mismatched"]:
                 status = "mismatched"
@@ -278,7 +391,15 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
         raise ValueError("Unexpected SDK Unicode profile")
     catalog = json.loads((HERE / "catalog.json").read_bytes())
     scope = json.loads(scope_path.read_bytes())
+    from equivalence.engine_numeric_family import (
+        validate_registration as validate_numeric_registration,
+    )
+    from equivalence.targets.december_2026.promotion_reader import supplements
+
     cases = checked_cases(scope, catalog)
+    validate_numeric_registration(cases)
+    controls = supplements()
+    measured = cases + controls
     with tempfile.TemporaryDirectory(prefix="memory-december-comparison-") as name:
         temporary = Path(name)
         env = {
@@ -290,20 +411,37 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
             "PATH": os.defpath,
             "OPENCLAW_NO_RESPAWN": "1",
         }
-        groups = [[case] for case in cases if case["operation"] == "bootstrap-budget"]
-        groups.append([case for case in cases if case["operation"] != "bootstrap-budget"])
+
+        def needs_own_process(case):
+            return case["operation"] == "bootstrap-budget" or case["operation"].endswith("-runtime")
+
+        groups = [[case] for case in measured if needs_own_process(case)]
+        groups.append([case for case in measured if not needs_own_process(case)])
 
         def observe_native(group):
+            home = Path(tempfile.mkdtemp(dir=temporary, prefix="case-"))
+            from equivalence.targets.december_2026 import transcript_sources
+
+            physical = len(group) == 1 and group[0]["operation"] == "transcript-boundary-runtime"
+            search = len(group) == 1 and group[0]["operation"] == "search-contract-runtime"
+            worker_env = (transcript_sources.worker_environment(group[0], home, package, freeze_date=physical)
+                          if physical or search else {})
             job = subprocess.run(
                 [node, "--experimental-transform-types", HERE / "native.mjs", checkout, package],
-                cwd=temporary,
-                env=env,
-                input=json.dumps(group, ensure_ascii=True, allow_nan=False).encode(),
+                cwd=home,
+                env={**env, **worker_env, "HOME": str(home), "OPENCLAW_HOME": str(home), "TMPDIR": str(home)},
+                input=transport(group),
                 capture_output=True,
                 check=True,
                 timeout=300,
             )
-            return json.loads(job.stdout), job.stderr.decode(errors="replace")
+            batch = json.loads(job.stdout)
+            if search and batch["rows"][0]["ok"]:
+                _, workers, _ = transcript_sources.collect_workers(batch, home, package)
+                batch["rows"][0]["evidence"]["workers"] = workers
+            if physical:
+                transcript_sources.collect_native(group[0], batch, home, package)
+            return batch, job.stderr.decode(errors="replace")
 
         packet = {"sources": {}, "installed": {}, "rows": []}
         diagnostics = []
@@ -318,27 +456,40 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
                             raise ValueError("Release module changed during measurement: " + path)
                 if stderr and stderr not in diagnostics:
                     diagnostics.append(stderr)
-        positions = {case["id"]: i for i, case in enumerate(cases)}
+        positions = {case["id"]: i for i, case in enumerate(measured)}
         packet["rows"].sort(key=lambda row: positions[row["id"]])
         trace = seal(checkout, package, cache, archive, packet)
-        rows = compare_results(cases, packet, temporary)
+        paired = compare_results(measured, packet, temporary)
+        rows = paired[: len(cases)]
+        supplemental = paired[len(cases) :]
     if sdk != check_sdk() or git(checkout, "status", "--porcelain", "--untracked-files=no"):
         raise ValueError("The measured source changed during comparison.")
     conditions = tally(scope, rows)
+    if any(row["status"] != "matched" for row in supplemental):
+        for point in scope["requirements"]:
+            if point["id"] == "engine.numeric-boundaries":
+                for condition in point["acceptance"]:
+                    conditions[condition["id"]].update(
+                        status="blocked", supplementalGate="rank threshold"
+                    )
     points = Counter(c["status"] for c in conditions.values())
     counts = Counter(r["status"] for r in rows)
-    complete = (
-        points["verified"] == len(conditions) == 128 and counts["matched"] == catalog["cases"]
-    )
+    differences = json.loads((HERE / "known-differences.json").read_bytes())
+    if any(point not in conditions for difference in differences for point in difference["conditions"]):
+        raise ValueError("External comparison refers to an unknown condition")
+    complete = (points["verified"] == len(conditions) == 128 and counts["matched"] == catalog["cases"]
+                and not differences)
     adapter_hashes = {
         p.name: digest(p.read_bytes())
         for p in sorted(HERE.iterdir())
         if p.suffix in {".py", ".mjs"}
     }
     raw = gzip.compress(
-        wire(
+        transport(
             {
                 "definitions": cases,
+                "supplementalDefinitions": controls,
+                "supplementalObservations": supplemental,
                 "observations": rows,
                 "loadedPackageFiles": packet["installed"],
                 "verifiedInputs": trace,
@@ -359,12 +510,15 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
         "sdk": sdk,
         "scopeSha256": pin["scopeSha256"],
         "historicalInputCatalog": catalog["sourceCommit"],
+        "historicalInputSha256": catalog["sha256"],
         "conditionCounts": dict(points),
         "conditions": conditions,
         "caseCounts": dict(counts),
         "measuredCases": len(cases),
+        "supplementalCases": {row["id"]: row["status"] for row in supplemental},
         "unmeasuredCases": catalog["cases"] - len(cases),
         "fullScopePassed": complete,
+        "separateOpenFindings": differences,
         "nodeSha256": node_sha,
         "sdkUnicode": icu,
         "adapterSha256": adapter_hashes,

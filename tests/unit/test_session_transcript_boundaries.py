@@ -198,6 +198,11 @@ def test_observer_failure_preserves_file_absence_vs_sqlite_error_boundary(tmp_pa
 
     corpus, file = _source(tmp_path, json.dumps(_message('stored')).encode())
     assert corpus.read_index_entry(file, on_transcript_message=fail) is None
+    december = MemoryCoreSessionCorpus(tmp_path, openclaw_version="v2026.12.3")
+    with pytest.raises(RuntimeError, match='declared observer failure'):
+        december.read_index_entry(file, on_transcript_message=fail)
+    file.abs_path.unlink()
+    assert december.read_index_entry(file, on_transcript_message=fail) is None
     catalog = MemorySessionCatalog(tmp_path / 'catalog.sqlite', clock_ms=lambda: 1000)
     catalog.upsert_session('agent:main:main', {'sessionId': 's1'})
     catalog.append_events('s1', [_message('stored')])

@@ -283,11 +283,15 @@ def _canonical_store_payload(path: Path) -> Any:
         return None
 
 
-def read_canonical_recall_store(path: Path, now_ms: int, *, for_publication: bool = False) -> dict[str, Any]:
+def read_canonical_recall_store(
+    path: Path, now_ms: int, *, for_publication: bool = False, openclaw_version: str = "v2026.9.9"
+) -> dict[str, Any]:
     """Read the ranking view. Publication requires the stricter, fail-closed provenance view."""
     from memory_core.consolidation.store_normalization import normalize_short_term_recall_store
 
-    canonical = normalize_short_term_recall_store(_canonical_store_payload(path), now_ms, for_publication=for_publication)
+    canonical = normalize_short_term_recall_store(
+        _canonical_store_payload(path), now_ms, for_publication=for_publication, openclaw_version=openclaw_version
+    )
     _enforce_short_term_recall_store_retention(canonical)
     return canonical
 

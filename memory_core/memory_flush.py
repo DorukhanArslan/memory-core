@@ -53,6 +53,7 @@ from memory_core._memory_flush_constants import (
     UNIT_MULTIPLIERS,
 )
 from memory_core.bootstrap._js import format_js_error_message, js_trim, truncate_utf16_safe, utf16_len
+from memory_core.config import OpenClawVersion
 from memory_core.current_time import (
     DEFAULT_TIME_FORMAT,
     format_current_time_line,
@@ -64,6 +65,11 @@ from memory_core.current_time import (
 from memory_core.memory_paths import UnsafeMemoryPathError, is_daily_memory_path, validate_daily_memory_path
 from memory_core.runtime_identity import MEMORY_CORE_RUNTIME_IDENTITY, OPENCLAW_COMPAT_RUNTIME_IDENTITY, RuntimeIdentity
 from memory_core.workspace import check_writable_memory_file, has_multiple_memory_file_links, workspace_file_lock
+
+# OpenClaw v2026.12.3, extensions/memory-core/src/flush-plan.ts.
+_DECEMBER_MEMORY_FLUSH_PROMPT = DEFAULT_MEMORY_FLUSH_PROMPT.replace(
+    "the canonical YYYY-MM-DD.md filename", "the standard YYYY-MM-DD.md filename"
+)
 
 __all__ = [
     "DEFAULT_AGENT_COMPACTION_RESERVE_TOKENS_FLOOR",
@@ -242,11 +248,13 @@ def build_memory_flush_plan(
     model: str | None = None,
     context_window_tokens: Any = None,
     time_format: str = DEFAULT_TIME_FORMAT,
+    openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> MemoryFlushPlan:
     """Port of ``buildMemoryFlushPlan`` (extensions/memory-core/src/flush-plan.ts, v2026.9.6).
 
-    ``soft_threshold_tokens``, ``force_flush_transcript_bytes`` and ``model`` stand for the
-    ``agents.defaults.compaction.memoryFlush`` config keys that remain upstream. With a
+    ``soft_threshold_tokens`` and ``force_flush_transcript_bytes`` correspond to
+    ``agents.defaults.compaction.memoryFlush`` config keys. Version 2026.9.9 also accepts a
+    flush-specific model. Version 2026.12.3 uses the ordinary model selection. With a
     positive ``context_window_tokens`` (the model's window, supplied by the host) the reserve
     floor becomes ``min(20000, floor(window * 0.25))`` and the soft threshold
     ``min(soft, floor((window - reserve) / 2))`` (6b6f1969c11 #130072); without one they stay
@@ -283,7 +291,11 @@ def build_memory_flush_plan(
     relative_path = f"memory/{date_stamp}.md"
     time_line = format_current_time_line(resolved_now_ms, timezone, time_format)
 
-    prompt_base = ensure_no_reply_hint(ensure_memory_flush_safety_hints(DEFAULT_MEMORY_FLUSH_PROMPT))
+    default_prompt = DEFAULT_MEMORY_FLUSH_PROMPT
+    if openclaw_version == "v2026.12.3":
+        default_prompt = _DECEMBER_MEMORY_FLUSH_PROMPT
+        model = None
+    prompt_base = ensure_no_reply_hint(ensure_memory_flush_safety_hints(default_prompt))
     system_prompt = ensure_no_reply_hint(
         ensure_memory_flush_safety_hints(DEFAULT_MEMORY_FLUSH_SYSTEM_PROMPT)
     )
@@ -306,6 +318,7 @@ def build_memory_flush_plan_from_config(
     now_ms: int | None = None,
     context_window_tokens: Any = None,
     time_format: str = DEFAULT_TIME_FORMAT,
+    openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> MemoryFlushPlan | None:
     """``buildMemoryFlushPlan({cfg, nowMs, contextWindowTokens})`` over an OpenClaw config dict.
 
@@ -329,6 +342,7 @@ def build_memory_flush_plan_from_config(
         model=_optional_text(memory_flush.get("model")),
         context_window_tokens=context_window_tokens,
         time_format=time_format,
+        openclaw_version=openclaw_version,
     )
 
 

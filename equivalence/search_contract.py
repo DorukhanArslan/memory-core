@@ -259,7 +259,8 @@ def _same_json(left: Any, right: Any) -> bool:
     return left == right
 
 
-def run_search_contract(arguments: dict[str, Any], *, evidence_directory: Path | None = None) -> dict[str, Any]:
+def run_search_contract(arguments: dict[str, Any], *, evidence_directory: Path | None = None,
+                        openclaw_version="v2026.9.9") -> dict[str, Any]:
     """Arrange host input and call production owners without a reference algorithm."""
     from memory_core.tools.citations import (
         build_memory_search_presentation, resolve_memory_citations_mode, should_include_citations,
@@ -284,7 +285,7 @@ def run_search_contract(arguments: dict[str, Any], *, evidence_directory: Path |
         except MemoryToolInputError as error:
             return _error(error)
     if kind == "presentation":
-        mode = resolve_memory_citations_mode(value.get("citationMode"))
+        mode = resolve_memory_citations_mode(value.get("citationMode"), openclaw_version=openclaw_version)
         include = should_include_citations(mode, value.get("sessionKey"))
         return {"citations": mode, "includeCitations": include,
                 "results": build_memory_search_presentation(value["results"], include)}
@@ -296,14 +297,15 @@ def run_search_contract(arguments: dict[str, Any], *, evidence_directory: Path |
         kwargs = {("agent_id" if key == "agentId" else key): item
                   for key, item in overrides.items()}
         return {"result": build_memory_search_unavailable_result(
-            value.get("error"), runtime_identity=OPENCLAW_COMPAT_RUNTIME_IDENTITY, **kwargs,
+            value.get("error"), runtime_identity=OPENCLAW_COMPAT_RUNTIME_IDENTITY,
+            openclaw_version=openclaw_version, **kwargs,
         )}
     if kind in {"definition", "prepare-arguments", "tool"}:
-        return _run_boundary(value, evidence_directory=evidence_directory)
+        return _run_boundary(value, evidence_directory=evidence_directory, openclaw_version=openclaw_version)
     raise ValueError(f"Unsupported search-contract operation: {kind}")
 
 
-def _run_boundary(value: dict[str, Any], *, evidence_directory: Path | None) -> dict[str, Any]:
+def _run_boundary(value: dict[str, Any], *, evidence_directory: Path | None, openclaw_version) -> dict[str, Any]:
     from memory_core.config import MemoryConfig
     from memory_core.flags import FeatureFlags
     from memory_core.index.sqlite_store import SQLiteMemoryStore
@@ -314,7 +316,7 @@ def _run_boundary(value: dict[str, Any], *, evidence_directory: Path | None) -> 
     from memory_core.workspace import MemoryWorkspace
 
     if value["kind"] != "tool":
-        return _run_compiled_helper(value, evidence_directory=evidence_directory)
+        return _run_compiled_helper(value, evidence_directory=evidence_directory, openclaw_version=openclaw_version)
     if any(not isinstance(value.get(key), (int, float)) or isinstance(value[key], bool)
            or not math.isfinite(value[key]) for key in ("nowMs", "mtimeMs")):
         raise ValueError("Whole-tool fixtures require explicit finite paired clock and file mtime inputs")
@@ -333,7 +335,7 @@ def _run_boundary(value: dict[str, Any], *, evidence_directory: Path | None) -> 
         settings, options = value.get("config", {}), value.get("options", {})
         query = settings.get("query", {})
         config = MemoryConfig(
-            workspace_dir=root, store_path=root / "index.sqlite",
+            workspace_dir=root, store_path=root / "index.sqlite", openclaw_version=openclaw_version,
             citation_mode=settings.get("citations", "auto"),
             session_search="sessions" in settings.get("sources", ["memory"]),
             search_max_results=query.get("maxResults", 6), search_min_score=query.get("minScore", 0.35),
@@ -403,7 +405,7 @@ def _write_evidence(directory: Path | None, raw: list[dict[str, Any]]) -> None:
         )
 
 
-def _run_compiled_helper(value: dict[str, Any], *, evidence_directory: Path | None) -> dict[str, Any]:
+def _run_compiled_helper(value: dict[str, Any], *, evidence_directory: Path | None, openclaw_version) -> dict[str, Any]:
     from memory_core.config import MemoryConfig
     from memory_core.flags import FeatureFlags
     from memory_core.index.sqlite_store import SQLiteMemoryStore
@@ -419,7 +421,7 @@ def _run_compiled_helper(value: dict[str, Any], *, evidence_directory: Path | No
     else:
         with tempfile.TemporaryDirectory(prefix="memory-search-definition-") as temporary:
             root = Path(temporary)
-            config = MemoryConfig(workspace_dir=root, store_path=root / "index.sqlite",
+            config = MemoryConfig(workspace_dir=root, store_path=root / "index.sqlite", openclaw_version=openclaw_version,
                                   session_search=value.get("indexSessions", False),
                                   flags=FeatureFlags(vector_search=False, memory=value.get("enabled", True)))
             store = SQLiteMemoryStore(config, None)

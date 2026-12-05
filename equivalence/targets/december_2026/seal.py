@@ -33,6 +33,9 @@ def seal(upstream, installed_package, cache, release_archive, native):
         for ancestor in full.parents:
             owner = ancestor.relative_to(install).as_posix()
             if owner in lock and owner.startswith("node_modules/"):
+                # npm embeds bundled dependencies in their parent's signed archive.
+                if lock[owner].get("inBundle") and "integrity" not in lock[owner]:
+                    continue
                 archive_inputs[owner][full.relative_to(ancestor).as_posix()] = expected
                 break
         else:

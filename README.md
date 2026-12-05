@@ -280,7 +280,7 @@ See [Lab Guide](docs/lab.md) for configuration, scripted modes, and demo privacy
 ## OpenClaw reference
 
 This project is an unofficial, standalone Python port of selected OpenClaw memory behavior.
-The original reference release was **OpenClaw `v2026.9.6`**; the current acceptance target below is **`v2026.9.9`**. This project is not affiliated with OpenClaw.
+The active reference is **OpenClaw `v2026.12.3`**. September results are available in the historical tracker.
 The Python API, host adapters, and dedicated curation tools are this project's own design.
 
 The [oracle runner](scripts/openclaw_oracle_runner.ts) calls real functions from the pinned TypeScript implementation.
@@ -296,9 +296,8 @@ Host adapters and Lab behavior are identified separately from upstream parity.
 The [full-equivalence checklist](docs/full-equivalence-checklist.md) is the current acceptance plan.
 The [parity completion tracker](docs/parity-completion-checklist.md) shows the
 current score, open differences and the remaining finish criteria in plain Turkish.
-It starts with repository cleanup and fixes the target at OpenClaw **v2026.9.9**, commit
-`bcfc88812a35243893585dbeca87ca41b48272ca`, matching the native bridge's release.
-Existing v2026.9.6 tests remain regression evidence; their results do not complete the new contract.
+The [December release record](docs/openclaw-2026-12-3-equivalence.md) identifies the pinned source, gives the replay command and explains the current gaps. Choose `openclaw_version="v2026.12.3"` on `MemoryConfig` to use the December behavior. Existing configurations default to `v2026.9.9`.
+The [December file behavior guide](docs/december-file-behavior.md) covers excerpts, startup warnings, and a clean wheel check.
 Project-specific extensions are identified separately and cannot establish upstream equivalence.
 
 ## Documentation
@@ -314,7 +313,7 @@ Project-specific extensions are identified separately and cannot establish upstr
 | [Package Boundary](docs/package_boundary.md) | SDK, adapters, demo, and host responsibilities |
 | [Lab](docs/lab.md) | Browser demo setup and behavior |
 | [Parity Matrix](docs/parity_matrix.md) | Upstream evidence and compatibility limits |
-| [Full Equivalence Checklist](docs/full-equivalence-checklist.md) | Cleanup, fixed v2026.9.9 scope, acceptance conditions, and unfinished work |
+| [Full Equivalence Checklist](docs/full-equivalence-checklist.md) | Release targets, acceptance conditions, and unfinished work |
 | [Parity Completion Tracker](docs/parity-completion-checklist.md) | Plain-language progress, open differences, and the criteria for declaring parity complete (Turkish) |
 | [Equivalence Source Map](docs/equivalence-source-map.md) | Pinned upstream/Python entry points, source hashes, and implementation gaps |
 | [Release Checklist](docs/release.md) | Clean installs and consumer type checks |
@@ -338,6 +337,8 @@ Live embedding tests require `MEMORY_CORE_LIVE_OPENAI=1` and provider credential
 See [Oracle Setup](docs/lab.md#oracle-checkout) for isolated runs.
 
 The rebuilt acceptance suite runs independently of the Lab and its historical oracle:
+
+These commands reproduce the historical September comparison. The active [December instructions](docs/openclaw-2026-12-3-equivalence.md#reproduce-the-december-comparison) use the December release package.
 
 ```bash
 git clone --depth 1 --branch v2026.9.9 https://github.com/openclaw/openclaw.git .reference/openclaw

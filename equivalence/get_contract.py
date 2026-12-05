@@ -8,7 +8,10 @@ import os
 import re
 from pathlib import Path
 import tempfile
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from memory_core.config import OpenClawVersion
 
 from equivalence.search_contract import decode_search_tool_envelope
 
@@ -241,7 +244,8 @@ def _error(error: BaseException) -> dict[str, Any]:
     return {"error": result}
 
 
-def run_get_contract(arguments: dict[str, Any], *, evidence_directory: Path | None = None) -> dict[str, Any]:
+def run_get_contract(arguments: dict[str, Any], *, evidence_directory: Path | None = None,
+                     openclaw_version: OpenClawVersion = "v2026.9.9") -> dict[str, Any]:
     """Pass independently owned fixture inputs through actual production APIs."""
     from memory_core.tools.common import (
         MemoryToolInputError, as_tool_params_record, read_positive_integer_param, read_string_param,
@@ -263,7 +267,7 @@ def run_get_contract(arguments: dict[str, Any], *, evidence_directory: Path | No
     if kind in {"read-result", "read-result-slice"}:
         return _run_excerpt(value)
     if kind in {"definition", "tool"}:
-        return _run_boundary(value, evidence_directory=evidence_directory)
+        return _run_boundary(value, evidence_directory=evidence_directory, openclaw_version=openclaw_version)
     raise ValueError(f"Unsupported get-contract operation: {kind}")
 
 
@@ -281,7 +285,8 @@ def _run_excerpt(value: dict[str, Any]) -> dict[str, Any]:
     return {"result": owner(**options)}
 
 
-def _run_boundary(value: dict[str, Any], *, evidence_directory: Path | None) -> dict[str, Any]:
+def _run_boundary(value: dict[str, Any], *, evidence_directory: Path | None,
+                  openclaw_version: OpenClawVersion) -> dict[str, Any]:
     from equivalence.get_fixture_filesystem import (
         derive_get_filesystem_observation, derive_get_read_race_observation, get_fixture_read_race,
         owned_get_extra_paths, owned_get_input_path,
@@ -312,6 +317,7 @@ def _run_boundary(value: dict[str, Any], *, evidence_directory: Path | None) -> 
             workspace_dir=workspace, flags=FeatureFlags(vector_search=False, memory=value.get("enabled", True)),
             session_search=value.get("indexSessions", False),
             memory_get_max_chars=settings.get("maxChars", 12_000),
+            openclaw_version=openclaw_version,
         )
         if value["kind"] == "definition":
             tool = create_memory_get_tool(None if value.get("missingConfig") else config,

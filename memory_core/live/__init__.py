@@ -704,6 +704,7 @@ class SubjectMemory:
         redacted_transcript = redactor(transcript) if redactor is not None else transcript
         plan = build_memory_flush_plan(
             workspace_dir=self.memory.workspace.root,
+            openclaw_version=self.memory.config.openclaw_version,
             now_ms=now_ms,
             timezone=timezone,
             time_format=time_format,

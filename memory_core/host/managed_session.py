@@ -107,6 +107,7 @@ class ManagedHostSession:
             raise ValueError("The managed owner supplies its own scoped curation policy")
         policy = deepcopy(dict(source_policy)) if source_policy is not None else None
         workspace = MemoryWorkspace(root, agent_id=config.agent_id, session_catalog=catalog,
+                                    openclaw_version=config.openclaw_version,
                                     cache_compressed_session_archives=identity == OPENCLAW_COMPAT_RUNTIME_IDENTITY,
                                     archive_origins_path=config.resolved_store_path(),
                                     index_sources=policy["sources"] if policy is not None else None)

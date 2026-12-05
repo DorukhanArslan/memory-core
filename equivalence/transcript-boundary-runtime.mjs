@@ -35,7 +35,11 @@ export async function runTranscriptBoundaryRuntime(input, runtimeConfig) {
   const prior = Object.fromEntries(["OPENCLAW_STATE_DIR", "OPENCLAW_CONFIG_PATH", "TMPDIR"].map((key) => [key, process.env[key]]));
   process.env.OPENCLAW_STATE_DIR = state; process.env.OPENCLAW_CONFIG_PATH = configPath;
   process.env.TMPDIR = path.join(directory, "tmp"); await fs.mkdir(process.env.TMPDIR);
-  const cfg = { agents: { defaults: { workspace }, list: [{ id: agentId, default: true }] },
+  const december = runtimeConfig.openclawVersion === "v2026.12.3";
+  const agents = december
+    ? { ownership: "explicit", defaults: { workspace }, entries: { [agentId]: { workspace } } }
+    : { defaults: { workspace }, list: [{ id: agentId, default: true }] };
+  const cfg = { agents,
     logging: { level: "silent", consoleLevel: "silent", file: path.join(directory, "native.log") },
     session: { maintenance: { mode: "warn" } } };
   await fs.writeFile(configPath, JSON.stringify(cfg));
@@ -51,14 +55,15 @@ export async function runTranscriptBoundaryRuntime(input, runtimeConfig) {
   const imp = (relative) => import(pathToFileURL(path.join(runtimeConfig.runtimeRoot, relative)).href);
   let clearConfig;
   try {
-    const config = await imp("dist/plugin-sdk/config-runtime.js");
+    const config = await imp(december ? "dist/plugin-sdk/runtime-config-snapshot.js" : "dist/plugin-sdk/config-runtime.js");
     config.setRuntimeConfigSnapshot(cfg); clearConfig = config.clearRuntimeConfigSnapshot;
     const engine = await imp("dist/plugin-sdk/memory-core-host-engine-sessions.js");
-    const files = await imp("dist/session-files-DVVT4Ngb.mjs");
+    const readCutoff = december ? (await imp("dist/session-reset-recall-metadata-Dhgyf4jE.mjs")).n
+      : (await imp("dist/session-files-DVVT4Ngb.mjs")).a;
     let sessions, accessor, scope, storePath;
     if (input.source === "sqlite") {
       sessions = await imp("dist/plugin-sdk/session-store-runtime.js");
-      accessor = await imp("dist/session-accessor-CiKKTlbe.mjs");
+      accessor = await imp(december ? "dist/session-accessor-BizF2kjr.mjs" : "dist/session-accessor-CiKKTlbe.mjs");
       storePath = sessions.resolveStorePath(undefined, { agentId });
       scope = { agentId, sessionId, sessionKey, storePath };
       await sessions.upsertSessionEntry({ ...scope, entry: { sessionId, updatedAt: input.nowMs,
@@ -72,7 +77,8 @@ export async function runTranscriptBoundaryRuntime(input, runtimeConfig) {
         if (value.rawBytes !== undefined) throw Error("SQLite source mutations must use actual event values");
         const call = { request: { scope: { ...scope }, events: structuredClone(value.events ?? []) } };
         raw.writeCalls.push(call);
-        await accessor.replaceTranscriptEvents(scope, value.events ?? []);
+        if (december) await accessor.withTranscriptWriteSequence(scope, (sequence) => sequence.replaceEvents(value.events ?? []));
+        else await accessor.replaceTranscriptEvents(scope, value.events ?? []);
         call.capture = await capture();
       } else {
         const bytes = encode(value);
@@ -86,7 +92,10 @@ export async function runTranscriptBoundaryRuntime(input, runtimeConfig) {
     }
     async function capture() {
       if (input.source === "sqlite") {
-        try { return { scope, entry: sessions.getSessionEntry(scope), events: accessor.loadTranscriptEventsSync(scope) }; }
+        try {
+          return { scope, entry: december ? await sessions.getSessionEntryAsync(scope) : sessions.getSessionEntry(scope),
+            events: december ? await accessor.loadTranscriptEvents(scope) : accessor.loadTranscriptEventsSync(scope) };
+        }
         catch (error) { return { scope, error: publicError(error) }; }
       }
       try {
@@ -164,7 +173,7 @@ export async function runTranscriptBoundaryRuntime(input, runtimeConfig) {
         try {
           const entry = await readWithOwnedTemp(() => engine.buildSessionEntry(absPath, options));
           result = { label: step.label, entry,
-            ...(entry ? { resetRecallCutoff: files.a(entry) } : {}),
+            ...(entry ? { resetRecallCutoff: readCutoff(entry) } : {}),
             observedMessages: observations };
         } catch (error) { result = { label: step.label, error: publicError(error), observedMessages: observations }; }
         raw.reads.push({ request, result }); raw.sourceCaptures.push(await capture());

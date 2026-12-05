@@ -391,8 +391,8 @@ class HostKit:
         the curation tools the flag and the policy allow.
         """
         return [
-            memory_search_tool_definition(),
-            memory_get_tool_definition(),
+            memory_search_tool_definition(openclaw_version=self._memory.config.openclaw_version),
+            memory_get_tool_definition(openclaw_version=self._memory.config.openclaw_version),
             *self._curator.tool_definitions(dated_daily_notes=dated_daily_notes),
         ]
 
@@ -1018,6 +1018,7 @@ class HostKit:
 
     def _flush_plan(self, context_window_tokens: int) -> MemoryFlushPlan | None:
         return build_memory_flush_plan_from_config(
+            openclaw_version=self._memory.config.openclaw_version,
             workspace_dir=self._root,
             now_ms=self._clock(),
             cfg={"agents": {"defaults": {

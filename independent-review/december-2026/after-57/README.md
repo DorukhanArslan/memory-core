@@ -1,6 +1,6 @@
 # 57 puandan sonra incelenen açık koşullar
 
-Bu incelemeler 57 puanlık koşudan sonra yapıldı. [İncelemenin başlangıç ölçümü](../run-57.json). Aşağıdaki incelemeler, sıradaki puan için hangi işin gerektiğini gösteriyor. [Birleşik sonuç](../comparison.json) · [128 koşul](../durum.md) · [Güncel üst sınır 103/128](sabit-ust-sinir.md)
+Bu incelemeler 57 puanlık koşudan sonra yapıldı. [İncelemenin başlangıç ölçümü](../run-57.json). Aşağıdaki incelemeler, sıradaki puan için hangi işin gerektiğini gösteriyor. [Birleşik sonuç](../comparison.json) · [128 koşul](../durum.md) · [25 koşulun hesabı](sabit-ust-sinir.md) · [Güncel üst sınır 94/128](../sabit-liste-hesabi.md)
 
 | Kullanıcı ne görüyor? | Neden açık? | Kayıt |
 |---|---|---|

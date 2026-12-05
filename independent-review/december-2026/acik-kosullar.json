@@ -12,8 +12,8 @@
   "currentReportSha256": "6e91847b2ce948352b17b1857910a859eaf17db4e7cf77f0113b6ff1f7fb417a",
   "measuredSdkCommit": "f5d026378dbfd557c23956851fdf6a32b444a3d8",
   "currentVerified": 59,
-  "publishedUpperBound": 103,
-  "publishedCeilingSource": "after-57/sabit-ust-sinir.md",
+  "publishedUpperBound": 94,
+  "publishedCeilingSource": "sabit-liste-hesabi.md",
   "historicalClassificationCounts": {
     "input_probe": 2,
     "observed_timing": 5,
@@ -24,7 +24,7 @@
     "witnessed_fixed": 13
   },
   "independentlySupportedAdditionalConflicts": 13,
-  "indexingNoteTr": "İlk sınıflandırma 55 puandaki listeyi korur. Sonraki altı doğrulanmış çelişkiyle tavan 103 oldu. Diğer zamanlama gözlemleri bu hesaba dahil edilmedi.",
+  "indexingNoteTr": "İlk sınıflandırma 55 puanlık listenin tarihsel görünümüdür. Güncel hesapta 31 davranış çelişkisi ile özgün örneği olmayan üç koşul ayrı ayrı sayıldı. Doğrulanmış puan 59, ulaşılabilecek üst sınır 94.",
   "inputDigestEncoding": "SHA-256 of input as sorted-key compact UTF-8 JSON with literal Unicode. recordSha256 covers original receipt bytes. Related public records may be supporting records from other stages; the exact compact witness is kept here.",
   "witnesses": {
     "compaction.provider-overflow": {
@@ -1153,6 +1153,6 @@
       ]
     }
   ],
-  "previousPublishedUpperBound": 109,
-  "previousPublishedCeilingSource": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/frozen-criteria-index.json"
+  "previousPublishedUpperBound": 103,
+  "previousPublishedCeilingSource": "after-57/sabit-ust-sinir.md"
 }

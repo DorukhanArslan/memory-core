@@ -4,7 +4,7 @@
 
 All nine original repair scenarios matched in the new combined run, including a repeated repair. The physical observations cover seven artifact histories and two search-index histories. [Previous 57-point run](run-57.json)
 
-[Follow-up observations on the open conditions](after-57/README.md) · [25 fixed criteria cap the December score at 103/128](after-57/sabit-ust-sinir.md).
+[Follow-up observations](after-57/README.md) · [Maximum of 94/128 under the frozen catalog and acceptance rules](sabit-liste-hesabi.md)
 
 Since the [55-point comparison](run-55.json), all 55 registered flush-trigger scenarios matched. A current-counter retry control also matched across three failed attempts, a pause, and a new cycle. The 19 blocked direct helper calls have no assigned points.
 

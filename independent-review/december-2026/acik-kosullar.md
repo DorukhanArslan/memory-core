@@ -2,7 +2,7 @@
 
 OpenClaw v2026.12.3 için 59/128 koşul doğrulandı. Bu tablo 55/128 ölçümünde açık kalan 73 koşulu tek tek izler. [Ölçüm](comparison.json)
 
-**Sabit kurallarla güncel üst sınır 103/128.** Daha önce belgelenen 19 koşula altı koşul eklendi. Her birinde Aralık sürümü, zorunlu bir örnekte eski kabul kuralıyla çelişiyor. Zamanlamaya bağlı gözlemler bu tavan hesabına girmiyor. [25 koşulun hesabı](after-57/sabit-ust-sinir.md) · [Kayıtlar](acik-kosullar.json)
+**Sabit listeyle güncel üst sınır 94/128.** Altı koşulun özgün kuralları ve daha önce ölçülmüş kayıtları karşılaştırıldı. Belgelenmiş davranış çelişkisi 31’e çıktı. Üç ayrı koşula da özgün örnek atanmamış. [Koşul kimlikleri ve üst sınır](sabit-liste-hesabi.md) · [Kayıtlar](acik-kosullar.json)
 
 İlk listeden sonra 4 koşul doğrulandı. Güncel ölçümde kapananlar tabloda ayrıca işaretli.
 

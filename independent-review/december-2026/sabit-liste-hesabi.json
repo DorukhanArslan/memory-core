@@ -1,0 +1,104 @@
+{
+  "scopeCount": 128,
+  "frozenCatalogCases": 1674,
+  "frozenCatalogSha256": "785eafa7199e5b9c323f63c610b14f9c28694f5f4b1980a57bd7dbc578baa57b",
+  "reference": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+  "verified": 59,
+  "unassigned": [
+    "heartbeat.scratch.boundaries",
+    "sessions.reset-hook.outcomes",
+    "trust.secret-redaction.outcomes"
+  ],
+  "publishedDistinctConflicts": [
+    "compaction.context-assembly.boundaries",
+    "compaction.context-assembly.outcomes",
+    "concurrency.workspace-locks.boundaries",
+    "concurrency.workspace-locks.outcomes",
+    "dreaming.deep.boundaries",
+    "dreaming.deep.outcomes",
+    "dreaming.diary-provenance.boundaries",
+    "dreaming.diary-provenance.outcomes",
+    "dreaming.rem.boundaries",
+    "dreaming.rem.outcomes",
+    "flush.execute-finalize.outcomes",
+    "flush.plan-target.boundaries",
+    "flush.plan-target.outcomes",
+    "host.turn-barrier.outcomes",
+    "indexing.embedding-cache.boundaries",
+    "indexing.embedding-cache.outcomes",
+    "indexing.identity.boundaries",
+    "indexing.identity.outcomes",
+    "indexing.query-sync.boundaries",
+    "sessions.reset-hook.boundaries",
+    "tools.deadline-cooldown.boundaries",
+    "tools.deadline-cooldown.outcomes",
+    "tools.unavailable-partial.boundaries",
+    "tools.unavailable-partial.outcomes",
+    "trust.configured-redaction.boundaries"
+  ],
+  "disjoint": true,
+  "ceilingFromPublishedConflictsAndCoverage": 100,
+  "septemberIndependentReportSha256": "768a519c03dab27c71e94440fefc23762ec14cbc78c4c58f24926327bf29a0fe",
+  "additionalRuleEvidence": [
+    {
+      "ids": [
+        "prompt.bootstrap-discovery.outcomes",
+        "prompt.bootstrap-discovery.boundaries"
+      ],
+      "case": "bootstrap-discovery-initial-whole-exports",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/bootstrap-discovery-runtime.mjs#L84-L90",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/bootstrap_discovery_fixtures.py#L598-L603"
+      ],
+      "receipts": [
+        "workspace-templates.json",
+        "bootstrap-fresh-and-custom.json"
+      ]
+    },
+    {
+      "ids": [
+        "compaction.provider-overflow.outcomes",
+        "compaction.provider-overflow.boundaries"
+      ],
+      "case": "provider-overflow-advisory",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/provider_overflow_cases.py#L29-L36",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/provider_overflow_cases.py#L50-L59",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/provider_overflow_native.py#L177-L180"
+      ],
+      "receipts": [
+        "context-overflow.json"
+      ]
+    },
+    {
+      "ids": [
+        "heartbeat.turn-decisions.boundaries"
+      ],
+      "case": "heartbeat-turn-eligible-flush-control",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/heartbeat_turn_boundaries.py#L143-L155"
+      ],
+      "receipts": [
+        "turn-filter-and-flush.json"
+      ]
+    },
+    {
+      "ids": [
+        "flush.execute-finalize.boundaries"
+      ],
+      "case": "flush-execution-model-failure-exhaustion",
+      "rules": [
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/flush_first_recall.py#L21-L24",
+        "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/flush_first_recall.py#L211-L224"
+      ],
+      "receipts": [
+        "flush-first-write.json",
+        "acik-kosullar.json"
+      ]
+    }
+  ],
+  "behavioralConflicts": 31,
+  "fixedCatalogCeiling": 94,
+  "openOutsideTheseSets": 35,
+  "basis": "31 distinct frozen conditions have a mandatory rule contradicted by the release. Three other conditions have zero original covering cases. Their sets are disjoint. This review awards no points."
+}

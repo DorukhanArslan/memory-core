@@ -17,7 +17,18 @@ Bir çalışma alanında OpenClaw veritabanı ile bağımsız Python otomasyon d
 
 - `doctor-histories.tar.xz` üreticinin özgün 40.648 baytlık paketidir. İçinde 22 örnek, 88 aşamanın ham istek ve çıktıları, süreç gözlemleri, kaynak mühürleri ve deney sürücüleri bulunur.
 - `research-receipts-and-source.tar.xz` bağımsız denetim ile kimlik denetiminin çıktıları ve betiklerini, yedi deponun giriş ve okuma kayıtlarını, eski beş ret ile sonraki beş denemenin ayrı raporlarını içerir. `tested-doctor-and-store-source/` dizini eski Doctor ve STORE çalışmaları için mühürlenen Python dosyalarını saklar. `discovery-later/tested-source/` daha sonraki beş gözlemin değişen üç modülünü saklar. Her iki çalışmada da kullanılan aynı taşıma modülü ilk dizindedir.
-- `SHA256SUMS` iki arşivin ve üye listesinin karmalarını içerir. `members.sha256` ikinci arşivden çıkarılan her dosyanın özgün baytlarını doğrular. Deney betikleri çalıştıkları makinenin gerçek yollarını korur. Sıfırdan tekrar çalıştırmak için sabit OpenClaw dağıtımı, Python bağımlılıkları ve özgün hazırlık adımları gerekir.
+- [Dört örnekte Python’ın gerçekleştirdiği onarım](PYTHON-REPAIR.md) ayrı bir deneyin kaydını ve başka bir kurulumda tekrar çalıştırma komutunu içerir.
+- `provenance-twins.tar.xz` ölçümünde, OpenClaw’ın gerçek SQLite okumalarına `cron.scratch.get` kaynak kodunun yanıt kuralları uygulandığında iki geçmiş de sürüm 1 olarak göründü (canlı Gateway çağrısı ölçülmedi). Doctor önceki aktarımı sürüm 1’de bıraktı, elle girilmiş aynı notu sürüm 2’ye çıkardı ve iki durumda da ortak kaynak dosyasını korudu.
+
+Özgün ölçüm yolları
+
+```text
+/workspace/scratch/profile-doctor-demo/provenance-twins/reproduce.py
+/workspace/scratch/profile-doctor-demo/provenance-twins/phase.mjs
+/workspace/scratch/profile-doctor-demo/provenance-twins/case-9u49nz6c/receipt.json
+```
+
+- `SHA256SUMS` arşivleri, açıklamaları, tekrar aracını ve üye listesini doğrular. `members.sha256` ikinci arşivden çıkarılan her dosyanın özgün baytlarını doğrular. Deney betikleri çalıştıkları makinenin gerçek yollarını korur. Sıfırdan tekrar çalıştırmak için sabit OpenClaw dağıtımı, Python bağımlılıkları ve özgün hazırlık adımları gerekir.
 
 ```bash
 sha256sum --check SHA256SUMS

@@ -583,7 +583,7 @@ def _with_authoritative_provenance(
     return replace(candidate, provenance=provenance if provenance else None)
 
 
-def _readable_store_entries(store: dict[str, Any]) -> dict[str, Any]:
+def _readable_store_entries(store: dict[str, Any], openclaw_version: str) -> dict[str, Any]:
     """The recall entries upstream's ``readStore`` keeps: it drops rows without a memory source or a
     path and line range, and rows whose snippet is pipeline scaffolding."""
     kept: dict[str, Any] = {}
@@ -601,7 +601,7 @@ def _readable_store_entries(store: dict[str, Any]) -> dict[str, Any]:
             continue
         snippet = normalize_snippet(str(entry.get("snippet") or ""))
         if snippet and is_contaminated_dreaming_snippet(
-            snippet, allow_transcript_turn_snippet=is_short_term_session_corpus_path(path)
+            snippet, allow_transcript_turn_snippet=is_short_term_session_corpus_path(path), openclaw_version=openclaw_version
         ):
             continue
         kept[key] = entry
@@ -639,8 +639,9 @@ def _plan_apply_stage(
     from memory_core.consolidation.llm_consolidation import is_consolidation_candidate_eligible
 
     workspace_dir = Path(config.workspace_dir)
-    store = read_recall_store(recall_store_path(workspace_dir), now_ms, for_publication=True)
-    entries = _readable_store_entries(store)
+    store = read_recall_store(recall_store_path(workspace_dir), now_ms, for_publication=True,
+                             openclaw_version=config.openclaw_version)
+    entries = _readable_store_entries(store, config.openclaw_version)
     min_score = _to_finite_score(min_score, DEFAULT_DEEP_DREAMING_MIN_SCORE)
     min_recall_count = _to_finite_non_negative_int(min_recall_count, DEFAULT_DEEP_DREAMING_MIN_RECALL_COUNT)
     min_unique_queries = _to_finite_non_negative_int(min_unique_queries, DEFAULT_DEEP_DREAMING_MIN_UNIQUE_QUERIES)
@@ -687,7 +688,7 @@ def _plan_apply_stage(
                 plan.reject(
                     key, "consolidation origin/session", "consolidation origin/session filter"
                 )
-        elif is_contaminated_dreaming_snippet(candidate.snippet):
+        elif is_contaminated_dreaming_snippet(candidate.snippet, openclaw_version=config.openclaw_version):
             plan.reject(key, "contamination", "contamination filter")
         elif candidate.promoted_at or (latest is not None and latest.get("promotedAt")):
             plan.reject(key, "already promoted", "already promoted")
@@ -728,7 +729,7 @@ def _plan_apply_stage(
         before = _promotion_source_fingerprint(workspace_dir, candidate)
         item = _rehydrate_promotion_candidate(workspace_dir, candidate)
         after = _promotion_source_fingerprint(workspace_dir, candidate)
-        if before == after and item is not None and not is_contaminated_dreaming_snippet(item.snippet):
+        if before == after and item is not None and not is_contaminated_dreaming_snippet(item.snippet, openclaw_version=config.openclaw_version):
             plan.rehydrated.append(item)
             plan.source_fingerprints[candidate.key] = after
         elif item is None:
@@ -860,7 +861,8 @@ def evaluate_short_term_promotion_candidates(
     min_recall_count = _to_finite_non_negative_int(min_recall_count, DEFAULT_DEEP_DREAMING_MIN_RECALL_COUNT)
     min_unique_queries = _to_finite_non_negative_int(min_unique_queries, DEFAULT_DEEP_DREAMING_MIN_UNIQUE_QUERIES)
     max_age_days = _to_finite_non_negative_int(max_age_days, -1)
-    store = read_recall_store(recall_store_path(config.workspace_dir), now_ms, for_publication=for_publication)
+    store = read_recall_store(recall_store_path(config.workspace_dir), now_ms, for_publication=for_publication,
+                             openclaw_version=config.openclaw_version)
     phase_signals = read_phase_signal_store(phase_signal_store_path(config.workspace_dir), now_ms)
     phase_entries = phase_signals.get("entries", {})
     # December removed per-request component weights from its ranker.
@@ -876,7 +878,7 @@ def evaluate_short_term_promotion_candidates(
             continue
         if is_contaminated_dreaming_snippet(
             str(raw.get("snippet") or ""),
-            allow_transcript_turn_snippet=is_short_term_session_corpus_path(path),
+            openclaw_version=config.openclaw_version, allow_transcript_turn_snippet=is_short_term_session_corpus_path(path),
         ):
             continue
         recall_count = to_int(raw.get("recallCount"), 0)
@@ -1044,7 +1046,10 @@ def _commit_promotion(
         f"rehydrated {len(plan.rehydrated)}; "
     )
     # Revalidate against the store as it is under the locks.
-    latest_entries = _readable_store_entries(read_recall_store(recall_path, now_ms, for_publication=True))
+    latest_entries = _readable_store_entries(
+        read_recall_store(recall_path, now_ms, for_publication=True, openclaw_version=config.openclaw_version),
+        config.openclaw_version,
+    )
     authoritative: list[PromotionCandidate] = []
     for candidate in plan.rehydrated:
         entry = latest_entries.get(candidate.key)
@@ -1058,7 +1063,7 @@ def _commit_promotion(
             if (
                 was_direct
                 and source_unchanged
-                and not is_contaminated_dreaming_snippet(candidate.snippet)
+                and not is_contaminated_dreaming_snippet(candidate.snippet, openclaw_version=config.openclaw_version)
             ):
                 authoritative.append(candidate)
             continue
@@ -1074,7 +1079,7 @@ def _commit_promotion(
         )
         if consolidation is not None and not is_consolidation_candidate_eligible(current):
             continue
-        if not is_contaminated_dreaming_snippet(current.snippet):
+        if not is_contaminated_dreaming_snippet(current.snippet, openclaw_version=config.openclaw_version):
             authoritative.append(current)
 
     existing = read_text_if_exists(target_path, preserve_newlines=True)
@@ -1147,7 +1152,7 @@ def _commit_promotion(
     committed = [*already_written, *(to_append if consolidated else appended)]
 
     with recall_store_lock(workspace_dir):
-        _mark_promoted(recall_path, committed, now_ms)
+        _mark_promoted(recall_path, committed, now_ms, config.openclaw_version)
     if agent_id and origins is not None and committed_content is not None:
         retained_preimage_keys = commit.retained_preimage_keys if commit is not None else None
         if retained_preimage_keys is None:
@@ -1163,7 +1168,10 @@ def _commit_promotion(
             entry_keys=extract_promotion_markers(existing, identity=reader_identity),
             retained_entry_keys={
                 *extract_promotion_markers(committed_content, identity=reader_identity),
-                *_readable_store_entries(read_recall_store(recall_path, now_ms, for_publication=True)),
+                *_readable_store_entries(
+                    read_recall_store(recall_path, now_ms, for_publication=True, openclaw_version=config.openclaw_version),
+                    config.openclaw_version,
+                ),
                 *retained_preimage_keys,
             },
             identity=reader_identity,
@@ -1583,10 +1591,10 @@ def _format_promoted_snippet_for_memory(raw_snippet: str, max_tokens: int) -> st
     return js_to_well_formed(truncated)
 
 
-def _mark_promoted(path: Path, candidates: list[PromotionCandidate], now_ms: int) -> None:
-    store = read_recall_store(path, now_ms, for_publication=True)
+def _mark_promoted(path: Path, candidates: list[PromotionCandidate], now_ms: int, openclaw_version: str) -> None:
+    store = read_recall_store(path, now_ms, for_publication=True, openclaw_version=openclaw_version)
     now_iso = iso_ms(now_ms)
-    readable = _readable_store_entries(store)
+    readable = _readable_store_entries(store, openclaw_version)
     for candidate in candidates:
         entry = readable.get(candidate.key)
         if isinstance(entry, dict):

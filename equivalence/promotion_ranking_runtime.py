@@ -60,7 +60,7 @@ def run_promotion_ranking(arguments, *, evidence_directory=None, openclaw_versio
         raw["calls"].append({"operation": "seed_phase_file", "arguments": deepcopy(value["phase"]), "result": None})
 
         def observe():
-            return {"recall": read_recall_store(recall_store_path(workspace), value["nowMs"]),
+            return {"recall": read_recall_store(recall_store_path(workspace), value["nowMs"], openclaw_version=openclaw_version),
                     "phase": read_phase_signal_store(phase_signal_store_path(workspace), value["nowMs"])}
 
         output = {"before": observe(), "queries": []}

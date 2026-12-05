@@ -154,24 +154,7 @@ results into the prompt, which upstream never does (CHANGELOG.md › Removed).
 
 ## Demo App
 
-The demo is a local inspection tool. It is useful for manual testing but is not
-the package contract.
-
-Demo-only responsibilities:
-
-- browser controls, the chat lab UI and its inspectors
-- the host side of a turn over `memory_core.host` (the Lab dogfoods the kit): provider
-  resolution (keys request-scoped or from the environment, never stored), the tool loop
-  over `HostKit.tools()` and `HostKit.dispatch`, the index bookkeeping (`LabStore`), the
-  host inputs of `HostKit.after_turn` (turn usage or a labelled estimate, the transcript
-  size), the flush run of a `FlushRequest` on its model, `/new` over
-  `HostKit.on_new_session`, the heartbeat run over `HostKit.heartbeat_prompt`, sessions,
-  the event log and file snapshots (`demo/lab_*.py`, docs/lab.md)
-- the `/flush` extension (`HostKit.request_flush`) and the promote, dreaming, audit and
-  repair actions (they call `memory_core.consolidation`; the demo keeps only serializers)
-
-Do not copy demo internals into production integrations. Production hosts should
-depend on the package API and adapter layer.
+The [memory notebook](lab.md) is a local browser example. Its FastAPI app maps forms to the public curator, search and read APIs. Its two notebooks use separate workspaces. Markdown storage, citing source lines and SQLite indexing come from the installed SDK. Web dependencies and browser assets stay in the checkout.
 
 ## Out Of Scope
 

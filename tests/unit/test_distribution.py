@@ -51,6 +51,7 @@ def test_metadata_rejects_missing_or_accidental_runtime_dependencies():
     metadata["Requires-Dist"] = "zstandard>=0.23; python_version < '3.14'"
     metadata["Requires-Dist"] = 'fastapi>=0.115; extra == "demo"'
     metadata["Requires-Dist"] = 'jinja2>=3.1; extra == "demo"'
+    metadata["Requires-Dist"] = 'python-multipart>=0.0.20; extra == "demo"'
     metadata["Requires-Dist"] = 'uvicorn>=0.30; extra == "demo"'
     metadata["Requires-Dist"] = 'langgraph>=1.2; extra == "langgraph"'
     metadata["Requires-Dist"] = 'langchain-core>=1.6; extra == "langgraph"'

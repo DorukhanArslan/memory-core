@@ -6737,18 +6737,6 @@
           "line": 578
         },
         {
-          "path": "demo/lab_chat.py",
-          "symbol": "chat_turn_frames",
-          "anchor": "def chat_turn_frames(",
-          "line": 250
-        },
-        {
-          "path": "demo/lab_chat.py",
-          "symbol": "_maintenance",
-          "anchor": "def _maintenance(",
-          "line": 469
-        },
-        {
           "path": "memory_core/host/lifecycle.py",
           "symbol": "HostSessionRunner.run_turn",
           "anchor": "    async def run_turn(",
@@ -6795,7 +6783,7 @@
       "notes": [
         "The low-level immutable HostKit still returns maintenance requests. HostSessionRunner adds an explicit process-local per-session admission lane, durable catalog/context recording, actual registered dispatch, due flush settlement, real writer/index completion and fail-closed repair before the next model callback.",
         "Real SDK cancellation, rejected executor submission, session rotation, inherited callback context and committed-write/index-failure regressions are exercised. The default runner is a stronger synchronous publication policy than the observed native background refresh, not proof of the complete original Gateway host path. The earlier closed natural full-caller family verified only the outcomes condition at its historical 69/128 baseline.",
-        "HostKit returns maintenance requests and keeps no per-session queue; the Lab lock serializes its turn and maintenance, but the production host must own durable finalization and admission barriers.",
+        "HostKit returns maintenance requests and keeps no per-session queue; the host must own durable finalization and admission barriers.",
         "An opt-in ManagedHostSession on-search memory policy now commits writes, preserves the real warm SQLite read generation and admits an actual background publisher. Its cold/warm ASCII/Unicode whole-caller family uses original runReplyAgent admission and no forced publication between turns. The fresh complete catalog on clean d306944 verifies only host.turn-barrier.outcomes, reaching 69/128 overall. Those maintenance/failure boundaries were still unverified in that historical outcome batch.",
         "The closed six-case full-channel boundary family on clean 82dba05 verifies the existing host.turn-barrier.boundaries point, reaching 70/128 overall. It binds original channel delivery, actual maintenance owners, pre-model kernel target-open settlement, source bytes, real failures and physical next-user admission. It does not claim in-flight append cancellation, unowned provider cleanup or raw SDK/Native return API identity. Inventory itself awards no behavioral credit.",
         "The final complete catalog on clean b27624d and SDK160/eb474baf13bb2f9bb7b330a30fbcc8816b42eb262e98772c6c9f8279b81ee4da validates the coherent session-source correction and the same six exact boundary cases. It confirms 70/128 with 58 remaining; the package's only original-point increase is 69 to 70, not 70 to 71. Initial full001 retains its earlier identity. Inventory and repeated validation add no condition; target-open and provider-cleanup limits remain unchanged.",
@@ -6834,12 +6822,6 @@
           "symbol": "HostKit.on_new_session",
           "anchor": "    def on_new_session(",
           "line": 785
-        },
-        {
-          "path": "demo/lab_runtime.py",
-          "symbol": "process-local Lab sessions",
-          "anchor": "self.sessions: dict[str, LabSession] = {}",
-          "line": 425
         },
         {
           "path": "memory_core/host/lifecycle.py",
@@ -6893,8 +6875,8 @@
       "implementation": "partial",
       "notes": [
         "The durable catalog can reconstruct model context from session identity, and HostSessionRunner reloads its saved auxiliary state and repairs an outstanding index marker before admission. The installed SDK example performs real save, immediate recall and a fresh catalog reopen.",
-        "A complete natural two-host process-restart/model recall comparison is still required; neither the example nor durable helper coverage closes this separate host contract. The existing Lab runtime retains process-local live sessions.",
-        "Saved memory and host-supplied transcript corpora can reopen, but the Lab stores live sessions in RAM; durable transcript/SessionState storage and a fresh-process continuation path must be supplied and tested by the host.",
+        "A complete natural two-host process-restart/model recall comparison is still required; neither the example nor durable helper coverage closes this separate host contract.",
+        "Saved memory and host-supplied transcript corpora can reopen; durable transcript/SessionState storage and a fresh-process continuation path must be supplied and tested by the host.",
         "An optional provider-none managed SQLite owner performs genuine cold-search bootstrap, live repair notices and physical operation close custody; the default eager host lifecycle is unchanged. Separate strict transcript-publication and managed process fixtures retain the remaining session-publication cadence difference and do not close this contract.",
         "An explicit session publication controller consumes post-commit catalog hints, reconciles actual admitted source fingerprints, and publishes selected sources through the atomic publisher. Managed binding starts startup work only after a genuine SQLite read snapshot is pinned and joins admitted work on close. Default eager HostSessionRunner publication remains unchanged; this implementation and regression coverage do not establish the Native/SDK process or default scheduling contract.",
         "An explicit shared ManagedHostSession now integrates scoped memory publication, queued sessions, truthful pending outcomes, and atomic revision-checked catalog acknowledgments. Per-chat runners share one real process owner; ordinary turns do not drain session timers. A separately frozen four-case process family is registered atomically against both original conditions; acceptance depends on complete authenticated matches in the full gate, not these source locations.",

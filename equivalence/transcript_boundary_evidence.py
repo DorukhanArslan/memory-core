@@ -225,7 +225,8 @@ def validate_transcript_boundary_raw(
                         and set(result) == {"error", "observedMessages", *(["label"] if "label" in step else [])}
                         and isinstance(result["error"], dict) and isinstance(result["error"].get("name"), str)
                         and isinstance(result["error"].get("message"), str),
-                        "A source read reported an undeclared or incomplete operational error")
+                        "A source read reported an undeclared or incomplete operational error" if december else
+                        "File read errors must stay nullable; actual SQLite errors must retain their complete metadata")
             else:
                 entry = result.get("entry")
                 require(set(result) == {"entry", "observedMessages",

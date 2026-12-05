@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { observeBudget } from "./memory-budget.mjs";
+import { observeApplyFamily } from "./promotion-apply.mjs";
 import { runEngineNumericBoundaries } from "../../engine-numeric-boundaries.mjs";
 import { observeRecallSignals } from "./recall-signals.mjs";
 import { promotionRanking } from "./promotion-ranking.mjs";
@@ -45,8 +46,11 @@ async function publicationMetadata(sourcePath) {
   }
 }
 
-async function observe({operation, input}, evidence) {
+async function observe(definition, evidence) {
+  const {operation, input} = definition;
   switch (operation) {
+    case "promotion-apply-family-runtime":
+      return observeApplyFamily(definition, packageRoot, evidence, installed);
     case "exact-path-priority": {
       const owners = new Set();
       const source = name => { owners.add(name); return importReference(name); };

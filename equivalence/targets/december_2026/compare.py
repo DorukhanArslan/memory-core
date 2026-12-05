@@ -34,6 +34,7 @@ FAMILIES = {
     "lexical.bm25",
     "lexical.fts-query",
     "lexical.tokenization",
+    "promotion.apply-reconcile",
     "promotion.ranking-gates",
     "promotion.recall-signals",
     "prompt.bootstrap-budget",
@@ -119,6 +120,10 @@ def checked_cases(scope: dict, catalog: dict) -> list[dict]:
 
 def python_observation(case: dict, temporary: Path) -> tuple[object, dict | None]:
     op, data = case["operation"], case["input"]
+    if op == "promotion-apply-family-runtime":
+        from equivalence.targets.december_2026.apply_reader import observe_sdk
+
+        return observe_sdk(case, temporary)
     if case["requirement"] == "retrieval.exact-path-priority":
         from equivalence.targets.december_2026.exact_path import observe_sdk
 
@@ -229,6 +234,10 @@ def compare_results(cases: list[dict], packet: dict, temporary: Path) -> list[di
         validation_error = None
         if native["ok"] and sdk["ok"]:
             try:
+                if case["operation"] == "promotion-apply-family-runtime":
+                    from equivalence.targets.december_2026.apply_reader import validate_pair
+
+                    validate_pair(case, native["result"], sdk["result"], native["evidence"], sdk_diag)
                 if case["requirement"] == "retrieval.exact-path-priority":
                     from equivalence.targets.december_2026.exact_path import validate_pair
 

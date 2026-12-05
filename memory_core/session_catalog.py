@@ -25,6 +25,7 @@ from uuid import uuid4
 from weakref import WeakValueDictionary
 
 from memory_core.bootstrap._js import js_json_stringify, js_trim, js_truthy, js_utf8_encode
+from memory_core.config import OpenClawVersion, validate_openclaw_version
 from memory_core.project_name import DIST_NAME
 from memory_core.redact import LoggingConfig
 from memory_core.session_entry import resolve_session_reset_recall_cutoff
@@ -256,7 +257,7 @@ def _project_session_participants(
 
 
 def _clear_rotated_session_generation_fields(
-    previous: Mapping[str, Any], replacement: dict[str, Any],
+    previous: Mapping[str, Any], replacement: dict[str, Any], openclaw_version: OpenClawVersion,
 ) -> None:
     """Apply the public session-store upsert's persisted rotation clear patch."""
     if not any(field in replacement and replacement[field] != previous.get(field, UNSET)
@@ -268,7 +269,14 @@ def _clear_rotated_session_generation_fields(
                   "pendingProjectGitUrl", "pendingWorktree", "sessionDiffBaselineCapture",
                   "transcriptByteCompactionLatch", "restartRecoveryRuns"):
         replacement.pop(field, None)
-    replacement["abortedLastRun"] = False
+    if openclaw_version == "v2026.12.3":
+        # The December store clears these owner-private fields on rotation. It
+        # preserves the caller's public abortedLastRun value, including absence.
+        for field in ("localWorkspaceHandoff", "lifecycleRestartScope", "resumeAfterRestart",
+                      "priorWorkspace", "scheduledMemoryParent", "skillLibraryAuthoringPresentation"):
+            replacement.pop(field, None)
+    else:
+        replacement["abortedLastRun"] = False
 
 
 @dataclass(frozen=True)
@@ -366,11 +374,14 @@ class MemorySessionCatalog:
         clock_ms: Callable[[], float] | None = None,
         default_agent_id: str | None = None,
         profile_aliases: Callable[[str], Sequence[str]] | None = None,
+        openclaw_version: OpenClawVersion = "v2026.9.9",
     ) -> None:
+        validate_openclaw_version(openclaw_version)
         self.path = Path(path).resolve()
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.agent_id = normalize_session_agent_id(agent_id)
         self.store_path = Path(store_path).resolve() if store_path is not None else self.path.parent / "sessions.json"
+        self.openclaw_version = openclaw_version
         self.shared_store = shared_store
         self.main_key = js_trim(main_key).lower() or "main"
         self.session_scope = session_scope
@@ -815,10 +826,13 @@ class MemorySessionCatalog:
             ):
                 raise RuntimeError("The current host lifecycle state changed during this turn")
             if previous is not None:
-                _clear_rotated_session_generation_fields(previous_entry, data)
-            if self._memory_uri is not None and is_incognito_session_key(session_key) and "createdAt" not in data:
-                previous_updated = previous_entry.get("updatedAt")
-                data["createdAt"] = previous_updated if previous_updated is not None else self._clock()
+                _clear_rotated_session_generation_fields(previous_entry, data, self.openclaw_version)
+            if self._memory_uri is not None and is_incognito_session_key(session_key):
+                if self.openclaw_version == "v2026.12.3":
+                    data["incognito"] = True
+                if "createdAt" not in data:
+                    previous_updated = previous_entry.get("updatedAt")
+                    data["createdAt"] = previous_updated if previous_updated is not None else self._clock()
             provenance = _resolve_window_provenance(
                 db, self.agent_id, session_id,
                 _bound_window_provenance(data, provenance_known, acp_owned), previous_id,

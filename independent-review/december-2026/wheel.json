@@ -22,8 +22,8 @@
   "found": [
     "memory/meeting.md"
   ],
-  "productCommit": "8615064c59187ec545d90c693108db52036d7457",
-  "productTree": "07b3e52fc2e5286616d852e72785deb28fe2403d",
+  "productCommit": "8b5100b6dc6536d124bb0586e175a3b6bebebf6e",
+  "productTree": "f591c5068fc9c0d1439fe29df30b728f46c4d296",
   "promptWarnings": [
     true,
     true
@@ -46,5 +46,5 @@
     "zstandard": "0.25.0"
   },
   "wheel": "memory_core-0.2.0-py3-none-any.whl",
-  "wheelSha256": "867196f22be5d7b245f28e762b31ed88ce7ee105ee865564bc63927fcc615639"
+  "wheelSha256": "2603a173dfccbaf996f3fdb9fafd6ef572b0b2435bf3bf56f057db9ce9f46acc"
 }

@@ -1,6 +1,8 @@
 # OpenClaw v2026.12.3 memory comparison
 
-**The December comparison verified 52/128 conditions.** Of 811 original inputs, 810 matched. One transcript differed. All additional controls passed. [Türkçe 128 koşul](durum.md) · [Full summary](comparison.json) · [Clean wheel check](wheel.json)
+**The December comparison verified 54/128 conditions.** Of 813 original inputs, 812 matched. One transcript differed. All additional controls passed. [Türkçe 128 koşul](durum.md) · [Full summary](comparison.json) · [Clean wheel check](wheel.json)
+
+Both durable-session conditions passed after the [52-point forget measurement](run-52.json). An ordinary conversation retained its messages, order and search results across two restarts. The private conversation was readable during the first process and absent from persistent records and the reopened search index. Each product used three fresh processes per history.
 
 Since the [51-point run](run-51.json), all three original forget cases matched on preview, deletion and repeat. The comparison checked each report, the remaining notes and the stored deletion records. Replaying a forgotten conversation is a separate condition.
 

@@ -10,6 +10,12 @@ from memory_core.project_name import STATE_DIRNAME
 
 OpenClawVersion = Literal["v2026.9.9", "v2026.12.3"]
 
+
+def validate_openclaw_version(version: OpenClawVersion) -> None:
+    if version not in ("v2026.9.9", "v2026.12.3"):
+        raise ValueError(f"Unsupported OpenClaw version: {version!r}")
+
+
 # The watcher debounce in OpenClaw src/agents/memory-search.ts.
 DEFAULT_MEMORY_WATCH_DEBOUNCE_MS = 1500
 
@@ -57,8 +63,7 @@ class MemoryConfig:
     embedding_query_instruction: str | None = None
 
     def __post_init__(self) -> None:
-        if self.openclaw_version not in ("v2026.9.9", "v2026.12.3"):
-            raise ValueError(f"Unsupported OpenClaw version: {self.openclaw_version!r}")
+        validate_openclaw_version(self.openclaw_version)
         if self.openclaw_version == "v2026.9.9" and (
             self.embedding_input_format is not None or self.embedding_query_instruction is not None
         ):

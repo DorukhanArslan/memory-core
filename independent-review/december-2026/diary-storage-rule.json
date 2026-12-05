@@ -1,0 +1,53 @@
+{
+  "releaseCommit": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+  "frozenCatalogCommit": "d607da18f5cc5f140a44113558110ab30b1613af",
+  "checkedImplementation": "8615064c59187ec545d90c693108db52036d7457",
+  "requiredPoints": [
+    "dreaming.diary-provenance.outcomes",
+    "dreaming.diary-provenance.boundaries"
+  ],
+  "allOriginalCases": [
+    "dream-diary-phase-and-trust",
+    "dream-diary-lowercase-and-truncation",
+    "dream-diary-vanished-source",
+    "dream-diary-missing-quoted-context",
+    "dream-diary-older-quoted-entry",
+    "dream-diary-publisher-failure",
+    "dream-diary-competing-diary-writers"
+  ],
+  "originalCoverage": {
+    "file": "equivalence/dream_diary.py",
+    "sha256": "2b7dcd0b11f5ea5e2ba330740e56caf0e7c6e3bccc142ef306f53dfcf5c259c1",
+    "lines": [
+      24,
+      29
+    ]
+  },
+  "originalCondition": {
+    "file": "equivalence/dream_diary_evidence.py",
+    "sha256": "40d7a07804f68f92a5d6a9e60502a89ba7b4bb6516e5a036fa3b656b87398bf3",
+    "lines": [
+      230,
+      241
+    ]
+  },
+  "releaseOwner": {
+    "file": "extensions/memory-core/src/memory-workspace-lock.ts",
+    "sha256": "f006e8d6a66b9690bae0e875fb877d819e6e01c064799894bcf37f38ef57a765",
+    "lines": [
+      149,
+      172
+    ]
+  },
+  "ordinaryCase": "dream-diary-phase-and-trust",
+  "ordinaryPacketSha256": "afcdba4f381e7ca7e4d3f8be5bfbd172d45687ece964105ee6c385734ee7ebb2",
+  "publicObservationsMatched": 2,
+  "actualLeaseCalls": [],
+  "actualCapturedLockEntryCounts": [
+    0,
+    0,
+    0
+  ],
+  "publicPointVerified": false,
+  "additionalConcurrentRuns": 0
+}

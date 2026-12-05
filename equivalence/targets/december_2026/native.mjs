@@ -6,6 +6,7 @@ import { observeEntryMemory } from "./entry-memory.mjs";
 import { observeEntryProvider } from "./entry-provider.mjs";
 import { observeBudget } from "./memory-budget.mjs";
 import { observeApplyFamily } from "./promotion-apply.mjs";
+import { runDurableSessionRuntime } from "../../durable-session-runtime.mjs";
 import { runDreamLightRuntime } from "../../dream-light-runtime.mjs";
 import { runEngineNumericBoundaries } from "../../engine-numeric-boundaries.mjs";
 import { observeRecallSignals } from "./recall-signals.mjs";
@@ -62,6 +63,10 @@ async function observe(definition, evidence) {
       return observeEntryProvider(input, {fromRelease, importReference, evidence});
     case "forget-lineage-runtime":
       return observeForgetLineage(definition, {packageRoot, evidence});
+    case "durable-session-runtime":
+      return runDurableSessionRuntime(input, {
+        runtimeRoot: packageRoot, evidenceDirectory: process.cwd(), openclawVersion: "v2026.12.3",
+      });
     case "dream-light-runtime":
       return runDreamLightRuntime(input, {
         runtimeRoot: packageRoot, evidenceDirectory: process.cwd(), openclawVersion: "v2026.12.3",

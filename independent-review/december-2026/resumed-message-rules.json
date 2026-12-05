@@ -1,0 +1,44 @@
+{
+  "upstream": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+  "sourceReceiptSha256": "c8334fdcd58c52a83bc9d4b5de1615aa6910517330e97e889c27cca57abf38d8",
+  "cases": [
+    {
+      "id": "compaction-assembly-retained",
+      "point": "compaction.context-assembly.boundaries",
+      "frozenDefinitionSha256": "19287ebca27cfac5a3152ab805419e781629289367881eaafb59d0a25ea63da9",
+      "capturedRequestSha256": "1c5de358bf7d2916242def01c05182f5194a973b31b5a2008a20a25555864b34",
+      "firstOpenPid": 383562,
+      "reopenedPid": 383593,
+      "nativeWireRoles": [
+        "assistant",
+        "user",
+        "system"
+      ],
+      "persistedResultMatchesProviderOutput": true,
+      "originalGateError": "The reopened request did not send the saved tool call and its result",
+      "independentPhysicalBranchErrors": []
+    },
+    {
+      "id": "compaction-active-history-fork",
+      "point": "compaction.context-assembly.outcomes",
+      "frozenDefinitionSha256": "5dae0f55660033cc9177360ebf046027b53969ad73364fd17249bb258a034195",
+      "capturedRequestSha256": "09ab770d9e5a8c1a8a12298097d805d202f3b72e531e05207613bf90d6cb82ec",
+      "firstOpenPid": 384271,
+      "reopenedPid": 384339,
+      "nativeWireRoles": [
+        "assistant",
+        "user",
+        "user",
+        "system"
+      ],
+      "persistedResultMatchesProviderOutput": true,
+      "originalGateError": "The original pending user and current prompt must be sent as one turn",
+      "independentPhysicalBranchErrors": [
+        {
+          "phase": "branchAfter",
+          "error": "Reopening did not select the expected physical user branch"
+        }
+      ]
+    }
+  ]
+}

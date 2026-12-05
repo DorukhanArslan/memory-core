@@ -1,21 +1,21 @@
 # OpenClaw bellek eşdeğerliği
 
-**Aralık sürümü · 52/128 doğrulandı, 76 koşul açık.** OpenClaw `v2026.12.3` ve Python SDK `8615064c` karşılaştırıldı. [Ölçüm raporu](comparison.json)
+**Aralık sürümü · 54/128 doğrulandı, 74 koşul açık.** OpenClaw `v2026.12.3` ve Python SDK `8b5100b6` karşılaştırıldı. [Ölçüm raporu](comparison.json)
 
-1.674 kayıtlı örneğin 811 tanesi çalıştırıldı. 810 örnek eşleşti, 1 örnekte fark görüldü, 0 örnekte karşılaştırma engellendi. 863 örnek henüz çalıştırılmadı.
+1.674 kayıtlı örneğin 813 tanesi çalıştırıldı. 812 örnek eşleşti, 1 örnekte fark görüldü, 0 örnekte karşılaştırma engellendi. 861 örnek henüz çalıştırılmadı.
 
 Eylül sürümünün ayrı sonucu **125/128** (`v2026.9.9`). Aralık puanı yukarıdaki sürümde yeniden ölçülen koşullardan oluşur. [Eylül ölçümü](https://github.com/DorukhanArslan/memory-core/actions/runs/46170496898)
 
 | Durum | Koşul | Anlamı |
 |---|---:|---|
-| Geçti | 52 | Gerekli karşılaştırmalar geçti. |
+| Geçti | 54 | Gerekli karşılaştırmalar geçti. |
 | Fark var | 1 | Karşılaştırılan örneklerde en az bir davranış farklı çıktı. |
 | Engelli | 0 | Gerekli kanıt veya ölçüm koşulu sağlanamadı. |
-| Ölçülmedi | 75 | Birleşik koşuda bu koşul henüz ölçülmedi. |
+| Ölçülmedi | 73 | Birleşik koşuda bu koşul henüz ölçülmedi. |
 
 ## Sabit listeyle 128'e ulaşılabilir mi?
 
-Aralık sürümünde aşağıdaki altı zorunlu örnek, Eylül listesinin istediği sonuçla çelişiyor. Bu örnekler birbirinden farklı **10 koşula** bağlı. Sürüm ve kabul kuralları sabit tutulduğunda buradan çıkan üst sınır **118/128**. Diğer koşulların tümü geçse bile bu sınır geçerli. Birleşik ölçümde doğrulanmış puan **52/128**. [Sabit örnek kataloğu](../../equivalence/targets/december_2026/catalog.json)
+Aralık sürümünde aşağıdaki dokuz zorunlu örnek, Eylül listesinin istediği sonuçla çelişiyor. Bu örnekler birbirinden farklı **14 koşula** bağlı. Sürüm ve kabul kuralları sabit tutulduğunda buradan çıkan üst sınır **114/128**. Diğer koşulların tümü geçse bile bu sınır geçerli. Birleşik ölçümde doğrulanmış puan **54/128**. [Sabit örnek kataloğu](../../equivalence/targets/december_2026/catalog.json)
 
 | Konu | Etkilenen koşul | Aynı örnekte gözlenen davranış |
 |---|---:|---|
@@ -24,6 +24,8 @@ Aralık sürümünde aşağıdaki altı zorunlu örnek, Eylül listesinin istedi
 | Bakım günlüğünde kaynak gösterme | 2 | Aynı cümle notta iki kez geçiyor. Aralık sürümü kalıcı kayıtta ve günlükte 7. satırdaki kopyayı seçti. İki koşulun ortak örneği 3. satırı istiyor. [Kayıt, kaynak satırları ve kurallar](rem-selected-source.json) |
 | Hatalı aramayı yeniden deneme | 2 | Ayar değişince eski örnek ikinci aramanın başlamasını bekliyor. Aralık sürümü ilk hatayı yeniden gösterdi. [İstekler ve sonuçları](search-retries.json) · [Kural](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/deadline_contract.py#L160) |
 | Yarım kalan aramadan toparlanma | 2 | Kısmi sonuç geri çekilip arama zaman aşımına uğradı. Aralık sürümü bir sonraki aramada sağlayıcıya tekrar sordu. Kayıtlı örnek ilk hatanın yeniden kullanılmasını istiyor. [İstekler ve sonuçları](search-retries.json) · [Kural](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/deadline_contract.py#L198) |
+| Özetlenmiş bir sohbete devam etme | 2 | Bir örnekte Aralık sürümü kullanıcının son mesajından sonra modele saat bilgisini gönderdi. Eski kural, son mesajın kullanıcıdan gelmesini istiyor. İkinci örnekte Aralık sürümü bekleyen soruyla yeni soruyu ayrı iletti. Eski kural bunların tek mesajda birleşmesini istiyor. [İki istek ve özgün kuralların sonuçları](resumed-message-rules.json) |
+| Bakım günlüğüne yazma | 2 | Günlüğün metni ve kaynakları aynı çıktı. Aralık sürümü yazanları bellekte sıraya alıyor. İki eski koşul bu sıranın veritabanında da kayda alınıp silinmesini istiyor. [Günlük çıktısı](diary.json) · [Kayıt ve kural](diary-storage-rule.json) |
 
 ## Birleşik ölçümde fark veya engel görülen koşullar
 
@@ -108,7 +110,7 @@ Her satırdaki iki koşul ayrı puanlanır. Aynı örnek birden çok koşulu sı
 | Sohbetten hatırlanacak metni seçme | [Araç çıktıları, hatalı ve yinelenen mesajlar](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L427) · **Fark var** | [Bozuk satırları, arşivleri ve sohbet sıfırlamasını okuma](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L431) · **Geçti** |
 | Bir sohbetin başka kaynaktan gelen notları görmesi | [Görünürlük, güven ve unutulan kaynaklar](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L443) · **Ölçülmedi** | [Silme veya sıfırlama sonrası kaynak erişimi](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L447) · **Ölçülmedi** |
 | Sohbeti sıfırlarken not alma | [Dosya adı, saat dilimi ve eşzamanlı kayıt](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L459) · **Ölçülmedi** | [Kaynak satırları, ad çakışması ve sonra hatırlama](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L463) · **Ölçülmedi** |
-| Sohbete yeniden başladıktan sonra kaldığı yerden devam | [Gerçek sohbet kaydını yeniden açma](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L475) · **Ölçülmedi** | [Mesaj sırası ve saklanan bağlam](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L479) · **Ölçülmedi** |
+| Sohbete yeniden başladıktan sonra kaldığı yerden devam | [Gerçek sohbet kaydını yeniden açma](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L475) · **Geçti** | [Mesaj sırası ve saklanan bağlam](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L479) · **Geçti** |
 
 ### Asistana verilen başlangıç bilgisi
 

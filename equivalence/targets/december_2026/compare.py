@@ -22,8 +22,8 @@ from equivalence.targets.december_2026.seal import digest, seal, wire
 
 HERE = Path(__file__).resolve().parent
 VERSION = "v2026.12.3"
-# Every historically registered input for each selected family must be present.
-# The other families keep their full denominator and an explicit unmeasured status.
+# Each measured condition retains all its registered inputs. Other conditions
+# stay in the denominator even when their comparison is still unavailable.
 FAMILIES = {
     "chunking.entry-provenance",
     "chunking.markdown-boundaries",
@@ -48,6 +48,7 @@ FAMILIES = {
     "retrieval.mmr",
     "retrieval.temporal-decay",
     "retrieval.vector-scoring",
+    "sessions.durable-context",
     "sessions.transcript-filtering",
     "storage.discovery",
     "tools.get-contract",
@@ -128,6 +129,10 @@ def checked_cases(scope: dict, catalog: dict) -> list[dict]:
 
 def python_observation(case: dict, temporary: Path) -> tuple[object, dict | None]:
     op, data = case["operation"], case["input"]
+    if op == "durable-session-runtime":
+        from equivalence.targets.december_2026.durable_context import observe_sdk
+
+        return observe_sdk(case, temporary)
     if case["requirement"] == "chunking.entry-provenance":
         from equivalence.targets.december_2026.entry_provenance import observe_sdk
 
@@ -268,6 +273,10 @@ def compare_results(cases: list[dict], packet: dict, temporary: Path) -> list[di
                         case, native["result"], sdk["result"], native["evidence"]["diagnostic"],
                         sdk_diag, packet["installed"],
                     )
+                if case["operation"] == "durable-session-runtime":
+                    from equivalence.targets.december_2026.durable_context import validate_pair
+
+                    validate_pair(case, native["result"], sdk["result"], native["evidence"], sdk_diag)
                 if case["requirement"] == "chunking.entry-provenance":
                     from equivalence.targets.december_2026.entry_provenance import validate_pair
 
@@ -512,7 +521,7 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
 
         def observe_native(group):
             home = Path(tempfile.mkdtemp(dir=temporary, prefix="case-"))
-            from equivalence.targets.december_2026 import dreaming_light, entry_provenance, transcript_sources
+            from equivalence.targets.december_2026 import dreaming_light, durable_context, entry_provenance, transcript_sources
 
             operation = group[0]["operation"] if len(group) == 1 else None
             physical = operation == "transcript-boundary-runtime"
@@ -520,7 +529,9 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
             forget = operation == "forget-lineage-runtime"
             worker_env = {}
             entry = bool(operation and group[0]["requirement"] == "chunking.entry-provenance")
-            if entry:
+            if operation == "durable-session-runtime":
+                worker_env = durable_context.worker_environment(group[0], home, package)
+            elif entry:
                 worker_env = entry_provenance.worker_environment(group[0], home, package)
             elif physical or search or forget:
                 worker_env = transcript_sources.worker_environment(group[0], home, package, freeze_date=physical or forget)
@@ -543,7 +554,9 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
                 batch["rows"][0]["evidence"]["workers"] = workers
             if entry and batch["rows"][0]["ok"]:
                 entry_provenance.collect_native(group[0], batch, home, package)
-            if physical:
+            if operation == "durable-session-runtime":
+                durable_context.collect_native(group[0], batch, home, package)
+            elif physical:
                 transcript_sources.collect_native(group[0], batch, home, package)
             elif operation == "dream-light-runtime":
                 dreaming_light.collect_native(group[0], batch, home, package)

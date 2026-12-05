@@ -13,6 +13,8 @@ import tempfile
 from typing import Any
 from unittest.mock import patch
 
+from memory_core.config import OpenClawVersion
+
 from equivalence.get_contract import map_get_fixture_paths
 from equivalence.importance_project import _logical_published
 from equivalence.search_contract import decode_search_tool_envelope
@@ -117,7 +119,10 @@ def _private_sql(store) -> dict:
                 for name in tables}
 
 
-def run_workspace_isolation(arguments: dict[str, Any], *, evidence_directory: Path | None = None) -> dict:
+def run_workspace_isolation(
+    arguments: dict[str, Any], *, evidence_directory: Path | None = None,
+    openclaw_version: OpenClawVersion = "v2026.9.9",
+) -> dict:
     from memory_core.config import MemoryConfig
     from memory_core.consolidation.daily_ingestion import (
         normalize_daily_ingestion_state, read_daily_ingestion_state, write_daily_ingestion_state,
@@ -154,7 +159,7 @@ def run_workspace_isolation(arguments: dict[str, Any], *, evidence_directory: Pa
         shared = MemoryConfig(workspace_dir=root, agent_id="main", session_search=False,
                               store_path=root / "indexes/custom.sqlite" if value["config"].get("sharedConfigStore") else None,
                               flags=FeatureFlags(vector_search=False, text_search=True, mmr=False, temporal_decay=True),
-                              search_max_results=200, search_min_score=0)
+                              search_max_results=200, search_min_score=0, openclaw_version=openclaw_version)
         raw["sharedConfiguration"] = asdict(shared)
         owners = {owner["agentId"]: owner for owner in value["owners"]}
         subjects = {}

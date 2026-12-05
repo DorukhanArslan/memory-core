@@ -52,6 +52,7 @@ FAMILIES = {
     "sessions.durable-context",
     "sessions.transcript-filtering",
     "storage.discovery",
+    "storage.workspace-isolation",
     "tools.get-contract",
     "tools.search-contract",
 }
@@ -137,6 +138,10 @@ def python_observation(case: dict, temporary: Path) -> tuple[object, dict | None
         return observe_sdk(case, temporary)
     if op in {"index-lifecycle-runtime", "published-headings-runtime"}:
         from equivalence.targets.december_2026.incremental import observe_sdk
+
+        return observe_sdk(case, temporary)
+    if op == "workspace-isolation-runtime":
+        from equivalence.targets.december_2026.workspace_isolation import observe_sdk
 
         return observe_sdk(case, temporary)
     if op == "flush-trigger-runtime":
@@ -270,6 +275,10 @@ def compare_results(cases: list[dict], packet: dict, temporary: Path) -> list[di
         if native["ok"] and sdk["ok"]:
             try:
                 comparable = native["result"], sdk["result"]
+                if case["operation"] == "workspace-isolation-runtime":
+                    from equivalence.targets.december_2026.workspace_isolation import validate_pair
+
+                    validate_pair(case, native["result"], sdk["result"], native["evidence"]["diagnostic"], sdk_diag)
                 if case["operation"] == "flush-contract":
                     from equivalence.targets.december_2026.flush_contract import validate_source
 
@@ -551,7 +560,9 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
 
         def observe_native(group):
             home = Path(tempfile.mkdtemp(dir=temporary, prefix="case-"))
-            from equivalence.targets.december_2026 import dreaming_light, durable_context, entry_provenance, transcript_sources
+            from equivalence.targets.december_2026 import (
+                dreaming_light, durable_context, entry_provenance, transcript_sources, workspace_isolation_native,
+            )
 
             operation = group[0]["operation"] if len(group) == 1 else None
             physical = operation == "transcript-boundary-runtime"
@@ -561,6 +572,8 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
             entry = bool(operation and group[0]["requirement"] == "chunking.entry-provenance")
             if operation == "durable-session-runtime":
                 worker_env = durable_context.worker_environment(group[0], home, package)
+            elif operation == "workspace-isolation-runtime":
+                worker_env = workspace_isolation_native.worker_environment(group[0], home, package)
             elif entry:
                 worker_env = entry_provenance.worker_environment(group[0], home, package)
             elif operation == "flush-trigger-runtime":
@@ -591,6 +604,8 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
                 entry_provenance.collect_native(group[0], batch, home, package)
             if operation == "durable-session-runtime":
                 durable_context.collect_native(group[0], batch, home, package)
+            elif operation == "workspace-isolation-runtime" and batch["rows"][0]["ok"]:
+                workspace_isolation_native.collect_native(group[0], batch, home, package)
             elif physical:
                 transcript_sources.collect_native(group[0], batch, home, package)
             elif operation == "dream-light-runtime":

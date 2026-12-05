@@ -7,6 +7,7 @@ from email import message_from_bytes
 from email.message import Message
 import os
 from pathlib import Path, PurePosixPath
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -516,6 +517,8 @@ def main() -> None:
         artifacts = wheels + sdists
         smoke = work / "smoke.py"
         smoke.write_text(SMOKE, encoding="utf-8")
+        example = work / "portable_memory.py"
+        shutil.copyfile(ROOT / "examples/portable_memory.py", example)
         for i, artifact in enumerate(artifacts):
             inspect_distribution(artifact, version=version)
             venv = work / f"install-{i}"
@@ -526,6 +529,7 @@ def main() -> None:
             _run(["uv", "pip", "check", "--python", str(python)], cwd=work, env=env)
             _run([str(python), "-I", str(smoke), PACKAGE_NAME, DIST_NAME, version, str(ROOT)],
                  cwd=work, env=env)
+            _run([str(python), "-I", str(example)], cwd=work, env=env)
             _run([sys.executable, str(ROOT / "tests/typing/check_consumer.py"),
                   "--python-executable", str(python)], cwd=work, env=env)
             print(f"PASS {artifact.name}: contents, notice, metadata, core install, API types", flush=True)

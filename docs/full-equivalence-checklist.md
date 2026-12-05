@@ -1,6 +1,6 @@
 # Full OpenClaw Memory Equivalence Checklist
 
-The active target is **OpenClaw v2026.12.3** at `c690870c055d6fa0c7b421b5e95ed207b2f79704`. The contract contains **64 requirements and 128 acceptance points**. December uses the original 1,674 inputs and point assignments. Each target has its own measured score. [December progress and replay](openclaw-2026-12-3-equivalence.md) · [Scope](../equivalence/scope.json) · [Progress in Turkish](parity-completion-checklist.md)
+This page preserves the fixed 64-requirement, 128-condition comparison. Current product acceptance and upstream release changes are tracked in the [living compatibility checklist](parity-completion-checklist.md). The [December replay](openclaw-2026-12-3-equivalence.md) preserves the original inputs, identities and results.
 
 The sections below preserve the September project plan and release evidence. September reached **125/128** against `v2026.9.9`. The December release record tracks which of these behaviors have been exercised again and which differences remain.
 

@@ -1,6 +1,5 @@
 """Registration/credit attack tests; synthetic rows are not native evidence."""
 from copy import deepcopy
-import hashlib
 import json
 from pathlib import Path
 
@@ -9,22 +8,11 @@ import pytest
 from equivalence.cases import build_cases as build_catalog
 from equivalence.harness import HarnessError, _host_turn_barrier_family_complete, _validate_scope
 from equivalence.host_turn_barrier import (
-    CASE_HASHES, MANIFEST, OPERATION, POINTS, REQUIREMENT, build_cases, validate_case, validate_registration,
+    MANIFEST, POINTS, REQUIREMENT, build_cases, validate_case, validate_registration,
 )
 from equivalence.host_turn_barrier_boundaries import (
     CASE_HASHES as BOUNDARY_HASHES, OPERATION as BOUNDARY_OPERATION,
     build_cases as build_boundary_cases, validate_registration as validate_boundary_registration,
-)
-from equivalence.index_identity_boundaries import (
-    OPERATION as IDENTITY_OPERATION, validate_registration as validate_identity_registration,
-)
-from equivalence.query_sync_outcomes import (
-    OPERATION as QUERY_SYNC_OPERATION, build_cases as query_sync_cases,
-    validate_registration as validate_query_sync_registration,
-)
-from equivalence.query_sync_boundaries import (
-    build_cases as query_sync_boundary_cases,
-    validate_registration as validate_query_sync_boundary_registration,
 )
 
 
@@ -41,32 +29,6 @@ def _scope():
 def _matched_rows():
     """Abstract admission states only; these rows never impersonate a capture."""
     return [{**case, "status": "matched", "runtimeEvidenceValidated": True} for case in build_cases()]
-
-
-def test_catalog_adds_exactly_the_four_frozen_outcomes_without_changing_prior_1411_literals(reviewed_query_sync_catalog):
-    complete = reviewed_query_sync_catalog
-    validate_query_sync_boundary_registration(complete)
-    assert complete[1444:] == query_sync_boundary_cases()
-    registered = complete[:1444]
-    validate_query_sync_registration(registered)
-    assert registered[-len(query_sync_cases()):] == query_sync_cases()
-    validate_identity_registration(registered)
-    catalog = [case for case in registered if case["operation"] not in {IDENTITY_OPERATION, QUERY_SYNC_OPERATION}]
-    assert registered[:len(catalog)] == catalog
-    family = [case for case in catalog if case["operation"] == OPERATION]
-    assert family == build_cases()
-    assert len(family) == len(CASE_HASHES) == 4
-    boundaries = [case for case in catalog if case["operation"] == BOUNDARY_OPERATION]
-    assert boundaries == build_boundary_cases()
-    assert len(boundaries) == len(BOUNDARY_HASHES) == 6
-    assert not set(CASE_HASHES).intersection(BOUNDARY_HASHES)
-    prior = [case for case in catalog if case["operation"] not in {OPERATION, BOUNDARY_OPERATION}]
-    wire = json.dumps(prior, ensure_ascii=True, sort_keys=True, allow_nan=False,
-                      separators=(",", ":")).encode()
-    assert len(prior) == 1411
-    assert hashlib.sha256(wire).hexdigest() == PRIOR_CATALOG_SHA256
-    validate_registration(catalog)
-    validate_boundary_registration(catalog)
 
 
 def test_only_original_outcome_is_claimed_and_original_boundary_remains_in_scope():

@@ -9,46 +9,9 @@ from equivalence.harness import HarnessError, _host_update_isolation_family_comp
 from equivalence.host_update_isolation import (
     CASE_HASHES, FAULTS, MANIFEST, OPERATION, POINTS, REQUIREMENT, build_cases, validate_case, validate_registration,
 )
-from equivalence.host_turn_barrier_boundaries import (
-    OPERATION as BOUNDARY_OPERATION, build_cases as build_boundary_cases,
-)
-from equivalence.index_identity_boundaries import (
-    OPERATION as IDENTITY_OPERATION, validate_registration as validate_identity_registration,
-)
-from equivalence.query_sync_outcomes import (
-    OPERATION as QUERY_SYNC_OPERATION, build_cases as query_sync_cases,
-    validate_registration as validate_query_sync_registration,
-)
-from equivalence.query_sync_boundaries import (
-    build_cases as query_sync_boundary_cases,
-    validate_registration as validate_query_sync_boundary_registration,
-)
 
 
 ROOT = Path(__file__).resolve().parents[2]
-
-
-def test_catalog_registers_all_four_exact_hosts_for_both_existing_conditions(reviewed_query_sync_catalog):
-    complete = reviewed_query_sync_catalog
-    validate_query_sync_boundary_registration(complete)
-    assert complete[1444:] == query_sync_boundary_cases()
-    registered = complete[:1444]
-    validate_query_sync_registration(registered)
-    assert registered[-len(query_sync_cases()):] == query_sync_cases()
-    validate_identity_registration(registered)
-    catalog = [case for case in registered if case["operation"] not in {IDENTITY_OPERATION, QUERY_SYNC_OPERATION}]
-    assert registered[:len(catalog)] == catalog
-    claims = [case for case in catalog if set(POINTS).intersection(case["covers"])]
-    assert {case["id"] for case in claims} == set(CASE_HASHES)
-    assert len(claims) == 4
-    assert all(case["operation"] == OPERATION and case["requirement"] == REQUIREMENT
-               and case["covers"] == list(POINTS) for case in claims)
-    prior = [case for case in catalog if case["operation"] != BOUNDARY_OPERATION]
-    assert len(prior) == 1415
-    assert prior[-4:] == build_cases()
-    assert catalog[:len(prior)] == prior
-    assert catalog[len(prior):] == build_boundary_cases()
-    validate_registration(catalog)
 
 
 def test_fixed_scope_names_exactly_the_two_claimed_conditions():

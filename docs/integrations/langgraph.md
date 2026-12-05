@@ -942,16 +942,12 @@ probe rename rewrites it.
   reads `missing_tokens`; with it the gate gets the usage.
 
 `tests/integration/test_langgraph_agent_live.py`:
-`test_live_langgraph_agent_flushes_and_recalls_across_new`, skipped unless
+`test_live_langgraph_agent_flushes_and_recalls_from_disk`, skipped unless
 `MEMORY_CORE_LIVE_OPENAI=1`, `OPENAI_API_KEY` and `OPENAI_MODEL` are set (`OPENAI_BASE_URL`
 optional; L4). It runs the example's graph on `ChatOpenAI` with `stream_usage=True` and a
-`context_window_tokens` whose flush threshold is 1 token (computed with the flush plan's
-functions), so every turn with real usage is due. Turn 1 states a random codename: the test
+64-token test window to make the short conversation eligible for a flush. Turn 1 states a random codename: the test
 asserts that real usage reached the kit, the decision `token_threshold`, the stamped cycle and the
-codename in the daily file whose path it reads from `memory_maintenance["target"]`. After `/new` a
-later turn asks for the codename: the test asserts it in the reply and names the path it came by
-(a `memory_search` or `memory_get` result, or the reset turn's startup context). A real model can
-vary; each assertion names the step that differed.
+codename in the daily file whose path it reads from `memory_maintenance["target"]`. A fresh agent opens the same workspace with an empty conversation. Its answer must contain the codename, and an actual memory tool response must contain the codename and the path of that saved note.
 
 `tests/unit/test_examples.py`: `test_langgraph_doc_example_runs_without_an_embedder` goes with
 Task 2. Task 8 adds the doc drift tests to `tests/unit/test_langgraph_agent.py`, next to the

@@ -1,0 +1,61 @@
+{
+  "commit": "e04f1f5",
+  "cases": {
+    "query-sync-outcomes-cold-existing-no-index": {
+      "unmodified": {
+        "markerCount": 12,
+        "eligibilityScoreLocations": [
+          [
+            "originalSearchCalls",
+            0,
+            "result",
+            0,
+            "eligibility_score"
+          ],
+          [
+            "originalSearchCalls",
+            1,
+            "result",
+            0,
+            "eligibility_score"
+          ]
+        ],
+        "rawSha256": "02643c275e1036b782968c77533faf4526de87d4c9e8938af9f3d6bb83bf0b76"
+      },
+      "repaired": {
+        "markerCount": 10,
+        "eligibilityScoreLocations": [],
+        "rawSha256": "e56015377cf67d650bd4c489a4e83d677cc9b9994bdf78d8761a52c2ac15febd"
+      },
+      "publicValuesEqual": true
+    },
+    "index-identity-boundaries-matching": {
+      "unmodified": {
+        "markerCount": 12,
+        "eligibilityScoreLocations": [
+          [
+            "originalSearchCalls",
+            0,
+            "result",
+            0,
+            "eligibility_score"
+          ],
+          [
+            "originalSearchCalls",
+            1,
+            "result",
+            0,
+            "eligibility_score"
+          ]
+        ],
+        "rawSha256": "4389906fa50e8548dc1f32723bb084d128f98a25a0f388c951f299513f5dbbf9"
+      },
+      "repaired": {
+        "markerCount": 10,
+        "eligibilityScoreLocations": [],
+        "rawSha256": "1f5dd088dc7e0922027f9e9e81120c07f417b960a2829ba9e4d9953d9f54062c"
+      },
+      "publicValuesEqual": true
+    }
+  }
+}

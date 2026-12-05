@@ -1,6 +1,6 @@
 # OpenClaw bellek eşdeğerliği
 
-**Aralık sürümü · 51/128 doğrulandı, 77 koşul açık.** OpenClaw `v2026.12.3` ve Python SDK `6ed91057` karşılaştırıldı. [Ölçüm raporu](comparison.json)
+**Aralık sürümü · 51/128 doğrulandı, 77 koşul açık.** OpenClaw `v2026.12.3` ve Python SDK `3af0a74a` karşılaştırıldı. [Ölçüm raporu](comparison.json)
 
 1.674 kayıtlı örneğin 808 tanesi çalıştırıldı. 807 örnek eşleşti, 1 örnekte fark görüldü, 0 örnekte karşılaştırma engellendi. 866 örnek henüz çalıştırılmadı.
 
@@ -28,12 +28,11 @@ Bunlar birleşik koşudan ayrı ölçüldü. Tablodaki puanlar doğrudan birleş
 - **Sohbetten not almayı planlama.** Aralık sürümü, model veya talimat seçen dokuz eski ayarı reddetti. Komut satırında denenen iki özel ayarla SDK işlemi tamamladı. [Deneme kaydı](https://github.com/DorukhanArslan/memory-core/blob/d3e28e64f86620481de20050d7d7bacb7fdd5c92/independent-review/december-2026/flush-plan.zip)
 - **Not alma zamanını seçme.** Eski biçimdeki sayaç 176.000 sözcük parçası gösterdiğinde OpenClaw belleğe kayıt adımını atladı. SDK kayıt yapmayı denedi ve bir başarısız deneme kaydetti. [Deneme kaydı](https://github.com/DorukhanArslan/memory-core/blob/d3e28e64f86620481de20050d7d7bacb7fdd5c92/independent-review/december-2026/flush-trigger.json.gz)
 - **Arama dizininin doğru ayara ait olması.** Dizinin hangi ayarlara ait olduğunu sınayan 79 örnekten 76’sı eşleşti. Modeli belirtilmemiş üç kayıtta OpenClaw işlemi hatayla durdurdu. SDK sorunu bildiren bir sonuç döndürdü. [Deneme kaydı](https://github.com/DorukhanArslan/memory-core/blob/098a940c319bdb92a60fb31d83166387bd8a2111/independent-review/december-2026/index-identity-after-upgrade.json)
-
-- **Yeniden açınca hatırlama.** Dört örnekte yanıtlar ve okunan notlar eşleşti. Üçünde OpenClaw arama dizininin güncellenmediğini bildirdi. Dördüncüde aynı örneğin iki koşusunda uyarı değişti. Eski koşul, sıcak aramada hiç uyarı olmamasını gerektiriyor. [Dört örnek ve tekrar](restart-dec3-comparison.json)
-- **Değişmemiş notu yeniden işleme.** Aynı not yerindeyken önbelleği kapatıp açtık. Sekiz adımda OpenClaw notu modele bir kez gönderdi, SDK dört kez gönderdi. [Adım adım sayılar](cache-disable-reopen.json)
-- **Zamanı gelen işleri çalıştırma.** Yeni zamanlayıcı bugün sırası gelen iki işi çalıştırdı, yarının işini bekletti. Kaydı sınayan ayrı örnekte OpenClaw not yazmayı atladı, SDK dosyaya yazdı. [Zamanlayıcı](turn-runner.json) · [Notun yazılması](flush-first-write.json)
-
-- **Eski arama dizinini açma.** İki sistem de bu örnekte eski dizini onarıp doğru notu buldu. Eylül koşulu aynı örnekte aramanın reddedilmesini ve dizinin değişmeden kalmasını istiyor. [İki sistemin sonuçları](index-identity-boundary.json)
+- **Yeni sohbette eski bilgiyi hatırlama.** Dört örnekte yanıtlar ve okunan notlar eşleşti. Üçünde OpenClaw arama dizininin güncellenmeyi beklediğini bildirdi. Dördüncüde aynı örneğin iki koşusu farklı uyarı durumları verdi. Eski koşul sıcak aramada hiç uyarı olmamasını istiyor. [Deneme kaydı](https://github.com/DorukhanArslan/memory-core/blob/92c8c75b22ad3f0d8d191e438962415b82e95d95/independent-review/december-2026/restart-dec3-comparison.json)
+- **Arama dizininin doğru ayara ait olması.** Eski arama dizinini açan iki sistem de dizini onardı ve notu buldu. Özgün koşul aynı örnekte aramanın reddedilmesini ve dizinin değişmeden kalmasını istiyor. [Deneme kaydı](https://github.com/DorukhanArslan/memory-core/blob/92c8c75b22ad3f0d8d191e438962415b82e95d95/independent-review/december-2026/index-identity-boundary.json)
+- **Önceden hesaplanan metin vektörleri.** Aynı not yerindeyken önbellek kapatılıp açıldı. Sekiz adımda OpenClaw notu modele bir kez gönderdi, SDK dört kez gönderdi. OpenClaw’ın geçici önbelleği sekiz adımda da boştu. Eski koşul bu örnekte önbelleğin en az bir kez dolmasını istiyor. [Deneme kaydı](https://github.com/DorukhanArslan/memory-core/blob/92c8c75b22ad3f0d8d191e438962415b82e95d95/independent-review/december-2026/cache-disable-reopen.json)
+- **Düzenli kontrolün ne zaman çalışacağı.** Aralık sürümündeki yeni zamanlayıcı sırası gelen iki işi çalıştırdı ve yarının işini bekletti. SDK düzenli kontrol için eski ayarı kabul ediyor. [Deneme kaydı](https://github.com/DorukhanArslan/memory-core/blob/92c8c75b22ad3f0d8d191e438962415b82e95d95/independent-review/december-2026/turn-runner.json)
+- **Düzenli kontrolün ne zaman çalışacağı, Sohbet notunu yazma ve kaydı tamamlama.** Üç sohbet örneğinde belleğe alınan satırlar eşleşti. Eski kullanım sayacını içeren olağan kayıt adımında OpenClaw not yazmayı atladı, SDK dosyaya yazdı. [Deneme kaydı](https://github.com/DorukhanArslan/memory-core/blob/92c8c75b22ad3f0d8d191e438962415b82e95d95/independent-review/december-2026/turn-filter-and-flush.json)
 
 ## 64 konu ve 128 koşul
 

@@ -8,9 +8,9 @@
     "packageSha256": "10a12166a7a486cddc31362addf1140c022de46c6d9b14996a2d362eda00e5d1"
   },
   "sdk": {
-    "commit": "6ed910578a43ef57163fbde0274fc658198d11d6",
-    "tree": "f8722fa4d90dbdf7f655a8b95826273a0125ef23",
-    "comparisonTree": "1f16dfbf0ea12be8d999dd2eb96f895c98b2f3f1"
+    "commit": "3af0a74a9c4adb4b1ccfcf9f7716eb1595d86279",
+    "tree": "07b3e52fc2e5286616d852e72785deb28fe2403d",
+    "comparisonTree": "010c155cc91535cf057358f6aa56ba2746ddc918"
   },
   "scopeSha256": "a8e066e63970dd0be734485d62a5932640894b8c0a42f47ac3eb67f784cbc7b9",
   "historicalInputCatalog": "d607da18f5cc5f140a44113558110ab30b1613af",
@@ -652,6 +652,44 @@
       ],
       "observation": "On the index-upgrade SDK, 76 of 79 original identity cases matched. For three stored records without a model the release threw an error while the SDK returned a diagnostic.",
       "evidence": "https://github.com/DorukhanArslan/memory-core/blob/098a940c319bdb92a60fb31d83166387bd8a2111/independent-review/december-2026/index-identity-after-upgrade.json"
+    },
+    {
+      "conditions": [
+        "host.restart-recall.outcomes",
+        "host.restart-recall.boundaries"
+      ],
+      "observation": "All four restart cases returned the same answers and note reads. The release warned about a pending index in three cases. Two runs of the fourth case produced both warning states. The frozen warm-search criterion forbids a warning.",
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/92c8c75b22ad3f0d8d191e438962415b82e95d95/independent-review/december-2026/restart-dec3-comparison.json"
+    },
+    {
+      "conditions": [
+        "indexing.identity.boundaries"
+      ],
+      "observation": "For the frozen chunker 6 and provenance 0 input, both products repaired the index and returned the note. The criterion requires the database to stay unchanged and the search to be refused.",
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/92c8c75b22ad3f0d8d191e438962415b82e95d95/independent-review/december-2026/index-identity-boundary.json"
+    },
+    {
+      "conditions": [
+        "indexing.embedding-cache.outcomes",
+        "indexing.embedding-cache.boundaries"
+      ],
+      "observation": "For an unchanged note, the release issued one document request and the SDK issued four over eight operations switching the cache off and on. The release retained zero temporary rows at all eight checkpoints. The original condition requires a nonempty cache at least once in that history.",
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/92c8c75b22ad3f0d8d191e438962415b82e95d95/independent-review/december-2026/cache-disable-reopen.json"
+    },
+    {
+      "conditions": [
+        "heartbeat.turn-decisions.outcomes"
+      ],
+      "observation": "The release removed its periodic heartbeat runner. Its scheduler admitted both due jobs and left the future job pending. The SDK still accepts the old runner configuration.",
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/92c8c75b22ad3f0d8d191e438962415b82e95d95/independent-review/december-2026/turn-runner.json"
+    },
+    {
+      "conditions": [
+        "heartbeat.turn-decisions.boundaries",
+        "flush.execute-finalize.outcomes"
+      ],
+      "observation": "The three transcript histories matched. In the registered ordinary flush with a version-one usage counter, the release skipped the write and the SDK wrote a note.",
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/92c8c75b22ad3f0d8d191e438962415b82e95d95/independent-review/december-2026/turn-filter-and-flush.json"
     }
   ],
   "nodeSha256": "e32e2d16081cf644f88392934288086e7662529d0d43277c34f7aad2207cfafb",
@@ -700,7 +738,7 @@
     "lexical.mjs": "8668d48170f26148694808a507372ebfe29d9dbd74b6e1a0ee1b6c5d5dd25a9f",
     "memory-budget.mjs": "b3dc6bc48f4c5f91bb11e5c1668d8087c9339b9d5decb663ba33401691a40b7e",
     "memory_budget.py": "129c38fc83bbc4db9b47d7055dd124ae3808800fc7d1c61b6b50a82daded4410",
-    "native.mjs": "d5506617733db0e1cc48d5514c4c2de8cecab85feb879397735b4738d8de1cd9",
+    "native.mjs": "127fec2fa60b728149692bd59c8a3be568688b510fdb929312dbb4b292b2aeef",
     "promotion-apply.mjs": "24770daa3805b9a8cc65efa20eb478c9e31b8838f0311df1fa3487c7bebc72b6",
     "promotion-ranking.mjs": "03dc577ab2df3c5b0bbc22054ca5400af96ce33de8fccb303a30842024c882b4",
     "promotion_reader.py": "120bf0e13710ca2f2f77a4158653414c5a03d25918a78d9107c81806feba0784",
@@ -716,7 +754,7 @@
     "transcript_sources.py": "d26ca357307fb40276ac9b311e98d2a9ad33892dfe1c2f673241564aa6d9c38b"
   },
   "raw": {
-    "file": "chunks.60651fe0d536bdfa.json.gz",
-    "sha256": "60651fe0d536bdfac47d2a1b142eb789d1176928f77906a48d3fad793b4bf451"
+    "file": "compat.ce507c11a7407d09.json.gz",
+    "sha256": "ce507c11a7407d09348085a8ade03a7284b3f040c6114968ff48f68fa4f9e3d6"
   }
 }

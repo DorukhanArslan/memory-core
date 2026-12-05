@@ -1,0 +1,722 @@
+{
+  "reference": {
+    "tag": "v2026.12.3",
+    "commit": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+    "tree": "16c74b57159ecf53aa404277ac68cc83f7c54c67",
+    "nodeVersion": "v24.22.1",
+    "packageVersion": "2026.12.3",
+    "packageSha256": "10a12166a7a486cddc31362addf1140c022de46c6d9b14996a2d362eda00e5d1"
+  },
+  "sdk": {
+    "commit": "6ed910578a43ef57163fbde0274fc658198d11d6",
+    "tree": "f8722fa4d90dbdf7f655a8b95826273a0125ef23",
+    "comparisonTree": "1f16dfbf0ea12be8d999dd2eb96f895c98b2f3f1"
+  },
+  "scopeSha256": "a8e066e63970dd0be734485d62a5932640894b8c0a42f47ac3eb67f784cbc7b9",
+  "historicalInputCatalog": "d607da18f5cc5f140a44113558110ab30b1613af",
+  "historicalInputSha256": "785eafa7199e5b9c323f63c610b14f9c28694f5f4b1980a57bd7dbc578baa57b",
+  "conditionCounts": {
+    "verified": 51,
+    "unmeasured": 76,
+    "mismatched": 1
+  },
+  "conditions": {
+    "storage.discovery.outcomes": {
+      "status": "verified",
+      "cases": 76,
+      "matched": 76
+    },
+    "storage.discovery.boundaries": {
+      "status": "verified",
+      "cases": 13,
+      "matched": 13
+    },
+    "storage.path-safety.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "storage.path-safety.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "storage.atomic-writes.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "storage.atomic-writes.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "storage.workspace-isolation.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "storage.workspace-isolation.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "lexical.tokenization.tokens": {
+      "status": "verified",
+      "cases": 23,
+      "matched": 23
+    },
+    "lexical.tokenization.generated": {
+      "status": "verified",
+      "cases": 16,
+      "matched": 16
+    },
+    "lexical.fts-query.query": {
+      "status": "verified",
+      "cases": 24,
+      "matched": 24
+    },
+    "lexical.fts-query.generated": {
+      "status": "verified",
+      "cases": 16,
+      "matched": 16
+    },
+    "lexical.bm25.ranks": {
+      "status": "verified",
+      "cases": 9,
+      "matched": 9
+    },
+    "lexical.bm25.boundaries": {
+      "status": "verified",
+      "cases": 9,
+      "matched": 9
+    },
+    "chunking.markdown-boundaries.outcomes": {
+      "status": "verified",
+      "cases": 26,
+      "matched": 26
+    },
+    "chunking.markdown-boundaries.boundaries": {
+      "status": "verified",
+      "cases": 26,
+      "matched": 26
+    },
+    "chunking.utf16-cjk-budget.outcomes": {
+      "status": "verified",
+      "cases": 34,
+      "matched": 34
+    },
+    "chunking.utf16-cjk-budget.boundaries": {
+      "status": "verified",
+      "cases": 34,
+      "matched": 34
+    },
+    "chunking.entry-provenance.outcomes": {
+      "status": "verified",
+      "cases": 3,
+      "matched": 3
+    },
+    "chunking.entry-provenance.boundaries": {
+      "status": "verified",
+      "cases": 3,
+      "matched": 3
+    },
+    "indexing.identity.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "indexing.identity.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "indexing.incremental-sync.outcomes": {
+      "status": "verified",
+      "cases": 26,
+      "matched": 26
+    },
+    "indexing.incremental-sync.boundaries": {
+      "status": "verified",
+      "cases": 26,
+      "matched": 26
+    },
+    "indexing.transaction-publication.outcomes": {
+      "status": "verified",
+      "cases": 17,
+      "matched": 17
+    },
+    "indexing.transaction-publication.boundaries": {
+      "status": "verified",
+      "cases": 17,
+      "matched": 17
+    },
+    "indexing.embedding-cache.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "indexing.embedding-cache.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "indexing.query-sync.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "indexing.query-sync.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "retrieval.vector-scoring.outcomes": {
+      "status": "verified",
+      "cases": 24,
+      "matched": 24
+    },
+    "retrieval.vector-scoring.boundaries": {
+      "status": "verified",
+      "cases": 17,
+      "matched": 17
+    },
+    "retrieval.hybrid-scoring.outcomes": {
+      "status": "verified",
+      "cases": 56,
+      "matched": 56
+    },
+    "retrieval.hybrid-scoring.boundaries": {
+      "status": "verified",
+      "cases": 26,
+      "matched": 26
+    },
+    "retrieval.exact-path-priority.outcomes": {
+      "status": "verified",
+      "cases": 60,
+      "matched": 60
+    },
+    "retrieval.exact-path-priority.boundaries": {
+      "status": "verified",
+      "cases": 34,
+      "matched": 34
+    },
+    "retrieval.mmr.order": {
+      "status": "verified",
+      "cases": 21,
+      "matched": 21
+    },
+    "retrieval.mmr.text-boundaries": {
+      "status": "verified",
+      "cases": 14,
+      "matched": 14
+    },
+    "retrieval.temporal-decay.time-inputs": {
+      "status": "verified",
+      "cases": 10,
+      "matched": 10
+    },
+    "retrieval.temporal-decay.sources": {
+      "status": "verified",
+      "cases": 4,
+      "matched": 4
+    },
+    "retrieval.importance-project.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "retrieval.importance-project.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "tools.search-contract.outcomes": {
+      "status": "verified",
+      "cases": 45,
+      "matched": 45
+    },
+    "tools.search-contract.boundaries": {
+      "status": "verified",
+      "cases": 26,
+      "matched": 26
+    },
+    "tools.get-contract.outcomes": {
+      "status": "verified",
+      "cases": 36,
+      "matched": 36
+    },
+    "tools.get-contract.boundaries": {
+      "status": "verified",
+      "cases": 56,
+      "matched": 56
+    },
+    "tools.deadline-cooldown.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "tools.deadline-cooldown.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "tools.unavailable-partial.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "tools.unavailable-partial.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "sessions.corpus-admission.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "sessions.corpus-admission.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "sessions.transcript-filtering.outcomes": {
+      "status": "mismatched",
+      "cases": 79,
+      "matched": 78,
+      "mismatched": 1
+    },
+    "sessions.transcript-filtering.boundaries": {
+      "status": "verified",
+      "cases": 9,
+      "matched": 9
+    },
+    "sessions.visibility-lineage.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "sessions.visibility-lineage.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "sessions.reset-hook.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "sessions.reset-hook.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "sessions.durable-context.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "sessions.durable-context.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "prompt.bootstrap-discovery.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "prompt.bootstrap-discovery.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "prompt.bootstrap-budget.outcomes": {
+      "status": "verified",
+      "cases": 58,
+      "matched": 58
+    },
+    "prompt.bootstrap-budget.boundaries": {
+      "status": "verified",
+      "cases": 19,
+      "matched": 19
+    },
+    "prompt.runtime-context.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "prompt.runtime-context.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "prompt.history-repair.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "prompt.history-repair.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "flush.plan-target.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "flush.plan-target.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "flush.trigger-usage.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "flush.trigger-usage.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "flush.execute-finalize.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "flush.execute-finalize.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "compaction.memory-budget.outcomes": {
+      "status": "verified",
+      "cases": 13,
+      "matched": 13
+    },
+    "compaction.memory-budget.boundaries": {
+      "status": "verified",
+      "cases": 13,
+      "matched": 13
+    },
+    "compaction.context-assembly.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "compaction.context-assembly.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "compaction.provider-overflow.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "compaction.provider-overflow.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "promotion.recall-signals.outcomes": {
+      "status": "verified",
+      "cases": 6,
+      "matched": 6
+    },
+    "promotion.recall-signals.boundaries": {
+      "status": "verified",
+      "cases": 6,
+      "matched": 6
+    },
+    "promotion.ranking-gates.outcomes": {
+      "status": "verified",
+      "cases": 15,
+      "matched": 15
+    },
+    "promotion.ranking-gates.boundaries": {
+      "status": "verified",
+      "cases": 16,
+      "matched": 16
+    },
+    "promotion.apply-reconcile.outcomes": {
+      "status": "verified",
+      "cases": 8,
+      "matched": 8
+    },
+    "promotion.apply-reconcile.boundaries": {
+      "status": "verified",
+      "cases": 8,
+      "matched": 8
+    },
+    "promotion.deep-consolidation.outcomes": {
+      "status": "verified",
+      "cases": 7,
+      "matched": 7
+    },
+    "promotion.deep-consolidation.boundaries": {
+      "status": "verified",
+      "cases": 7,
+      "matched": 7
+    },
+    "dreaming.light.outcomes": {
+      "status": "verified",
+      "cases": 7,
+      "matched": 7
+    },
+    "dreaming.light.boundaries": {
+      "status": "verified",
+      "cases": 7,
+      "matched": 7
+    },
+    "dreaming.rem.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "dreaming.rem.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "dreaming.deep.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "dreaming.deep.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "dreaming.diary-provenance.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "dreaming.diary-provenance.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "forget.lineage-tombstones.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "forget.lineage-tombstones.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "forget.index-fence.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "forget.index-fence.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "trust.secret-redaction.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "trust.secret-redaction.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "trust.configured-redaction.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "trust.configured-redaction.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "heartbeat.scratch.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "heartbeat.scratch.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "heartbeat.turn-decisions.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "heartbeat.turn-decisions.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "automation.job-state.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "automation.job-state.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "concurrency.workspace-locks.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "concurrency.workspace-locks.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "recovery.repair-diagnostics.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "recovery.repair-diagnostics.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "recovery.failure-publication.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "recovery.failure-publication.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "engine.numeric-boundaries.outcomes": {
+      "status": "verified",
+      "cases": 4,
+      "matched": 4
+    },
+    "engine.numeric-boundaries.boundaries": {
+      "status": "verified",
+      "cases": 4,
+      "matched": 4
+    },
+    "engine.unicode-collation.outcomes": {
+      "status": "verified",
+      "cases": 4,
+      "matched": 4
+    },
+    "engine.unicode-collation.boundaries": {
+      "status": "verified",
+      "cases": 4,
+      "matched": 4
+    },
+    "engine.datetime-regex.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "engine.datetime-regex.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "host.turn-barrier.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "host.turn-barrier.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "host.restart-recall.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "host.restart-recall.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "host.update-isolation.outcomes": {
+      "status": "unmeasured",
+      "cases": 0
+    },
+    "host.update-isolation.boundaries": {
+      "status": "unmeasured",
+      "cases": 0
+    }
+  },
+  "caseCounts": {
+    "matched": 807,
+    "mismatched": 1
+  },
+  "measuredCases": 808,
+  "supplementalCases": {
+    "december-weighted-persisted-adjacent-scores": "matched",
+    "december-full-filename-precedes-body-fallback": "matched",
+    "december-indexed-heading-with-long-paragraph": "matched"
+  },
+  "unmeasuredCases": 866,
+  "fullScopePassed": false,
+  "separateOpenFindings": [
+    {
+      "conditions": [
+        "sessions.reset-hook.outcomes",
+        "sessions.reset-hook.boundaries"
+      ],
+      "observation": "Concurrent notes survived with correct provenance. The release's final file-publication component refused an already occupied destination. The protected failure fixture did not reach the release's worker connection.",
+      "evidence": "https://github.com/DorukhanArslan/memory-core/tree/fb7022abd2fc6559826d10a0d1b6c5ba34c13b46/independent-review/december-2026"
+    },
+    {
+      "conditions": [
+        "trust.secret-redaction.outcomes"
+      ],
+      "observation": "Synthetic secret text remained visible in the release's model-bound tool content and transcript. The SDK masked the same text.",
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/fb7022abd2fc6559826d10a0d1b6c5ba34c13b46/independent-review/december-2026/redaction.json"
+    },
+    {
+      "conditions": [
+        "heartbeat.scratch.outcomes",
+        "heartbeat.scratch.boundaries"
+      ],
+      "observation": "In a shared profile the release's Doctor migrated both agents. The SDK preserved agent-specific scope. Store or migration outcomes matched in 24 of the 39 registered scenarios.",
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/fb7022abd2fc6559826d10a0d1b6c5ba34c13b46/independent-review/december-2026/heartbeat.zip"
+    },
+    {
+      "conditions": [
+        "automation.job-state.boundaries"
+      ],
+      "observation": "Across seven timer advances, four real jobs read the same notes. The release sent session events. The SDK sent four heartbeat notifications.",
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/d3e28e64f86620481de20050d7d7bacb7fdd5c92/independent-review/december-2026/scheduled-jobs.json"
+    },
+    {
+      "conditions": [
+        "flush.plan-target.outcomes",
+        "flush.plan-target.boundaries"
+      ],
+      "observation": "The released configuration schema rejected nine of sixteen frozen profiles. The CLI rejected the selected model and prompt override examples. The SDK completed both.",
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/d3e28e64f86620481de20050d7d7bacb7fdd5c92/independent-review/december-2026/flush-plan.zip"
+    },
+    {
+      "conditions": [
+        "flush.trigger-usage.outcomes",
+        "flush.trigger-usage.boundaries"
+      ],
+      "observation": "At the registered 176,000-token threshold with a version-one usage counter, the release skipped the flush. The SDK attempted the flush and recorded one failed attempt.",
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/d3e28e64f86620481de20050d7d7bacb7fdd5c92/independent-review/december-2026/flush-trigger.json.gz"
+    },
+    {
+      "conditions": [
+        "indexing.identity.outcomes"
+      ],
+      "observation": "On the index-upgrade SDK, 76 of 79 original identity cases matched. For three stored records without a model the release threw an error while the SDK returned a diagnostic.",
+      "evidence": "https://github.com/DorukhanArslan/memory-core/blob/098a940c319bdb92a60fb31d83166387bd8a2111/independent-review/december-2026/index-identity-after-upgrade.json"
+    }
+  ],
+  "nodeSha256": "e32e2d16081cf644f88392934288086e7662529d0d43277c34f7aad2207cfafb",
+  "sdkUnicode": {
+    "distribution": "icu4py",
+    "version": "1.2.0",
+    "icu": "78.3",
+    "unicode": "17.0",
+    "libraries": {
+      "i18n": {
+        "name": "libicui18n-27b40375.so.78.3",
+        "bytes": 6794401,
+        "sha256": "47369daf78955bf2e82281b67013d082e43b2d6b98cf5ce8c4939b3f8870508e"
+      },
+      "common": {
+        "name": "libicuuc-55b0ea0a.so.78.3",
+        "bytes": 3303985,
+        "sha256": "27b5f999af94ac54b38338ca8a3df9f1899875260920b7a6211fea0aa8da53de"
+      },
+      "data": {
+        "name": "libicudata-59b7cd96.so.78.3",
+        "bytes": 33117169,
+        "sha256": "b84374431fec89b6fdfd4ad4e02465b615648dfb7d4706f251d877696139b2dd"
+      }
+    }
+  },
+  "adapterSha256": {
+    "apply_reader.py": "38ff7569f88545eee60a8e1abbffa96f3764fa08b9cf8e30c76f849a9b6946a4",
+    "bootstrap.mjs": "7aa4eac0b22994c23aabae93ce50f1d8e5301e7e1166f4d4aeabcf5b62dff4a2",
+    "budget_case.py": "b25f0783f093273ffba42344d55faa6bc9f649b8bd6234b660a3b5622fd773e6",
+    "compare.py": "48cbac3564ea7208161197bb87ebbdf46aeca639aec2caf61f9750e1b907e181",
+    "dreaming_light.py": "de572a724f475684188e64c2b0cc75b1d5c8fe15327394b13526652d75379d8a",
+    "entry-memory.mjs": "90e129cb437d91bdf17cf5ea0fa4a9d328ac4e1549d68c63514560f95ba1fd79",
+    "entry-provider.mjs": "fa93d234e71df498aa62ff07d7af2b7526d9f0f0725b88114eea8a4f001678a1",
+    "entry_memory.py": "fb89b11b0e5b8251084425d392ca487c4d8ca380ac4f50829e8b7d30b976dac8",
+    "entry_provenance.py": "90db64032e9e9cfb51055cb2db8f4440b202f639b86ba655cf93c9260d5c704d",
+    "entry_provider.py": "7b212b24600cc26d8f9a889127b97c1775e646b46129206be40f6285c0e23a5c",
+    "exact_path.py": "08f144c23a53b822ace29090eafbfef722763170487e005493e3ed0f4bbc3ef2",
+    "file-chunks.mjs": "35b639adb0cc570995be3a300c2fb353e3f0da2bbd730a5ff8df0683339e7154",
+    "file_chunks.py": "cacdc1b7d29b24e3594633cfc78b5d2f9013754ff23176c9c72098bd916cc857",
+    "get.mjs": "05a8f6e7c770b946c3082763c069c8e17b848a3a8407b46c92593c369d5fa35e",
+    "get_reader.py": "7fb3a5737635a1b576a4a89cdda2de963c10ae479883c7f096137959785f8487",
+    "hybrid-scoring.mjs": "efface732c2203e3bd58ec0744566feeac7511e11a79d113fc28cdef34032f72",
+    "incremental.py": "34fae283921839625ab60e0a01d92a837cebb967c8f23fdb1d1f23175da6b1d2",
+    "installed_wheel.py": "21f9783d0e58e34bcb77535c19b2fbc6cfb6928a0fdd4273599cc39551a81960",
+    "lexical.mjs": "8668d48170f26148694808a507372ebfe29d9dbd74b6e1a0ee1b6c5d5dd25a9f",
+    "memory-budget.mjs": "b3dc6bc48f4c5f91bb11e5c1668d8087c9339b9d5decb663ba33401691a40b7e",
+    "memory_budget.py": "129c38fc83bbc4db9b47d7055dd124ae3808800fc7d1c61b6b50a82daded4410",
+    "native.mjs": "d5506617733db0e1cc48d5514c4c2de8cecab85feb879397735b4738d8de1cd9",
+    "promotion-apply.mjs": "24770daa3805b9a8cc65efa20eb478c9e31b8838f0311df1fa3487c7bebc72b6",
+    "promotion-ranking.mjs": "03dc577ab2df3c5b0bbc22054ca5400af96ce33de8fccb303a30842024c882b4",
+    "promotion_reader.py": "120bf0e13710ca2f2f77a4158653414c5a03d25918a78d9107c81806feba0784",
+    "recall-signals.mjs": "b92c6bf53d3d731a84a9f99894dbbbad76a1e1312ade8c3c93c817d379f34da3",
+    "recall_reader.py": "b885a866a85ba7065575f4f992f5dcdab04a03b28213d3a14a07a1342702043a",
+    "seal.py": "60f66fba6c03f9aa250d6baf0da913439b0ee6a911c93dbbf5994a478a246bf3",
+    "search.mjs": "a0598a5fc7140a429e63c79a44f966bd7e4ce2c7b473cfd6339e156de7a5857f",
+    "search_reader.py": "82e89fb41433b10cdd9146736a8a5e74400b5ef6af80b1170e7c3e6732895238",
+    "source-loader.mjs": "a60dc801af1f24a4ad0ffb43abba6924f2f2e6b075b0e98293dd15aba80ca258",
+    "storage-search.mjs": "4fbd73467b8d07cbaed24e90ebbbbca71faddfb65ff67eda9ff9004869aa4937",
+    "transcript-projection.mjs": "a5fa6c44d84934baa090d5df8c4922d223d86baeb063aa9ddfb3cbb1f48c94c1",
+    "transcript-worker.mjs": "465015e88cb2e8468ae20f3a4b7666240516e804c6687f5a63f07da43809b766",
+    "transcript_sources.py": "d26ca357307fb40276ac9b311e98d2a9ad33892dfe1c2f673241564aa6d9c38b"
+  },
+  "raw": {
+    "file": "chunks.60651fe0d536bdfa.json.gz",
+    "sha256": "60651fe0d536bdfac47d2a1b142eb789d1176928f77906a48d3fad793b4bf451"
+  }
+}

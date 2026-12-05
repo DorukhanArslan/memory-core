@@ -1,0 +1,101 @@
+{
+  "family": "prompt.runtime-context",
+  "scope": "Bounded investigation of the ordinary citation case. The complete SDK host processed all three frozen citation operations. Native observations below are unmodified published component functions/registered source ancestry. Not a native whole-provider replay or an acceptance claim.",
+  "sdkTreeBase": "3e697f0e2b3b18519eb38a6ade7f77353f05295f",
+  "signedReleaseAuthSha256": "c30c00a4259927075a698117cfcb2700fc24f00641a2f39af0e5844d2c3b5e0e",
+  "releaseCommit": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+  "nodeSha256": "e32e2d16081cf644f88392934288086e7662529d0d43277c34f7aad2207cfafb",
+  "nativeFrozenFirstOperation": {
+    "nowMs": 1767225600000,
+    "op": "submit",
+    "effectivePrompt": "citationcedar mode auto.",
+    "fragments": [
+      {
+        "kind": "runtime-instruction",
+        "text": "Retain the citation policy."
+      }
+    ],
+    "tools": [
+      "memory_search",
+      "memory_get",
+      "sessions_search",
+      "sessions_history",
+      "session_status"
+    ],
+    "citationsMode": "auto",
+    "includeClock": false
+  },
+  "ordinarySDKHostOperations": [
+    {
+      "citations": "auto",
+      "providerRequestCount": 1
+    },
+    {
+      "citations": "on",
+      "providerRequestCount": 1
+    },
+    {
+      "citations": "off",
+      "providerRequestCount": 1
+    }
+  ],
+  "differentGuidance": [
+    {
+      "lineIndex": 1,
+      "native": "When an answer depends on prior work, decisions, dates, people, preferences, or todos not already present in the current turn, run memory_search without corpus to search the configured sources; for memory-file hits, use memory_get to pull only the needed lines. Do not repeat memory retrieval when supplied context fully answers the question. Use corpus=all only when compiled wiki supplements are needed. If low confidence after search, say you checked.",
+      "sdk": "Before answering anything about prior work, decisions, dates, people, preferences, or todos: run memory_search; for memory-file hits, use memory_get to pull only the needed lines. If low confidence after search, say you checked."
+    },
+    {
+      "lineIndex": 4,
+      "native": "Report recall as partial, unavailable, or stale when the result includes a top-level warning or action guidance, or explicitly sets disabled=true or stale=true. In a multi-corpus result without a top-level warning or action guidance, treat an optional corpus outcome of not-registered as informational.",
+      "sdk": "Report partial, unavailable, or stale recall to the user, including returned warning and action guidance."
+    }
+  ],
+  "nativeCalendar": "## Temporal Context\nCurrent date: 2025-12-31\nTime zone: America/Los_Angeles\nFor the exact current time, use `session_status`.",
+  "SDKFirstActualModelRequestHasTemporalContext": false,
+  "SDKActualCurrentContextMessage": {
+    "role": "user",
+    "content": [
+      {
+        "type": "text",
+        "text": "<<<BEGIN_OPENCLAW_INTERNAL_CONTEXT>>>\nRetain the citation policy.\n<<<END_OPENCLAW_INTERNAL_CONTEXT>>>"
+      }
+    ],
+    "timestamp": 1767225600000,
+    "runtimeContextCarrier": true,
+    "runtimeContextCarrierRetained": false
+  },
+  "correspondingIsolatedNativeModelProjection": {
+    "role": "user",
+    "content": "OpenClaw runtime context:\nRetain the citation policy.\nEnd OpenClaw runtime context.",
+    "timestamp": 1767225600000,
+    "runtimeContext": {},
+    "runtimeContextCarrier": true
+  },
+  "codeSourceHashes": {
+    "src/agents/embedded-agent-runner/run/attempt-prompt-build.ts": "c818e04deff9bec69e0bdf12842c7fcdc8aeff8724eabeda07d7628ff5a4c552",
+    "src/agents/runtime-facts-prompt.ts": "ceda15f78d20293a2f52db5de1d1367c3c979645b4afe73b9d79955d3d7f4710",
+    "src/agents/date-time.ts": "5681f4eeccd1ff19e92438787ce06e5816e66caf86b3088e0dc79791c66ca08b",
+    "packages/agent-core/src/harness/messages.ts": "51fcd11a6eb843571dc477bf891ebd5d9f960f7fe00b7ac59374216ee9ba76c5",
+    "extensions/memory-core/src/memory-tool-contract.ts": "7eac68d7b7a94e107589481c3e99f38d676a52f25c5425b606c98e676b2b1dad"
+  },
+  "packageModuleHashes": {
+    "date-time-j3BuJvYF.mjs": "991bbe95ac2012be5f967c9db95f6872acec8aa433d562b3203d290e607e8ad4",
+    "memory-tool-contract-BVOGN5fw.mjs": "38ebfcac5469cc857d11549a1d3719255f872d2d0d2845f152ca4a7357d6f1ca",
+    "runtime-context-prompt-DtuY3OaD.mjs": "cf09bdcfa4d8b23fa0a5f0614bc711eadda3e945a2036573b4040f33fb51b298",
+    "plugin-sdk/agent-core.js": "6c35e2e9e084302a13f2927f12ec2aacdb7832d321762f7027e7e75e6b902739"
+  },
+  "nativeAndSDKObservationHashes": {
+    "native.json": "dd288320904a4ab8789db1b3d28173db4240ba98ebd184f4a8b01c02e3336590",
+    "sdk.json": "1aad854fac59e9e6d613824c2e478e0f35424fd73ca719e57985135ca3950c0a",
+    "literal.json": "16fd73eae6c0bd9f817a11ede68c2d4af5afba739763cc7e81b225087697b78e"
+  },
+  "notes": [
+    "The registered gate compares complete guidance and all provider-bound messages; all ten original profiles required per point.",
+    "The published December guidance changes both when to recall and when to disclose warnings.",
+    "The December ordinary embedded prompt assembly source adds real run-context facts and always includes the local current date/timezone for normal full-mode attempts; when that tool is offered, it also explains that session_status supplies the exact clock. The literal does not request the separate cron-style clock operation.",
+    "The isolated native semantic carrier and SDK callback are different measurement boundaries. Only the literal fragment, tool set and clock are the same; data was not transported between products.",
+    "Whole-provider histories would need admission/process and storage adaptations. No attempt was made to claim the other nine profiles or to close either point."
+  ],
+  "scoreChange": 0
+}

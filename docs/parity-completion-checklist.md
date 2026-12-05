@@ -4,7 +4,7 @@
 
 ## Aralık 2026
 
-**49/128 koşul doğrulandı, 79 koşul açık.** Birleşik koşuda 805 örneğin 804 tanesi eşleşti. 1 örnekte davranış farkı görüldü. Ölçümü engellenen örnek olmadı. [128 koşulun Türkçe listesi](https://github.com/DorukhanArslan/memory-core/blob/3d0419b71d43d4ccbfd9903578c43de680a8cc1a/independent-review/december-2026/durum.md) · [Ölçüm raporu](https://github.com/DorukhanArslan/memory-core/blob/3d0419b71d43d4ccbfd9903578c43de680a8cc1a/independent-review/december-2026/comparison.json)
+**51/128 koşul doğrulandı, 77 koşul açık.** Birleşik koşuda 808 örneğin 807 tanesi eşleşti. 1 örnekte davranış farkı görüldü. Ölçümü engellenen örnek olmadı. [128 koşulun Türkçe listesi](https://github.com/DorukhanArslan/memory-core/blob/ff7058f70b34fd8d025662c9169f982a58565294/independent-review/december-2026/durum.md) · [Ölçüm raporu](https://github.com/DorukhanArslan/memory-core/blob/ff7058f70b34fd8d025662c9169f982a58565294/independent-review/december-2026/comparison.json)
 
 İki sohbet aynı anda kapandığında iki not da doğru kaynaktan geri okundu. Şifrelerin sohbet kaydındaki görünürlüğü, bakımın kullanıcılar arasındaki etkisi ve bir kayıt hatasından toparlanma açık. [Davranışlar ve kalan işler](openclaw-2026-12-3-equivalence.md)
 

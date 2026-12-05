@@ -1,0 +1,55 @@
+{
+  "release": "v2026.12.3",
+  "productCommit": "3fcf3a426ed9f0af8e26ae403023ded4661be0a2",
+  "case": "session-contract-catalog-custom-store-remember-only-source-policy",
+  "measuredQuery": "ordinary-memory-query",
+  "actual": {
+    "catalogEntries": 2,
+    "admittedEntries": 2,
+    "sourceEntries": 2,
+    "fullCandidates": 2,
+    "publicToolHits": 1,
+    "fullToolHitPaths": [
+      "MEMORY.md"
+    ]
+  },
+  "releaseStates": {
+    "originalHarnessRosterConfig": [
+      {
+        "path": "agents.list",
+        "message": "agents.list moved to keyed agents.entries. Run \"openclaw doctor --fix\"."
+      }
+    ],
+    "keyedRosterWithRetiredSettings": [
+      {
+        "path": "memory.search.query",
+        "message": "Unrecognized key: \"hybrid\""
+      },
+      {
+        "path": "memory.search",
+        "message": "Unrecognized key: \"sync\""
+      }
+    ],
+    "keyedExplicitWorkspacesAndCurrentSearchSettings": true
+  },
+  "completeComparisons": {
+    "catalog": true,
+    "admitted": true,
+    "sourceEntries": true,
+    "rawManagerCandidates": true,
+    "fullToolEnvelope": true
+  },
+  "limits": [
+    "One ordinary query from one of five registered flows",
+    "Other queries, history access, lifecycle/authority boundaries and complete published index projection not scored",
+    "The earlier native-001 run had an implicit per-agent workspace; valid comparison uses verified native-002 workspace"
+  ],
+  "paths": {
+    "case.json": "bfaa6bdaeefb6ca3a7ab0a2ad5765e0855c97ea61fa5ab37c012445c3c984d50",
+    "bound-ordinary.mjs": "fb62cd993b7cb9a69245c19f3cdbb4c6133296f30931a8b7332e1faea64f6ab0",
+    "sdk.py": "c74493fe88a151c56ab03db251a643f2d84f0794674bee15c88028128fbfcae2",
+    "native-002/native.json": "eb9e20fa40e838de0be266ce61e1945c3217ad9250ecb7d103d7fb73f11d9869",
+    "sdk/result.json": "deac2329bc6c3f3bb1cdaf46a357d02a9a2835a6ac2f00198c66a5d47a364505",
+    "sdk/python-raw.json": "e66fb909d250f2a5c86310b199f82125731e0604645e95af43a7f1127eb4ff81"
+  }
+}

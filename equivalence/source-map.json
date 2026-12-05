@@ -2225,19 +2225,19 @@
           "path": "memory_core/index/hybrid.py",
           "symbol": "merge_hybrid_results",
           "anchor": "def merge_hybrid_results(",
-          "line": 240
+          "line": 246
         },
         {
           "path": "memory_core/index/hybrid.py",
           "symbol": "select_hybrid_search_results",
           "anchor": "def select_hybrid_search_results(",
-          "line": 482
+          "line": 488
         },
         {
           "path": "memory_core/index/hybrid.py",
           "symbol": "HybridResult.to_payload",
           "anchor": "    def to_payload(self) -> dict[str, Any]:",
-          "line": 101
+          "line": 107
         },
         {
           "path": "memory_core/index/_js_exp.py",
@@ -2333,7 +2333,7 @@
           "path": "memory_core/index/hybrid.py",
           "symbol": "score_exact_path_tie_for_temporal_decay",
           "anchor": "def score_exact_path_tie_for_temporal_decay(content_score: float) -> float:",
-          "line": 235
+          "line": 241
         }
       ],
       "implementation": "present",
@@ -2522,13 +2522,13 @@
           "path": "memory_core/index/hybrid.py",
           "symbol": "apply_importance_multiplier",
           "anchor": "def apply_importance_multiplier(results: list[_Result]) -> list[_Result]:",
-          "line": 214
+          "line": 220
         },
         {
           "path": "memory_core/index/hybrid.py",
           "symbol": "apply_project_ranking",
           "anchor": "def apply_project_ranking(",
-          "line": 221
+          "line": 227
         },
         {
           "path": "memory_core/index/sqlite_store.py",

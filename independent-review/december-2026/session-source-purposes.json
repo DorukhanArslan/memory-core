@@ -1,0 +1,160 @@
+{
+  "target": "v2026.12.3",
+  "upstreamCommit": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+  "sdkCommit": "3af0a74a9c4adb4b1ccfcf9f7716eb1595d86279",
+  "sdkProductTree": "07b3e52fc2e5286616d852e72785deb28fe2403d",
+  "frozenCatalogCommit": "d607da18f5cc5f140a44113558110ab30b1613af",
+  "frozenOutputMember": "steps[].ingestionDecisions",
+  "frozenOwner": {
+    "module": "extensions/memory-core/src/session-ingestion.ts",
+    "first": "sessionIngestionSourceFromCorpus(entry)",
+    "second": "sessionExclusionReason(source,policy)",
+    "driver": "equivalence/session-contract-runtime.mjs:296",
+    "requiredOwnerBindings": "equivalence/session_admission_runtime_bindings.py:621"
+  },
+  "releaseOwners": {
+    "source": "extensions/memory-core/src/session-ingestion.ts:134",
+    "dreaming": "extensions/memory-core/src/dreaming-phases.ts:496",
+    "backfill": "extensions/memory-core/src/session-backfill.ts:114",
+    "exclusion": "extensions/memory-core/src/session-ingestion.ts:201",
+    "nativeFile": "openclaw/dist/session-ingestion-CS2EPk_t.mjs",
+    "loadedSha256": "187abe37d6dd45987586bd22df3501825c2386950b937c6f83427426e9da660d"
+  },
+  "cases": [
+    {
+      "case": "session-contract-compressed-reset-archive-forget-and-current-incarnation",
+      "covers": [
+        "sessions.corpus-admission.outcomes",
+        "sessions.corpus-admission.boundaries"
+      ],
+      "originalDefinitionSha256": "e844bfc9b96829ba3b1befbe7b0c70712b5bc4eb9dba7b905644d3d5fa1223df",
+      "stage": "compressed-reset-source",
+      "workerCount": 3,
+      "archiveDigests": [
+        {
+          "name": "bob-prior.jsonl.reset.2026-11-09T00-00-00.000Z.11111111111141118111111111111111.zst",
+          "sha256": "70a5339bdd6add3b70c2e87f20cf40847158346e19efcff9421b1a2b2a877084"
+        },
+        {
+          "name": "bob.jsonl.reset.2026-11-09T00-00-00.000Z.zst",
+          "sha256": "70a5339bdd6add3b70c2e87f20cf40847158346e19efcff9421b1a2b2a877084"
+        }
+      ],
+      "observedEntries": [
+        {
+          "kind": "active-session",
+          "sessionId": "alice",
+          "sessionKind": "interactive",
+          "releasedDreaming": true,
+          "releasedBackfill": true,
+          "sdkGeneric": true
+        },
+        {
+          "kind": "active-session",
+          "sessionId": "bob",
+          "sessionKind": "interactive",
+          "releasedDreaming": true,
+          "releasedBackfill": true,
+          "sdkGeneric": true
+        },
+        {
+          "kind": "retained-session",
+          "sessionId": "bob-prior",
+          "sessionKind": "interactive",
+          "releasedDreaming": false,
+          "releasedBackfill": true,
+          "sdkGeneric": true
+        },
+        {
+          "kind": "archive-artifact",
+          "sessionId": "bob-prior",
+          "sessionKind": "unknown",
+          "releasedDreaming": false,
+          "releasedBackfill": false,
+          "sdkGeneric": false
+        },
+        {
+          "kind": "archive-artifact",
+          "sessionId": "bob",
+          "sessionKind": "interactive",
+          "releasedDreaming": false,
+          "releasedBackfill": true,
+          "sdkGeneric": true
+        }
+      ],
+      "nativeObservationSha256": "0a71eb30fbaad3cbb35c4e55ec83c1eed33c6e403695f9e898b7f2e0f9f17c7c",
+      "sdkObservationSha256": "2e13a5284d6f5edec0c860babf7fd3c5e1567cd6e0ac837d8ca2161f5d1f01cf"
+    },
+    {
+      "case": "session-contract-compressed-deleted-archive-delete-and-forget",
+      "covers": [
+        "sessions.visibility-lineage.outcomes",
+        "sessions.visibility-lineage.boundaries"
+      ],
+      "originalDefinitionSha256": "77b987b68155170590a8a2e61c5807d01670ab65c9b72f223a01ff8c8b7ec9d1",
+      "stage": "compressed-deleted-source",
+      "workerCount": 3,
+      "archiveDigests": [
+        {
+          "name": "alice-prior.jsonl.deleted.2026-11-09T00-00-00.000Z.22222222222242228222222222222222.zst",
+          "sha256": "5c82bfe649dafe6707ca308cf8b5be9dc497eddef0aac93a627c029041fcd4f4"
+        },
+        {
+          "name": "alice.jsonl.deleted.2026-11-09T00-00-00.000Z.zst",
+          "sha256": "5c82bfe649dafe6707ca308cf8b5be9dc497eddef0aac93a627c029041fcd4f4"
+        }
+      ],
+      "observedEntries": [
+        {
+          "kind": "active-session",
+          "sessionId": "alice",
+          "sessionKind": "interactive",
+          "releasedDreaming": true,
+          "releasedBackfill": true,
+          "sdkGeneric": true
+        },
+        {
+          "kind": "active-session",
+          "sessionId": "bob",
+          "sessionKind": "interactive",
+          "releasedDreaming": true,
+          "releasedBackfill": true,
+          "sdkGeneric": true
+        },
+        {
+          "kind": "retained-session",
+          "sessionId": "alice-prior",
+          "sessionKind": "interactive",
+          "releasedDreaming": false,
+          "releasedBackfill": true,
+          "sdkGeneric": true
+        },
+        {
+          "kind": "archive-artifact",
+          "sessionId": "alice-prior",
+          "sessionKind": "unknown",
+          "releasedDreaming": false,
+          "releasedBackfill": false,
+          "sdkGeneric": false
+        },
+        {
+          "kind": "archive-artifact",
+          "sessionId": "alice",
+          "sessionKind": "interactive",
+          "releasedDreaming": false,
+          "releasedBackfill": true,
+          "sdkGeneric": true
+        }
+      ],
+      "nativeObservationSha256": "336a77a1144ffc82c68f7d03dc764132de8ec621340599baf1c6f6cca2fa0d49",
+      "sdkObservationSha256": "d6c1679309932d0deafb05264ead3758247b703293892e14ba6d2d8ee25d4248"
+    }
+  ],
+  "decision": "The old generic source/exclusion observer has been replaced by purpose-specific source selection and a batch exclusion API. Both purposes are required by real callers and demonstrably differ for the same catalog rows. The single SDK helper agrees with the measured backfill selections. Whole original family parity was not established; the old one-argument observer cannot be transported by silently choosing one purpose.",
+  "scope": "First-stage durable transcript/catalog and archive bytes from two frozen fixtures. No search, access-check, subsequent reset/deletion, or private-recall parity is inferred.",
+  "scoreCreditRequested": false,
+  "verifiedFiles": 3240,
+  "verifiedPackages": 21,
+  "rawBytes": 547169,
+  "rawSha256": "75611ac18a74a7cee83690edf0fb6e8e12545592347de7c92641686a6c4adaae"
+}

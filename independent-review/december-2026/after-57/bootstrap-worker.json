@@ -1,0 +1,128 @@
+{
+ "release": "v2026.12.3",
+ "releaseCommit": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+ "registeredPoints": [
+  "storage.atomic-writes.outcomes",
+  "storage.atomic-writes.boundaries"
+ ],
+ "scope": "Eski testin gerçek worker kaydını kabul edip etmediğine yönelik inceleme. Sıradan eksik dosya oluşturuldu. Yeni hata, yarış veya veri kaybı deneyi uygulanmadı.",
+ "originalCase": {
+  "id": "storage.atomic-writes.bootstrap-missing",
+  "requirement": "storage.atomic-writes",
+  "operation": "atomic-bootstrap-runtime",
+  "input": {
+   "kind": "bootstrap",
+   "version": 1,
+   "path": "AGENTS.md",
+   "initial": null,
+   "parentMode": 493,
+   "umask": 18,
+   "request": {
+    "content": "complete bootstrap data\n",
+    "expectedContent": null,
+    "expectedHash": null,
+    "allowInPlaceFallback": false,
+    "prependNewlineIfNeeded": false,
+    "tempPrefix": ".MEMORY.atomic-proof"
+   },
+   "faults": []
+  },
+  "covers": [
+   "storage.atomic-writes.outcomes"
+  ],
+  "driverScope": "Genuine checked memory-content publication, Root.append, or exclusive bootstrap publisher; no provider, index, manager, worker, scheduler, or full agent-tool execution claim. Literal faults wrap delegated IO and preserve actual outcomes, full errors and surviving files.",
+  "normalizationPolicy": "Complete outcomes and error fields are retained, including errno/syscall, recursive causes, aggregate and suppressed errors, categories and publication receipts. Only the exact owned root, independently bound exclusive attempts/stages and lossless integer representations may use the declared atomic receipt codec. Unbound physical values remain ordinary differences."
+ },
+ "ordinaryOutcome": {
+  "status": "fulfilled",
+  "value": true
+ },
+ "persistedNote": "complete bootstrap data\n",
+ "observedWorkers": [
+  {
+   "threadId": 1,
+   "entry": "openclaw/dist/infra/fs-safe-copy.worker.js",
+   "entrySha256": "c044eb23fab38cd0e4c7580c6eb2120f0c413cb88b1139ccb845a0ec498c9fa7",
+   "traceSha256": "8f4731b9e365b4a646ea795596a38e95d9b1bc304709ef8d5a7c59c9e084c850",
+   "importCount": 417
+  }
+ ],
+ "originalGate": {
+  "url": "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/runtime_oracle.py#L1972-L1988",
+  "sha256": "619d751a7d3d1d872af6b76fcaeb357b81c1611b12f03319d9ec75451eb0a45f"
+ },
+ "originalRule": "The original executable rejects any nonempty worker_imports or a bootstrap count other than one for atomic operations.",
+ "newReleaseDispatcher": [
+  {
+   "url": "https://github.com/openclaw/openclaw/blob/c690870c055d6fa0c7b421b5e95ed207b2f79704/src/agents/workspace-bootstrap-publish.ts#L16-L38",
+   "sha256": "9856362e1509b4598fd562d4eeb6a025336630e1ca0b52267773a6ce215b3f43"
+  },
+  {
+   "url": "https://github.com/openclaw/openclaw/blob/c690870c055d6fa0c7b421b5e95ed207b2f79704/src/agents/workspace-filesystem.ts#L60-L78",
+   "sha256": "8becadb3d38d95a547fa97ec72263b43c923561151656084ef90f27de67ff6ed"
+  },
+  {
+   "url": "https://github.com/openclaw/openclaw/blob/c690870c055d6fa0c7b421b5e95ed207b2f79704/src/infra/fs-safe-filesystem-worker.ts#L43-L76",
+   "sha256": "7f408aa9a56b9b2340d53b4466f7352ede6c1c8cc55f0d9a392a4a271f0086a1"
+  }
+ ],
+ "priorBoundaryInput": {
+  "id": "storage.atomic-writes.bootstrap-partial-efbig",
+  "covers": [
+   "storage.atomic-writes.outcomes",
+   "storage.atomic-writes.boundaries"
+  ],
+  "oldReceiptSha256": "48d2a22f168593a8f2dfb17b1fcaad94b15bbcee4e162c5df0f680f276a7bb52",
+  "workerDebugSha256": "902f5cd5d5544859723de2103d68f63ddca44f91b80d854acb0b705dd201a060",
+  "description": "The previous independent ordinary file-size-limit control exercises the same missing-file branch. It is an OS size-limit control, not the literal full fault journal. The extra nested error was handled separately."
+ },
+ "decision": "Tam ve dürüst Aralık izi worker içerir ve Eylül denetleyicisinin süreç kuralını geçemez. Bu, notun kaydedilemediği veya görünmez hale geldiği anlamına gelmez. Sürüm bazında worker kanıtını kabul eden bir denetleyici tasarımı ayrıca değerlendirilebilir.",
+ "limits": {
+  "positivePlainOperation": 1,
+  "newFaultScenarios": 0,
+  "fullFamilyCases": 41,
+  "completeFamilyVerified": false
+ },
+ "captureDirectory": "/workspace/scratch/parity-dec3/atomic-ordinary-review/fixed-custody/native-ww48juq0",
+ "sha256": {
+  "measure.py": "28d25c0e042081aa09f3333cc8b625721358dcbb9e6bb5de37d815bc66742b93",
+  "native.mjs": "cb81ce6e8bfd5031b986bd9ce4a283a0572d20a9c11ca5e648a08733334ee567",
+  "release-auth.json": "c30c00a4259927075a698117cfcb2700fc24f00641a2f39af0e5844d2c3b5e0e"
+ },
+ "staticCoverage": {
+  "storage.atomic-writes.outcomes": {
+   "allAssigned": 41,
+   "missingBootstrapRequiresWorker": [
+    "storage.atomic-writes.bootstrap-missing",
+    "storage.atomic-writes.bootstrap-partial-efbig",
+    "storage.atomic-writes.bootstrap-file-sync-eio",
+    "storage.atomic-writes.bootstrap-file-sync-eperm",
+    "storage.atomic-writes.bootstrap-parent-sync-eio",
+    "storage.atomic-writes.bootstrap-write-eio",
+    "storage.atomic-writes.bootstrap-write-zero",
+    "storage.atomic-writes.exclusive-bootstrap-winner-during-staging",
+    "storage.atomic-writes.bootstrap-prepare-and-cleanup-fail",
+    "storage.atomic-writes.bootstrap-published-close-fails",
+    "storage.atomic-writes.bootstrap-publication-lost-reply",
+    "storage.atomic-writes.bootstrap-publication-refused-indeterminate",
+    "storage.atomic-writes.bootstrap-foreign-stage-before-cleanup"
+   ]
+  },
+  "storage.atomic-writes.boundaries": {
+   "allAssigned": 32,
+   "missingBootstrapRequiresWorker": [
+    "storage.atomic-writes.bootstrap-partial-efbig",
+    "storage.atomic-writes.bootstrap-file-sync-eio",
+    "storage.atomic-writes.bootstrap-file-sync-eperm",
+    "storage.atomic-writes.bootstrap-parent-sync-eio",
+    "storage.atomic-writes.bootstrap-write-eio",
+    "storage.atomic-writes.bootstrap-write-zero",
+    "storage.atomic-writes.bootstrap-prepare-and-cleanup-fail",
+    "storage.atomic-writes.bootstrap-published-close-fails",
+    "storage.atomic-writes.bootstrap-publication-lost-reply",
+    "storage.atomic-writes.bootstrap-publication-refused-indeterminate",
+    "storage.atomic-writes.bootstrap-foreign-stage-before-cleanup"
+   ]
+  }
+ }
+}

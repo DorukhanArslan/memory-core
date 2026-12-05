@@ -1,0 +1,229 @@
+{
+  "scoredConditions": [
+    "storage.workspace-isolation.outcomes",
+    "storage.workspace-isolation.boundaries"
+  ],
+  "addedPoints": 0,
+  "baselineScore": 57,
+  "releaseTag": "v2026.12.3",
+  "releaseCommit": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+  "productBase": "ac01d709e81de8bebc9b4148529661918b432d5f",
+  "sourceTestAdapter": "7483f7580071bbbf04d0374a4bae00a4e1855760",
+  "scope": "Local December SubjectMemory / provider-none, real OS-observed eligible note metadata, generation captured before publication, guidance owner separate from authorization. Synthetic owner data.",
+  "originalInputsValidated": 3,
+  "originalQueries": 27,
+  "exactRows": 2,
+  "exactQueries": 26,
+  "fullResultCases": [
+    {
+      "case": "workspace-isolation-explicit-owner-workspaces",
+      "measurement": "note-file callback, original SDK opens first",
+      "nativeWarned": [
+        "alice-updated",
+        "bob-after-reopen"
+      ],
+      "sdkWarned": [
+        "alice-updated",
+        "bob-after-reopen"
+      ],
+      "matchingPublicResult": true,
+      "publicQueries": 9,
+      "nativeVerifiedSha256": "3b9b48813e5ee301cae000f240d3bba688557cc5e9c34d4befe5894cb0941a60",
+      "nativeRawSha256": "81e7638dec49d7da7d988b993c85a6b3fbc34475fddc279a010f4b15e9ac6d76",
+      "sdkRawSha256": "da5342e434d1c512345792091692d823ebd164e2f2a9a0aa87d129a386e06e48",
+      "sdkResultSha256": "ae8d0dc0ac3d753e797ff2b52fd260fb05c42facefbd30033d0bc0f68533f0c7",
+      "differingFieldPaths": []
+    },
+    {
+      "case": "workspace-isolation-legacy-default-and-nested-owner",
+      "measurement": "note-file callback, original SDK opens first",
+      "nativeWarned": [
+        "bob-after-reopen"
+      ],
+      "sdkWarned": [
+        "alice-updated",
+        "bob-after-reopen"
+      ],
+      "matchingPublicResult": false,
+      "publicQueries": 9,
+      "nativeVerifiedSha256": "14ab16dad2975165c693a42a522c50f86b2afdfa09c648cd07c35e78fde54491",
+      "nativeRawSha256": "38500c8d22e03344b5e39df0152030a29129e2dd521e1d25eeab82ff28e0b31a",
+      "sdkRawSha256": "4cb6a9879454c67a71163ed515cbd7d781f7f73d95eb4dda87fea5fdf32a63f8",
+      "sdkResultSha256": "3ac54275288df35dd5f78a5cf958dd9a335a7c939f7884f81ae5509cf46fdae6",
+      "differingFieldPaths": [
+        "steps/1/owners/0/queries/0/result/content/0/text/action",
+        "steps/1/owners/0/queries/0/result/content/0/text/stale",
+        "steps/1/owners/0/queries/0/result/content/0/text/warning",
+        "steps/1/owners/0/queries/0/result/details/action",
+        "steps/1/owners/0/queries/0/result/details/stale",
+        "steps/1/owners/0/queries/0/result/details/warning"
+      ]
+    },
+    {
+      "case": "workspace-isolation-shared-config-relative-index-override",
+      "measurement": "note-file callback, original SDK opens first",
+      "nativeWarned": [
+        "alice-updated",
+        "bob-after-reopen"
+      ],
+      "sdkWarned": [
+        "alice-updated",
+        "bob-after-reopen"
+      ],
+      "matchingPublicResult": true,
+      "publicQueries": 9,
+      "nativeVerifiedSha256": "b796c809e30f630ae9ab485b13d56e8c55b8b0c4054552e21c5ed6a0504ca6fa",
+      "nativeRawSha256": "6f00011cc5cf402973b8b38779d0ea285bdd829785a520fd68ac308a1747f9f6",
+      "sdkRawSha256": "ae3c0ceaf16d49bd3151f9afec74175f23d4d2e2f54760cedbcee2cf2650645d",
+      "sdkResultSha256": "ae8d0dc0ac3d753e797ff2b52fd260fb05c42facefbd30033d0bc0f68533f0c7",
+      "differingFieldPaths": []
+    }
+  ],
+  "earlierSDKDiagnostics": [
+    {
+      "case": "workspace-isolation-explicit-owner-workspaces",
+      "measurement": "structural callbacks, original SDK opens first",
+      "nativeWarned": [
+        "alice-updated",
+        "bob-after-reopen"
+      ],
+      "sdkWarned": [
+        "alice-own",
+        "alice-cannot-search-bob",
+        "bob-cannot-search-alice",
+        "alice-updated",
+        "bob-preserved",
+        "bob-cannot-search-alice-update",
+        "bob-after-reopen"
+      ],
+      "matchingPublicResult": false,
+      "publicQueries": 9,
+      "nativeVerifiedSha256": "3b9b48813e5ee301cae000f240d3bba688557cc5e9c34d4befe5894cb0941a60",
+      "nativeRawSha256": "81e7638dec49d7da7d988b993c85a6b3fbc34475fddc279a010f4b15e9ac6d76",
+      "sdkRawSha256": "902147aa08b288103d0ab41565e5f35707be295404303dc1b17dd99c7165447b",
+      "sdkResultSha256": "aed1537c8abbd2e5bc86f9860ff3864ef7b53106809fa22d7200c1996c341d01",
+      "differingFieldPaths": [
+        "steps/0/owners/0/queries/0/result/content/0/text/action",
+        "steps/0/owners/0/queries/0/result/content/0/text/stale",
+        "steps/0/owners/0/queries/0/result/content/0/text/warning",
+        "steps/0/owners/0/queries/0/result/details/action",
+        "steps/0/owners/0/queries/0/result/details/stale",
+        "steps/0/owners/0/queries/0/result/details/warning",
+        "steps/0/owners/0/queries/1/result/content/0/text/action",
+        "steps/0/owners/0/queries/1/result/content/0/text/stale",
+        "steps/0/owners/0/queries/1/result/content/0/text/warning",
+        "steps/0/owners/0/queries/1/result/details/action",
+        "steps/0/owners/0/queries/1/result/details/stale",
+        "steps/0/owners/0/queries/1/result/details/warning",
+        "steps/0/owners/1/queries/1/result/content/0/text/action",
+        "steps/0/owners/1/queries/1/result/content/0/text/stale",
+        "steps/0/owners/1/queries/1/result/content/0/text/warning",
+        "steps/0/owners/1/queries/1/result/details/action",
+        "steps/0/owners/1/queries/1/result/details/stale",
+        "steps/0/owners/1/queries/1/result/details/warning",
+        "steps/1/owners/1/queries/0/result/content/0/text/action",
+        "steps/1/owners/1/queries/0/result/content/0/text/stale",
+        "steps/1/owners/1/queries/0/result/content/0/text/warning",
+        "steps/1/owners/1/queries/0/result/details/action",
+        "steps/1/owners/1/queries/0/result/details/stale",
+        "steps/1/owners/1/queries/0/result/details/warning",
+        "steps/1/owners/1/queries/1/result/content/0/text/action",
+        "steps/1/owners/1/queries/1/result/content/0/text/stale",
+        "steps/1/owners/1/queries/1/result/content/0/text/warning",
+        "steps/1/owners/1/queries/1/result/details/action",
+        "steps/1/owners/1/queries/1/result/details/stale",
+        "steps/1/owners/1/queries/1/result/details/warning"
+      ]
+    },
+    {
+      "case": "workspace-isolation-explicit-owner-workspaces",
+      "measurement": "structural callbacks, seed before open as native diagnostic",
+      "nativeWarned": [
+        "alice-updated",
+        "bob-after-reopen"
+      ],
+      "sdkWarned": [
+        "alice-own",
+        "alice-cannot-search-bob",
+        "bob-cannot-search-alice",
+        "alice-updated",
+        "bob-preserved",
+        "bob-cannot-search-alice-update",
+        "bob-after-reopen"
+      ],
+      "matchingPublicResult": false,
+      "publicQueries": 9,
+      "nativeVerifiedSha256": "3b9b48813e5ee301cae000f240d3bba688557cc5e9c34d4befe5894cb0941a60",
+      "nativeRawSha256": "81e7638dec49d7da7d988b993c85a6b3fbc34475fddc279a010f4b15e9ac6d76",
+      "sdkRawSha256": "ff1e61b4d3037e8c1d307115c162c22902a35649c0a7fad2d7c26b453fec4e27",
+      "sdkResultSha256": "aed1537c8abbd2e5bc86f9860ff3864ef7b53106809fa22d7200c1996c341d01",
+      "differingFieldPaths": [
+        "steps/0/owners/0/queries/0/result/content/0/text/action",
+        "steps/0/owners/0/queries/0/result/content/0/text/stale",
+        "steps/0/owners/0/queries/0/result/content/0/text/warning",
+        "steps/0/owners/0/queries/0/result/details/action",
+        "steps/0/owners/0/queries/0/result/details/stale",
+        "steps/0/owners/0/queries/0/result/details/warning",
+        "steps/0/owners/0/queries/1/result/content/0/text/action",
+        "steps/0/owners/0/queries/1/result/content/0/text/stale",
+        "steps/0/owners/0/queries/1/result/content/0/text/warning",
+        "steps/0/owners/0/queries/1/result/details/action",
+        "steps/0/owners/0/queries/1/result/details/stale",
+        "steps/0/owners/0/queries/1/result/details/warning",
+        "steps/0/owners/1/queries/1/result/content/0/text/action",
+        "steps/0/owners/1/queries/1/result/content/0/text/stale",
+        "steps/0/owners/1/queries/1/result/content/0/text/warning",
+        "steps/0/owners/1/queries/1/result/details/action",
+        "steps/0/owners/1/queries/1/result/details/stale",
+        "steps/0/owners/1/queries/1/result/details/warning",
+        "steps/1/owners/1/queries/0/result/content/0/text/action",
+        "steps/1/owners/1/queries/0/result/content/0/text/stale",
+        "steps/1/owners/1/queries/0/result/content/0/text/warning",
+        "steps/1/owners/1/queries/0/result/details/action",
+        "steps/1/owners/1/queries/0/result/details/stale",
+        "steps/1/owners/1/queries/0/result/details/warning",
+        "steps/1/owners/1/queries/1/result/content/0/text/action",
+        "steps/1/owners/1/queries/1/result/content/0/text/stale",
+        "steps/1/owners/1/queries/1/result/content/0/text/warning",
+        "steps/1/owners/1/queries/1/result/details/action",
+        "steps/1/owners/1/queries/1/result/details/stale",
+        "steps/1/owners/1/queries/1/result/details/warning"
+      ]
+    }
+  ],
+  "sameNativeExplicitDifferentObservations": {
+    "preliminaryDirect": {
+      "rawSha256": "7c689dafe5deef840a0e2381456a17fc3f781358605c6107c5205f7c817f17c0",
+      "warnings": [
+        "bob-after-reopen"
+      ],
+      "observer": "direct genuine release, lacking final worker seal"
+    },
+    "predeclaredSealedRepeat": {
+      "rawSha256": "c128439070d2884bc3c6b703c0d5b327950ca046a25eab4fd0731b9f13095759",
+      "warnings": [
+        "alice-updated",
+        "bob-after-reopen"
+      ]
+    }
+  },
+  "sourceFiles": {
+    "memory_core/host/memory_watcher.py": "cf38eb1f4845ea2f6491d48514fc92b26637945daa3327dabce27f9a98c2451e",
+    "memory_core/index/sqlite_store.py": "911d19acc021290a2b6803dd98ab57b821efc230f9c25b89261d7a3bca6ac688",
+    "memory_core/index/workspace_observation.py": "759bdbed51778e0fa573d6922d17bce602d0c476e5fece63273e289ee1838517",
+    "memory_core/live/__init__.py": "341bacdc72fdd178745224d82c1fa805f188ee6066478ee33f7cec26b0fc1cdd",
+    "memory_core/tools/memory_search.py": "15315bf859268abc3ce2f952cfa4436df81bc602a33c5d3eadefe290378eee26",
+    "tests/unit/test_subject_index_observation.py": "9b38d94472fcd65a7d7dda5f374d76496fc37e8ed1be2e0b881ac41339fed296"
+  },
+  "caseDriverSha256": "2fe32580621a23c465accdfb640373eb114cdf877e85fef70dd9b6ab59ba6bea",
+  "verificationDriverSha256": "4dc538ac34e9e2d3401c1ad84cf135339e56213915f44dc2596d502a7a16ac0c",
+  "lifecycleControl": {
+    "fileAddedInNewDirectory": true,
+    "settledPublicationFoundActualNewText": true,
+    "pendingAfterPublish": false,
+    "watcherAliveAfterClose": false,
+    "commandAgent": "displayowner"
+  },
+  "lifecycleControlScriptSha256": "52ffad5f81bd4e093151c75843dcb726cdff732c51886a573b63dced7055cd1a",
+  "knownDifference": "Legacy-default Alice overwrite returned a pending note notice in Python; official Node reported clean. Both physical indices and full results outside the one query matched. Authentication of recorded raw data is independent from the input clock; actual timers run. No layout rule or schedule wait added."
+}

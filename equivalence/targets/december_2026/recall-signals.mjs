@@ -6,6 +6,7 @@ import { createHash } from "node:crypto";
 import { DatabaseSync } from "node:sqlite";
 import { mock } from "node:test";
 import { gzipSync } from "node:zlib";
+import { fileRecord } from "./file-chunks.mjs";
 import { bytes, database, failure, owned, tree, recallSourceWitnesses, returned, TRIGGER, TRIGGER_SQL }
   from "../../recall-signals-runtime.mjs";
 
@@ -24,14 +25,7 @@ export async function observeRecallSignals(input, fromRelease, publicSdk, raw) {
   async function physical(directory) {
     const files = {}, databases = {};
     for (const [relative, content] of Object.entries(await tree(directory))) {
-      const chunks = [];
-      for (let offset = 0; offset < content.length; offset += 65536) {
-        const piece = content.subarray(offset, offset + 65536);
-        const sha = createHash("sha256").update(piece).digest("hex");
-        if (!Object.hasOwn(raw.chunks, sha)) raw.chunks[sha] = gzipSync(piece).toString("base64");
-        chunks.push(sha);
-      }
-      files[relative] = {size: content.length, sha256: createHash("sha256").update(content).digest("hex"), chunks};
+      files[relative] = fileRecord(content, raw.chunks);
       if (content.subarray(0, 16).equals(Buffer.from("SQLite format 3\0"))) {
         databases[relative] = database(path.join(directory, relative));
       }

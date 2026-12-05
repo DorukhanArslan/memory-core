@@ -34,7 +34,7 @@ const hash = value => createHash("sha256").update(value).digest("hex");
 const sqlValue = value => value instanceof Uint8Array ? { type: "bytes", hex: Buffer.from(value).toString("hex") }
   : typeof value === "bigint" ? { type: "bigint", value: value.toString() } : value;
 
-async function tree(root) {
+async function tree(root, encode = data => data.toString("hex")) {
   const result = [];
   async function visit(filename) {
     const info = await fs.lstat(filename, { bigint: true });
@@ -44,7 +44,7 @@ async function tree(root) {
       mtimeNs: info.mtimeNs.toString(), ctimeNs: info.ctimeNs.toString(), birthtimeNs: info.birthtimeNs.toString(),
       rawStat: Object.fromEntries(Object.getOwnPropertyNames(info).map(key =>
         [key, typeof info[key] === "bigint" ? info[key].toString() : info[key]])) };
-    if (kind === "file") observation.bytes = (await fs.readFile(filename)).toString("hex");
+    if (kind === "file") observation.bytes = encode(await fs.readFile(filename));
     if (kind === "symlink") observation.target = await fs.readlink(filename);
     result.push(observation);
     if (kind === "directory") for (const name of (await fs.readdir(filename)).sort()) await visit(path.join(filename, name));
@@ -112,7 +112,23 @@ function mapPaths(value, prefix) {
     ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, mapPaths(item, prefix)])) : value;
 }
 
-export async function runPromotionApplyFamily(testCase, runtimeConfig) {
+async function originalApplyOwners(imp) {
+  const dream = await imp("dist/dreaming-state-VYUvbU-n.mjs");
+  const keyed = await imp("dist/plugin-sdk/plugin-state-store-runtime.js");
+  const store = await imp("dist/short-term-promotion-store-B6T388Bo.mjs");
+  const paths = await imp("dist/openclaw-state-db.paths-rJI64Ab5.mjs");
+  const events = await imp("dist/memory-host-events-C8-U38f1.mjs");
+  return {
+    configure: dream.p, createStore: keyed.createPluginStateKeyedStore,
+    close: (await imp("dist/plugin-state-store-BPUaLoVD.mjs")).u,
+    readRaw: store.i, normalize: store.k, retain: store._, read: store.a, write: store.l,
+    events: events.n, databasePath: paths.s, apply: (await imp("dist/short-term-promotion-MX1vHJuE.mjs")).a,
+    origins: async request => (await imp("dist/memory-entry-origins-BCQSIB3X.mjs")).a(request),
+    artifact: async request => (await imp("dist/memory-artifact-provenance-DhnyWiV1.mjs")).a(request),
+  };
+}
+
+export async function runPromotionApplyFamily(testCase, runtimeConfig, target = {}) {
   const input = testCase.input;
   const hashes = testCase.operation === "deep-consolidation-runtime" ? DEEP_HASHES : CASE_HASHES;
   if (!["promotion-apply-family-runtime", "deep-consolidation-runtime"].includes(testCase.operation)
@@ -135,7 +151,7 @@ export async function runPromotionApplyFamily(testCase, runtimeConfig) {
   const oldDate = Date, oldTimeout = setTimeout, oldPerformance = performance.now;
   mock.timers.enable({ apis: ["Date"], now: input.nowMs });
   const raw = { kind: input.kind, input: structuredClone(input), fixtureBase: root, workspace,
-    pid: process.pid, ppid: process.ppid, runtime: modelRuntimeIdentity(), environment, config,
+    pid: process.pid, ppid: process.ppid, runtime: (target.runtimeIdentity ?? modelRuntimeIdentity)(), environment, config,
     clock: { owner: "node:test", apis: ["Date"], nowMs: Date.now(), dateConstructorReplaced: Date !== oldDate,
       setTimeoutUnchanged: setTimeout === oldTimeout, performanceNowUnchanged: performance.now === oldPerformance },
     ioReceipts: [], setup: [], factoryCalls: [], calls: [], snapshots: [], completions: [], closed: false };
@@ -158,60 +174,54 @@ export async function runPromotionApplyFamily(testCase, runtimeConfig) {
       const returned = await fs.writeFile(filename, text);
       raw.setup.push({ operation: "writeFile", path: filename, text, returnedUndefined: returned === undefined });
     }
-    const dreaming = await imp("dist/dreaming-state-VYUvbU-n.mjs");
-    const keyed = await imp("dist/plugin-sdk/plugin-state-store-runtime.js");
-    close = (await imp("dist/plugin-state-store-BPUaLoVD.mjs")).u;
-    const configured = dreaming.p(options => {
+    const owners = await (target.loadOwners ?? originalApplyOwners)(imp, environment);
+    close = owners.close;
+    const configured = owners.configure(options => {
       const selectedOptions = { ...options, env: environment };
-      const selected = keyed.createPluginStateKeyedStore(OPENCLAW_BUILTIN_MEMORY_PLUGIN_ID, selectedOptions);
+      const selected = owners.createStore(OPENCLAW_BUILTIN_MEMORY_PLUGIN_ID, selectedOptions);
       raw.factoryCalls.push({ pluginId: OPENCLAW_BUILTIN_MEMORY_PLUGIN_ID, options: structuredClone(options),
         selectedOptions: structuredClone(selectedOptions), returnedMethods: Object.keys(selected) });
       return observer.observeStore(selected, options.namespace);
     });
     raw.calls.push({ operation: "configureMemoryCoreDreamingState", returnedUndefined: configured === undefined });
-    const recall = await imp("dist/short-term-promotion-store-B6T388Bo.mjs");
-    const paths = await imp("dist/openclaw-state-db.paths-rJI64Ab5.mjs");
-    const events = await imp("dist/memory-host-events-C8-U38f1.mjs");
-    const apply = (await imp("dist/short-term-promotion-MX1vHJuE.mjs")).a;
-    raw.databasePath = paths.s(environment);
+    raw.databasePath = owners.databasePath(environment);
     const seed = structuredClone(input.recall);
     const write = { operation: "writeStore", workspaceDir: workspace, argumentBefore: structuredClone(seed) };
-    raw.calls.push(write); const written = await recall.l(workspace, seed);
+    raw.calls.push(write); const written = await owners.write(workspace, seed);
     Object.assign(write, { argumentAfter: structuredClone(seed), returnedUndefined: written === undefined });
     if (input.originSeeds) {
-      const origins = await imp("dist/memory-entry-origins-BCQSIB3X.mjs");
       const request = {agentId: input.options.agentId, origins: structuredClone(input.originSeeds)};
-      const result = origins.a(request);
+      const result = await owners.origins(request);
       raw.calls.push({operation: "recordMemoryEntryOrigins", request, result});
     }
     for (const entry of input.artifactProvenanceWrites ?? []) {
       const request = { workspaceDir: workspace, ...entry };
-      const rollback = await (await imp("dist/memory-artifact-provenance-DhnyWiV1.mjs")).a(request);
+      const rollback = await owners.artifact(request);
       raw.calls.push({ operation: "recordMemoryArtifactWriteProvenance", request,
         returnedType: typeof rollback });
     }
     const names = [...new Set([...Object.keys(input.files), ...input.candidates.map(candidate => candidate.path),
       ...Object.values(input.recall.entries).map(entry => entry.path)])];
     async function snapshot(label) {
-      const observed = { label, fsTree: await tree(root), physical: await physical(root) };
+      const observed = { label, fsTree: await tree(root, target.encodeFile), physical: await physical(root) };
       raw.snapshots.push(observed); return observed;
     }
     async function read(label) {
       const docs = await documents(workspace, names);
       const nowIso = new Date(input.nowMs).toISOString();
-      const physicalStore = await recall.i(workspace, "recall", nowIso);
+      const physicalStore = await owners.readRaw(workspace, "recall", nowIso);
       raw.calls.push({ operation: "readShortTermStore", label, workspaceDir: workspace, kind: "recall",
         nowIso, result: structuredClone(physicalStore) });
-      const normalized = recall.k(physicalStore, nowIso);
+      const normalized = owners.normalize(physicalStore, nowIso);
       raw.calls.push({ operation: "normalizeShortTermRecallStore", label, input: structuredClone(physicalStore),
         nowIso, result: structuredClone(normalized) });
       const inputBefore = structuredClone(normalized);
-      const retention = recall._(normalized);
+      const retention = owners.retain(normalized);
       raw.calls.push({ operation: "enforceShortTermRecallStoreRetention", label, inputBefore,
         result: structuredClone(normalized), returned: retention });
-      const stored = await recall.a(workspace, nowIso);
+      const stored = await owners.read(workspace, nowIso);
       raw.calls.push({ operation: "readStore", label, workspaceDir: workspace, nowIso, result: structuredClone(stored) });
-      const eventRecords = await events.n({ workspaceDir: workspace, env: environment });
+      const eventRecords = await owners.events({ workspaceDir: workspace, env: environment });
       raw.calls.push({ operation: "readMemoryHostEventRecords", label, request: { workspaceDir: workspace, env: environment },
         result: structuredClone(eventRecords) });
       return { documents: docs, recall: stored, eventRecords };
@@ -227,7 +237,7 @@ export async function runPromotionApplyFamily(testCase, runtimeConfig) {
         const entry = { request: structuredClone(argument), mutations: [] }; raw.completions.push(entry);
         for (const mutation of input.completion.mutationsBeforeReturn) {
           let result;
-          if (mutation.operation === "write-recall-store") result = await recall.l(workspace, structuredClone(mutation.value));
+          if (mutation.operation === "write-recall-store") result = await owners.write(workspace, structuredClone(mutation.value));
           else if (mutation.operation === "write-file") result = await fs.writeFile(path.join(workspace, mutation.path), mutation.text);
           else if (mutation.operation === "append-file") result = await fs.appendFile(path.join(workspace, mutation.path), mutation.text);
           else throw Error("Unsupported literal host mutation");
@@ -241,7 +251,7 @@ export async function runPromotionApplyFamily(testCase, runtimeConfig) {
       ...(request.consolidation ? { consolidation: { subagent: { complete: "literal host callback" }, logger: "observed" } } : {}) } }; raw.calls.push(call);
     let outcome;
     observer.start();
-    try { const result = await apply(request); call.result = structuredClone(result); outcome = { result }; }
+    try { const result = await owners.apply(request); call.result = structuredClone(result); outcome = { result }; }
     catch (error) { call.error = modelError(error); outcome = { error: call.error }; }
     observer.stop();
     call.requestAfter = structuredClone({ ...request, consolidation: undefined });
@@ -263,7 +273,8 @@ export async function runPromotionApplyFamily(testCase, runtimeConfig) {
       raw.closed = true;
     }
     finally {
-      await fs.writeFile(path.join(runtimeConfig.evidenceDirectory, "native-raw.json"), JSON.stringify([raw]));
+      if (target.record) target.record(raw);
+      else await fs.writeFile(path.join(runtimeConfig.evidenceDirectory, "native-raw.json"), JSON.stringify([raw]));
       mock.timers.reset();
       for (const [key, value] of Object.entries(previous)) {
         if (value === undefined) delete process.env[key]; else process.env[key] = value;

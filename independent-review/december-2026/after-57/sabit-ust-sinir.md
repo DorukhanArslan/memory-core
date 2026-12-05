@@ -1,6 +1,6 @@
 # Aralık sürümünde sabit kabul kurallarının üst sınırı
 
-**Doğrulanmış puan 57/128. Aynı sürüm ve aynı kurallarla ulaşılabilecek puan en fazla 103/128.** Daha önce belgelenen 19 koşula aşağıdaki altı ayrı koşul eklendi. Toplam 25 koşulun her birinde OpenClaw v2026.12.3, o koşul için zorunlu olan en az bir örnekte Eylül kabul kuralıyla çelişti. SDK bu işlemleri birebir tekrarlasa bile o kurallar geçmez. Diğer 103 koşulun hangilerinin gerçekten geçtiği birleşik ölçümde izlenir. [Önceki 19 koşulun dökümü](https://github.com/DorukhanArslan/memory-core/blob/c283185d6bc290524e479b67aab1822f27c4db35/independent-review/december-2026/acik-kosullar.md) · [Birleşik ölçüm](../comparison.json)
+**Aynı sürüm ve aynı kurallarla ulaşılabilecek puan en fazla 103/128.** Üst sınır belgelendiğinde 57/128 koşul doğrulanmıştı. Güncel ölçüm 59/128. [Güncel sonuç](../comparison.json) Daha önce belgelenen 19 koşula aşağıdaki altı ayrı koşul eklendi. Toplam 25 koşulun her birinde OpenClaw v2026.12.3, o koşul için zorunlu olan en az bir örnekte Eylül kabul kuralıyla çelişti. SDK bu işlemleri birebir tekrarlasa bile o kurallar geçmez. Diğer 103 koşulun hangilerinin gerçekten geçtiği birleşik ölçümde izlenir. [Önceki 19 koşulun dökümü](https://github.com/DorukhanArslan/memory-core/blob/c283185d6bc290524e479b67aab1822f27c4db35/independent-review/december-2026/acik-kosullar.md) · [Birleşik ölçüm](../comparison.json)
 
 | Koşul | Zorunlu örnekte kaydedilen fark | Kural ve ölçüm |
 |---|---|---|

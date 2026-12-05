@@ -44,10 +44,31 @@ if (!isMainThread && process.env.DEC3_TRANSCRIPT_TRACES) {
   registerHooks({load(url, context, next) {
     if (url.startsWith("file:")) {
       const name = fs.realpathSync(fileURLToPath(url));
-      if (!name.startsWith(packages + path.sep)) throw Error("Release worker loaded an unbound path: " + name);
       if (!seen.has(name)) {
+        let relative = path.relative(packages, name);
+        const captured = !name.startsWith(packages + path.sep);
+        let releaseFile;
+        if (captured) {
+          // A registered plugin can hand its worker an isolated copy of the selected release.
+          // Map only this profile's owned capture and compare every byte to the publication.
+          const captureRoot = process.env.DEC3_RECOVERY_CAPTURE === "1" && process.env.OPENCLAW_STATE_DIR
+            && path.join(process.env.OPENCLAW_STATE_DIR, "tmp", "plugin-captures");
+          const pattern = /^[a-f0-9-]{36}\/captures\/openclaw-plugin-build-[\w-]+\/package-0\/node_modules\/(dist\/.+)$/;
+          const match = captureRoot && pattern.exec(path.relative(captureRoot, name));
+          if (!match || match[1] !== "dist/extensions/memory-core/recall-operation-api.js") {
+            throw Error("Release worker loaded an unbound path: " + name);
+          }
+          relative = "openclaw/" + match[1];
+          releaseFile = fs.realpathSync(path.join(packages, relative));
+          if (!releaseFile.startsWith(packages + path.sep)) throw Error("Published module escapes its package");
+        }
+        const contents = fs.readFileSync(name);
+        if (captured && !contents.equals(fs.readFileSync(releaseFile))) {
+          throw Error("Captured worker code differs from its published release module: " + relative);
+        }
         seen.add(name);
-        append({path: path.relative(packages, name), sha256: createHash("sha256").update(fs.readFileSync(name)).digest("hex")});
+        append({path: relative, sha256: createHash("sha256").update(contents).digest("hex"),
+          ...(captured ? {capturedPath: name} : {})});
       }
     }
     return next(url, context);

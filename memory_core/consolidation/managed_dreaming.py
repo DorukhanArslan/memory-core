@@ -94,7 +94,7 @@ def _write_deep_report(root, lines, has_content, options, now, on_event):
 
 def _run_deep(target, options, owner, agent_ids, complete, now, identity, state_dir, on_event, dispatch, stats):
     root = target.config.workspace_dir
-    repair = repair_dreaming_recall(root, now)
+    repair = repair_dreaming_recall(root, now, openclaw_version=target.config.openclaw_version)
     policy = options.policy
     gates = dict(limit=policy.limit, min_score=policy.min_score, min_recall_count=policy.min_recall_count,
                  min_unique_queries=policy.min_unique_queries, recency_half_life_days=policy.recency_half_life_days,

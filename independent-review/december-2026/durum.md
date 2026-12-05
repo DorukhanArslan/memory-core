@@ -1,21 +1,21 @@
 # OpenClaw bellek eşdeğerliği
 
-**Aralık sürümü · 57/128 doğrulandı, 71 koşul açık.** OpenClaw `v2026.12.3` ve Python SDK `ac01d709` karşılaştırıldı. [Ölçüm raporu](comparison.json)
+**Aralık sürümü · 59/128 doğrulandı, 69 koşul açık.** OpenClaw `v2026.12.3` ve Python SDK `f5d02637` karşılaştırıldı. [Ölçüm raporu](comparison.json)
 
-1.674 kayıtlı örneğin 910 tanesi çalıştırıldı. 890 örnek eşleşti, 1 örnekte fark görüldü, 19 örnekte karşılaştırma engellendi. 764 örnek henüz çalıştırılmadı.
+1.674 kayıtlı örneğin 919 tanesi çalıştırıldı. 899 örnek eşleşti, 1 örnekte fark görüldü, 19 örnekte karşılaştırma engellendi. 755 örnek henüz çalıştırılmadı.
 
 Eylül sürümünün ayrı sonucu **125/128** (`v2026.9.9`). Aralık puanı yukarıdaki sürümde yeniden ölçülen koşullardan oluşur. [Eylül ölçümü](https://github.com/DorukhanArslan/memory-core/actions/runs/46170496898)
 
 | Durum | Koşul | Anlamı |
 |---|---:|---|
-| Geçti | 57 | Gerekli karşılaştırmalar geçti. |
+| Geçti | 59 | Gerekli karşılaştırmalar geçti. |
 | Fark var | 1 | Karşılaştırılan örneklerde en az bir davranış farklı çıktı. |
 | Engelli | 0 | Gerekli kanıt veya ölçüm koşulu sağlanamadı. |
-| Ölçülmedi | 70 | Birleşik koşuda bu koşul henüz ölçülmedi. |
+| Ölçülmedi | 68 | Birleşik koşuda bu koşul henüz ölçülmedi. |
 
 ## Sabit listeyle 128'e ulaşılabilir mi?
 
-Sabit Eylül kabul kurallarının en az **25 ayrı koşulu** Aralık sürümünde gözlenen davranışla çelişiyor. Aynı sürüm ve kurallarla ulaşılabilecek üst sınır **103/128**. Birleşik ölçümde doğrulanmış puan **57/128**. Aşağıdaki tabloda ilk 14 koşul yer alıyor. [Sonraki beş koşul](ek-kosullar.md) · [Son altı koşul ve tavan hesabı](after-57/sabit-ust-sinir.md)
+Sabit Eylül kabul kurallarının en az **25 ayrı koşulu** Aralık sürümünde gözlenen davranışla çelişiyor. Aynı sürüm ve kurallarla ulaşılabilecek üst sınır **103/128**. Birleşik ölçümde doğrulanmış puan **59/128**. Aşağıdaki tabloda ilk 14 koşul yer alıyor. [Sonraki beş koşul](ek-kosullar.md) · [Son altı koşul ve tavan hesabı](after-57/sabit-ust-sinir.md)
 
 | Konu | Etkilenen koşul | Aynı örnekte gözlenen davranış |
 |---|---:|---|
@@ -30,6 +30,10 @@ Sabit Eylül kabul kurallarının en az **25 ayrı koşulu** Aralık sürümünd
 ## Birleşik ölçümde fark veya engel görülen koşullar
 
 - **Sohbetten hatırlanacak metni seçme.** Araç çıktıları, hatalı ve yinelenen mesajlar · 79 kayıtlı örnek, 1 örnekte fark.
+
+## Bozuk bellek kayıtlarını onarma
+
+Dokuz kayıtlı örneğin yedisi bellek kayıtlarını, ikisi arama dizinini sınadı. İki sistemin onarım sonuçları ve işlemden sonra diskte kalan kayıtlar eşleşti. [Önceki 57 puan](run-57.json) · [Birleşik ölçüm](comparison.json)
 
 ## Sohbet ne zaman günlük not hazırlıyor?
 
@@ -184,7 +188,7 @@ Her satırdaki iki koşul ayrı puanlanır. Aynı örnek birden çok koşulu sı
 | Konu | Birinci koşul | İkinci koşul |
 |---|---|---|
 | Aynı nota birden çok kişinin yazması | [Eşzamanlı yazma, süre dolması ve kapanma](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L891) · **Ölçülmedi** | [Kilidi devralma ve diğer alanların korunması](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L895) · **Ölçülmedi** |
-| Bozuk bellek kaydını bulma ve onarma | [Dizin, kaynak veya kilit kaydındaki bozukluk](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L907) · **Ölçülmedi** | [Onarım sonrası sağlam verilerin korunması](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L911) · **Ölçülmedi** |
+| Bozuk bellek kaydını bulma ve onarma | [Dizin, kaynak veya kilit kaydındaki bozukluk](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L907) · **Geçti** | [Onarım sonrası sağlam verilerin korunması](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L911) · **Geçti** |
 | Yarım kalan bellek işlemi | [Yazma, silme ve dizin güncellemesini kesme](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L923) · **Ölçülmedi** | [Sonraki açılışta kalanlar ve yeniden deneme](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L927) · **Ölçülmedi** |
 
 ### Diller ve veri biçimleri
@@ -202,3 +206,5 @@ Her satırdaki iki koşul ayrı puanlanır. Aynı örnek birden çok koşulu sı
 | Yeni mesaja geçmeden önce bellek kaydı | [Bir bilgiyi kaydedip hemen tekrar sorma](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L987) · **Ölçülmedi** | [Sonraki turdan önce aranabilirlik ve hatanın görünmesi](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L991) · **Ölçülmedi** |
 | Yeni sohbette eski bilgiyi hatırlama | [Yeni sohbet ve uygulama yeniden başladıktan sonra arama](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L1003) · **Ölçülmedi** | [Tekrar söylenmeyen bilgiyi kaynağından bulma](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L1007) · **Ölçülmedi** |
 | Bir kişinin tercihini güncelleme | [Tercihi değiştirirken ilgisiz bilgileri koruma](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L1019) · **Ölçülmedi** | [Eski ve yeni yanıt, kullanıcı ayrımı ve yazma hatası](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L1023) · **Ölçülmedi** |
+
+Dokuz örnekte 39 aşama gözlendi. [Dokuz örneğin kısa kaydı](repair-nine.json)

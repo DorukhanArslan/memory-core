@@ -1,6 +1,8 @@
 # OpenClaw v2026.12.3 memory comparison
 
-**The December comparison verified 57/128 conditions.** Of 910 original inputs, 890 matched, one transcript differed, and 19 direct calls to a removed helper were blocked. All four additional controls passed. [Türkçe 128 koşul](durum.md) · [Open work](acik-kosullar.md) · [Comparison](comparison.json) · [Installed wheel](wheel.json)
+**The December comparison verified 59/128 conditions.** Of 919 original inputs, 899 matched, one transcript differed, and 19 direct calls to a removed helper were blocked. All four additional controls passed. [Türkçe 128 koşul](durum.md) · [Open work](acik-kosullar.md) · [Comparison](comparison.json) · [Installed wheel](wheel.json)
+
+All nine original repair scenarios matched in the new combined run, including a repeated repair. The physical observations cover seven artifact histories and two search-index histories. [Previous 57-point run](run-57.json)
 
 [Follow-up observations on the open conditions](after-57/README.md) · [25 fixed criteria cap the December score at 103/128](after-57/sabit-ust-sinir.md).
 

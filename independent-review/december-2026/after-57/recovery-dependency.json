@@ -1,0 +1,103 @@
+{
+  "frozenCatalog": "d607da18f5cc5f140a44113558110ab30b1613af",
+  "targetRelease": "v2026.12.3",
+  "referenceCommit": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+  "inspection": "source-only, original fixture declarations. No new target calls.",
+  "mandatoryEvidence": {
+    "recovery.failure-publication.outcomes": {
+      "otherPublisherRows": {
+        "write": [
+          "storage.atomic-writes.temp-file-fsync-eio",
+          "storage.atomic-writes.rename-mutates-then-rejects"
+        ],
+        "index": [
+          "publication-commit-failure-reader-snapshot",
+          "publication-post-commit-failure"
+        ],
+        "flush": [
+          "flush-execution-cancel-before-write",
+          "flush-execution-cancel-after-write"
+        ],
+        "consolidation": [
+          "deep-consolidation-concurrent-edit",
+          "dream-deep-report-publication-failure"
+        ],
+        "diary": [
+          "dream-diary-publisher-failure"
+        ]
+      },
+      "requiredSteps": [
+        "recovery_failure.py lines 72-92 enforce all nine dependencies and both own forget cut cases."
+      ]
+    },
+    "recovery.failure-publication.boundaries": {
+      "inherits": "recovery_failure.family_complete, interrupted_turn_acceptance.py:108-110",
+      "additionalRetryRows": {
+        "query-sync-boundaries-joined-failure-persistent-cold-recovery": "031d589d652a60cf7923958b677562a49e3b209b9402ddab32a829d597b9643d",
+        "query-sync-boundaries-warm-failure-natural-retry": "c6af5cb8488332a63c423c0c83057ffd2f668fad713510c196e5967baf3f5de8",
+        "flush-execution-model-failure-exhaustion": "d12a8b782febc569e9fe695e7890156c9ace9c6c70022d3fec4b9164fdeb184a",
+        "flush-runtime-retry-exhaustion-and-next-cycle": "ba759190dc07f4b5235152c1a903d7af2cc3f4a42b1042ab2a7802d67d5141b7"
+      },
+      "ownRule": "interrupted_turn_acceptance.py:79-94 and 135-147 require literal first model repair and four interrupted-turn rows."
+    }
+  },
+  "mandatoryFlushRows": {
+    "flush-execution-cancel-before-write": {
+      "pinnedDefinitionSHA256": "b4282e2df3421240297bc8763f6e8d6038f472de67e3a7cd0e1245dcbe0f3fec",
+      "inputApartFromStepsSHA256": "7c8f80c64014d533815f4fb90388b3e84c0f974e2c140b63e166aef6422bf915",
+      "stepSettingsBeforeProvider": [
+        {}
+      ]
+    },
+    "flush-execution-cancel-after-write": {
+      "pinnedDefinitionSHA256": "9a3fbb83f3b493546c176d44594967a5bde118a2cbd1b0d178cbbe0dfec03287",
+      "inputApartFromStepsSHA256": "7c8f80c64014d533815f4fb90388b3e84c0f974e2c140b63e166aef6422bf915",
+      "stepSettingsBeforeProvider": [
+        {}
+      ]
+    },
+    "flush-execution-model-failure-exhaustion": {
+      "pinnedDefinitionSHA256": "d12a8b782febc569e9fe695e7890156c9ace9c6c70022d3fec4b9164fdeb184a",
+      "inputApartFromStepsSHA256": "7c8f80c64014d533815f4fb90388b3e84c0f974e2c140b63e166aef6422bf915",
+      "stepSettingsBeforeProvider": [
+        {},
+        {},
+        {},
+        {},
+        {
+          "entryPatch": {
+            "compactionCount": 1
+          }
+        }
+      ]
+    }
+  },
+  "physicallyPreviouslyObserved": {
+    "ordinaryCase": "flush-execution-no-reply-is-written-content",
+    "matchingInputApartFromDownstreamStepsSHA256": "7c8f80c64014d533815f4fb90388b3e84c0f974e2c140b63e166aef6422bf915",
+    "nativeOutcome": "skipped",
+    "freshV1": null,
+    "freshV2Control": 176000,
+    "preparation": [],
+    "nativeTargetBytesBase64": null,
+    "originalProviderReceiptCase": "flush-execution-sequential-tool-rounds",
+    "nativeProviderCalls": [],
+    "inputsLimits": "All three exact dependencies match the ordinary first-write case in every input field apart from steps. Both cancel cases have one step with no pre-call settings. Exhaustion also changes the compaction count in the last step. The listed dependency IDs were not rerun."
+  },
+  "causality": [
+    "flush-execution.mjs:196-217,346-353,359-375 deliver cancellation and scripted output inside the stream callback, outside the native dispatch parameters.",
+    "runtime_oracle.py:2153-2157 requires a nonempty diagnostic modelCalls list in each original flush-execution-runtime.",
+    "December src/config/sessions/types.ts:59,970-983 recognizes usage version 2. The frozen v1 entry supplies no valid usage, and its short source transcript has no usage or forcing size.",
+    "December src/auto-reply/reply/agent-runner-memory.ts:550-622 skips before any model when there is no budget override, qualifying token count or force-size condition. The two required one-step cancellations have identical admission inputs to the published skipped first-write receipt.",
+    "No atomic bootstrap ID is a direct dependency. Its no-worker result does not establish these recovery classifications. The standalone repair wording alone also cannot determine the cold first-model result; both points are blocked independently by the named mandatory flush rows."
+  ],
+  "artifactSHA256": {
+    "independent-review/december-2026/flush-first-write.json": "5ac09fe2cbda4471dd0a11a68cbe5d97ba4d9f2f927b9111f8513a1ea81797ae",
+    "independent-review/december-2026/after-57/flush-execution.json": "511a62c7753dc51fa26b19c2a0bd305f2da86243ae8f4e23f07482d2fa0bb52f",
+    "sdk#recovery_failure.py": "9aacdf524d13af5d8d91811a11769f7b49df46ca12b62722fd65ea0221d12beb",
+    "sdk#interrupted_turn_acceptance.py": "a713062aa8a0d708ceb65973a92cdd1c8e3858e1d03c79890693faff5ea6ab3f",
+    "sdk#flush_execution.py": "b430af19544b4055864f400712101bfd6ab6dea3874ecd305776f08940d978b7",
+    "sdk#flush-execution.mjs": "f9c09255ba4add9b6b18b1eabe0ca1fa26a67860baf5472682c15eb236fc0f36",
+    "sdk#runtime_oracle.py": "619d751a7d3d1d872af6b76fcaeb357b81c1611b12f03319d9ec75451eb0a45f"
+  }
+}

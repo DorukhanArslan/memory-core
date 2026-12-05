@@ -1,0 +1,80 @@
+{
+  "reference": {
+    "tag": "v2026.12.3",
+    "commit": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+    "tree": "16c74b57159ecf53aa404277ac68cc83f7c54c67",
+    "nodeVersion": "v24.22.1",
+    "packageVersion": "2026.12.3",
+    "packageSha256": "10a12166a7a486cddc31362addf1140c022de46c6d9b14996a2d362eda00e5d1"
+  },
+  "sdk": {
+    "commit": "f5d026378dbfd557c23956851fdf6a32b444a3d8",
+    "tree": "7a8d09cdce13088eee81bd2660d0711674a8752f",
+    "comparisonTree": "8f11ee1f8f36fe3facbfc0ff6f29dc32a67918a2"
+  },
+  "conditions": [
+    "recovery.repair-diagnostics.outcomes",
+    "recovery.repair-diagnostics.boundaries"
+  ],
+  "observedStages": 39,
+  "examples": [
+    {
+      "id": "recovery-artifact-clean",
+      "status": "matched",
+      "nativeObservedStages": 5,
+      "registeredInputSha256": "c73b81acd5e95d370d4c6c6a8a8ebcd321e7d176992fed8983e45ed170bf7473"
+    },
+    {
+      "id": "recovery-artifact-invalid-rows",
+      "status": "matched",
+      "nativeObservedStages": 5,
+      "registeredInputSha256": "9f9c34c9fd174e9bb24696ad819e1a0bda3961e7d541daef9a9905f5edcd1053"
+    },
+    {
+      "id": "recovery-artifact-dangling-derived-signals",
+      "status": "matched",
+      "nativeObservedStages": 5,
+      "registeredInputSha256": "b07f9f9bbeb333ab189b94dcdea446f55ee16af4f89c89363501f1bd997dcaba"
+    },
+    {
+      "id": "recovery-artifact-retention",
+      "status": "matched",
+      "nativeObservedStages": 5,
+      "registeredInputSha256": "56268507478a0353c26873fa76434f065b9ef5165aa337c64b8cda132125dc5d"
+    },
+    {
+      "id": "recovery-artifact-dead-lock",
+      "status": "matched",
+      "nativeObservedStages": 5,
+      "registeredInputSha256": "02fad266ec26a3a504b49ff605c87ec6f9ca622dcbf1aa07698d4d5f6da6f734"
+    },
+    {
+      "id": "recovery-artifact-fresh-lock",
+      "status": "matched",
+      "nativeObservedStages": 1,
+      "registeredInputSha256": "42cf094f37ecde2f8d3e5449eb82cf3022aeb32cdcead52675971557059b8135"
+    },
+    {
+      "id": "recovery-artifact-corpus-archive",
+      "status": "matched",
+      "nativeObservedStages": 5,
+      "registeredInputSha256": "5a89e649e0b577e7f3caddd2028dbd15ede666789dc06c203d8c10cf5602f6a9"
+    },
+    {
+      "id": "recovery-index-repair-derived-text",
+      "status": "matched",
+      "nativeObservedStages": 4,
+      "registeredInputSha256": "4dd70c393322d8be48212a5e4d554a0e2bae8b03ade0cabd29fc068b208d2067"
+    },
+    {
+      "id": "recovery-index-repair-provenance-row",
+      "status": "matched",
+      "nativeObservedStages": 4,
+      "registeredInputSha256": "d9e2f231a4f9a3827f9d5900a0acdd0043448676635aa3ad16f4ac98fdca4111"
+    }
+  ],
+  "raw": {
+    "file": "current-repair.23e0e4b220f81ef2.json.gz",
+    "sha256": "23e0e4b220f81ef269f938d0310b28ff1167606c51f03abf6af8edf0c602011b"
+  }
+}

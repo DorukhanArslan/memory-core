@@ -174,16 +174,24 @@ def _validate(case,public,snapshots,directory,native,archived):
     return {"stages":len(stages),"wireSha256":sha256(wire.read_bytes()).hexdigest()}
 
 
-def validate_native(case,public,snapshots,directory,loaded,*,archived=False):
-    raw,=snapshots
-    corpus=case["input"]["kind"]=="corpus"
-    chosen=("auditDreamingArtifacts","repairDreamingArtifacts") if corpus else ("auditShortTermPromotionArtifacts","repairShortTermPromotionArtifacts")
+def _september_owners(raw, chosen, loaded):
     expected={k:v for k,v in OWNERS.items() if not k.startswith(("audit","repair")) or k in chosen}
     expected_modules={value[0] for value in expected.values()} | {p for p in MODULES if "worker" in p}
     for p in expected_modules:
         require(loaded.get(("node_modules/openclaw",p),{}).get("sha256")==MODULES[p][0],"Missing original recovery owner "+p)
     same(raw["owners"],[{"module":m,"alias":a,"name":k,"sourceSha256":h,"artifactSha256":MODULES[m][0]}
                         for k,(m,a,h) in expected.items()],"Wrong original export, body, or registration order")
+
+
+def validate_native(case,public,snapshots,directory,loaded,*,archived=False,openclaw_version="v2026.9.9"):
+    raw,=snapshots
+    corpus=case["input"]["kind"]=="corpus"
+    chosen=("auditDreamingArtifacts","repairDreamingArtifacts") if corpus else ("auditShortTermPromotionArtifacts","repairShortTermPromotionArtifacts")
+    if openclaw_version == "v2026.12.3":
+        from equivalence.targets.december_2026.recovery_artifacts import verify_owners
+        verify_owners(raw, chosen, loaded)
+    else:
+        _september_owners(raw, chosen, loaded)
     calls=iter(raw["calls"])
     initial=seed_entries(case["input"])
     for ns,data in (("short-term-recall",initial),("short-term-phase-signals",case["input"]["signals"]),

@@ -1,10 +1,10 @@
 # Aralık sürümünde açık kalan koşullar
 
-OpenClaw v2026.12.3 için 57/128 koşul doğrulandı. Bu tablo 55/128 ölçümünde açık kalan 73 koşulu tek tek izler. [Ölçüm](comparison.json)
+OpenClaw v2026.12.3 için 59/128 koşul doğrulandı. Bu tablo 55/128 ölçümünde açık kalan 73 koşulu tek tek izler. [Ölçüm](comparison.json)
 
 **Sabit kurallarla güncel üst sınır 103/128.** Daha önce belgelenen 19 koşula altı koşul eklendi. Her birinde Aralık sürümü, zorunlu bir örnekte eski kabul kuralıyla çelişiyor. Zamanlamaya bağlı gözlemler bu tavan hesabına girmiyor. [25 koşulun hesabı](after-57/sabit-ust-sinir.md) · [Kayıtlar](acik-kosullar.json)
 
-İlk listeden sonra 2 koşul doğrulandı. Güncel ölçümde kapananlar tabloda ayrıca işaretli.
+İlk listeden sonra 4 koşul doğrulandı. Güncel ölçümde kapananlar tabloda ayrıca işaretli.
 
 Çalışma alanları, not hazırlama, sohbet kapanışı ve sıralama için sonraki denemeler ayrıca kaydedildi. [57 puandan sonraki bulgular](after-57/README.md)
 
@@ -58,8 +58,8 @@ OpenClaw v2026.12.3 için 57/128 koşul doğrulandı. Bu tablo 55/128 ölçümü
 | `prompt.runtime-context.outcomes` | 10 | Sabit çelişki adayı doğrulandı | Geçici eventcedar talimatı kapatılıp yeniden okunan sohbet kaydında bulundu. [Kural](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/prompt_runtime_context.py#L221) |
 | `recovery.failure-publication.boundaries` | 4 | Karar için kanıt eksik | Onarım işlevi farklı metin verdi. Özgün yeniden açma sırasında modelin ilk gerçek isteği kaydedilmedi. [Kural](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/interrupted_turn_acceptance.py#L71) |
 | `recovery.failure-publication.outcomes` | 2 | Karar için kanıt eksik | İki unutma kesintisi ve diğer yayımlayıcıların özgün örnekleri birlikte doğrulanmalı. [Kural](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/recovery_failure.py#L12) |
-| `recovery.repair-diagnostics.boundaries` | 9 | SDK farkı veya düzeltmesi | İki taraf yetim girdiyi temizledi. Kalan işaretin zaman damgası farklı. Dokuz geçmiş henüz doğrulanmadı. [Kural](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/recovery_artifact_evidence.py#L145) |
-| `recovery.repair-diagnostics.outcomes` | 9 | SDK farkı veya düzeltmesi | İki taraf yetim girdiyi temizledi. Kalan işaretin zaman damgası farklı. Dokuz geçmiş henüz doğrulanmadı. [Kural](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/recovery_artifact_evidence.py#L145) |
+| `recovery.repair-diagnostics.boundaries` | 9 | Sonraki ölçümde doğrulandı | Dokuz örnekte onarımdan sonra kalan kayıtlar ve ikinci denemenin sonucu eşleşti. [Kural](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/recovery_artifact_evidence.py#L145) |
+| `recovery.repair-diagnostics.outcomes` | 9 | Sonraki ölçümde doğrulandı | Dokuz örnekte iki sistem bozuk kayıtları aynı şekilde saptadı ve onarımın sonucunu aynı bildirdi. [Kural](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/recovery_artifact_evidence.py#L145) |
 | `retrieval.importance-project.boundaries` | 25 | Karar için kanıt eksik | İki tanıkta son sonuçlar eksiksiz eşleşti. Aralık’ın birleşik sıralayıcısı geçersiz proje etiketini önem puanını vermeden önce elemişti; eski tekli ara listede aynı satır vardı. Ayrı ara listeler için güncel özgün sahip doğrulanmadı. [Kural](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/importance-project.mjs#L14) |
 | `retrieval.importance-project.outcomes` | 53 | Karar için kanıt eksik | İki tanıkta son sonuçlar eksiksiz eşleşti. Aralık’ın birleşik sıralayıcısı geçersiz proje etiketini önem puanını vermeden önce elemişti; eski tekli ara listede aynı satır vardı. Ayrı ara listeler için güncel özgün sahip doğrulanmadı. [Kural](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/importance-project.mjs#L14) |
 | `sessions.corpus-admission.boundaries` | 5 | Karar için kanıt eksik | 5 sabit akıştan birinin ilk arşiv adımında Bob için iki tüketici farklı karar verdi. Geçmişi dolduran işlem kaynağı kabul etti, düşleme işlemi dışarıda bıraktı. Eski kayıt her kaynak için tek karar tutuyor. Hangi tüketicinin çıktısının geçerli karşılık olduğu kanıtlanmadı. Tüm akışın arama ve erişim sonuçları ölçülmedi. [Kural](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/session_contract.py#L96) |

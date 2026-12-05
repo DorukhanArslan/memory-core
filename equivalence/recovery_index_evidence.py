@@ -77,7 +77,7 @@ def verify_transitions(obs, item):
         need({k:v for k,v in step.items() if k!='stage'} == {k:v for k,v in initial.items() if k!='stage'}, 'real repair/retry changed sound data or left damage')
 
 
-def validate(case, public, snapshots, directory, *, native, archived):
+def validate(case, public, snapshots, directory, *, native, archived, openclaw_version="v2026.9.9"):
     fixture, = [c for c in recovery_index_cases() if c['id'] == case['id']]
     item = fixture['input']
     need(case['operation'] == fixture['operation'] and case['input'] == item, 'frozen fixture changed')
@@ -92,8 +92,14 @@ def validate(case, public, snapshots, directory, *, native, archived):
     need(base.is_absolute() and base.name.startswith(prefix) and (archived or base.parent == directory.resolve()), 'fixture root changed')
     calls = list(raw['calls'])
     if native:
-        validate_model_node_authority(raw['runtime'])
-        need(raw['owners'] == METHODS and raw['config']['agents']['defaults']['workspace'] == str(base/'workspace'), 'manager owner/config')
+        if openclaw_version == "v2026.12.3":
+            from equivalence.targets.december_2026.recovery_index import validate_authority
+            validate_authority(raw, base / 'workspace')
+        elif openclaw_version == "v2026.9.9":
+            validate_model_node_authority(raw['runtime'])
+            need(raw['owners'] == METHODS and raw['config']['agents']['defaults']['workspace'] == str(base/'workspace'), 'manager owner/config')
+        else:
+            raise ValueError("Unknown recovery index release")
         acquired = calls.pop(0)
         need(acquired['operation'] == 'get' and acquired['agentId'] == 'main' and acquired['purpose'] == 'cli' and acquired['status']['workspaceDir'] == str(base/'workspace'), 'manager acquisition')
         need(calls.pop() == {'operation':'close','completed':True}, 'manager close')

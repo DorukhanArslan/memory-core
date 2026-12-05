@@ -1,6 +1,6 @@
 # 57 puandan sonra incelenen açık koşullar
 
-Birleşik ölçüm **57/128**. Aşağıdaki incelemeler, sıradaki puan için hangi işin gerektiğini gösteriyor. [Birleşik sonuç](../comparison.json) · [128 koşul](../durum.md) · [Güncel üst sınır 103/128](sabit-ust-sinir.md)
+Bu incelemeler 57 puanlık koşudan sonra yapıldı. [İncelemenin başlangıç ölçümü](../run-57.json). Aşağıdaki incelemeler, sıradaki puan için hangi işin gerektiğini gösteriyor. [Birleşik sonuç](../comparison.json) · [128 koşul](../durum.md) · [Güncel üst sınır 103/128](sabit-ust-sinir.md)
 
 | Kullanıcı ne görüyor? | Neden açık? | Kayıt |
 |---|---|---|
@@ -13,3 +13,4 @@ Birleşik ölçüm **57/128**. Aşağıdaki incelemeler, sıradaki puan için ha
 | Yeni bir çalışma klasörüne eksik başlangıç dosyası eklendi. İçerik doğruydu. | Eski ölçüm yazma işleminin ayrı bir işçi kullanmasını yasaklıyor. Aralık sürümünde normal dosya yazımı bile bu işçiye gidiyor. | [Gerçek dosya ve işçi kaydı](bootstrap-worker.json) |
 | Not başarıyla kaydedildi. | Sonraki konuşma için eski koşul, modelin görebileceği araç yanıtında özel bir ayrıntı alanı istiyor. Aralık sürümü bu alanı modelin yanıtından çıkarıyor. İki başlangıç adımı çalıştırıldı. | [Araçlar ve ölçülen adımlar](turn-boundary.json) |
 | Tanılama çıktısındaki maskeleme ile modele gönderilen özel araç yanıtının kuralları farklı. | Aralık sürümü özel araç yanıtı için eski kuralın doğrudan çağırdığı maskeleme işlevini sunmuyor. SDK’nın gizli veriyi koruyan davranışı korundu. | [Sürümün sunduğu işlevler ve özgün kural](private-transcripts.json) |
+| Yarım kalan bir not yazımından toparlanma | Her iki koşul, iptal edilen yazılarda gerçek model çağrısı istiyor. Aynı başlangıç verisine sahip ölçülen örnekte Aralık sürümü model aşamasına gelmeden durdu. İki iptal örneği ayrıca çalıştırılmadı. | [Bağlı örnekler ve ölçülen işlem](recovery-dependency.json) |

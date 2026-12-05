@@ -3322,31 +3322,31 @@
           "path": "memory_core/session_catalog.py",
           "symbol": "MemorySessionCatalog",
           "anchor": "class MemorySessionCatalog:",
-          "line": 354
+          "line": 362
         },
         {
           "path": "memory_core/session_catalog.py",
           "symbol": "MemorySessionCatalog.upsert_session",
           "anchor": "    def upsert_session(",
-          "line": 784
+          "line": 795
         },
         {
           "path": "memory_core/session_catalog.py",
           "symbol": "MemorySessionCatalog.snapshot",
           "anchor": "    def snapshot(",
-          "line": 1387
+          "line": 1401
         },
         {
           "path": "memory_core/session_catalog.py",
           "symbol": "MemorySessionCatalog.read_transcript",
           "anchor": "    def read_transcript(",
-          "line": 1474
+          "line": 1488
         },
         {
           "path": "memory_core/session_catalog.py",
           "symbol": "MemorySessionCatalog.record_archive",
           "anchor": "    def record_archive(",
-          "line": 1351
+          "line": 1365
         },
         {
           "path": "memory_core/session_visibility.py",
@@ -3370,19 +3370,19 @@
           "path": "memory_core/session_catalog.py",
           "symbol": "MemorySessionCatalog.record_participant",
           "anchor": "    def record_participant(",
-          "line": 1256
+          "line": 1270
         },
         {
           "path": "memory_core/session_catalog.py",
           "symbol": "MemorySessionCatalog.list_participants",
           "anchor": "    def list_participants(",
-          "line": 1323
+          "line": 1337
         },
         {
           "path": "memory_core/session_catalog.py",
           "symbol": "MemorySessionCatalog.load_session_metadata",
           "anchor": "    def load_session_metadata(",
-          "line": 1564
+          "line": 1578
         },
         {
           "path": "memory_core/session_visibility.py",
@@ -3394,7 +3394,7 @@
           "path": "memory_core/session_catalog.py",
           "symbol": "MemorySessionCatalog.get_session_entry",
           "anchor": "    def get_session_entry(",
-          "line": 670
+          "line": 681
         }
       ],
       "implementation": "partial",
@@ -3586,7 +3586,7 @@
           "path": "memory_core/session_catalog.py",
           "symbol": "MemorySessionCatalog.read_transcript",
           "anchor": "    def read_transcript(",
-          "line": 1474
+          "line": 1488
         },
         {
           "path": "memory_core/session_corpus.py",
@@ -3766,25 +3766,25 @@
           "path": "memory_core/session_catalog.py",
           "symbol": "MemorySessionCatalog.read_transcript",
           "anchor": "    def read_transcript(",
-          "line": 1474
+          "line": 1488
         },
         {
           "path": "memory_core/session_catalog.py",
           "symbol": "MemorySessionCatalog.read_reset_cutoff",
           "anchor": "    def read_reset_cutoff(",
-          "line": 1502
+          "line": 1516
         },
         {
           "path": "memory_core/session_catalog.py",
           "symbol": "MemorySessionCatalog.snapshot",
           "anchor": "    def snapshot(",
-          "line": 1387
+          "line": 1401
         },
         {
           "path": "memory_core/session_catalog.py",
           "symbol": "MemorySessionCatalog.tombstone_session",
           "anchor": "    def tombstone_session(",
-          "line": 1372
+          "line": 1386
         },
         {
           "path": "memory_core/tools/memory_search.py",
@@ -4050,25 +4050,25 @@
           "path": "memory_core/session_catalog.py",
           "symbol": "MemorySessionCatalog.append_message",
           "anchor": "    def append_message(",
-          "line": 1040
+          "line": 1054
         },
         {
           "path": "memory_core/session_catalog.py",
           "symbol": "MemorySessionCatalog.read_continuation",
           "anchor": "    def read_continuation(",
-          "line": 1508
+          "line": 1522
         },
         {
           "path": "memory_core/session_catalog.py",
           "symbol": "MemorySessionCatalog.read_anchor",
           "anchor": "    def read_anchor(",
-          "line": 1216
+          "line": 1230
         },
         {
           "path": "memory_core/session_catalog.py",
           "symbol": "MemorySessionCatalog.list_transcript_instances",
           "anchor": "    def list_transcript_instances(",
-          "line": 1408
+          "line": 1422
         },
         {
           "path": "memory_core/session_context.py",
@@ -6869,7 +6869,7 @@
           "path": "memory_core/session_catalog.py",
           "symbol": "MemorySessionCatalog.subscribe_transcript_changes",
           "anchor": "    def subscribe_transcript_changes(",
-          "line": 400
+          "line": 411
         },
         {
           "path": "memory_core/host/managed_session.py",
@@ -6881,13 +6881,13 @@
           "path": "memory_core/session_catalog.py",
           "symbol": "MemorySessionCatalog.compare_and_patch_host_lifecycle",
           "anchor": "    def compare_and_patch_host_lifecycle(",
-          "line": 729
+          "line": 740
         },
         {
           "path": "memory_core/session_catalog.py",
           "symbol": "MemorySessionCatalog._reserve_index_sources",
           "anchor": "    def _reserve_index_sources(",
-          "line": 559
+          "line": 570
         }
       ],
       "implementation": "partial",

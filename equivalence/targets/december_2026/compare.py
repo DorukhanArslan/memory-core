@@ -22,8 +22,8 @@ from equivalence.targets.december_2026.seal import digest, seal, wire
 
 HERE = Path(__file__).resolve().parent
 VERSION = "v2026.12.3"
-# Every historically registered input for each selected family must be present.
-# The other families keep their full denominator and an explicit unmeasured status.
+# Each measured condition retains all its registered inputs. Other conditions
+# stay in the denominator even when their comparison is still unavailable.
 FAMILIES = {
     "chunking.entry-provenance",
     "chunking.markdown-boundaries",
@@ -32,6 +32,7 @@ FAMILIES = {
     "dreaming.light",
     "engine.numeric-boundaries",
     "engine.unicode-collation",
+    "forget.lineage-tombstones",
     "indexing.incremental-sync",
     "indexing.transaction-publication",
     "lexical.bm25",
@@ -47,6 +48,7 @@ FAMILIES = {
     "retrieval.mmr",
     "retrieval.temporal-decay",
     "retrieval.vector-scoring",
+    "sessions.durable-context",
     "sessions.transcript-filtering",
     "storage.discovery",
     "tools.get-contract",
@@ -119,17 +121,28 @@ def checked_cases(scope: dict, catalog: dict) -> list[dict]:
     from equivalence.engine_unicode_collation import validate_registration
 
     validate_registration(candidates)
-    return [case for case in candidates if case["requirement"] in FAMILIES]
+    # The December forget comparison covers only its three outcome cases. The separate
+    # admission/replay boundary still has its own original inputs and point.
+    return [case for case in candidates if case["requirement"] in FAMILIES
+            and case["operation"] != "forget-boundaries-runtime"]
 
 
 def python_observation(case: dict, temporary: Path) -> tuple[object, dict | None]:
     op, data = case["operation"], case["input"]
+    if op == "durable-session-runtime":
+        from equivalence.targets.december_2026.durable_context import observe_sdk
+
+        return observe_sdk(case, temporary)
     if case["requirement"] == "chunking.entry-provenance":
         from equivalence.targets.december_2026.entry_provenance import observe_sdk
 
         return observe_sdk(case, temporary)
     if op in {"index-lifecycle-runtime", "published-headings-runtime"}:
         from equivalence.targets.december_2026.incremental import observe_sdk
+
+        return observe_sdk(case, temporary)
+    if op == "forget-lineage-runtime":
+        from equivalence.targets.december_2026.forget_lineage import observe_sdk
 
         return observe_sdk(case, temporary)
     if op == "dream-light-runtime":
@@ -250,6 +263,20 @@ def compare_results(cases: list[dict], packet: dict, temporary: Path) -> list[di
         validation_error = None
         if native["ok"] and sdk["ok"]:
             try:
+                comparable = native["result"], sdk["result"]
+                if case["operation"] == "forget-lineage-runtime":
+                    from equivalence.forget_lineage_outcomes_evidence import validate_december_pair
+                    from equivalence.targets.december_2026.forget_lineage import validate_workers
+
+                    validate_workers(case, native["evidence"], packet["installed"])
+                    comparable = validate_december_pair(
+                        case, native["result"], sdk["result"], native["evidence"]["diagnostic"],
+                        sdk_diag, packet["installed"],
+                    )
+                if case["operation"] == "durable-session-runtime":
+                    from equivalence.targets.december_2026.durable_context import validate_pair
+
+                    validate_pair(case, native["result"], sdk["result"], native["evidence"], sdk_diag)
                 if case["requirement"] == "chunking.entry-provenance":
                     from equivalence.targets.december_2026.entry_provenance import validate_pair
 
@@ -345,7 +372,7 @@ def compare_results(cases: list[dict], packet: dict, temporary: Path) -> list[di
                         native["result"],
                         side="native",
                     )
-                status = "matched" if _same_json(native["result"], sdk["result"]) else "mismatched"
+                status = "matched" if _same_json(*comparable) else "mismatched"
             except (KeyError, IndexError, TypeError, ValueError) as exc:
                 validation_error = str(exc)
         rows.append(
@@ -378,6 +405,11 @@ def tally(scope: dict, rows: list[dict], supplemental=()) -> dict:
     for family in scope["requirements"]:
         for point in family["acceptance"]:
             required = [r for r in rows if point["id"] in r["covers"]]
+            if point["id"] == "forget.lineage-tombstones.outcomes":
+                from equivalence.forget_lineage_outcomes import CASE_HASHES
+
+                if [row["id"] for row in required] != list(CASE_HASHES):
+                    raise ValueError("Missing original December forget preview, commit, or repeat case")
             if family["id"] == incremental.FAMILY:
                 required = [r for r in rows if r["requirement"] == incremental.FAMILY]
                 if len(required) != 26:
@@ -489,17 +521,20 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
 
         def observe_native(group):
             home = Path(tempfile.mkdtemp(dir=temporary, prefix="case-"))
-            from equivalence.targets.december_2026 import dreaming_light, entry_provenance, transcript_sources
+            from equivalence.targets.december_2026 import dreaming_light, durable_context, entry_provenance, transcript_sources
 
             operation = group[0]["operation"] if len(group) == 1 else None
             physical = operation == "transcript-boundary-runtime"
             search = operation == "search-contract-runtime"
+            forget = operation == "forget-lineage-runtime"
             worker_env = {}
             entry = bool(operation and group[0]["requirement"] == "chunking.entry-provenance")
-            if entry:
+            if operation == "durable-session-runtime":
+                worker_env = durable_context.worker_environment(group[0], home, package)
+            elif entry:
                 worker_env = entry_provenance.worker_environment(group[0], home, package)
-            elif physical or search:
-                worker_env = transcript_sources.worker_environment(group[0], home, package, freeze_date=physical)
+            elif physical or search or forget:
+                worker_env = transcript_sources.worker_environment(group[0], home, package, freeze_date=physical or forget)
             elif operation == "dream-light-runtime":
                 worker_env = dreaming_light.worker_environment(group[0], home, package)
             job = subprocess.run(
@@ -512,12 +547,16 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
                 timeout=300,
             )
             batch = json.loads(job.stdout)
-            if search and batch["rows"][0]["ok"]:
-                _, workers, _ = transcript_sources.collect_workers(batch, home, package)
+            if (search or forget) and batch["rows"][0]["ok"]:
+                _, workers, _ = transcript_sources.collect_workers(
+                    batch, home, package, expected_now=group[0]["input"]["nowMs"] if forget else None,
+                )
                 batch["rows"][0]["evidence"]["workers"] = workers
             if entry and batch["rows"][0]["ok"]:
                 entry_provenance.collect_native(group[0], batch, home, package)
-            if physical:
+            if operation == "durable-session-runtime":
+                durable_context.collect_native(group[0], batch, home, package)
+            elif physical:
                 transcript_sources.collect_native(group[0], batch, home, package)
             elif operation == "dream-light-runtime":
                 dreaming_light.collect_native(group[0], batch, home, package)

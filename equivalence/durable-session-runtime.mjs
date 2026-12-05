@@ -24,7 +24,10 @@ export async function runDurableSessionRuntime(input, runtimeConfig) {
       const request = { input: identity, phase, directory, runtimeRoot: runtimeConfig.runtimeRoot };
       const requestBytes = Buffer.from(JSON.stringify(request));
       const child = spawn(process.execPath, [fileURLToPath(new URL("./durable-session-phase-cli.mjs", import.meta.url))], {
-        env: { ...process.env }, stdio: ["pipe", "pipe", "pipe"] });
+        env: { ...process.env, ...(runtimeConfig.openclawVersion === "v2026.12.3" ? {
+          MEMORY_CORE_DURABLE_OPENCLAW_VERSION: runtimeConfig.openclawVersion,
+          DEC3_TRANSCRIPT_NOW_MS: String(phase.nowMs ?? input.nowMs),
+        } : {}) }, stdio: ["pipe", "pipe", "pipe"] });
       const record = { label: phase.label, pid: child.pid, request,
         requestJson: requestBytes.toString("utf8"),
         requestSha256: createHash("sha256").update(requestBytes).digest("hex"),

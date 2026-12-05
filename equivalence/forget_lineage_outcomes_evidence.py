@@ -4,13 +4,16 @@ Only the SDK's exact, empty coordination file is private storage. Original
 packets, byte records, SQL tables and reports are never rewritten.
 """
 from copy import deepcopy
+from contextlib import closing
 from datetime import datetime, timezone
 import hashlib
 import json
 from pathlib import Path, PurePosixPath
+import sqlite3
+from tempfile import TemporaryDirectory
 
 from equivalence.forget_lineage_evidence import (
-    _bytes, physical_snapshot, validate_native, validate_sdk,
+    _bytes, physical_snapshot, validate_december_owners, validate_native, validate_sdk, validate_sdk_receipt,
 )
 from equivalence.forget_lineage_outcomes import validate_case
 from equivalence.forget_lineage_profile import canonical
@@ -81,15 +84,20 @@ def _empty_state(now):
             "preimages": [], "ingestion": {"version": 3, "files": {}, "seenMessages": {}}}
 
 
-def _state(case, raw, physical, observed, *, native, guard_present):
+def _state(case, raw, physical, observed, *, native, guard_present, december=False):
     _require(set(observed) == {"files", "recall", "phase", "preimages", "ingestion", "origins", "tombstones"},
              "the complete owner-state interface changed")
     if native:
         fixture, state = physical["fixture"], physical["state"]
         _equal(fixture["root"], raw["fixtureBase"], "Native physical fixture identity changed")
         _equal(state["root"], raw["stateDirectory"], "Native durable-state identity changed")
-        _equal(_bytes(physical["config"]).decode("utf8").strip(),
-               json.dumps(raw["config"], separators=(",", ":")), "Native complete config bytes changed")
+        config_text = _bytes(physical["config"]).decode("utf8")
+        if december:
+            _equal(config_text, raw["configFileText"], "Native complete config bytes changed")
+            _equal(json.loads(config_text), raw["config"], "Native parsed config differs from its complete bytes")
+        else:
+            _equal(config_text.strip(), json.dumps(raw["config"], separators=(",", ":")),
+                   "Native complete config bytes changed")
         files, state_files = _files(fixture), _files(state)
         _tables(fixture, files)
         databases = _tables(state, state_files)
@@ -145,6 +153,68 @@ def _sdk_physical(raw, directory):
     return captures
 
 
+def _december_sqlite(snapshot, name, tables):
+    """Reopen the transported main file with its committed journal or WAL in a fresh directory."""
+    captured = snapshot["databases"][name]
+    files = snapshot["files"]
+    with TemporaryDirectory() as temporary:
+        path = Path(temporary) / "owner.sqlite"
+        for suffix in ("", "-wal", "-journal"):
+            if name + suffix in files:
+                Path(str(path) + suffix).write_bytes(_bytes(files[name + suffix]))
+        with closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)) as db:
+            db.row_factory = sqlite3.Row
+            db.execute("PRAGMA query_only = ON")
+            db.execute("BEGIN")
+            _require(not db.execute("PRAGMA foreign_key_check").fetchall(), "physical foreign keys are broken")
+            schema = [dict(row) for row in db.execute("SELECT type,name,tbl_name,sql FROM sqlite_master ORDER BY type,name")]
+            _equal(schema, captured["schema"], "observed schema differs from the reopened SQLite files")
+            for table in tables:
+                if table in captured["tables"]:
+                    # The names below are constant evidence tables; values are compared as bags
+                    # because SQL exposes no ordering guarantee without an ORDER BY clause.
+                    records = [{key: {"type": "bytes", "hex": value.hex()} if isinstance(value, bytes) else value
+                                for key, value in dict(row).items()} for row in db.execute('SELECT * FROM "' + table + '"')]
+                    _require(sorted(map(canonical, records)) == sorted(map(canonical, captured["tables"][table])),
+                             "recorded " + table + " rows differ from the reopened database")
+
+
+def validate_december_pair(case, native_public, sdk_public, native_raw, sdk_packed, installed):
+    """Recheck both independent archived captures; transport only the declared guard projection."""
+    validate_case(case)
+    validate_december_owners(case, native_raw, installed)
+    base = Path(native_raw["fixtureBase"])
+    _equal(native_raw["workspace"], str(base / "workspace"), "original workspace differs from the bound release")
+    native = validate_native(case, native_public, [native_raw], base.parent)
+    sdk_raw = sdk_packed["callsAndFiles"]
+    validate_sdk_receipt(case, sdk_public, sdk_raw)
+    _equal(sdk_raw["openclawVersion"], "v2026.12.3", "SDK was configured for another host")
+    sdk = []
+    for reference, carrier in zip(sdk_raw["physical"], sdk_packed["snapshots"], strict=True):
+        _equal(reference["sha256"], carrier["sha256"], "archived SDK bytes differ from the actual writer")
+        sdk.append(physical_snapshot(carrier))
+    name = "agents/main/agent/openclaw-agent.sqlite"
+    transaction = {"mode": "deferred", "active": True}
+    for snap, read in zip(native, native_raw["tombstoneReads"], strict=True):
+        state = snap["state"]
+        for tree in (snap["fixture"], state):
+            for db in tree["databases"].values():
+                _equal([db["transaction"], db["foreignKeyCheck"]], [transaction, []],
+                       "native SQLite foreign key or transaction check failed")
+        _december_sqlite(state, name, ("memory_entry_origins", "memory_session_tombstones", "transcript_events"))
+        _december_sqlite(state, "state/openclaw.sqlite", ("plugin_state_entries",))
+        tables = state["databases"][name]["tables"]
+        tombstones = sorted(tables["memory_session_tombstones"], key=lambda row: row["session_id"])
+        candidates = sorted({row["session_id"] for row in [*tables["transcript_events"], *tombstones]})
+        _equal(read, {"agentId": "main", "databasePath": str(Path(state["root"]) / name),
+                      "rows": tombstones, "candidateSessionIds": candidates,
+                      "foundSessionIds": [row["session_id"] for row in tombstones], "transaction": transaction},
+               "actual native forgotten-session lookup disagrees with its committed rows")
+    for snap in sdk:
+        _december_sqlite(snap, "agents/main/memory.sqlite", ("memory_entry_origins", "memory_session_tombstones"))
+    return _compare_captures(case, native_raw, sdk_raw, native_public, sdk_public, native, sdk, december=True)
+
+
 def validate_pair(case, native_raw, sdk_raw, native_public, sdk_public, sdk_directory):
     """Return two complete packets with only the declared private guard projected."""
     validate_case(case)
@@ -154,8 +224,13 @@ def validate_pair(case, native_raw, sdk_raw, native_public, sdk_public, sdk_dire
     _equal(json.loads((directory / "python-raw.json").read_text()), sdk_raw, "SDK supplied raw differs from disk")
     _equal(sdk_raw["fixtureRoot"], str(directory / "sdk-fixture"), "SDK raw fixture is from another run")
     _equal(native_raw["workspace"], str(Path(native_raw["fixtureBase"]) / "workspace"), "Native workspace changed")
-    validate_native(case, native_public, [native_raw], Path(native_raw["fixtureBase"]).parent)
+    native_physical = validate_native(case, native_public, [native_raw], Path(native_raw["fixtureBase"]).parent)
     validate_sdk(case, sdk_public, directory)
+    return _compare_captures(case, native_raw, sdk_raw, native_public, sdk_public,
+                             native_physical, _sdk_physical(sdk_raw, directory))
+
+
+def _compare_captures(case, native_raw, sdk_raw, native_public, sdk_public, native_physical, sdk_physical, *, december=False):
     for public in (native_public, sdk_public):
         _require(set(public) == {"kind", "provider", "acceptancePointsAwarded", "observations"}
                  and public["kind"] == "forget-lineage-tombstones" and public["provider"] == "none"
@@ -164,12 +239,10 @@ def validate_pair(case, native_raw, sdk_raw, native_public, sdk_public, sdk_dire
     for raw in (native_raw, sdk_raw):
         _equal(raw["input"], case["input"], "raw lost the exact common input")
         _require(len(raw["physical"]) == 4 and len(raw["operations"]) == 3, "an initial or operation capture is absent")
-    native_physical = [physical_snapshot(value) for value in native_raw["physical"]]
-    sdk_physical = _sdk_physical(sdk_raw, directory)
     for raw, public, captures, native in ((native_raw, native_public, native_physical, True),
                                          (sdk_raw, sdk_public, sdk_physical, False)):
         _require(len(public["observations"]) == 3, "a complete outcome observation is absent")
-        _state(case, raw, captures[0], raw["initialState"], native=native, guard_present=False)
+        _state(case, raw, captures[0], raw["initialState"], native=native, guard_present=False, december=december)
         _equal(raw["initialState"]["files"], case["input"]["files"], "initial actual files differ from literal facts")
         seeded = sorted(case["input"]["origins"], key=lambda row: (row["entryKey"], row["sessionId"]))
         _equal(raw["initialState"]["origins"], {"main": seeded}, "actual initial origins differ from literal facts")
@@ -186,7 +259,8 @@ def validate_pair(case, native_raw, sdk_raw, native_public, sdk_public, sdk_dire
             if native:
                 _equal(actual["returnValue"], {"type": "undefined"}, "actual CLI return changed")
                 _equal(json.loads(_bytes(actual["stdout"])), observed["report"], "whole CLI JSON report changed")
-            _state(case, raw, captures[index + 1], observed["state"], native=native, guard_present=index > 0)
+            _state(case, raw, captures[index + 1], observed["state"], native=native, guard_present=index > 0,
+                   december=december)
         _equal(public["observations"][0]["state"], raw["initialState"], "preview changed durable content or lineage")
         _equal(public["observations"][1]["state"], public["observations"][2]["state"], "repeat changed durable content or lineage")
     projected_native, projected_sdk = deepcopy(native_public), deepcopy(sdk_public)

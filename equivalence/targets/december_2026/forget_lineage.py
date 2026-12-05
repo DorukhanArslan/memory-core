@@ -5,14 +5,19 @@ import hashlib
 import json
 from pathlib import Path
 
-from equivalence.forget_lineage_outcomes import validate_case
-from equivalence.forget_lineage_sdk import run_forget_lineage
+from equivalence import forget_boundaries, forget_lineage_outcomes
+from equivalence.forget_lineage_sdk import run_forget_boundaries, run_forget_lineage
 
 
 def observe_sdk(case, temporary):
-    validate_case(case)
+    if case["operation"] == forget_boundaries.OPERATION:
+        forget_boundaries.validate_case(case)
+        run = run_forget_boundaries
+    else:
+        forget_lineage_outcomes.validate_case(case)
+        run = run_forget_lineage
     directory = (temporary / case["id"]).resolve()
-    result = run_forget_lineage(case["input"], directory, openclaw_version="v2026.12.3")
+    result = run(case["input"], directory, openclaw_version="v2026.12.3")
     raw = json.loads((directory / "python-raw.json").read_bytes())
     snapshots = []
     for reference in raw["physical"]:

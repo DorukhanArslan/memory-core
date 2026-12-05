@@ -1,6 +1,12 @@
 # OpenClaw v2026.12.3 memory comparison
 
-**The December comparison verified 54/128 conditions.** Of 813 original inputs, 812 matched. One transcript differed. All additional controls passed. [Türkçe 128 koşul](durum.md) · [Full summary](comparison.json) · [Clean wheel check](wheel.json)
+**The December comparison verified 55/128 conditions.** Of 814 original inputs, 813 matched. One transcript differed. All additional controls passed. [Türkçe 128 koşul](durum.md) · [Full summary](comparison.json) · [Clean wheel check](wheel.json)
+
+Since the [54-point measurement](run-54.json), both December replay consumers excluded the forgotten conversation after reopening persisted state and kept the independent conversation eligible. This verified the remaining forget-lineage condition.
+
+Two ordinary searches also confirmed that the December SDK forwards a 200-candidate limit when session history is included. The separate comparison covers the returned search details and two forget reports. [Search observations](session-search-window.json) · [Release record](search-window-native.json.gz) · [SDK record](search-window-sdk.json.gz)
+
+At least 19 fixed conditions conflict with the observed release. [Frozen criteria and witnesses](frozen-criteria-index.json)
 
 Both durable-session conditions passed after the [52-point forget measurement](run-52.json). An ordinary conversation retained its messages, order and search results across two restarts. The private conversation was readable during the first process and absent from persistent records and the reopened search index. Each product used three fresh processes per history.
 

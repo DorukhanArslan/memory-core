@@ -1,0 +1,83 @@
+{
+  "release": "v2026.12.3",
+  "releaseCommit": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+  "frozenCatalog": "d607da18f5cc5f140a44113558110ab30b1613af",
+  "scopeConditions": 128,
+  "previousReport": "https://github.com/DorukhanArslan/memory-core/blob/e58dd535fa4a9d0946e42bb2cd9a9f634686a07e/independent-review/december-2026/durum.md",
+  "previouslyIdentifiedConditions": [
+    "compaction.context-assembly.boundaries",
+    "compaction.context-assembly.outcomes",
+    "dreaming.diary-provenance.boundaries",
+    "dreaming.diary-provenance.outcomes",
+    "dreaming.rem.boundaries",
+    "dreaming.rem.outcomes",
+    "indexing.embedding-cache.boundaries",
+    "indexing.embedding-cache.outcomes",
+    "indexing.identity.boundaries",
+    "indexing.identity.outcomes",
+    "tools.deadline-cooldown.boundaries",
+    "tools.deadline-cooldown.outcomes",
+    "tools.unavailable-partial.boundaries",
+    "tools.unavailable-partial.outcomes"
+  ],
+  "additionalPreviouslySealedConditions": [
+    "dreaming.deep.boundaries",
+    "dreaming.deep.outcomes",
+    "indexing.query-sync.boundaries",
+    "trust.configured-redaction.boundaries"
+  ],
+  "fifthAdditionalCondition": "host.turn-barrier.outcomes",
+  "newDistinctConditionIds": [
+    "dreaming.deep.boundaries",
+    "dreaming.deep.outcomes",
+    "host.turn-barrier.outcomes",
+    "indexing.query-sync.boundaries",
+    "trust.configured-redaction.boundaries"
+  ],
+  "overlapBetweenPriorAndNew": [],
+  "totalDistinctBlocked": 19,
+  "fixedCriteriaUpperBound": 109,
+  "newlyVerifiedByThisAudit": 0,
+  "firstFourEvidence": [
+    {
+      "file": "frozen-criteria-witnesses.json",
+      "sha256": "3d016e5a9a33f0f2691953f5919a62a23d3128701a79d41b8afb83a8b1eaff2a",
+      "bytes": 13914
+    },
+    {
+      "file": "frozen-criteria-records.zip",
+      "sha256": "435d9da813c2ad406c1a564846e16a42b0e262308609c2f3b1eaf23d6b1b5ca1",
+      "bytes": 21748
+    }
+  ],
+  "fifthEvidence": {
+    "file": "host-turn-barrier-cold-ascii.json",
+    "sha256": "bc00ca98d94a41d7e94d93af9a0d723b675e9b457834179ada4166d105ac8d81",
+    "bytes": 8728
+  },
+  "fifthFrozenCase": {
+    "id": "host-turn-barrier-cold-ascii",
+    "caseSha256": "f15b6b765b7998301945a42e5028a30cbc759fb8251c7e814b35778a88a06e66",
+    "registeredCasesForThisPoint": 4,
+    "comparedCasesInThisWitness": 1,
+    "frozenGateSha256": "dc72d9e00ce8ac0932827a506606455cf57180fbcc44999d0db3421463c77bca",
+    "rules": [
+      "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/host_turn_barrier_evidence.py#L217",
+      "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/host_turn_barrier_evidence.py#L236"
+    ]
+  },
+  "independentVerification": {
+    "storedNoteAndReturnedSearchSnippetAgree": true,
+    "notePath": "MEMORY.md",
+    "requestedToolName": "tool_call",
+    "modelReceivedOuterToolName": "dispatch_action",
+    "nestedResultFields": [
+      "content"
+    ],
+    "followupPublicGet": null,
+    "followupPublicReplyIsError": true,
+    "rawDigest": "10683f73263ce6a281a66387e908009bc5e80f5f2f3b773e283cc5ad064f04ab",
+    "publicDigest": "2b9a8b8bb2215e68676a0e83eabae7e5c4191cbc466615f5fd75f462a1cd5265",
+    "scope": "Only this canonical cold ASCII history was observed; the later read was not issued by the original scripted model. These facts establish one outcome blocker only."
+  }
+}

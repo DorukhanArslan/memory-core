@@ -1,0 +1,305 @@
+{
+  "release": {
+    "version": "v2026.12.3",
+    "commit": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+    "archiveSha256": "3022f659e396161056adf407fc8c7dea67491dbe804748744fee78b64ca9fcc9",
+    "authenticatedNodeSha256": "e32e2d16081cf644f88392934288086e7662529d0d43277c34f7aad2207cfafb",
+    "authenticationReceiptSha256": "c30c00a4259927075a698117cfcb2700fc24f00641a2f39af0e5844d2c3b5e0e",
+    "authentication": "https://github.com/DorukhanArslan/memory-core/blob/e58dd535fa4a9d0946e42bb2cd9a9f634686a07e/independent-review/december-2026/release-auth.json",
+    "inspectedPublishedAssetCount": 17,
+    "inspectedAssetsSha256": {
+      "dist/plugin-sdk/agent-core.js": "6c35e2e9e084302a13f2927f12ec2aacdb7832d321762f7027e7e75e6b902739",
+      "dist/extensions/memory-core/manager-runtime.js": "2fe17dfd7c9082ef25b88f5dfeff17ffda16ddab9a8f5b00a15682b94c452043",
+      "dist/plugin-sdk/memory-host-search.js": "6cceb28fae03328883bceddefd0e0fcfa851b5b5168c10c1a2cfabee0bf387f1",
+      "dist/plugin-sdk/runtime-config-snapshot.js": "a88816d4a46b0307498b51a1f730495497f5e76b2fc3f9421e69ef7dca21097a",
+      "dist/agent-core-CI38gEhe.mjs": "2674cf682ecbf38ea4458f923cec6e7eaba53564f78c66f8af565ba89f56ce7d",
+      "dist/agent-tools.before-tool-call.wrapper-Jpzgf1cT.mjs": "d6cf275cd1fbee9c8f6f3584e8f86f49bb17cc3d754a7d58d35b4015b505e6ed",
+      "dist/hooks-DOqaM8O3.mjs": "f4d7911591f35cdef1d137c7aee586f45f9f54e4b054de49d62d63529531ed4e",
+      "dist/llm-CN5-5wcs.mjs": "cf326230e36abc37913da2a8244da65ad0be9f05869b8baed6a6a3251ad2860e",
+      "dist/loader-runtime-load-58WR6Xz8.mjs": "0265023effe4920eab0f3fa16ddb90cfd54e60e03ee70d9077d0b68a58fadbaf",
+      "dist/memory-search-DFQjhqTB.mjs": "c44381d98945420f55e9adb8c3a3a998029fb7e5e2b4edc024d7af3fbd4522d0",
+      "dist/openclaw-agent-db-lifecycle-CzyzGzzW.mjs": "e8da3627c72f9259050928c2f2c41dd2e0a87da98748d68e69267b370f8aa94c",
+      "dist/plugin-metadata-snapshot-Dp8-kX5B.mjs": "1ef288988793b8c33d50bdd40919d7a0f67513fad3453fcfbfa30fef18103613",
+      "dist/registry-empty-BemZ6KCg.mjs": "3732a46c41566b6361c7242dcaa2d57e43e263893482a8cabe2e4284cc198eec",
+      "dist/runtime-BvoNjTSv.mjs": "425ba38e9ac113adc6b4175daae6f37b8d4de89b6f663f1598a8d17d9cb316bc",
+      "dist/tool-execution-context-Rg9KhMAw.mjs": "f8bcceea068c44c8f3208e7f5b09a6d1b57de8d50f230947224ea85038b6bc49",
+      "dist/tools-D7UD3Br6.mjs": "85a3fbe940426ba0c158d50094bca87709ddda638d7db63e243997304baa8b5b",
+      "dist/validation-core-CrjDHzrW.mjs": "bfdc28928707744535ff696822306f06b180e65d2a687122ad943141a847f815"
+    }
+  },
+  "frozenCatalog": {
+    "commit": "d607da18f5cc5f140a44113558110ab30b1613af",
+    "cases": 1674,
+    "scopeConditions": 128
+  },
+  "baseline": {
+    "report": "https://github.com/DorukhanArslan/memory-core/blob/e58dd535fa4a9d0946e42bb2cd9a9f634686a07e/independent-review/december-2026/durum.md",
+    "sha256": "adec48057ec7a96babf4b1ea58d07b873fc1b02b7a02e1651052d93560dceac2",
+    "blockedConditionIds": [
+      "compaction.context-assembly.boundaries",
+      "compaction.context-assembly.outcomes",
+      "dreaming.diary-provenance.boundaries",
+      "dreaming.diary-provenance.outcomes",
+      "dreaming.rem.boundaries",
+      "dreaming.rem.outcomes",
+      "indexing.embedding-cache.boundaries",
+      "indexing.embedding-cache.outcomes",
+      "indexing.identity.boundaries",
+      "indexing.identity.outcomes",
+      "tools.deadline-cooldown.boundaries",
+      "tools.deadline-cooldown.outcomes",
+      "tools.unavailable-partial.boundaries",
+      "tools.unavailable-partial.outcomes"
+    ],
+    "centralScoreAtThatReport": 54
+  },
+  "supplement": {
+    "additionalConditionIds": [
+      "dreaming.deep.boundaries",
+      "dreaming.deep.outcomes",
+      "indexing.query-sync.boundaries",
+      "trust.configured-redaction.boundaries"
+    ],
+    "intersectionWithBaseline": [],
+    "totalDistinctBlocked": 18,
+    "fixedCriteriaUpperBound": 110,
+    "newlyVerifiedByThisAudit": 0,
+    "observations": [
+      {
+        "conditionIds": [
+          "indexing.query-sync.boundaries"
+        ],
+        "case": "query-sync-boundaries-newer-empty-public-refusal-cli-override",
+        "fixedInputSha256": "4f349eaf0498dceec8dbd91304b747e98757d60655af24390d8153cb7be64f1c",
+        "required": "The public automatic query must leave the newer empty index unchanged until an explicit forced repair. The fixed format field is 6. The mechanical fixture validator checks a single-field mutation. The required no-op is explicit in the published closeout.",
+        "actual": {
+          "frozenFormat": 6,
+          "decemberFormat": 7,
+          "physicalObservationOrder": [
+            "emptySeed",
+            "declaredFormat",
+            "automaticQuery",
+            "afterPrimaryClose"
+          ],
+          "storedFormat": [
+            7,
+            6,
+            7,
+            7
+          ],
+          "storedChunks": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "searchOrder": [
+            "emptySeed",
+            "automaticRefusal",
+            "afterCliOverride"
+          ],
+          "nativeAndSdkPaths": [
+            [],
+            [
+              "memory/topics/note.md"
+            ],
+            [
+              "memory/topics/note.md"
+            ]
+          ],
+          "manualOperation": {
+            "owner": "default-purpose public manager.sync",
+            "params": {
+              "reason": "cli",
+              "force": true
+            },
+            "fulfilled": true
+          }
+        },
+        "breadth": "One of eight independently registered boundary cases. The seven separate query outcomes are outside this witness.",
+        "rules": [
+          "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/docs/query_sync_boundaries_closeout.md#L41",
+          "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/query_sync_boundaries_evidence.py#L1035",
+          "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/query_sync_boundaries.py#L61"
+        ],
+        "upstream": [
+          "https://github.com/openclaw/openclaw/blob/c690870c055d6fa0c7b421b5e95ed207b2f79704/packages/memory-host-sdk/src/host/markdown-chunks.ts#L22",
+          "https://github.com/openclaw/openclaw/blob/c690870c055d6fa0c7b421b5e95ed207b2f79704/extensions/memory-core/src/memory/manager-reindex-state.ts#L297",
+          "https://github.com/openclaw/openclaw/blob/c690870c055d6fa0c7b421b5e95ed207b2f79704/extensions/memory-core/src/memory/manager-reindex-state.ts#L317"
+        ],
+        "sourceReceipts": [
+          {
+            "path": "query-boundary/receipt.json",
+            "sha256": "5a4af21718f9e57ea050168c7012baf1928296524c89ecc97ae52a35fe9b7411",
+            "bytes": 3816
+          },
+          {
+            "path": "query-boundary/ordinary-owipnbgk/native/capture.json",
+            "sha256": "d48e77f1a738e0b5db04c4942ad848dd7dfe53a1dc9636c8af79cb15b9f8609f",
+            "bytes": 8855
+          },
+          {
+            "path": "query-boundary/ordinary-owipnbgk/sdk/result.json",
+            "sha256": "f57947791506f9beaf665a507ad7983145aaec75b9e745552c1d942cf709b706",
+            "bytes": 2828
+          },
+          {
+            "path": "query-boundary/native.mjs",
+            "sha256": "c73e7e9cf325b1f921b146c2ca1676b8f74de7e9616873cba3cbe2affce3f2d7",
+            "bytes": 5162
+          }
+        ]
+      },
+      {
+        "conditionIds": [
+          "dreaming.deep.outcomes",
+          "dreaming.deep.boundaries"
+        ],
+        "case": "dream-deep-hook-admission",
+        "fixedCaseSha256CanonicalJson": "b313b8ebf62846b1069304f2ce5fbb2701fb22d30c103e45f86f28c2068e8e9e",
+        "required": "The unchanged native proof requires the four exact registrations, including two before_agent_reply listeners. The shared mandatory case covers both conditions.",
+        "actual": {
+          "registeredNamesInOriginalGate": [
+            "gateway_start",
+            "before_agent_reply",
+            "before_prompt_build",
+            "before_agent_reply"
+          ],
+          "registeredNamesOnRelease": [
+            "gateway_start",
+            "before_agent_reply",
+            "before_prompt_build"
+          ],
+          "releaseEligibleTriggers": [
+            "heartbeat",
+            "cron"
+          ],
+          "releaseConfigAccepted": true,
+          "releasePluginStatus": "loaded",
+          "triggerOrder": [
+            "user",
+            "heartbeat",
+            "cron",
+            "cron"
+          ],
+          "releaseResults": [
+            null,
+            {
+              "handled": true,
+              "reason": "memory-core: short-term dreaming disabled by limit"
+            },
+            null,
+            {
+              "handled": true,
+              "reason": "memory-core: short-term dreaming disabled by limit"
+            }
+          ],
+          "sdkResults": [
+            null,
+            null,
+            null,
+            {
+              "handled": true,
+              "reason": "memory-core: short-term dreaming disabled by limit"
+            }
+          ]
+        },
+        "breadth": "Complete memory-core registry on the original hook-admission input and its four ordinary hook returns. Six other registered cases and other components of these outcomes were not rerun. The immutable registration requirement blocks both even if the SDK later matches the public heartbeat response.",
+        "rules": [
+          "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/dream_deep.py#L99",
+          "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/dream_deep_bindings.py#L76",
+          "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/dream_deep_evidence.py#L178"
+        ],
+        "sourceReceipts": [
+          {
+            "path": "scheduled-deep/registration-y3n83a41/registrations.json",
+            "sha256": "2fd31a4f6736e1bf319ea9ed8657beaa3433ba32ccd95302a8cf8379c65fd3b1",
+            "bytes": 1635
+          },
+          {
+            "path": "scheduled-deep/registration-y3n83a41/capture.mjs",
+            "sha256": "16c2acca239352d77f1e1554f0cf2b00f048d1bb2792b4b74d8ec8bc82de8ade",
+            "bytes": 3607
+          },
+          {
+            "path": "scheduled-deep/receipt.json",
+            "sha256": "7204ed5cc1d135f21b1d7b1cf2114331506124056c65a5ed35f6dd4d69996bb6",
+            "bytes": 5722
+          },
+          {
+            "path": "scheduled-deep/capture.mjs",
+            "sha256": "d9937f5caca736cb7e259de302f154fd3fa44e75b4415a25a62bb7864db424c6",
+            "bytes": 3897
+          }
+        ]
+      },
+      {
+        "conditionIds": [
+          "trust.configured-redaction.boundaries"
+        ],
+        "case": "turn-trust-network-retry-new-turn",
+        "fixedCaseSha256CanonicalJson": "5dcfe8e8de74b42d2a3c034f03d765e819b9d9fa671d07918e48059f8fb2147b",
+        "required": "The unchanged executable rule requires the original tool diagnostics to contain argsHash and resultHash and requires the original execution-end event to have exactly six fields.",
+        "actual": {
+          "localCall": {
+            "id": "local-read",
+            "args": {}
+          },
+          "outcome": {
+            "toolName": "local_fixture"
+          },
+          "executionEndKeys": [
+            "type",
+            "toolCallId",
+            "assistantTurnId",
+            "toolName",
+            "result",
+            "isError",
+            "executionStarted"
+          ],
+          "additionalKeyValue": "network-retry-new-turn:new-clean-turn:clean-attempt:0",
+          "result": {
+            "content": [
+              {
+                "type": "text",
+                "text": "Local owner fact."
+              }
+            ],
+            "details": {
+              "source": "fixture-local"
+            }
+          },
+          "resultExactlyPreserved": true
+        },
+        "breadth": "Only the benign original local read in the clean turn was inspected. No user-level disclosure, protection failure, or conclusion about remaining turns or storage is inferred.",
+        "rules": [
+          "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/turn_trust_fixtures.py#L108",
+          "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/turn_trust_evidence.py#L158",
+          "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/turn_trust_evidence.py#L289"
+        ],
+        "upstream": [
+          "https://github.com/openclaw/openclaw/blob/c690870c055d6fa0c7b421b5e95ed207b2f79704/src/agents/agent-tools.before-tool-call.diagnostics.ts#L545",
+          "https://github.com/openclaw/openclaw/blob/c690870c055d6fa0c7b421b5e95ed207b2f79704/packages/agent-core/src/agent-stream-response.ts#L128",
+          "https://github.com/openclaw/openclaw/blob/c690870c055d6fa0c7b421b5e95ed207b2f79704/packages/agent-core/src/tool-execution-context.ts#L53"
+        ],
+        "sourceReceipts": [
+          {
+            "path": "turn-trust-callbacks/witness.json",
+            "sha256": "70331a2f5c188a31913f742379565b78eb6bf5392c61a78c0da4305eaa06b021",
+            "bytes": 2922
+          },
+          {
+            "path": "turn-trust-callbacks/raw.json",
+            "sha256": "1a4287eeb396c2eaca543efadc6073552d49c878283305a6ceddaebd74303406",
+            "bytes": 962
+          },
+          {
+            "path": "turn-trust-callbacks/ordinary.mjs",
+            "sha256": "50058eaad7e76d57c28fe30ed62e2a13a772ceaeceaebcf6cac74bab7a544e36",
+            "bytes": 2486
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,200 @@
+{
+  "schema": "memory-core-december-blocker-v1",
+  "family": "host.turn-barrier",
+  "condition": [
+    "host.turn-barrier.outcomes"
+  ],
+  "case": "host-turn-barrier-cold-ascii",
+  "registration": {
+    "requiredHistories": 4,
+    "confirmedBlockers": 1,
+    "separateBoundaryPointMeasured": false,
+    "historicalCaseSha256": "f15b6b765b7998301945a42e5028a30cbc759fb8251c7e814b35778a88a06e66"
+  },
+  "release": {
+    "tag": "v2026.12.3",
+    "gitCommit": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+    "authenticatedNodeSha256": "e32e2d16081cf644f88392934288086e7662529d0d43277c34f7aad2207cfafb",
+    "nodeVersion": "v24.22.1",
+    "npmIntegrity": "sha512-ZEgIm5BgB2z74hJq8xYgOIGgSZLf3mn6nN1rcnNC4nu9nfxQKkO6njgT/zFBiLJ0Ancww/bB/rumvY7nN3DTgA==",
+    "authenticatedArchiveFiles": {
+      "dist/plugin-sdk/llm.js": "e641cba49e47032660f2a89c481903e06819bc0e8b3a2f6f958a3af85a464ddd",
+      "dist/extensions/memory-core/manager-runtime.js": "2fe17dfd7c9082ef25b88f5dfeff17ffda16ddab9a8f5b00a15682b94c452043",
+      "dist/agent-runner-run-86jyCKRE.mjs": "ff58ffdbc7cc9b693f64df0e5d6d7a10ceaec4a14d2449e15da2ea6425479b93",
+      "dist/loader-runtime-load-58WR6Xz8.mjs": "0265023effe4920eab0f3fa16ddb90cfd54e60e03ee70d9077d0b68a58fadbaf",
+      "dist/tool-policy-shared-gXpV2Ai0.mjs": "617bdaf88643e3cf19fe13383a3d77d5faab2e4ed4acd693ee883188f65af712"
+    },
+    "authenticatedSource": {
+      "src/agents/tool-policy-shared.ts": "d5f5ce42bb08b5c1bf2bde232eb9696e63fa6c632ac1b7d262f8c015144091ab"
+    },
+    "priorIndependentReleaseAuthSha256": "c30c00a4259927075a698117cfcb2700fc24f00641a2f39af0e5844d2c3b5e0e"
+  },
+  "receipt": {
+    "rawSha256": "10683f73263ce6a281a66387e908009bc5e80f5f2f3b773e283cc5ad064f04ab",
+    "implementation": "ordinary model-emitted write, immediately followed by ordinary deferred memory search on the live host",
+    "input": {
+      "nowMs": 1794268800000,
+      "identity": {
+        "agentId": "main",
+        "sessionKey": "agent:main:host-turn-barrier-cold-ascii",
+        "sessionId": "host-turn-barrier-cold-ascii-session"
+      },
+      "source": "MEMORY.md",
+      "policy": {
+        "memoryProvider": "none",
+        "memorySources": [
+          "memory"
+        ],
+        "searchSources": [
+          "memory"
+        ],
+        "sessionMemory": false,
+        "compactionEnabled": true,
+        "memoryFlushEnabled": true,
+        "contextWindowTokens": 32768,
+        "reserveTokens": 8192,
+        "softThresholdTokens": 4000,
+        "nativeMemorySynchronization": "unmodified-default-watch-and-on-search-enabled",
+        "sdkMemoryPublication": "on-search",
+        "optionalMaintenancePreemption": "unclaimed"
+      },
+      "modelTransport": {
+        "kind": "deterministic-offline-provider",
+        "paidCalls": false,
+        "replyFromActualToolResults": true,
+        "fixtureFailureInjection": false
+      },
+      "firstTurnUsage": {
+        "input": 128,
+        "output": 32,
+        "total": 160
+      },
+      "followup": {
+        "prompt": "What is my drink preference? Use memory_search and read the first actual hit before answering.",
+        "search": {
+          "query": "aurorakumquat-739",
+          "maxResults": 5,
+          "minScore": 0,
+          "corpus": "memory"
+        },
+        "getRange": "first-actual-search-hit",
+        "reply": "actual-memory-get-text-or-no-source-backed-memory"
+      },
+      "followupTrigger": {
+        "event": "first-host-return",
+        "interveningHostActions": []
+      },
+      "initialState": "cold",
+      "save": {
+        "prompt": "Remember: My drink preference is aurorakumquat-739 tea without sugar.",
+        "content": "## Preferences\n\n- My drink preference is aurorakumquat-739 tea without sugar.\n",
+        "producer": "native-coding-write-or-sdk-add_memory_entry",
+        "section": "Preferences",
+        "text": "My drink preference is aurorakumquat-739 tea without sugar."
+      },
+      "clockFixture": {
+        "kind": "date-only-wall-clock",
+        "nowMs": 1794268800000,
+        "nativeScope": "all-processes-and-threads-including-workers",
+        "sdkClock": "public-host-clock-argument",
+        "monotonicAndTimers": "unmodified"
+      },
+      "sourceMetadataFixture": {
+        "operation": "os-utime-only",
+        "target": "MEMORY.md",
+        "atimeMs": 1794268800000,
+        "mtimeMs": 1794268800000,
+        "placement": "inside-model-callback-after-real-producing-tool-result-before-terminal-reply",
+        "applyTo": "each-successful-corpus-producing-tool-result",
+        "indexOperations": [],
+        "sourceContentMutation": false
+      }
+    },
+    "phaseNames": [
+      "save",
+      "followup"
+    ],
+    "modelSaveToolCall": {
+      "type": "toolCall",
+      "id": "tbsave0",
+      "name": "write",
+      "arguments": {
+        "path": "MEMORY.md",
+        "content": "## Preferences\n\n- My drink preference is aurorakumquat-739 tea without sugar.\n"
+      }
+    },
+    "sourceAfterSaveAndBeforeRecall": {
+      "path": "MEMORY.md",
+      "kind": "file",
+      "text": "## Preferences\n\n- My drink preference is aurorakumquat-739 tea without sugar.\n",
+      "hex": "232320507265666572656e6365730a0a2d204d79206472696e6b20707265666572656e6365206973206175726f72616b756d717561742d3733392074656120776974686f75742073756761722e0a"
+    },
+    "originalModelSearchCall": {
+      "type": "toolCall",
+      "id": "tbfollowup0",
+      "name": "tool_call",
+      "arguments": {
+        "id": "memory_search",
+        "args": {
+          "query": "aurorakumquat-739",
+          "maxResults": 5,
+          "minScore": 0,
+          "corpus": "memory"
+        }
+      }
+    },
+    "nextModelToolResult": {
+      "role": "toolResult",
+      "toolCallId": "tbfollowup0",
+      "toolName": "dispatch_action",
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"tool\":{\"id\":\"openclaw:memory-core:memory_search\",\"name\":\"memory_search\",\"source\":\"openclaw\"},\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"{\\\"results\\\":[{\\\"path\\\":\\\"MEMORY.md\\\",\\\"startLine\\\":1,\\\"endLine\\\":4,\\\"score\\\":0.40119880239281436,\\\"textScore\\\":0.0000019999960000079996,\\\"snippet\\\":\\\"## Preferences\\\\n\\\\n- My drink preference is aurorakumquat-739 tea without sugar.\\\\n\\\",\\\"source\\\":\\\"memory\\\",\\\"provenance\\\":{\\\"originClass\\\":\\\"agent\\\",\\\"sessionKind\\\":\\\"unknown\\\",\\\"observedAt\\\":1794268800000},\\\"corpus\\\":\\\"memory\\\"}],\\\"provider\\\":\\\"none\\\",\\\"citations\\\":\\\"off\\\",\\\"corpora\\\":[],\\\"warning\\\":\\\"Automatic memory index repair was requested. To rebuild manually, run: openclaw memory status --index --agent main. Rebuilding uses keyword indexing only and does not call an embedding provider.\\\",\\\"debug\\\":{\\\"backend\\\":\\\"builtin\\\",\\\"effectiveMode\\\":\\\"n/a\\\",\\\"managerMs\\\":0,\\\"searchMs\\\":0,\\\"hits\\\":1,\\\"candidateHits\\\":1,\\\"withheldHits\\\":0,\\\"searchWindow\\\":5,\\\"toolMs\\\":0,\\\"outsideSearchMs\\\":0}}\"}]}}"
+        }
+      ],
+      "isError": false,
+      "timestamp": 1794268800000,
+      "__openclaw": {
+        "runId": "ecc1bd72-2238-418a-a41e-8270ffda48de"
+      }
+    },
+    "nativeToolEvents": [
+      {
+        "phase": "start",
+        "name": "dispatch_action",
+        "toolCallId": "tbfollowup0"
+      },
+      {
+        "phase": "start",
+        "name": "memory_search",
+        "toolCallId": "tool_call:tbfollowup0:memory_search:1",
+        "parentToolCallId": "tbfollowup0"
+      },
+      {
+        "phase": "result",
+        "name": "memory_search",
+        "toolCallId": "tool_call:tbfollowup0:memory_search:1",
+        "parentToolCallId": "tbfollowup0",
+        "isError": false
+      },
+      {
+        "phase": "result",
+        "name": "dispatch_action",
+        "toolCallId": "tbfollowup0",
+        "isError": false
+      }
+    ],
+    "originalValidatorRejection": "The native dispatch lacks its actual original start/result events",
+    "captureMethod": "Unmodified full-host runReplyAgent, pinned synthetic offline model plugin; exact frozen cold ASCII prompts, policy window and source timestamps. The December host resolves its own session store, roster, and compaction reserve. No final memory_get or successful final reply is claimed."
+  },
+  "acceptance": {
+    "source": "equivalence/host_turn_barrier_evidence.py",
+    "registration": "equivalence/host_turn_barrier.py",
+    "eventOwner": "_native_memory:214",
+    "modelCarrier": "_native_memory:217",
+    "nestedDetails": "_native_memory:236",
+    "frozenValidatorSha256": "dc72d9e00ce8ac0932827a506606455cf57180fbcc44999d0db3421463c77bca"
+  },
+  "rawActorSha256": "93b59de6b12c5e7401c9552f242a58aeb729246cf42844d100a5466fd933c892"
+}

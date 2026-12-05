@@ -1,21 +1,21 @@
 # OpenClaw bellek eşdeğerliği
 
-**Aralık sürümü · 54/128 doğrulandı, 74 koşul açık.** OpenClaw `v2026.12.3` ve Python SDK `8b5100b6` karşılaştırıldı. [Ölçüm raporu](comparison.json)
+**Aralık sürümü · 55/128 doğrulandı, 73 koşul açık.** OpenClaw `v2026.12.3` ve Python SDK `1ea0db49` karşılaştırıldı. [Ölçüm raporu](comparison.json)
 
-1.674 kayıtlı örneğin 813 tanesi çalıştırıldı. 812 örnek eşleşti, 1 örnekte fark görüldü, 0 örnekte karşılaştırma engellendi. 861 örnek henüz çalıştırılmadı.
+1.674 kayıtlı örneğin 814 tanesi çalıştırıldı. 813 örnek eşleşti, 1 örnekte fark görüldü, 0 örnekte karşılaştırma engellendi. 860 örnek henüz çalıştırılmadı.
 
 Eylül sürümünün ayrı sonucu **125/128** (`v2026.9.9`). Aralık puanı yukarıdaki sürümde yeniden ölçülen koşullardan oluşur. [Eylül ölçümü](https://github.com/DorukhanArslan/memory-core/actions/runs/46170496898)
 
 | Durum | Koşul | Anlamı |
 |---|---:|---|
-| Geçti | 54 | Gerekli karşılaştırmalar geçti. |
+| Geçti | 55 | Gerekli karşılaştırmalar geçti. |
 | Fark var | 1 | Karşılaştırılan örneklerde en az bir davranış farklı çıktı. |
 | Engelli | 0 | Gerekli kanıt veya ölçüm koşulu sağlanamadı. |
-| Ölçülmedi | 73 | Birleşik koşuda bu koşul henüz ölçülmedi. |
+| Ölçülmedi | 72 | Birleşik koşuda bu koşul henüz ölçülmedi. |
 
 ## Sabit listeyle 128'e ulaşılabilir mi?
 
-Aralık sürümünde aşağıdaki dokuz zorunlu örnek, Eylül listesinin istediği sonuçla çelişiyor. Bu örnekler birbirinden farklı **14 koşula** bağlı. Sürüm ve kabul kuralları sabit tutulduğunda buradan çıkan üst sınır **114/128**. Diğer koşulların tümü geçse bile bu sınır geçerli. Birleşik ölçümde doğrulanmış puan **54/128**. [Sabit örnek kataloğu](../../equivalence/targets/december_2026/catalog.json)
+Sabit Eylül kabul kurallarının en az **19 ayrı koşulu** Aralık sürümünde gözlenen davranışla çelişiyor. Aynı sürüm ve kurallarla ulaşılabilecek üst sınır **109/128**. Birleşik ölçümde doğrulanmış puan **55/128**. Aşağıdaki tabloda ilk 14 koşul yer alıyor. [Ek örnekler ve kurallar](ek-kosullar.md)
 
 | Konu | Etkilenen koşul | Aynı örnekte gözlenen davranış |
 |---|---:|---|
@@ -30,6 +30,10 @@ Aralık sürümünde aşağıdaki dokuz zorunlu örnek, Eylül listesinin istedi
 ## Birleşik ölçümde fark veya engel görülen koşullar
 
 - **Sohbetten hatırlanacak metni seçme.** Araç çıktıları, hatalı ve yinelenen mesajlar · 79 kayıtlı örnek, 1 örnekte fark.
+
+## Unutulan sohbet yeniden açılınca
+
+Birleşik ölçümde yeni geçen koşul, silme işleminden sonra hangi sohbetin tekrar kullanılabileceğini sınadı. A ve B önce birlikte kullanılabiliyordu. Önizleme bunu değiştirmedi. A unutulup kayıtlar aynı işlemde yeniden açıldığında iki sistem de A’yı dışarıda bıraktı. B her aşamada kullanılabildi. [Birleşik ölçüm](comparison.json)
 
 ## Ayrı denemelerde görülenler
 
@@ -154,7 +158,7 @@ Her satırdaki iki koşul ayrı puanlanır. Aynı örnek birden çok koşulu sı
 
 | Konu | Birinci koşul | İkinci koşul |
 |---|---|---|
-| Bir bilgiyi ve kaynağını unutma | [Silme önizlemesi ve gerçek silme](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L779) · **Geçti** | [Hangi notların kaldığı ve geri alınan eski sohbetler](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L783) · **Ölçülmedi** |
+| Bir bilgiyi ve kaynağını unutma | [Silme önizlemesi ve gerçek silme](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L779) · **Geçti** | [Hangi notların kaldığı ve geri alınan eski sohbetler](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L783) · **Geçti** |
 | Unutulan bilginin geri gelmesini önleme | [Silme sürerken arama ve dizin yenileme](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L795) · **Ölçülmedi** | [Eski dizinin silinen bilgiyi yeniden yayımlamaması](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L799) · **Ölçülmedi** |
 
 ### Güven ve gizli bilgilerin korunması

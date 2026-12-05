@@ -121,10 +121,7 @@ def checked_cases(scope: dict, catalog: dict) -> list[dict]:
     from equivalence.engine_unicode_collation import validate_registration
 
     validate_registration(candidates)
-    # The December forget comparison covers only its three outcome cases. The separate
-    # admission/replay boundary still has its own original inputs and point.
-    return [case for case in candidates if case["requirement"] in FAMILIES
-            and case["operation"] != "forget-boundaries-runtime"]
+    return [case for case in candidates if case["requirement"] in FAMILIES]
 
 
 def python_observation(case: dict, temporary: Path) -> tuple[object, dict | None]:
@@ -141,7 +138,7 @@ def python_observation(case: dict, temporary: Path) -> tuple[object, dict | None
         from equivalence.targets.december_2026.incremental import observe_sdk
 
         return observe_sdk(case, temporary)
-    if op == "forget-lineage-runtime":
+    if op in {"forget-lineage-runtime", "forget-boundaries-runtime"}:
         from equivalence.targets.december_2026.forget_lineage import observe_sdk
 
         return observe_sdk(case, temporary)
@@ -264,8 +261,11 @@ def compare_results(cases: list[dict], packet: dict, temporary: Path) -> list[di
         if native["ok"] and sdk["ok"]:
             try:
                 comparable = native["result"], sdk["result"]
-                if case["operation"] == "forget-lineage-runtime":
-                    from equivalence.forget_lineage_outcomes_evidence import validate_december_pair
+                if case["operation"] in {"forget-lineage-runtime", "forget-boundaries-runtime"}:
+                    if case["operation"] == "forget-boundaries-runtime":
+                        from equivalence.forget_boundaries_evidence import validate_december_pair
+                    else:
+                        from equivalence.forget_lineage_outcomes_evidence import validate_december_pair
                     from equivalence.targets.december_2026.forget_lineage import validate_workers
 
                     validate_workers(case, native["evidence"], packet["installed"])
@@ -410,6 +410,11 @@ def tally(scope: dict, rows: list[dict], supplemental=()) -> dict:
 
                 if [row["id"] for row in required] != list(CASE_HASHES):
                     raise ValueError("Missing original December forget preview, commit, or repeat case")
+            if point["id"] == "forget.lineage-tombstones.boundaries":
+                from equivalence.forget_boundaries import CASE_HASHES
+
+                if [row["id"] for row in required] != list(CASE_HASHES):
+                    raise ValueError("Missing the original December durable forget admission case")
             if family["id"] == incremental.FAMILY:
                 required = [r for r in rows if r["requirement"] == incremental.FAMILY]
                 if len(required) != 26:
@@ -526,7 +531,7 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
             operation = group[0]["operation"] if len(group) == 1 else None
             physical = operation == "transcript-boundary-runtime"
             search = operation == "search-contract-runtime"
-            forget = operation == "forget-lineage-runtime"
+            forget = operation in {"forget-lineage-runtime", "forget-boundaries-runtime"}
             worker_env = {}
             entry = bool(operation and group[0]["requirement"] == "chunking.entry-provenance")
             if operation == "durable-session-runtime":

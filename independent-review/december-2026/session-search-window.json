@@ -1,0 +1,140 @@
+{
+  "case": "forget-index-fence-v6-shared-clean-dryrun-unresolved-promotion-controls",
+  "archiveSha256": "5250aedcc9c48b68a8b02392e8ab6f8575540dd7c55f9234ad2850265a0a0be7",
+  "frozenInputSha256": "2d05f5be1e5da3e675579e38a89b293653ea5c287d186e62ce7be334891df2a4",
+  "sdkBaseHead": "e4f7ed903f3338eda8dfd06c603675407d5b6283",
+  "worktreeStatus": [],
+  "product": {
+    "path": "/workspace/memory-core-dec3-search-window/memory_core/tools/memory_search.py",
+    "sha256": "35c69465d89a6bcda0f3ab107dc01bcdc25386c7b5edcdfa9acf176a7f8a0037"
+  },
+  "nativeVersion": "v2026.12.3",
+  "sdkVersion": "v2026.12.3",
+  "nativeRawSha256": "2b5bc43155d3cb8ad891008b56f53cbac6286a284fb688734e8aae1977e5705d",
+  "sdkBaselineSha256": "d5aa96689142a8e1ddcc7f30f357f9966ad52ee7d7d4b05d5dafc925600b345d",
+  "sdkRawSha256": "17ec7beb69e5e7dc158aca4ae569d3fb0e8bc6a15e09b54faff6b63f46b9dae7",
+  "measuredManagerEntries": [
+    {
+      "line": 978,
+      "max_results": 200,
+      "min_score": 0.0,
+      "query": "forgetmaple742",
+      "session_key": "agent:main:direct:retained",
+      "source": "/workspace/memory-core-dec3-search-window/memory_core/host/managed_index.py",
+      "sources": [
+        "memory",
+        "sessions"
+      ],
+      "thread": 139953428674240
+    },
+    {
+      "line": 978,
+      "max_results": 200,
+      "min_score": 0.0,
+      "query": "keeppine853",
+      "session_key": "agent:main:direct:retained",
+      "source": "/workspace/memory-core-dec3-search-window/memory_core/host/managed_index.py",
+      "sources": [
+        "memory",
+        "sessions"
+      ],
+      "thread": 139953437066944
+    }
+  ],
+  "searches": {
+    "seedSelected": {
+      "requested": 5,
+      "managerMaxResults": 200,
+      "resultCount": 2,
+      "completeNativeDetailsEqual": true,
+      "unabridgedSDKEnvelopesInReceipts": true,
+      "onlyBaselineChangeInDetailsAndText": "debug.searchWindow 5 to 200"
+    },
+    "seedRetained": {
+      "requested": 5,
+      "managerMaxResults": 200,
+      "resultCount": 2,
+      "completeNativeDetailsEqual": true,
+      "unabridgedSDKEnvelopesInReceipts": true,
+      "onlyBaselineChangeInDetailsAndText": "debug.searchWindow 5 to 200"
+    }
+  },
+  "forget": {
+    "dryRun": {
+      "wholeReportMatchesNativeAndPriorSDK": true,
+      "sessionIds": [
+        "fence-forgotten"
+      ]
+    },
+    "noTarget": {
+      "wholeReportMatchesNativeAndPriorSDK": true,
+      "sessionIds": []
+    }
+  },
+  "state": {
+    "before-forget": {
+      "chunks": {
+        "rows": 5,
+        "sha256": "3b1df1b3881867476f5b129561270042e1063cf9cc7668ed41974af35420810f"
+      },
+      "chunks_fts": {
+        "rows": 5,
+        "sha256": "09d390f4a1b3ccc863f38e6a32bee44398118f0ddd5cd0ec89ee3e157e8acd9b"
+      },
+      "memory_core_index_sources": {
+        "rows": 5,
+        "sha256": "fb5890acdee548befb7041c3438294cd74c4f711b88677023f75490cc4062432"
+      },
+      "memory_entry_origins": {
+        "rows": 1,
+        "sha256": "b60cef8b79c83be038e15901c111391a59539e4d999b7a326e93f82b85b1d48d"
+      },
+      "memory_session_tombstones": null
+    },
+    "after-dryRun": {
+      "chunks": {
+        "rows": 5,
+        "sha256": "3b1df1b3881867476f5b129561270042e1063cf9cc7668ed41974af35420810f"
+      },
+      "chunks_fts": {
+        "rows": 5,
+        "sha256": "09d390f4a1b3ccc863f38e6a32bee44398118f0ddd5cd0ec89ee3e157e8acd9b"
+      },
+      "memory_core_index_sources": {
+        "rows": 5,
+        "sha256": "fb5890acdee548befb7041c3438294cd74c4f711b88677023f75490cc4062432"
+      },
+      "memory_entry_origins": {
+        "rows": 1,
+        "sha256": "b60cef8b79c83be038e15901c111391a59539e4d999b7a326e93f82b85b1d48d"
+      },
+      "memory_session_tombstones": null
+    },
+    "after-noTarget": {
+      "chunks": {
+        "rows": 5,
+        "sha256": "3b1df1b3881867476f5b129561270042e1063cf9cc7668ed41974af35420810f"
+      },
+      "chunks_fts": {
+        "rows": 5,
+        "sha256": "09d390f4a1b3ccc863f38e6a32bee44398118f0ddd5cd0ec89ee3e157e8acd9b"
+      },
+      "memory_core_index_sources": {
+        "rows": 5,
+        "sha256": "fb5890acdee548befb7041c3438294cd74c4f711b88677023f75490cc4062432"
+      },
+      "memory_entry_origins": {
+        "rows": 1,
+        "sha256": "b60cef8b79c83be038e15901c111391a59539e4d999b7a326e93f82b85b1d48d"
+      },
+      "memory_session_tombstones": null
+    }
+  },
+  "nativeSearchBoundary": "Full returned details object; original native capture did not store the outer content/text envelope.",
+  "scope": "Two ordinary original public searches and dryRun/noTarget before any original subsequent operations. Zero whole forget.index-fence conditions.",
+  "unchangedOriginalSourceSha256": {
+    "MEMORY.md": "0a2998178dbb7e907eb31434f3cc035756242081224ffb82dac14b98635ffbb4",
+    "memory/topics/2026-11-13-retained.md": "c027452d57595a7940a8ad3b50ccdca20e7e4ed7fd255f6ee7cc9694ded0d680",
+    "memory/topics/2026-11-13-selected.md": "3a389aa1b7aee87460431eb6cc28251966570f11808013fb5a3e383e4e1d354f"
+  }
+}

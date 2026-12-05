@@ -108,9 +108,13 @@ def validate_december_owners(case, raw, installed):
             raise ValueError("A forget owner differs from its loaded release asset")
         manifest.append([row[key] for key in ("name", "modulePath", "exportName", "functionName", "functionLength")]
                         + [checksum])
-    # Digest of the independently imported 14 exports of the published 2026.12.3 npm archive.
+    expected_manifest = "62a873b8c9af56950bc7e70312ac018b7abe00154e7a730daf025e2987626de2"
+    if case["operation"] == "forget-boundaries-runtime":
+        # Four additional released exports perform corpus enumeration and batched admission.
+        expected_manifest = "42f55aa4fcd72d1dc014cfa8c6037cfcb0a29af6cc12418f971075902739ed5f"
+
     if (raw["node"]["version"] != "v24.22.1" or hashlib.sha256(canonical(sorted(manifest))).hexdigest()
-            != "62a873b8c9af56950bc7e70312ac018b7abe00154e7a730daf025e2987626de2"):
+            != expected_manifest):
         raise ValueError("The December forget owner manifest or Node runtime changed")
     value = case["input"]
     calls = raw["calls"]
@@ -139,6 +143,8 @@ def validate_december_owners(case, raw, installed):
                 or export["filename"] != str(session_dir / (session["sessionId"] + ".jsonl"))):
             raise ValueError("The actual transcript write, read or export differs from its frozen session")
     for operation, row in zip(value["operations"], raw["operations"], strict=True):
+        if operation["op"] != "forget":
+            continue
         opts = {"agent": value["agentId"], "session": operation["sessionIds"], "json": True}
         if "dryRun" in operation:
             opts["dryRun"] = operation["dryRun"]

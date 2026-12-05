@@ -9,7 +9,9 @@ from pathlib import Path
 
 from equivalence.forget_boundaries import validate_case
 from equivalence.forget_lineage_evidence import _bytes, physical_snapshot, validate_native, validate_sdk
-from equivalence.forget_lineage_outcomes_evidence import GUARD, _equal, _require, _sdk_physical, _state
+from equivalence.forget_lineage_outcomes_evidence import (
+    GUARD, _december_sqlite, _equal, _require, _sdk_physical, _state, december_captures,
+)
 
 
 def _catalog(case, physical, native):
@@ -31,6 +33,27 @@ def _catalog(case, physical, native):
     return {name: tables[name] for name in names}
 
 
+def _native_source(case, raw, session, entry):
+    identifier, key = session["sessionId"], session["sessionKey"]
+    scope = "main:sessions/main/" + identifier
+    origin = {"agentId": "main", "sessionId": identifier, "sessionKey": key}
+    options = {"sessionKind": "interactive", **origin, "updatedAtMs": case["input"]["nowMs"]}
+    for field, value in {"agentId": "main", "sessionId": identifier, "sessionKey": key,
+                         "sessionFile": key, "artifactKind": "active-session",
+                         "transcriptSource": "sqlite", "sessionKind": "interactive",
+                         "updatedAtMs": case["input"]["nowMs"]}.items():
+        _equal(entry[field], value, "actual Native corpus identity changed: " + field)
+    store = Path(entry["storePath"])
+    _require(store.is_absolute() and store.parent == Path(raw["stateDirectory"]) / "agents/main/sessions",
+             "Native source store escaped its actual main-agent state")
+    _require(not entry.get("generatedByDreamingNarrative") and not entry.get("generatedByCronRun"),
+             "the interactive source acquired another exclusion")
+    options["storePath"] = entry["storePath"]
+    return {"agentId": "main", "absolutePath": key, "foreign": False,
+            "sessionPath": "sessions/main/" + identifier, "stateKey": scope, "scope": scope,
+            "sessionOrigin": origin, "legacyScope": "main:" + identifier, "buildOptions": options}
+
+
 def _admission(case, raw, actual, observed, native, committed, catalog):
     rows = actual["admission"]
     _require(isinstance(rows, list) and len(rows) == 2, "actual A/B admission calls are incomplete")
@@ -45,21 +68,7 @@ def _admission(case, raw, actual, observed, native, committed, catalog):
         if native:
             _require(set(row) == {"entry", "source", "arguments", "returnValue"},
                      "the complete Native admission call carrier changed")
-            entry = row["entry"]
-            for field, value in {"agentId": "main", "sessionId": identifier, "sessionKey": key,
-                                 "sessionFile": key, "artifactKind": "active-session",
-                                 "transcriptSource": "sqlite", "sessionKind": "interactive",
-                                 "updatedAtMs": case["input"]["nowMs"]}.items():
-                _equal(entry[field], value, "actual Native corpus identity changed: " + field)
-            store = Path(entry["storePath"])
-            _require(store.is_absolute() and store.parent == Path(raw["stateDirectory"]) / "agents/main/sessions",
-                     "Native source store escaped its actual main-agent state")
-            _require(not entry.get("generatedByDreamingNarrative") and not entry.get("generatedByCronRun"),
-                     "the interactive source acquired another exclusion")
-            options["storePath"] = entry["storePath"]
-            source = {"agentId": "main", "absolutePath": key, "foreign": False,
-                      "sessionPath": "sessions/main/" + identifier, "stateKey": scope, "scope": scope,
-                      "sessionOrigin": origin, "legacyScope": "main:" + identifier, "buildOptions": options}
+            source = _native_source(case, raw, session, row["entry"])
             _equal(row["arguments"], [source], "Native admission did not receive only its actual source")
             returned = {"type": "string", "value": reason} if reason else {"type": "undefined"}
         else:
@@ -77,6 +86,48 @@ def _admission(case, raw, actual, observed, native, committed, catalog):
     _equal(observed["replay"], {"admission": decisions}, "whole public admission differs from actual A/B returns")
 
 
+def _december_admission(case, raw, actual, observed, calls):
+    batches = actual["admissionBatches"]
+    _equal([batch["agentId"] for batch in batches], ["main"], "admission escaped the requested agent")
+    purposes = batches[0]["purposes"]
+    _equal([part["purpose"] for part in purposes], ["dreaming", "backfill"], "an admission consumer is absent")
+    sessions = case["input"]["sessions"]
+    ids = [session["sessionId"] for session in sessions]
+    forgotten = [row["sessionId"] for row in observed["state"]["tombstones"]["main"]]
+    decisions = [{"agentId": "main", "sessionId": identifier, "reason": "forgotten" if identifier in forgotten else None}
+                 for identifier in ids]
+    exclusions = [{"sourceIndex": i, "reason": decision["reason"]} for i, decision in enumerate(decisions)
+                  if decision["reason"] is not None]
+    reason_returns = [{"type": "string", "value": row["reason"]} if row["reason"] else {"type": "undefined"}
+                      for row in decisions]
+    for part in purposes:
+        dreaming = part["purpose"] == "dreaming"
+        options = {"includeRetainedSqlite": True}
+        if dreaming:
+            options.update(config=raw["config"], includeContentRevision=False)
+        _equal(part["listingOptions"], options, "consumer-specific enumeration options changed")
+        entries = part["entries"]
+        _equal(next(calls), {"operation": "listSessionTranscriptCorpusEntriesForAgent", "arguments": ["main", options],
+                             "returnValue": {"type": "object", "value": entries}}, "actual corpus call changed")
+        _equal(part["lookup"], {"agentId": "main", "sessionIds": ids}, "forgotten lookup used another catalog")
+        _equal(part["forgottenIds"], forgotten, "forgotten lookup differs from committed tombstones")
+        _equal(part["policy"], {"type": "undefined"}, "the literal unconfigured admission policy changed")
+        for session, entry, source in zip(sessions, entries, part["sources"], strict=True):
+            expected = _native_source(case, raw, session, entry)
+            if dreaming:
+                _require("contentRevision" not in entry, "dreaming did not use the lightweight catalog listing")
+            else:
+                revision = entry.get("contentRevision")
+                _require(isinstance(revision, str) and revision.startswith("sqlite:"),
+                         "backfill lost the real SQLite transcript revision")
+                expected["contentRevision"] = revision
+            _equal(source, expected, "consumer admitted a different source from its own catalog")
+        _equal(part["exclusions"], exclusions, "actual exclusion map differs from the durable tombstones")
+        _equal(part["reasonReturns"], reason_returns, "typed exclusion results differ for the two conversations")
+        _equal(part["projected"], decisions, "consumer decisions differ from the real exclusion map")
+    _equal(observed["replay"], {"admission": decisions}, "public replay differs from both consumers")
+
+
 def validate_pair(case, native_raw, sdk_raw, native_public, sdk_public, sdk_directory):
     """Return complete packets with only the independently checked guard projected."""
     validate_case(case)
@@ -89,6 +140,22 @@ def validate_pair(case, native_raw, sdk_raw, native_public, sdk_public, sdk_dire
     validate_native(case, native_public, [native_raw], Path(native_raw["fixtureBase"]).parent)
     validate_sdk(case, sdk_public, directory)
     captures = ([physical_snapshot(row) for row in native_raw["physical"]], _sdk_physical(sdk_raw, directory))
+    return _compare_captures(case, native_raw, sdk_raw, native_public, sdk_public, captures, december=False)
+
+
+def validate_december_pair(case, native_public, sdk_public, native_raw, sdk_packed, installed):
+    """Validate both released consumers against the same reopened catalogs and tombstones."""
+    validate_case(case)
+    captures = december_captures(case, native_public, sdk_public, native_raw, sdk_packed, installed)
+    return _compare_captures(case, native_raw, sdk_packed["callsAndFiles"], native_public, sdk_public,
+                             captures, december=True)
+
+
+def _compare_captures(case, native_raw, sdk_raw, native_public, sdk_public, captures, *, december):
+    listing_calls = [row for row in native_raw["calls"] if row["operation"] == "listSessionTranscriptCorpusEntriesForAgent"]
+    if december:
+        _require(len(listing_calls) == 8, "both consumers must enumerate before and after forget and reopen")
+    call_iterator = iter(listing_calls)
     for raw, public, physical, native in ((native_raw, native_public, captures[0], True),
                                          (sdk_raw, sdk_public, captures[1], False)):
         _require(set(public) == {"kind", "provider", "acceptancePointsAwarded", "observations"}
@@ -98,12 +165,16 @@ def validate_pair(case, native_raw, sdk_raw, native_public, sdk_public, sdk_dire
         _equal(raw["input"], case["input"], "raw lost the exact common input")
         _require(len(physical) == 10 and len(raw["operations"]) == len(public["observations"]) == 9,
                  "an initial or operation capture is absent")
-        _state(case, raw, physical[0], raw["initialState"], native=native, guard_present=False)
+        _state(case, raw, physical[0], raw["initialState"], native=native, guard_present=False, december=december)
         _equal(raw["initialState"]["files"], case["input"]["files"], "initial files differ from literal facts")
         _equal(raw["initialState"]["origins"], {"main": sorted(case["input"]["origins"],
                key=lambda row: (row["entryKey"], row["sessionId"]))}, "initial lineage differs from literal facts")
         _equal(raw["initialState"]["tombstones"], {"main": []}, "a tombstone was supplied before actual forget")
         catalog = _catalog(case, physical[0], native)
+        if december:
+            database = ("agents/main/agent/openclaw-agent.sqlite" if native else "agents/main/sessions/catalog.sqlite")
+            for snapshot in physical:
+                _december_sqlite(snapshot["state"] if native else snapshot, database, tuple(catalog))
         previous = raw["initialState"]
         for index, (request, actual, observed) in enumerate(zip(case["input"]["operations"], raw["operations"],
                                                                 public["observations"], strict=True)):
@@ -112,11 +183,14 @@ def validate_pair(case, native_raw, sdk_raw, native_public, sdk_public, sdk_dire
             _require(set(observed) == {"operation", "error", "report", "replay", "state"}
                      and observed["error"] is None, "a required complete operation failed")
             _equal(observed["operation"], request, "public operation differs from the driven request")
-            _state(case, raw, physical[index + 1], observed["state"], native=native, guard_present=index >= 3)
+            _state(case, raw, physical[index + 1], observed["state"], native=native, guard_present=index >= 3, december=december)
             _equal(_catalog(case, physical[index + 1], native), catalog, "forget/replay changed retained source catalogs")
             if request["op"] == "admission":
                 _require(observed["report"] is None, "admission acquired a forget report")
-                _admission(case, raw, actual, observed, native, index >= 3, catalog)
+                if december and native:
+                    _december_admission(case, raw, actual, observed, call_iterator)
+                else:
+                    _admission(case, raw, actual, observed, native, index >= 3, catalog)
             elif request["op"] == "forget":
                 _require(observed["replay"] is None and isinstance(observed["report"], dict),
                          "the complete forget report is absent")
@@ -139,12 +213,12 @@ def validate_pair(case, native_raw, sdk_raw, native_public, sdk_public, sdk_dire
         _require("note-a" not in memory and "note-ab" not in memory and "shared-ab" not in memory
                  and "Only meeting B." in memory and "A private direct section." not in daily
                  and "Keep B's separate section." in daily, "A deletion or independent B retention is unproved")
-    calls = [row for row in native_raw["calls"] if row["operation"] == "listSessionTranscriptCorpusEntriesForAgent"]
-    _require(len(calls) == 4, "actual Native corpus enumeration is incomplete")
-    for call, index in zip(calls, (0, 2, 5, 8), strict=True):
-        _equal(call["arguments"], ["main", {"includeRetainedSqlite": True}], "actual corpus request changed")
-        _equal(call["returnValue"], {"type": "object", "value": [row["entry"] for row in
-               native_raw["operations"][index]["admission"]]}, "admission sources differ from the actual corpus return")
+    if not december:
+        _require(len(listing_calls) == 4, "actual Native corpus enumeration is incomplete")
+        for call, index in zip(listing_calls, (0, 2, 5, 8), strict=True):
+            _equal(call["arguments"], ["main", {"includeRetainedSqlite": True}], "actual corpus request changed")
+            _equal(call["returnValue"], {"type": "object", "value": [row["entry"] for row in
+                   native_raw["operations"][index]["admission"]]}, "admission sources differ from the actual corpus return")
     projected_native, projected_sdk = deepcopy(native_public), deepcopy(sdk_public)
     for observed in projected_sdk["observations"][3:]:
         _require(observed["state"]["files"].pop(GUARD) == "", "guard projection lost its actual empty bytes")

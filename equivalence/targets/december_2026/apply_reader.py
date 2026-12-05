@@ -4,9 +4,11 @@ import hashlib
 import json
 from pathlib import Path
 
+from equivalence.deep_consolidation_evidence import compare_deep_state
 from equivalence.promotion_apply_family_evidence import validate_pair as validate_apply
 from equivalence.promotion_apply_family_evidence import validate_receipts
 from equivalence.promotion_apply_family_sdk import run_family_sdk
+from equivalence.search_contract import _same_json
 from equivalence.targets.december_2026.file_chunks import decode_chunks, file_bytes
 
 
@@ -63,9 +65,12 @@ def publication_order(case, native):
                 "External plan or interleaved mutation ran inside the publication lock")
     for write in writes:
         source, target = map(Path, write["arguments"])
-        require(source.parent == target.parent == workspace and locked < write["sequence"]
-                < ends[write["sequence"]]["sequence"] < released,
-                "Promotion files were not atomically published inside the correct lock")
+        require(source.parent == target.parent == workspace, "Promotion publication escaped its workspace")
+        if case["id"] == "deep-consolidation-concurrent-edit" and target.name == "DREAMS.md":
+            require(ends[released]["sequence"] < write["sequence"], "Skip history preceded release of the promotion lock")
+        else:
+            require(locked < write["sequence"] < ends[write["sequence"]]["sequence"] < released,
+                    "Promotion files were not atomically published inside the correct lock")
     memory = [r for r in writes if Path(r["arguments"][1]).name == "MEMORY.md"]
     dreams = [r for r in writes if Path(r["arguments"][1]).name == "DREAMS.md"]
     marks = [r for r in calls("store[short-term-recall].register") if locked < r["sequence"] < released]
@@ -79,7 +84,10 @@ def publication_order(case, native):
     if dreams:
         require(marks and ends[marks[-1]["sequence"]]["sequence"] < dreams[0]["sequence"],
                 "DREAMS.md was published before durable recall marking")
-    if case["id"] == "promotion-apply-add-only-preimage-origin-and-dreams-publication":
+    if case["id"] in {
+        "promotion-apply-add-only-preimage-origin-and-dreams-publication",
+        "deep-consolidation-added", "deep-consolidation-merged", "deep-consolidation-superseded",
+    }:
         require(backups and memory and ends[backups[-1]["sequence"]]["sequence"] < memory[0]["sequence"],
                 "Promotion lost its original preimage or published the preimage after MEMORY.md")
 
@@ -96,4 +104,8 @@ def validate_pair(case, native, sdk, evidence, sdk_raw):
         tree = [{**entry, "bytes": file_bytes(entry["bytes"], chunks).hex()} if entry["kind"] == "file" else entry
                 for entry in snapshot["fsTree"]]
         snapshots.append({**snapshot, "fsTree": tree})
-    validate_apply(case, {**raw, "snapshots": snapshots}, sdk_raw, native, sdk, check_native=publication_order)
+    complete = {**raw, "snapshots": snapshots}
+    validate_apply(case, complete, sdk_raw, native, sdk, check_native=publication_order)
+    if case["operation"] == "deep-consolidation-runtime":
+        native_state, sdk_state = compare_deep_state(case, complete, sdk_raw)
+        require(_same_json(native_state, sdk_state), "The reopened SDK and native preimages or origins differ")

@@ -31,6 +31,14 @@ async function runMemoryBudgetRuntime(input, runtimeConfig) {
   const config = { logging: { level: "silent", consoleLevel: "silent", file: path.join(root, "native.log") } };
   await fs.writeFile(process.env.OPENCLAW_CONFIG_PATH, JSON.stringify(config));
   const oldDate = Date, oldTimeout = setTimeout, oldPerformance = performance.now;
+  const imp = (relative) => import(pathToFileURL(path.join(runtimeConfig.runtimeRoot, relative)).href);
+  if (input.kind === "memory-budget-apply") {
+    // The December host captures Date.now for its physical lease before a budget operation.
+    // Its renewal worker uses the system clock even when node:test fixes the business date.
+    const owner = "dist/gateway-state-owner-BmNcjKoG.mjs";
+    await imp(owner);
+    runtimeConfig.diagnostic.stateOwnerClock = { owner, systemTimeMs: Date.now() };
+  }
   mock.timers.enable({ apis: ["Date"], now: input.nowMs });
   const raw = { kind: input.kind, input: structuredClone(input), fixtureBase: root, pid: process.pid, ppid: process.ppid,
     runtime: { execPath: process.execPath, nodeVersion: process.version, icuVersion: process.versions.icu,
@@ -38,7 +46,7 @@ async function runMemoryBudgetRuntime(input, runtimeConfig) {
     config, ownedEnvironment: { OPENCLAW_STATE_DIR: process.env.OPENCLAW_STATE_DIR, OPENCLAW_CONFIG_PATH: process.env.OPENCLAW_CONFIG_PATH },
     clock: { owner: "node:test", apis: ["Date"], nowMs: Date.now(), dateConstructorReplaced: Date !== oldDate,
       setTimeoutUnchanged: setTimeout === oldTimeout, performanceNowUnchanged: performance.now === oldPerformance }, calls: [] };
-  const imp = (relative) => import(pathToFileURL(path.join(runtimeConfig.runtimeRoot, relative)).href);
+  runtimeConfig.diagnostic.raw = raw;
   let publicResult;
   try {
     if (input.kind === "memory-budget") {
@@ -128,8 +136,12 @@ export async function observeBudget({operation,input}, {packageRoot,temporary,ev
     }
     return next(url,context);
   }});
+  const diagnostic = evidence.diagnostic = {
+    worker: { pid: process.pid, ppid: process.ppid, isMainThread,
+      node: process.version, icu: process.versions.icu, unicode: process.versions.unicode },
+  };
   try {
-    const result=await runMemoryBudgetRuntime(input,{runtimeRoot:packageRoot,evidenceDirectory:directory});
+    const result=await runMemoryBudgetRuntime(input,{runtimeRoot:packageRoot,evidenceDirectory:directory,diagnostic});
     const [raw]=JSON.parse(await fs.readFile(path.join(directory,"native-raw.json"),"utf8"));
     const addons={};
     for (const item of process.report.getReport().sharedObjects) {
@@ -139,8 +151,11 @@ export async function observeBudget({operation,input}, {packageRoot,temporary,ev
       if (rel.startsWith("..")) throw Error("Native addon was outside the installed dependency tree");
       addons[rel]=createHash("sha256").update(await fs.readFile(name)).digest("hex");
     }
-    evidence.diagnostic={raw,worker:{pid:process.pid,ppid:process.ppid,isMainThread,
-      node:process.version,icu:process.versions.icu,unicode:process.versions.unicode},modules:[...modules].sort(),addons};
+    diagnostic.raw = raw;
+    diagnostic.addons = addons;
     return result;
-  } finally {hook.deregister();}
+  } finally {
+    diagnostic.modules = [...modules].sort();
+    hook.deregister();
+  }
 }

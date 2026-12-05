@@ -4,11 +4,11 @@
 
 ## Aralık 2026
 
-**57/128 koşul doğrulandı, 71 koşul açık.** Birleşik koşuda 910 örneğin 890 tanesi eşleşti. 1 örnekte davranış farkı görüldü. 19 yardımcı örnek Aralık’ta kaldırılan bir işlevi çağırdığı için çalıştırılamadı. Bu örneklere puan atanmamıştı. [128 koşulun Türkçe listesi](https://github.com/DorukhanArslan/memory-core/blob/884621ca5243ec986dffe2215b83796150080da9/independent-review/december-2026/durum.md) · [Ölçüm raporu](https://github.com/DorukhanArslan/memory-core/blob/c283185d6bc290524e479b67aab1822f27c4db35/independent-review/december-2026/comparison.json)
+**59/128 koşul doğrulandı, 69 koşul açık.** Birleşik koşuda 919 örneğin 899 tanesi eşleşti. 1 örnekte davranış farkı görüldü. 19 puansız örnek Aralık sürümünde kaldırılan bir işlevi çağırdığı için ölçülemedi. [128 koşulun Türkçe listesi](https://github.com/DorukhanArslan/memory-core/blob/751d9748afd70afaddd5c2d1d4dbc294f6596832/independent-review/december-2026/durum.md) · [Ölçüm raporu](https://github.com/DorukhanArslan/memory-core/blob/751d9748afd70afaddd5c2d1d4dbc294f6596832/independent-review/december-2026/comparison.json)
 
 İki sohbet aynı anda kapandığında iki not da doğru kaynaktan geri okundu. Şifrelerin sohbet kaydındaki görünürlüğü, bakımın kullanıcılar arasındaki etkisi ve bir kayıt hatasından toparlanma açık. [Davranışlar ve kalan işler](openclaw-2026-12-3-equivalence.md)
 
-**Sabit koşullarla ulaşılabilecek üst sınır 103/128.** Aralık sürümü en az 25 koşulda eski listenin zorunlu bir davranışını değiştirmiş. Örneğin kullanıcı günlük notu için özel bir model seçtiğinde Aralık sürümü dosyayı belirliyor, ancak eski koşulun istediği model adını planda döndürmüyor. [25 koşulun hesabı](https://github.com/DorukhanArslan/memory-core/blob/884621ca5243ec986dffe2215b83796150080da9/independent-review/december-2026/after-57/sabit-ust-sinir.md) · [71 açık koşulun durumu](https://github.com/DorukhanArslan/memory-core/blob/884621ca5243ec986dffe2215b83796150080da9/independent-review/december-2026/acik-kosullar.md)
+**Sabit koşullarla ulaşılabilecek üst sınır 103/128.** Aralık sürümü en az 25 koşulda eski listenin zorunlu bir davranışını değiştirmiş. Örneğin kullanıcı günlük notu için özel bir model seçtiğinde Aralık sürümü dosyayı belirliyor, ancak eski koşulun istediği model adını planda döndürmüyor. [25 koşulun hesabı](https://github.com/DorukhanArslan/memory-core/blob/884621ca5243ec986dffe2215b83796150080da9/independent-review/december-2026/after-57/sabit-ust-sinir.md) · [69 açık koşulun durumu](https://github.com/DorukhanArslan/memory-core/blob/751d9748afd70afaddd5c2d1d4dbc294f6596832/independent-review/december-2026/acik-kosullar.md)
 
 ## Eylül 2026 sürümünün geçmiş ölçümleri
 

@@ -37,12 +37,12 @@ def main() -> int:
     args = parser.parse_args()
     target = args.target
     if target is None:
-        historical = json.loads((ROOT / "equivalence/reference.json").read_text())
+        december = json.loads((ROOT / "equivalence/targets/december_2026/reference.json").read_text())
         try:
             actual = _command(["git", "rev-parse", "HEAD"], cwd=args.reference)
         except (OSError, RuntimeError):
             actual = None
-        target = historical["tag"] if actual == historical["commit"] else "v2026.12.3"
+        target = december["tag"] if actual == december["commit"] or args.release_archive else "v2026.9.9"
     if target == "v2026.12.3":
         from equivalence.targets.december_2026.compare import run
 

@@ -212,6 +212,7 @@ async function executeGetContractRuntime(input, runtimeConfig) {
   if (input.kind !== "definition" && input.kind !== "tool") {
     throw Error("The protected get runtime accepts only definition or whole-tool fixtures");
   }
+  const december = runtimeConfig.openclawVersion === "v2026.12.3";
   const imp = (relative) => import(pathToFileURL(path.join(runtimeConfig.runtimeRoot, relative)).href);
   await fs.mkdir(runtimeConfig.evidenceDirectory, { recursive: true });
   const directory = await fs.mkdtemp(path.join(runtimeConfig.evidenceDirectory, "native-get-fixture-"));
@@ -286,7 +287,8 @@ async function executeGetContractRuntime(input, runtimeConfig) {
       ...(input.indexSessions ? { experimental: { sessionMemory: true } } : {}),
     } } };
     if (input.supplements?.length) {
-      const { m: register } = await imp("dist/memory-state-BmtUbXjH.mjs");
+      const register = december ? (await imp("dist/memory-state-i2XItcpM.mjs")).g
+        : (await imp("dist/memory-state-BmtUbXjH.mjs")).m;
       for (const fixture of input.supplements) register(fixture.pluginId, {
         search: async () => [],
         get: async (query) => {
@@ -297,7 +299,7 @@ async function executeGetContractRuntime(input, runtimeConfig) {
         },
       });
     }
-    const { createMemoryGetTool } = await imp("dist/tools-DotaQGXh.mjs");
+    const { createMemoryGetTool } = await imp(december ? "dist/tools-D7UD3Br6.mjs" : "dist/tools-DotaQGXh.mjs");
     let liveConfig = input.missingConfig ? undefined : cfg;
     const tool = createMemoryGetTool({ config: liveConfig, getConfig: () => liveConfig,
       agentId: "main", ...structuredClone(input.options ?? {}) });

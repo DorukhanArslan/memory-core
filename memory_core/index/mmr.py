@@ -4,7 +4,10 @@ import re
 from collections.abc import Iterable
 from typing import TypeVar
 
+from memory_core._icu import lowercase, normalize_nfc
 from memory_core.bootstrap._js import js_trim
+from memory_core.config import OpenClawVersion
+from memory_core.index.fts import unicode_word_tokens
 
 T = TypeVar("T", bound=dict)
 
@@ -14,9 +17,13 @@ CJK_RE = re.compile(
 ASCII_TOKEN_RE = re.compile(r"[a-z0-9_]+")
 
 
-def tokenize(text: str) -> set[str]:
-    lower = (text or "").lower()
-    ascii_tokens = ASCII_TOKEN_RE.findall(lower)
+def tokenize(text: str, *, openclaw_version: OpenClawVersion = "v2026.9.9") -> set[str]:
+    if openclaw_version == "v2026.12.3":
+        lower = normalize_nfc(lowercase(js_trim(text or "")))
+        words = unicode_word_tokens(CJK_RE.sub(" ", lower))
+    else:
+        lower = (text or "").lower()
+        words = ASCII_TOKEN_RE.findall(lower)
 
     chars = list(lower)
     cjk_data: list[tuple[str, int]] = []
@@ -30,7 +37,7 @@ def tokenize(text: str) -> set[str]:
         if next_index == index + 1
     ]
     unigrams = [char for char, _index in cjk_data]
-    return set(ascii_tokens + bigrams + unigrams)
+    return set(words + bigrams + unigrams)
 
 
 def jaccard_similarity(set_a: set[str], set_b: set[str]) -> float:
@@ -123,33 +130,32 @@ def mmr_rerank(items: list[T], *, enabled: bool = False, lambda_: float = 0.7) -
     return selected
 
 
-def _normalize_lower(text: str) -> str:
-    return js_trim(text or "").lower()
+def _normalize_lower(text: str, version: OpenClawVersion = "v2026.9.9") -> str:
+    trimmed = js_trim(text or "")
+    return lowercase(trimmed) if version == "v2026.12.3" else trimmed.lower()
 
 
-def apply_mmr_to_hybrid_results(results: list, *, enabled: bool = False, lambda_: float = 0.7) -> list:
-    """``applyMMRToHybridResults`` (mmr.ts at v2026.9.9) over objects with ``score`` and ``snippet``.
-
-    Same selection as :func:`mmr_rerank`; the difference is the similarity of two items that
-    both tokenize to nothing (Cyrillic, emoji or punctuation only): it is 1 only when their
-    ECMAScript-trimmed, lower-cased snippets are equal, not for every such pair.
-    """
+def apply_mmr_to_hybrid_results(
+    results: list, *, enabled: bool = False, lambda_: float = 0.7,
+    openclaw_version: OpenClawVersion = "v2026.9.9",
+) -> list:
+    """Rerank scored snippets using the selected OpenClaw release’s token and weight rules."""
     if not results:
         return results
     if not enabled or len(results) <= 1:
         return list(results)
-    clamped_lambda = max(0.0, min(1.0, lambda_))
-    if clamped_lambda == 1:
+    weight = lambda_ if openclaw_version == "v2026.12.3" else max(0.0, min(1.0, lambda_))
+    if weight == 1:
         return sorted(results, key=lambda item: item.score, reverse=True)
     prepared = []
     for item in results:
-        tokens = tokenize(item.snippet)
+        tokens = tokenize(item.snippet, openclaw_version=openclaw_version)
         prepared.append(
             {
                 "item": item,
                 "score": item.score,
                 "tokens": tokens,
-                "empty_text": _normalize_lower(item.snippet) if not tokens else None,
+                "empty_text": _normalize_lower(item.snippet, openclaw_version) if not tokens else None,
                 "relevance": 0.0,
                 "max_similarity": 0.0,
             }
@@ -165,7 +171,7 @@ def apply_mmr_to_hybrid_results(results: list, *, enabled: bool = False, lambda_
         best = None
         best_mmr = float("-inf")
         for candidate in remaining:
-            mmr = compute_mmr_score(candidate["relevance"], candidate["max_similarity"], clamped_lambda)
+            mmr = compute_mmr_score(candidate["relevance"], candidate["max_similarity"], weight)
             best_score = best["score"] if best is not None else float("-inf")
             if mmr > best_mmr or (mmr == best_mmr and candidate["score"] > best_score):
                 best_mmr = mmr

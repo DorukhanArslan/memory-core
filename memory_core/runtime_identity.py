@@ -94,6 +94,12 @@ class RuntimeIdentity:
     # ``{action}`` is "new" or "reset".
     session_reset_transcript_prompt: str = f"[{DISPLAY_NAME} session {{action}}]"
 
+    december_memory_search_deadline_action_for_agent: str = (
+        "Retry memory_search. If memory-corpus timeouts persist, inspect the memory index "
+        "(SQLiteMemoryStore.index_identity()) of agent {agent_id}, and rebuild it with "
+        "SQLiteMemoryStore.reindex(workspace) only if it reports the index stale or incomplete"
+    )
+
 
 MEMORY_CORE_RUNTIME_IDENTITY = RuntimeIdentity(
     runtime_context_begin=f"<<<BEGIN_{UPPER_NAME}_INTERNAL_CONTEXT>>>",
@@ -143,6 +149,11 @@ OPENCLAW_COMPAT_RUNTIME_IDENTITY = RuntimeIdentity(
     memory_search_deadline_action_for_agent=(
         "Retry memory_search after a short wait: a memory-corpus timeout pauses retries for "
         "up to a minute. If memory-corpus timeouts persist, run: openclaw memory status --deep "
+        "--agent {agent_id}, and rebuild with openclaw memory index --force --agent {agent_id} "
+        "only if it reports the index dirty or incomplete"
+    ),
+    december_memory_search_deadline_action_for_agent=(
+        "Retry memory_search. If memory-corpus timeouts persist, run: openclaw memory status --deep "
         "--agent {agent_id}, and rebuild with openclaw memory index --force --agent {agent_id} "
         "only if it reports the index dirty or incomplete"
     ),

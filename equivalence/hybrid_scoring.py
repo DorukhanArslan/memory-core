@@ -313,12 +313,13 @@ _KEYS = {
     "startLine": "start_line", "endLine": "end_line", "vectorScore": "vector_score",
     "textScore": "text_score", "exactPathSpecificity": "exact_path_specificity",
     "hasBodyMatch": "has_body_match", "rankingScore": "ranking_score", "pathScore": "path_score",
-    "projectKey": "project_key",
+    "projectKey": "project_key", "eligibilityScore": "eligibility_score",
 }
 
 
-def run_hybrid_scoring(arguments: dict[str, Any]) -> dict[str, Any]:
+def run_hybrid_scoring(arguments: dict[str, Any], *, openclaw_version="v2026.9.9") -> dict[str, Any]:
     """Arrange declared inputs and invoke the actual public Python operations."""
+    from memory_core.config import MemoryConfig
     from memory_core.index.hybrid import (
         HybridKeywordResult, HybridResult, HybridVectorResult,
         merge_hybrid_results, select_hybrid_search_results,
@@ -347,8 +348,10 @@ def run_hybrid_scoring(arguments: dict[str, Any]) -> dict[str, Any]:
         if kind == "select":
             merged = [construct(HybridResult, row) for row in value["merged"]]
         else:
-            decay = value.get("temporalDecay", {})
-            mmr = value.get("mmr", {})
+            config = MemoryConfig(workspace_dir=root, openclaw_version=openclaw_version)
+            use_config = openclaw_version == "v2026.12.3"
+            decay = value.get("temporalDecay", {"enabled": use_config and config.temporal_decay_enabled})
+            mmr = value.get("mmr", {"enabled": use_config and config.mmr_enabled})
             media_paths = set(value.get("mediaPaths", []))
             merged = merge_hybrid_results(
                 vector=[construct(HybridVectorResult, row) for row in value["vector"]],
@@ -358,7 +361,7 @@ def run_hybrid_scoring(arguments: dict[str, Any]) -> dict[str, Any]:
                     enabled=decay.get("enabled", False), half_life_days=decay.get("halfLifeDays", 30),
                 ),
                 mmr_enabled=mmr.get("enabled", False), mmr_lambda=mmr.get("lambda", 0.7),
-                now_ms=value.get("nowMs"),
+                openclaw_version=openclaw_version, now_ms=value.get("nowMs"),
                 workspace_dir=str(root) if "workspaceFiles" in value else None,
                 session_source_mtimes=value.get("sessionSourceMtimes"),
                 memory_source_mtimes=value.get("memorySourceMtimes"),
@@ -367,11 +370,14 @@ def run_hybrid_scoring(arguments: dict[str, Any]) -> dict[str, Any]:
             )
         result = {} if kind == "select" else {"merged": [row.to_payload() for row in merged]}
         if kind != "merge":
+            ranges = value.get("vectorCandidates", value.get("vector") if kind == "merge-select" else None)
             selected = select_hybrid_search_results(
                 merged=merged,
                 keyword=[SimpleNamespace(**{_KEYS.get(key, key): item for key, item in row.items()})
                          for row in value["keyword"]],
-                max_results=value["maxResults"], min_score=value["minScore"],
+                vector_candidates=[SimpleNamespace(**{_KEYS.get(key, key): item for key, item in row.items()})
+                                   for row in ranges] if ranges is not None else None,
+                openclaw_version=openclaw_version, max_results=value["maxResults"], min_score=value["minScore"],
             )
             result["selected"] = [row.to_payload() for row in selected]
         return result

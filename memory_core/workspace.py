@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from memory_core.config import OpenClawVersion
 from memory_core.bootstrap._js import js_trim, js_utf8_encode
 from memory_core._memory_scan_io import bridge_memory_read_io_error
 from memory_core.memory_paths import (
@@ -549,6 +550,7 @@ class MemoryWorkspace:
         session_catalog: MemorySessionCatalog | None = None,
         index_sources: Sequence[str] | None = None,
         cache_compressed_session_archives: bool = False,
+        openclaw_version: OpenClawVersion = "v2026.9.9",
         archive_origins_path: Path | None = None,
     ):
         # ``is_session_forgotten(session_id)``: forgotten sessions leave the index and stay out
@@ -559,6 +561,7 @@ class MemoryWorkspace:
         self.agent_id = agent_id
         self.session_catalog = session_catalog
         self.cache_compressed_session_archives = cache_compressed_session_archives
+        self.openclaw_version = openclaw_version
         self.archive_origins_path = archive_origins_path
         self.index_sources = tuple(index_sources) if index_sources is not None else None
 
@@ -600,7 +603,7 @@ class MemoryWorkspace:
                 self.openclaw_state_dir or self.session_catalog.store_path.parent,
                 agent_id=self.agent_id, is_forgotten=self.is_session_forgotten,
                 catalog=self.session_catalog, cache_compressed_archives=self.cache_compressed_session_archives,
-                archive_origins_path=self.archive_origins_path,
+                archive_origins_path=self.archive_origins_path, openclaw_version=self.openclaw_version,
             )
             for item in corpus.discover_files():
                 if paths is not None and item.rel_path not in paths:

@@ -100,7 +100,9 @@ def _provenance(
     return result
 
 
-def normalize_short_term_recall_store(raw: Any, now_ms: int, *, for_publication: bool = True) -> dict[str, Any]:
+def normalize_short_term_recall_store(
+    raw: Any, now_ms: int, *, for_publication: bool = True, openclaw_version: str = "v2026.9.9"
+) -> dict[str, Any]:
     """Return the complete canonical recall view without mutating ``raw``."""
     now_iso = iso_ms(now_ms)
     record = _record(raw)
@@ -123,7 +125,9 @@ def normalize_short_term_recall_store(raw: Any, now_ms: int, *, for_publication:
         claim = _nonblank(entry.get("claimHash"))
         project = normalize_project_key_list(entry.get("projectKey"))
         snippet = re.sub(JS_SPACE + "+", " ", js_trim(entry["snippet"])) if isinstance(entry.get("snippet"), str) else ""
-        if snippet and is_contaminated_dreaming_snippet(snippet, allow_transcript_turn_snippet=bool(_CORPUS_PATH.search(path))):
+        if snippet and is_contaminated_dreaming_snippet(
+            snippet, allow_transcript_turn_snippet=bool(_CORPUS_PATH.search(path)), openclaw_version=openclaw_version
+        ):
             continue
         query_hashes = _strings(entry.get("queryHashes"))[:MAX_QUERY_HASHES]
         user_hashes = (_strings(entry["userQueryHashes"])[:MAX_QUERY_HASHES] if isinstance(entry.get("userQueryHashes"), list)

@@ -36,13 +36,15 @@ async function executeSearchContractRuntime(input, runtimeConfig) {
     throw Error("Authenticated absolute runtime and evidence directories are required");
   }
   const imp = (relative) => import(pathToFileURL(path.join(runtimeConfig.runtimeRoot, relative)).href);
+  const december = runtimeConfig.openclawVersion === "v2026.12.3";
+  const tools = december ? "dist/tools-D7UD3Br6.mjs" : "dist/tools-DotaQGXh.mjs";
   const raw = { kind: input.kind, nativeEnvelopes: [], dispatches: [] };
   await fs.mkdir(runtimeConfig.evidenceDirectory, { recursive: true });
   const persist = () => fs.writeFile(path.join(runtimeConfig.evidenceDirectory, "native-raw.json"), JSON.stringify([raw]));
   if (input.kind === "definition" || input.kind === "prepare-arguments") {
     try {
-      const { n: contract } = await imp("dist/memory-tool-contract-DOz26L8b.mjs");
-      const { createMemorySearchTool } = await imp("dist/tools-DotaQGXh.mjs");
+      const { n: contract } = await imp(december ? "dist/memory-tool-contract-BVOGN5fw.mjs" : "dist/memory-tool-contract-DOz26L8b.mjs");
+      const { createMemorySearchTool } = await imp(tools);
       let result;
       if (input.kind === "prepare-arguments") {
         const prepared = contract.prepareArguments(input.params);
@@ -76,7 +78,7 @@ async function executeSearchContractRuntime(input, runtimeConfig) {
   process.env.OPENCLAW_STATE_DIR = runtimeConfig.stateDirectory;
   process.env.OPENCLAW_CONFIG_PATH = runtimeConfig.configPath;
   const originalNow = Date.now;
-  let closeManagers;
+  let closeManagers, restoreSearch;
   try {
     for (const [relative, text] of Object.entries(input.files ?? {})) {
       if (path.isAbsolute(relative) || relative.split(/[\\/]/).includes("..")) {
@@ -106,19 +108,52 @@ async function executeSearchContractRuntime(input, runtimeConfig) {
     if (cfg.memory.search.sources.includes("sessions")) cfg.memory.search.experimental = { sessionMemory: true };
     // This real construction/publication occurs even for a step that is rejected
     // before dispatch. It does not claim that rejected step searched the index.
-    const manager = await MemoryIndexManager.get({ cfg, agentId: "main" });
+    let manager, decemberTool;
+    if (december) {
+      const { loadPluginMetadataSnapshot } = await imp("dist/plugin-metadata-snapshot-Dp8-kX5B.mjs");
+      const { loadAndActivateRootPluginRegistry } = await imp("dist/loader-runtime-load-58WR6Xz8.mjs");
+      const metadata = loadPluginMetadataSnapshot({config: cfg, workspaceDir: workspace});
+      const registry = await loadAndActivateRootPluginRegistry({
+        config: cfg, workspaceDir: workspace, onlyPluginIds: ["memory-core"],
+        manifestRegistry: metadata.manifestRegistry, activate: true,
+      });
+      const registration = registry.tools.find(entry =>
+        entry.pluginId === "memory-core" && entry.names.includes("memory_search"));
+      if (!registration) throw Error("The memory plugin did not register its search tool");
+      decemberTool = getRuntimeConfig => registration.factory({
+        config: cfg, agentId: "main", getRuntimeConfig,
+        sessionKey: input.options?.agentSessionKey, activeProjectKeys: input.options?.activeProjectKeys,
+        conversationRecall: input.options?.conversationRecall,
+      });
+      const host = await imp("dist/plugin-sdk/memory-host-search.js");
+      const active = await host.getActiveMemorySearchManager({cfg, agentId: "main"});
+      if (!active.manager) throw Error(active.error ?? "Memory search plugin unavailable");
+      manager = active.manager;
+      closeManagers = () => host.closeActiveMemorySearchManagers(cfg);
+    } else {
+      manager = await MemoryIndexManager.get({ cfg, agentId: "main" });
+    }
     if (!manager) throw Error("The native provider-none memory manager was unavailable");
-    manager.markMemoryWatchDirty();
-    await manager.sync({ reason: "fixture" });
+    if (december) {
+      await manager.sync({ reason: "fixture", force: true });
+    } else {
+      manager.markMemoryWatchDirty();
+      await manager.sync({ reason: "fixture" });
+    }
     raw.constructorExecuted = true;
     raw.provider = "none";
-    const originalSearch = manager.search;
-    manager.search = async function (...args) {
+    // December acquires a request manager per call. Observe its public method on the
+    // release class so each dispatch is recorded even when the manager is reopened.
+    const searchOwner = december ? MemoryIndexManager.prototype : manager;
+    const originalSearch = searchOwner.search;
+    searchOwner.search = async function (...args) {
       raw.dispatches.push({ query: args[0], options: args[1] });
       return await originalSearch.apply(this, args);
     };
+    restoreSearch = () => { searchOwner.search = originalSearch; };
     if (input.supplements?.length) {
-      const { m: register } = await imp("dist/memory-state-BmtUbXjH.mjs");
+      const state = await imp(december ? "dist/memory-state-i2XItcpM.mjs" : "dist/memory-state-BmtUbXjH.mjs");
+      const register = december ? state.g : state.m;
       for (const fixture of input.supplements) register(fixture.pluginId, {
         search: async (query) => {
           raw.dispatches.push({ pluginId: fixture.pluginId, supplementQuery: query });
@@ -128,9 +163,9 @@ async function executeSearchContractRuntime(input, runtimeConfig) {
         get: async () => null,
       });
     }
-    const { createMemorySearchTool } = await imp("dist/tools-DotaQGXh.mjs");
+    const { createMemorySearchTool } = await imp(tools);
     let liveConfig = cfg;
-    const tool = createMemorySearchTool({ config: cfg, getConfig: () => liveConfig,
+    const tool = december ? await decemberTool(() => liveConfig) : createMemorySearchTool({ config: cfg, getConfig: () => liveConfig,
       agentId: "main", ...structuredClone(input.options ?? {}) });
     if (!tool) throw Error("The native memory search tool was unavailable");
     const steps = [];
@@ -159,6 +194,7 @@ async function executeSearchContractRuntime(input, runtimeConfig) {
     return { provider: "none", steps };
   } finally {
     Date.now = originalNow;
+    restoreSearch?.();
     await persist();
     await closeManagers?.();
     for (const [key, value] of Object.entries(prior)) {

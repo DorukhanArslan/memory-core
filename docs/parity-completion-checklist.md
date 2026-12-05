@@ -1,12 +1,14 @@
 # OpenClaw bellek eşdeğerliği: bitiş ve ilerleme takibi
 
-**Durum: tamamlanmadı. Son güncelleme: 5 Aralık 2026.**
+**Güncel hedef OpenClaw v2026.12.3.** Aynı 128 koşul ve aynı örnekler kullanılıyor. Her koşul puanını güncel sürümde yapılan karşılaştırmadan alıyor. [Aralık sürümü ve tüm açık işler](openclaw-2026-12-3-equivalence.md)
 
-Hedef, sabitlenmiş **OpenClaw v2026.9.9 bellek sözleşmesi** için eşdeğerliktir.
-Bu sayfa mevcut [ana planın bitiş şartlarını](full-equivalence-checklist.md#5-completion-evidence-and-release-decision)
-izler; yeni kabul koşulu veya puan eklemez. **128/128 tek başına bitiş değildir.**
+## Aralık 2026
 
-## Şimdi neredeyiz?
+**39/128 koşul doğrulandı, 89 koşul açık.** Birleşik koşuda 693 örneğin 692 tanesi eşleşti. 1 örnekte davranış farkı görüldü. Ölçümü engellenen örnek olmadı. [128 koşulun Türkçe listesi](https://github.com/DorukhanArslan/memory-core/blob/f044534003dc5ceb094988c7807654e3e4ac1026/independent-review/december-2026/durum.md) · [Ölçüm raporu](https://github.com/DorukhanArslan/memory-core/blob/f044534003dc5ceb094988c7807654e3e4ac1026/independent-review/december-2026/comparison.json)
+
+İki sohbet aynı anda kapandığında iki not da doğru kaynaktan geri okundu. Şifrelerin sohbet kaydındaki görünürlüğü, bakımın kullanıcılar arasındaki etkisi ve bir kayıt hatasından toparlanma açık. [Davranışlar ve kalan işler](openclaw-2026-12-3-equivalence.md)
+
+## Eylül 2026 sürümünün geçmiş ölçümleri
 
 **125/128 koşul doğrulandı. Son çalışmada +1, kalan 3.** Önceki 124 koşulun tamamı yeniden geçti. 1.674 karşılaştırmada 1.671 eşleşme, üç eski fark ve sıfır engel görüldü. Önceki 1.670 örnekte değişen tek sonuç F03 oldu. [Genel karşılaştırma](https://github.com/DorukhanArslan/memory-core/actions/runs/46170496898) · [Bağımsız sayım](https://github.com/DorukhanArslan/memory-core/blob/55431924b700793770516bb1dd50f7edf82f11e6/independent-review/first-recall/README.md)
 

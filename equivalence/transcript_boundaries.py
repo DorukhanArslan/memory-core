@@ -9,6 +9,7 @@ import tempfile
 from typing import Any
 
 from equivalence.get_contract import map_get_fixture_paths
+from memory_core.config import OpenClawVersion
 
 
 def _error(error: BaseException) -> dict[str, Any]:
@@ -26,7 +27,9 @@ def _entry_payload(entry) -> dict[str, Any] | None:
             **({"generatedByCronRun": True} if entry.generated_by_cron_run else {})}
 
 
-def run_transcript_boundary(arguments: dict[str, Any], *, evidence_directory: Path | None = None) -> dict[str, Any]:
+def run_transcript_boundary(
+    arguments: dict[str, Any], *, evidence_directory: Path | None = None, openclaw_version: OpenClawVersion = "v2026.9.9",
+) -> dict[str, Any]:
     from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
     from memory_core.session_artifacts import is_session_archive_artifact_name
     from memory_core.session_catalog import MemorySessionCatalog
@@ -50,7 +53,7 @@ def run_transcript_boundary(arguments: dict[str, Any], *, evidence_directory: Pa
         catalog = MemorySessionCatalog(directory / "session-authority.sqlite", agent_id=agent,
                                        store_path=directory / "sessions.json", clock_ms=lambda: now)
         corpus = MemoryCoreSessionCorpus(state, agent_id=agent, catalog=catalog,
-                                        runtime_identity=OPENCLAW_COMPAT_RUNTIME_IDENTITY)
+                                        runtime_identity=OPENCLAW_COMPAT_RUNTIME_IDENTITY, openclaw_version=openclaw_version)
         if value["source"] == "sqlite":
             catalog.upsert_session(key, {"sessionId": identifier, "updatedAt": now, **value.get("sessionEntry", {})})
         raw: dict[str, Any] = {"fixtureBase": str(root), "kind": "boundary", "source": value["source"],

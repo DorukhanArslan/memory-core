@@ -16,8 +16,11 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
+from memory_core._icu import lowercase, normalize_nfc
 from memory_core.bootstrap._js import js_trim, locale_sort_key
+from memory_core.config import OpenClawVersion
 from memory_core.index.cjk_chars import utf16_length
+from memory_core.index.fts import unicode_word_tokens
 from memory_core.index.hybrid import HYBRID_METADATA_MISSING
 
 EXACT_PATH_CANDIDATE_LIMIT = 200
@@ -74,8 +77,10 @@ def _word_tokens(raw: str) -> list[str]:
     return tokens
 
 
-def normalize_search_tokens(raw: str) -> list[str]:
+def normalize_search_tokens(raw: str, *, openclaw_version: OpenClawVersion = "v2026.9.9") -> list[str]:
     """``normalizeSearchTokens``: NFC, lower-cased word tokens."""
+    if openclaw_version == "v2026.12.3":
+        return [lowercase(token) for token in unicode_word_tokens(normalize_nfc(raw))]
     return [token.strip().lower() for token in _word_tokens(unicodedata.normalize("NFC", raw)) if token.strip()]
 
 
@@ -84,8 +89,10 @@ def _literal_matcher(value: str, *, whole: bool = False) -> re.Pattern[str]:
     return re.compile(f"^(?:{literal})$" if whole else literal, re.IGNORECASE)
 
 
-def prepare_query_matchers(ranking_query: str) -> list[tuple[re.Pattern[str], re.Pattern[str]]]:
-    tokens = list(dict.fromkeys(normalize_search_tokens(ranking_query)))
+def prepare_query_matchers(
+    ranking_query: str, *, openclaw_version: OpenClawVersion = "v2026.9.9",
+) -> list[tuple[re.Pattern[str], re.Pattern[str]]]:
+    tokens = dict.fromkeys(normalize_search_tokens(ranking_query, openclaw_version=openclaw_version))
     return [(_literal_matcher(token, whole=True), _literal_matcher(token)) for token in tokens]
 
 
@@ -95,23 +102,26 @@ def score_fallback_keyword_result(
     path: str,
     text: str,
     fts_score: float,
+    openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> float:
     """``scoreFallbackKeywordResult``: the BM25 score plus lexical overlap, path and length boosts."""
     if not query_matchers:
         return fts_score
-    text_tokens = normalize_search_tokens(text)
+    text_tokens = normalize_search_tokens(text, openclaw_version=openclaw_version)
     token_set = set(text_tokens)
     overlap = sum(
         1 for word, _ in query_matchers if any(word.search(token) for token in text_tokens)
     )
     unique_query_overlap = overlap / len(query_matchers)
     density = overlap / max(len(token_set), 1)
-    normalized_path = unicodedata.normalize("NFC", path)
+    normalized_path = normalize_nfc(path) if openclaw_version == "v2026.12.3" else unicodedata.normalize("NFC", path)
     path_boost = 0.0
     for _, substring in query_matchers:
         path_boost += 0.18 if substring.search(normalized_path) else 0.0
     text_length_boost = min(utf16_length(text) / 160, 0.18)
     lexical_boost = unique_query_overlap * 0.45 + density * 0.2 + path_boost + text_length_boost
+    if openclaw_version == "v2026.12.3":
+        return (fts_score + lexical_boost) / (1 + lexical_boost)
     return min(1.0, fts_score + lexical_boost)
 
 

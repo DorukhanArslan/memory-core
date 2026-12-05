@@ -259,3 +259,27 @@ def test_retired_workspace_state_fails_closed(tmp_path):
         kit.before_turn(_session())
     with pytest.raises(WorkspaceStateMigrationRequiredError):
         kit.before_turn(_session(), ensure=False)
+
+
+def test_december_bootstrap_repeats_the_prompt_notice_but_logs_each_file_revision_once(tmp_path):
+    kit = HostKit(_memory(tmp_path, openclaw_version="v2026.12.3"), bootstrap_max_chars=120,
+                  truncation_warning_mode="off", now_ms=lambda: NOW_MS)
+    soul = tmp_path / "SOUL.md"
+    soul.write_text("long " * 200)
+    first = kit.before_turn(_session())
+    second = kit.before_turn(first.session)
+    soul.write_text("changed " * 200)
+    third = kit.before_turn(second.session)
+
+    for turn in (first, second, third):
+        report = turn.workspace.analysis.to_openclaw_report()
+        assert set(report) == {"truncatedFiles", "nearLimitFiles", "totalNearLimit", "hasTruncation", "totals"}
+        assert len(report["totals"]) == 4
+        entry = next(file for file in report["truncatedFiles"] if file["name"] == "SOUL.md")
+        assert entry["origin"] == {"kind": "agent-workspace", "rootPath": str(tmp_path)}
+        assert turn.workspace.truncation_warning_lines == (turn.workspace.truncation_notice,)
+        assert turn.workspace.truncation_notice in turn.workspace.bootstrap_text
+    logs = [any("SOUL.md is" in message for message in turn.workspace.warnings) for turn in (first, second, third)]
+    assert logs == [True, False, True]
+    assert first.workspace.prompt_warning.signature == second.workspace.prompt_warning.signature
+    assert first.workspace.prompt_warning.signature != third.workspace.prompt_warning.signature

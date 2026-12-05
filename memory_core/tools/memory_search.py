@@ -45,7 +45,7 @@ from typing import TYPE_CHECKING, Any
 
 from memory_core.bootstrap._js import js_trim
 from memory_core.cancellation import CancellationSignal, resolve_memory_search_abort_error
-from memory_core.config import MemoryConfig
+from memory_core.config import MemoryConfig, OpenClawVersion
 from memory_core.index.hybrid import HYBRID_METADATA_MISSING
 from memory_core.index.sqlite_store import SQLiteMemoryStore
 from memory_core.runtime_identity import MEMORY_CORE_RUNTIME_IDENTITY, RuntimeIdentity
@@ -81,6 +81,7 @@ from memory_core.tools.deadline import (
 )
 
 from memory_core.tools.memory_get import (
+    DECEMBER_CORPUS_OUTCOME_GUIDANCE,
     MEMORY_TOOL_CORPUS_OUTCOME_GUIDANCE,
     MEMORY_TOOL_FILES_DESCRIPTION,
 )
@@ -112,6 +113,20 @@ MEMORY_SEARCH_TOOL_DESCRIPTION_TEMPLATE = (
     "visibility rules as session history tools and returns unavailable when semantic session "
     "indexing is disabled. " + MEMORY_TOOL_CORPUS_OUTCOME_GUIDANCE + " If response has "
     "disabled=true or stale=true, tell the user and include the warning/action guidance."
+)
+DECEMBER_SEARCH_DESCRIPTION_TEMPLATE = (
+    "Semantically search {search} when an answer depends on prior work, decisions, dates, people, "
+    "preferences, or todos not already present in the current turn. Do not repeat memory retrieval "
+    "when supplied context fully answers the question. Omit `corpus` to search those configured "
+    "sources. Session results are transcript search references, not readable memory-file paths. "
+    "Optional `corpus=wiki` or `corpus=all` also searches registered compiled-wiki supplements; use "
+    "`corpus=all` only when compiled wiki supplements are needed. `corpus=memory` restricts hits to "
+    "indexed memory files (excludes session transcript chunks from ranking). `corpus=sessions` "
+    "searches indexed session transcripts under the same visibility rules as session history tools "
+    "and returns unavailable when semantic session indexing is disabled. "
+    + DECEMBER_CORPUS_OUTCOME_GUIDANCE +
+    " If response has disabled=true or stale=true, tell the user and include the warning/action "
+    "guidance."
 )
 MEMORY_SEARCH_TOOL_DESCRIPTION = MEMORY_SEARCH_TOOL_DESCRIPTION_TEMPLATE.format(
     search=MEMORY_TOOL_FILES_DESCRIPTION
@@ -174,6 +189,7 @@ _MISSING_SQLITE_RE = re.compile(r"missing node:sqlite|no such built-?in module: 
 
 def memory_search_tool_definition(
     *, index_sessions: bool = False, extra_paths: Sequence[str | Path] = (),
+    openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> dict[str, Any]:
     """``{"name", "description", "parameters"}`` of the upstream ``memory_search`` tool.
 
@@ -187,9 +203,12 @@ def memory_search_tool_definition(
         sources += ", configured extra paths"
     if index_sessions:
         sources += ", indexed session transcripts"
+    template = (DECEMBER_SEARCH_DESCRIPTION_TEMPLATE if openclaw_version == "v2026.12.3"
+                else MEMORY_SEARCH_TOOL_DESCRIPTION_TEMPLATE)
+    description = template.format(search=sources)
     return {
         "name": MEMORY_SEARCH_TOOL_NAME,
-        "description": MEMORY_SEARCH_TOOL_DESCRIPTION_TEMPLATE.format(search=sources),
+        "description": description,
         "parameters": copy.deepcopy(MEMORY_SEARCH_TOOL_PARAMETERS),
     }
 
@@ -203,6 +222,7 @@ def build_memory_search_unavailable_result(
     deadline: bool = False,
     code: str | None = None,
     runtime_identity: RuntimeIdentity = MEMORY_CORE_RUNTIME_IDENTITY,
+    openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> dict:
     """``buildMemorySearchUnavailableResult`` (tools.shared.ts:92-150).
 
@@ -219,7 +239,10 @@ def build_memory_search_unavailable_result(
     is_missing_sqlite = _MISSING_SQLITE_RE.search(normalized_reason) is not None
     if warning is None:
         if code == MEMORY_SEARCH_SESSION_MIGRATION_CODE:
-            warning = MEMORY_SEARCH_SESSION_MIGRATION_WARNING
+            warning = (
+                "Memory search is unavailable because the session catalog requires session-key migration."
+                if openclaw_version == "v2026.12.3" else MEMORY_SEARCH_SESSION_MIGRATION_WARNING
+            )
         elif is_quota_error:
             warning = MEMORY_SEARCH_QUOTA_WARNING
         elif is_missing_sqlite:
@@ -235,6 +258,12 @@ def build_memory_search_unavailable_result(
             action = MEMORY_SEARCH_QUOTA_ACTION
         elif is_missing_sqlite:
             action = runtime_identity.memory_search_sqlite_unavailable_action
+        elif deadline and openclaw_version == "v2026.12.3":
+            action = (
+                runtime_identity.december_memory_search_deadline_action_for_agent.format(agent_id=agent_id)
+                if agent_id else "Retry memory_search. If memory-corpus timeouts persist, inspect "
+                "this agent's memory index before rebuilding it."
+            )
         elif deadline:
             action = (
                 runtime_identity.memory_search_deadline_action_for_agent.format(agent_id=agent_id)
@@ -624,9 +653,10 @@ def execute_memory_search_tool(
     requested_corpus = "sessions" if recall and recall.get("corpus") == "sessions" else parsed.corpus
     if (requested_corpus == "sessions" and "sessions" not in source_policy["searchSources"]
             and recall is None):
+        december = config.openclaw_version == "v2026.12.3"
         return build_memory_search_unavailable_result(
-            MEMORY_SEARCH_SESSIONS_DISABLED_REASON,
-            warning=MEMORY_SEARCH_SESSIONS_DISABLED_WARNING,
+            "Chat history search is not enabled." if december else MEMORY_SEARCH_SESSIONS_DISABLED_REASON,
+            warning="Chat history search is unavailable for this agent." if december else MEMORY_SEARCH_SESSIONS_DISABLED_WARNING,
             action=runtime_identity.memory_search_sessions_disabled_action,
             runtime_identity=runtime_identity,
         )
@@ -657,7 +687,7 @@ def execute_memory_search_tool(
             )
         return build_memory_search_unavailable_result(
             format_error_message(error), agent_id=config.agent_id, deadline=deadline,
-            code=error_code(error), runtime_identity=runtime_identity,
+            code=error_code(error), runtime_identity=runtime_identity, openclaw_version=config.openclaw_version,
         )
 
 
@@ -1212,7 +1242,7 @@ def _run_memory_search_tool(
             deadline=memory.deadline,
             code=memory.code,
             warning=read_rebuild_warning(),
-            runtime_identity=runtime_identity,
+            runtime_identity=runtime_identity, openclaw_version=config.openclaw_version,
         )
     wiki_results = [] if wiki is None or wiki.outcome == "not-registered" else (wiki.value or [])
     # The memory stream keeps the index's ranking (score, then MMR order, then locale path order).
@@ -1243,7 +1273,7 @@ def _run_memory_search_tool(
     if memory_value is not None:
         response.update({key: memory_value[key] for key in ("provider", "model", "fallback", "mode")
                          if key in memory_value})
-    citations_mode = resolve_memory_citations_mode(config.citation_mode)
+    citations_mode = resolve_memory_citations_mode(config.citation_mode, openclaw_version=config.openclaw_version)
     response["citations"] = citations_mode
     # A supplement owns its own presentation. Only returned primary evidence
     # receives the manager's corpus/citation/annotation presentation.

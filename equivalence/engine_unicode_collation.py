@@ -79,7 +79,7 @@ def validate_registration(cases):
         raise ValueError("Both Unicode conditions require all named and generated batches in order")
 
 
-def run_sdk(arguments):
+def run_sdk(arguments, *, openclaw_version="v2026.9.9"):
     from memory_core._icu import word_tokens
     from memory_core.bootstrap._js import slice_utf16_safe, truncate_utf16_safe, utf16_len
     from memory_core.consolidation.concepts import _normalize_lowercase_string, derive_concept_tags
@@ -93,7 +93,8 @@ def run_sdk(arguments):
                      "tags": derive_concept_tags("", text, limit=64),
                      "slices": [slice_utf16_safe(text, start, end) for start, end in arguments["ranges"]],
                      "truncated": [truncate_utf16_safe(text, limit) for limit in arguments["limits"]]})
-    return {"merge": run_hybrid_scoring(arguments["merge"]), "texts": rows}
+    merge = run_hybrid_scoring(arguments["merge"], openclaw_version=openclaw_version)
+    return {"merge": merge, "texts": rows}
 
 
 def sdk_unicode_identity():

@@ -171,7 +171,7 @@ def build_flush_contract_cases() -> list[dict[str, Any]]:
     return build_prospective_flush_contract_cases()
 
 
-def run_flush_contract(arguments: dict[str, Any]) -> Any:
+def run_flush_contract(arguments: dict[str, Any], *, openclaw_version="v2026.9.9") -> Any:
     """Translate fixture arguments and preserve complete model-free outputs."""
     from memory_core import memory_flush as flush
 
@@ -183,6 +183,7 @@ def run_flush_contract(arguments: dict[str, Any]) -> Any:
                 workspace_dir=None, cfg=deepcopy(params.get("cfg")), now_ms=params.get("nowMs"),
                 context_window_tokens=params.get("contextWindowTokens"),
                 time_format=arguments["hostTimeFormat"],
+                openclaw_version=openclaw_version,
             )
         if plan is None:
             return {"hostTimeFormat": arguments["hostTimeFormat"], "plan": None}

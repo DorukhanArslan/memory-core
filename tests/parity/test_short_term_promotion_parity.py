@@ -1429,3 +1429,23 @@ def test_promotion_metadata_rounds_ties_up_like_openclaw_to_fixed(tmp_path: Path
         "source=memory/2026-05-08.md:3-3] <!-- trigger: backup, backups, glacier --> "
         "<!-- importance: 5 -->\n"
     )
+
+
+def test_december_distinguishes_summary_prose_from_transcript_headers(tmp_path: Path):
+    config = MemoryConfig(workspace_dir=tmp_path, openclaw_version="v2026.12.3")
+    now = ms(datetime(2026, 5, 8, 12, tzinfo=UTC))
+    lines = [
+        "Conversation Summary: The router migration is complete.",
+        "Conversation Summary:",
+        "* Conversation Summary: - Assistant: Checked.",
+        "Conversation Summary: - **Session Key**: example",
+    ]
+    notes = [
+        {"path": "memory/2026-05-08.md", "source": "memory", "startLine": i, "endLine": i,
+         "score": 0.9, "snippet": snippet}
+        for i, snippet in enumerate(lines, start=1)
+    ]
+    assert record_short_term_recalls(config=config, now_ms=now, query="change", results=notes) == 1
+    ranked = rank_short_term_promotion_candidates(config=config, now_ms=now, min_score=0,
+                                                  min_recall_count=1, min_unique_queries=1, limit=4)
+    assert [c.snippet for c in ranked] == lines[:1]

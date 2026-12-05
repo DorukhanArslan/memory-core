@@ -10,6 +10,7 @@ import re
 import stat
 from typing import Any
 
+from memory_core.config import OpenClawVersion
 from memory_core.bootstrap._js import JS_SPACE_CLASS, js_trim, js_truthy
 from memory_core.heartbeat import (
     HEARTBEAT_PROMPT,
@@ -90,6 +91,7 @@ class MemoryCoreSessionCorpus:
         is_forgotten: Callable[[str], bool] | None = None,
         catalog: MemorySessionCatalog | None = None,
         cache_compressed_archives: bool | None = None,
+        openclaw_version: OpenClawVersion = "v2026.9.9",
         archive_origins_path: Path | None = None,
     ):
         # A forgotten session (a tombstone in the origins ledger) is never indexed again:
@@ -102,9 +104,12 @@ class MemoryCoreSessionCorpus:
         # dropped; transcripts written by an OpenClaw runtime need
         # OPENCLAW_COMPAT_RUNTIME_IDENTITY.
         self.runtime_identity = runtime_identity
+        self.openclaw_version = openclaw_version
         self.archive_origins_path = archive_origins_path
-        self.cache_compressed_archives = (runtime_identity == OPENCLAW_COMPAT_RUNTIME_IDENTITY
-                                          if cache_compressed_archives is None else cache_compressed_archives)
+        self.cache_compressed_archives = openclaw_version == "v2026.9.9" and (
+            runtime_identity == OPENCLAW_COMPAT_RUNTIME_IDENTITY
+            if cache_compressed_archives is None else cache_compressed_archives
+        )
         # Host redaction of every indexed text (upstream: redactSensitiveText, mode tools).
         self.redact_text = redact_text
         if catalog is not None and catalog.agent_id != normalize_session_agent_id(agent_id):
@@ -406,19 +411,37 @@ class MemoryCoreSessionCorpus:
             if archive and self._forgotten_archive(file.session_id):
                 session_archive_cache.discard_archive(self.catalog.path, self.catalog.agent_id, file.abs_path)
                 return None
-            result = self._read_file_index_entry(file, on_transcript_message=on_transcript_message, cached=cached)
-            # A successful forget may have raced the cache write. Never return
-            # that generation or leave a cached frame after its tombstone.
-            if archive and (result is None or self._forgotten_archive(file.session_id)):
-                session_archive_cache.discard_archive(self.catalog.path, self.catalog.agent_id, file.abs_path)
+            source = self._read_file_source(file, cached=cached)
+            if source is None:
+                if archive:
+                    session_archive_cache.discard_archive(self.catalog.path, self.catalog.agent_id, file.abs_path)
                 return None
-            return result
         except OSError:
             if cached:
                 session_archive_cache.discard_archive(self.catalog.path, self.catalog.agent_id, file.abs_path)
             return None
         except Exception:
             return None
+
+        try:
+            entry = self._render_file_entry(file, *source, on_transcript_message=on_transcript_message)
+        except Exception as error:
+            if cached and isinstance(error, OSError):
+                session_archive_cache.discard_archive(self.catalog.path, self.catalog.agent_id, file.abs_path)
+            if self.openclaw_version == "v2026.12.3":
+                # Decoder/open failures are nullable; consumer and projection failures propagate.
+                raise
+            return None
+        # A forget may have raced the read or a consumer callback. Recheck before publication.
+        try:
+            if archive and self._forgotten_archive(file.session_id):
+                session_archive_cache.discard_archive(self.catalog.path, self.catalog.agent_id, file.abs_path)
+                return None
+        except Exception as error:
+            if cached and isinstance(error, OSError):
+                session_archive_cache.discard_archive(self.catalog.path, self.catalog.agent_id, file.abs_path)
+            return None
+        return entry
 
     def _forgotten_archive(self, session_id: str) -> bool:
         if self.is_forgotten and self.is_forgotten(session_id):
@@ -432,11 +455,9 @@ class MemoryCoreSessionCorpus:
             return bool(ledger.list_session_tombstones(self.agent_id, [session_id]))
         return False
 
-    def _read_file_index_entry(
-        self, file: SessionCorpusFile, *,
-        on_transcript_message: Callable[[object, int], None] | None = None,
-        cached: bool = False,
-    ) -> SessionEntry | None:
+    def _read_file_source(
+        self, file: SessionCorpusFile, *, cached: bool,
+    ) -> tuple[bytes, float, int] | None:
         info = file.abs_path.lstat()
         if not stat.S_ISREG(info.st_mode):
             return None
@@ -460,7 +481,13 @@ class MemoryCoreSessionCorpus:
         if not cached and file.abs_path.name.endswith(".zst"):
             from memory_core.session_archive_codec import decode_session_transcript_bytes
 
-            raw = decode_session_transcript_bytes(raw, compressed=True)
+            raw = decode_session_transcript_bytes(raw, compressed=True, openclaw_version=self.openclaw_version)
+        return raw, mtime_ms, file_size
+
+    def _render_file_entry(
+        self, file: SessionCorpusFile, raw: bytes, mtime_ms: float, file_size: int, *,
+        on_transcript_message: Callable[[object, int], None] | None,
+    ) -> SessionEntry:
         entry = build_session_entry(
             records=parse_jsonl_records(raw.decode("utf-8", errors="replace")),
             mtime_ms=mtime_ms,

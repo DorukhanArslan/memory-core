@@ -1,13 +1,8 @@
 # Full OpenClaw Memory Equivalence Checklist
 
-This is the active plan for `memory-core`. Cleanup is the first work item. The target is fixed to OpenClaw `v2026.9.9`; old `v2026.9.6` results remain historical evidence and do not complete any item below.
+The active target is **OpenClaw v2026.12.3** at `c690870c055d6fa0c7b421b5e95ed207b2f79704`. The contract contains **64 requirements and 128 acceptance points**. December uses the original 1,674 inputs and point assignments. Each target has its own measured score. [December progress and replay](openclaw-2026-12-3-equivalence.md) · [Scope](../equivalence/scope.json) · [Progress in Turkish](parity-completion-checklist.md)
 
-A completed infrastructure task does not mean a completed port. Every behavior in section 4 starts unverified. The authoritative machine-readable contract is [scope.json](../equivalence/scope.json): **64 required contracts and 128 acceptance points**. A report belongs to the exact reference and scope hashes it records. Scope changes must be versioned explicitly; do not silently add requirements to a previously reported baseline.
-
-The plain-language [parity completion tracker](parity-completion-checklist.md)
-separates the acceptance score, open comparison differences and final release
-criteria. Update it with this checklist after every accepted implementation batch;
-128/128 alone does not establish completed equivalence.
+The sections below preserve the September project plan and release evidence. September reached **125/128** against `v2026.9.9`. The December release record tracks which of these behaviors have been exercised again and which differences remain.
 
 ## 1. Remove unnecessary and misleading material first
 
@@ -31,7 +26,7 @@ The reference repository is `https://github.com/openclaw/openclaw.git`. Python-o
 
 The [source map](equivalence-source-map.md) links all 64 contracts and 128 acceptance points
 to the pinned upstream code and the current Python implementation. The inventory records
-238 upstream source modules, their tracked hashes, literal dependencies and exported
+250 upstream source modules, their tracked hashes, literal dependencies and exported
 declarations. Source presence and inventory validation do not establish behavior or add
 any differential-test coverage.
 

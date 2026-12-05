@@ -66,3 +66,18 @@ def test_disabled_mmr_keeps_unmodified_input_order():
     assert ranked == original
     assert ranked is not original
     assert all(item is hit for item, hit in zip(ranked, original, strict=True))
+
+def test_december_tokenizer_preserves_word_marks_and_cjk_boundaries():
+    from memory_core.index.mmr import tokenize
+
+    text = "\u0301Cafe\u0301 我A你 Привет"
+    assert tokenize(text, openclaw_version="v2026.12.3") == {"café", "我", "a", "你", "привет"}
+    assert tokenize(text) == {"cafe", "我", "a", "你"}
+
+
+def test_december_mmr_recognizes_same_cyrillic_word_despite_punctuation():
+    rows = hits("!Привет!", "привет", "Пока")
+    assert apply_mmr_to_hybrid_results(rows, enabled=True, lambda_=0) == rows
+    assert apply_mmr_to_hybrid_results(
+        rows, enabled=True, lambda_=0, openclaw_version="v2026.12.3",
+    ) == [rows[0], rows[2], rows[1]]

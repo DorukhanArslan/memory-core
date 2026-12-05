@@ -20,7 +20,7 @@ from typing import Any, TypeVar
 
 from memory_core.cancellation import CancellationSignal
 from memory_core.tools.deadline import MemorySearchDeadlineControl
-from memory_core.config import DEFAULT_MEMORY_WATCH_DEBOUNCE_MS, MemoryConfig
+from memory_core.config import DEFAULT_MEMORY_WATCH_DEBOUNCE_MS, MemoryConfig, OpenClawVersion
 from memory_core.project_name import PACKAGE_NAME
 from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
 from memory_core.consolidation.origins import IndexRevisionFence, MemoryIndexRevisionConflictError
@@ -1395,6 +1395,7 @@ class SQLiteMemoryStore:
         query_vec: Sequence[float],
         *,
         limit: int,
+        candidate_ids: Sequence[str] | None = None,
         provider_model: str | None = None,
         provider_model_aliases: Sequence[str] | None = None,
         sources: set[str] | None = None,
@@ -1415,7 +1416,7 @@ class SQLiteMemoryStore:
         retains its caller's existing transaction and lifetime, allowing lower
         level callers to choose their own snapshot ownership.
         """
-        if not query_vec or limit <= 0:
+        if not query_vec or limit <= 0 or (candidate_ids is not None and not candidate_ids):
             return []
         _checkpoint(signal)
         if provider_model is None:
@@ -1428,11 +1429,11 @@ class SQLiteMemoryStore:
         try:
             if db is not None:
                 return self._search_vector_candidates(
-                    db, query_vec, limit, models, sources, snippet_max_chars, signal
+                    db, query_vec, limit, models, sources, snippet_max_chars, signal, candidate_ids
                 )
             with self._search_connection(signal) as connection:
                 return self._search_vector_candidates(
-                    connection, query_vec, limit, models, sources, snippet_max_chars, signal
+                    connection, query_vec, limit, models, sources, snippet_max_chars, signal, candidate_ids
                 )
         except sqlite3.OperationalError:
             # A signal may interrupt SQLite before the next bounded-scan checkpoint.
@@ -1448,6 +1449,7 @@ class SQLiteMemoryStore:
         sources: set[str] | None,
         snippet_max_chars: int,
         signal: CancellationSignal | None,
+        candidate_ids: Sequence[str] | None = None,
     ) -> list[HybridVectorResult]:
         source_filter = _source_filter_clause(sources)
         model_filter = (
@@ -1458,6 +1460,8 @@ class SQLiteMemoryStore:
             "SELECT c.rowid, c.embedding FROM chunks c "
             f"JOIN {CHUNK_DETAILS_TABLE} d ON d.chunk_id=c.id WHERE {model_filter}"
         )
+        if candidate_ids is not None:
+            scan += f" AND c.id IN ({', '.join('?' for _ in candidate_ids)})"
         tail = source_filter.and_sql + " ORDER BY c.rowid ASC LIMIT ?"
         bounded_snippet = (
             type(snippet_max_chars) is int and 0 < snippet_max_chars <= 2 ** 53 - 1
@@ -1476,7 +1480,8 @@ class SQLiteMemoryStore:
         while True:
             statement = scan + (" AND c.rowid > ?" if last_rowid is not None else "") + tail
             parameters = (
-                *models, *((last_rowid,) if last_rowid is not None else ()),
+                *models, *(candidate_ids or ()),
+                *((last_rowid,) if last_rowid is not None else ()),
                 *source_filter.params, VECTOR_FALLBACK_BATCH_SIZE,
             )
             batch_size = 0
@@ -1609,14 +1614,23 @@ class SQLiteMemoryStore:
                     metadata_db = None if db.execute("PRAGMA journal_mode").fetchone()[0] == "wal" else db
                     keyword = self.attach_recall_metadata(keyword, db=metadata_db, signal=signal)
             vector: list[HybridVectorResult] = []
+            vector_candidates: list[HybridVectorResult] = []
             if vector_ready and any(value != 0 for value in query_embedding):
+                vector_candidates = self.search_vector_candidates(
+                    query_embedding, limit=candidates, sources=sources, signal=signal, db=db,
+                )
+                vector = vector_candidates
+                if self.config.openclaw_version == "v2026.12.3" and keyword:
+                    scored_ids = {hit.id for hit in vector_candidates}
+                    missing_ids = [hit.id for hit in keyword if hit.id not in scored_ids]
+                    if missing_ids:
+                        vector = [*vector, *self.search_vector_candidates(
+                            query_embedding, limit=len(missing_ids), candidate_ids=missing_ids,
+                            sources=sources, signal=signal, db=db,
+                        )]
                 match_exact_path = prepare_exact_path_matcher(query)
-                vector = [
-                    dataclasses.replace(item, exact_path_specificity=match_exact_path(item.path))
-                    for item in self.search_vector_candidates(
-                        query_embedding, limit=candidates, sources=sources, signal=signal, db=db,
-                    )
-                ]
+                vector = [dataclasses.replace(item, exact_path_specificity=match_exact_path(item.path))
+                          for item in vector]
                 vector = self.attach_recall_metadata(vector, db=db, signal=signal)
         _checkpoint(signal)
 
@@ -1657,6 +1671,7 @@ class SQLiteMemoryStore:
                     for item in vector
                 ],
                 temporal_decay=decay,
+                openclaw_version=self.config.openclaw_version,
                 workspace_dir=workspace_dir,
                 session_source_mtimes=session_mtimes,
                 memory_source_mtimes=memory_mtimes,
@@ -1702,12 +1717,14 @@ class SQLiteMemoryStore:
             temporal_decay=decay,
             mmr_enabled=self.flags.mmr,
             mmr_lambda=self.config.mmr_lambda,
+            openclaw_version=self.config.openclaw_version,
             session_source_mtimes=session_mtimes,
             memory_source_mtimes=memory_mtimes,
             active_project_keys=list(active_project_keys) if active_project_keys is not None else None,
         )
         return select_hybrid_search_results(
-            merged=merged, keyword=keyword, max_results=max_results, min_score=min_score
+            merged=merged, keyword=keyword, max_results=max_results, min_score=min_score,
+            vector_candidates=vector_candidates, openclaw_version=self.config.openclaw_version,
         )
 
     def _finalize_keyword_only(
@@ -1731,6 +1748,7 @@ class SQLiteMemoryStore:
             ]
         decayed = apply_temporal_decay_to_hybrid_results(
             inputs,
+            openclaw_version=self.config.openclaw_version,
             temporal_decay=TemporalDecayConfig(
                 enabled=applies_decay,
                 half_life_days=self.config.temporal_decay_half_life_days,
@@ -1797,8 +1815,8 @@ class SQLiteMemoryStore:
         ]
         if not fallback_terms:
             return full
-        strict_query = (build_fts_query(query) or "").lower()
-        keyword_query = (build_fts_query(" ".join(fallback_terms)) or "").lower()
+        strict_query = (build_fts_query(query, openclaw_version=self.config.openclaw_version) or "").lower()
+        keyword_query = (build_fts_query(" ".join(fallback_terms), openclaw_version=self.config.openclaw_version) or "").lower()
         if full and strict_query == keyword_query:
             # The expansion did not normalize an already-matching keyword query.
             return full
@@ -1837,10 +1855,10 @@ class SQLiteMemoryStore:
         source_filter: _SourceFilter,
         ranking_query: str,
     ) -> list[KeywordHit]:
-        fts_query = build_fts_query(query)
+        fts_query = build_fts_query(query, openclaw_version=self.config.openclaw_version)
         if not fts_query:
             return []
-        matchers = prepare_query_matchers(ranking_query)
+        matchers = prepare_query_matchers(ranking_query, openclaw_version=self.config.openclaw_version)
         hits: list[KeywordHit] = []
         for row in db.execute(
             """
@@ -1866,7 +1884,8 @@ class SQLiteMemoryStore:
                     source=row[4],
                     snippet=truncate_utf16_safe(row[5], SNIPPET_MAX_CHARS),
                     score=score_fallback_keyword_result(
-                        query_matchers=matchers, path=row[1], text=row[5], fts_score=text_score
+                        query_matchers=matchers, path=row[1], text=row[5], fts_score=text_score,
+                        openclaw_version=self.config.openclaw_version,
                     ),
                     text_score=text_score,
                 )
@@ -1931,7 +1950,7 @@ class SQLiteMemoryStore:
         explicit_headroom = exact_path_limit is not None
         exact_limit = max(0, math.floor(limit if exact_path_limit is None else exact_path_limit))
         patterns = build_exact_path_candidate_patterns(exact_path_query)
-        plans = _path_plans(query)
+        plans = _path_plans(query, openclaw_version=self.config.openclaw_version)
         match_query, initial_terms, _ = plans[0] if plans else (None, [], query)
         path_filter = source_filter.and_sql.replace("c.source", "paths_fts.source")
         bounded_snippet = type(snippet_max_chars) is int and 0 < snippet_max_chars <= 2**53 - 1
@@ -2112,14 +2131,15 @@ def _normalized_contains(value: object, term: object) -> int:
     return normalized_literal_contains(value, term)
 
 
-def _path_plans(query: str) -> list[tuple[str | None, list[str], str]]:
+def _path_plans(query: str, *, openclaw_version: OpenClawVersion = "v2026.9.9") -> list[tuple[str | None, list[str], str]]:
     """``planPathKeywordSearch`` for the unicode61 tokenizer.
 
     The first plan is the FTS match of the query; for each canonical form a further plan
     matches the ASCII tokens and requires the non-ASCII ones as substrings (unicode61 matches
     whole tokens only).
     """
-    plans: list[tuple[str | None, list[str], str]] = [(build_fts_query(query), [], query)]
+    first_match = build_fts_query(query, openclaw_version=openclaw_version)
+    plans: list[tuple[str | None, list[str], str]] = [(first_match, [], query)]
     seen = {json.dumps([plans[0][0], []])}
     for form in dict.fromkeys(
         (unicodedata.normalize("NFC", query), unicodedata.normalize("NFD", query))

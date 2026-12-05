@@ -83,7 +83,7 @@ def _observe(value):
     return {"type": kind, "json": serialize_model_tool_json(value)}
 
 
-def run_engine_numeric_boundaries(arguments):
+def run_engine_numeric_boundaries(arguments, *, openclaw_version="v2026.9.9"):
     if arguments["kind"] != "numeric-flush":
         raise ValueError("Expected a numeric flush planner request")
     output = []
@@ -98,7 +98,8 @@ def run_engine_numeric_boundaries(arguments):
         target = params if field == "contextWindowTokens" else options
         target[field] = value
         returned = run_flush_contract({"kind": "plan", "params": params,
-            "fallbackNowMs": arguments["nowMs"], "hostTimeFormat": arguments["hostTimeFormat"]})
+            "fallbackNowMs": arguments["nowMs"], "hostTimeFormat": arguments["hostTimeFormat"]},
+            openclaw_version=openclaw_version)
         output.append({"label": probe["label"], "input": _observe(target[field]), "returned": returned,
                        "numbers": {key: _observe(item) for key, item in returned["plan"].items()
                                    if type(item) in (float, int)}})
@@ -144,7 +145,7 @@ def _scalar_receipt(observed, actual, *, before_json=False):
         raise ValueError("JSON scalar disagrees with the actual nonnumeric value")
 
 
-def validate_numeric_flush(case, result):
+def validate_numeric_flush(case, result, *, openclaw_version="v2026.9.9"):
     """Bind each whole observed plan and scalar witness to its original probe."""
     encoded = json.dumps(case["input"], sort_keys=True, ensure_ascii=True,
                          allow_nan=False, separators=(",", ":")).encode("ascii")
@@ -156,7 +157,9 @@ def validate_numeric_flush(case, result):
     if not isinstance(result, list) or len(result) != len(probes):
         raise ValueError("Numeric flush planner lost observations")
     numeric_keys = {"softThresholdTokens", "forceFlushTranscriptBytes", "reserveTokensFloor"}
-    text_keys = {"model", "prompt", "systemPrompt", "relativePath"}
+    text_keys = {"prompt", "systemPrompt", "relativePath"}
+    # The frozen transport emits null when the selected release omits an override.
+    expected_model = None if openclaw_version == "v2026.12.3" else "numeric-plan-model"
     for probe, observed in zip(probes, result, strict=True):
         if set(observed) != {"label", "input", "returned", "numbers"} or observed["label"] != probe["label"]:
             raise ValueError("Numeric flush observations were replaced or reordered")
@@ -165,7 +168,8 @@ def validate_numeric_flush(case, result):
         if set(returned) != {"hostTimeFormat", "plan"} or returned["hostTimeFormat"] not in ("12", "24"):
             raise ValueError("Missing original host clock or complete planner result")
         plan = returned["plan"]
-        if (set(plan) != numeric_keys | text_keys or set(observed["numbers"]) != numeric_keys
+        if (set(plan) != numeric_keys | text_keys | {"model"} or plan["model"] != expected_model
+                or set(observed["numbers"]) != numeric_keys
                 or any(type(plan[key]) not in (float, int) for key in numeric_keys)
                 or any(not isinstance(plan[key], str) for key in text_keys)):
             raise ValueError("Missing fields of the complete returned flush plan")

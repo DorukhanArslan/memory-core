@@ -118,13 +118,13 @@ def _source_witnesses(workspace, results):
 
 
 class _Owners:
-    def __init__(self, root, value):
+    def __init__(self, root, value, openclaw_version):
         self.root, self.value = root, value
         self.workspace = root / "workspace"
         self.workspace.mkdir(parents=True)
         self.now = value["nowMs"]
         self.ledger = MemoryEntryOriginLedger(lambda agent: root / "agents" / agent / "memory.sqlite")
-        self.config = MemoryConfig(workspace_dir=self.workspace)
+        self.config = MemoryConfig(workspace_dir=self.workspace, openclaw_version=openclaw_version)
         self.events = []
         self.calls = []
         self.event_path = root / "host-events.jsonl"
@@ -147,7 +147,7 @@ class _Owners:
         self.events.append(captured)
 
     def state(self):
-        return {"recall": read_canonical_recall_store(recall_store_path(self.workspace), self.now),
+        return {"recall": read_canonical_recall_store(recall_store_path(self.workspace), self.now, openclaw_version=self.config.openclaw_version),
                 "origins": {"main": [_origin(row) for row in self.ledger.list("main")]},
                 "tombstones": {"main": [_tombstone(row) for row in self.ledger.list_session_tombstones("main")]},
                 "events": deepcopy(self.events)}
@@ -213,7 +213,7 @@ class _Owners:
         return produced, captured
 
 
-def _run(value, directory):
+def _run(value, directory, openclaw_version):
     from equivalence.recall_signals import validate_input
 
     validate_input(value)
@@ -222,7 +222,7 @@ def _run(value, directory):
     root = directory / "sdk-fixture"
     if root.exists():
         raise ValueError("A recall-signals SDK attempt must use a fresh evidence directory")
-    owners = _Owners(root, value)
+    owners = _Owners(root, value, openclaw_version)
     owners.seed()
     raw = {"kind": "recall-signals-sdk-raw", "input": deepcopy(value), "fixtureRoot": str(root),
            "workspace": str(owners.workspace), "clock": {"owner": "explicit-nowMs", "nowMs": value["nowMs"]},
@@ -274,8 +274,8 @@ def _run(value, directory):
     return {"before": initial, "observations": observations}
 
 
-def run_recall_signals(value, evidence_directory=None):
+def run_recall_signals(value, evidence_directory=None, *, openclaw_version="v2026.9.9"):
     if evidence_directory is not None:
-        return _run(value, evidence_directory)
+        return _run(value, evidence_directory, openclaw_version)
     with TemporaryDirectory(prefix="memory-recall-signals-sdk-") as directory:
-        return _run(value, directory)
+        return _run(value, directory, openclaw_version)

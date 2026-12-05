@@ -71,12 +71,19 @@ class _ICU:
         self.rule_status = _function(common, "ubrk_getRuleStatus", _I32, ptr)
         self.close_breaker = _function(common, "ubrk_close", None, ptr)
         self.lower = _function(common, "u_strToLower", _I32, _U16, _I32, _U16, _I32, ctypes.c_char_p, _STATUS)
+        self.upper = _function(common, "u_strToUpper", _I32, _U16, _I32, _U16, _I32, ctypes.c_char_p, _STATUS)
         self.category = _function(common, "u_charType", ctypes.c_int8, _I32)
         self.script = _function(common, "uscript_getScript", _I32, _I32, _STATUS)
         self.script_name = _function(common, "uscript_getShortName", ctypes.c_char_p, _I32)
         nfkc = _function(common, "unorm2_getNFKCInstance", ptr, _STATUS)
         self.normalize = _function(common, "unorm2_normalize", _I32, ptr, _U16, _I32, _U16, _I32, _STATUS)
         status = _I32()
+        nfc = _function(common, "unorm2_getNFCInstance", ptr, _STATUS)
+        nfd = _function(common, "unorm2_getNFDInstance", ptr, _STATUS)
+        self.nfd = nfd(ctypes.byref(status))
+        _check(status)
+        self.nfc = nfc(ctypes.byref(status))
+        _check(status)
         self.nfkc = nfkc(ctypes.byref(status))
         _check(status)
         # Immutable after initialization. ICU const operations may share it
@@ -114,9 +121,13 @@ def script_name(char: str) -> bytes:
     return icu.script_name(code)
 
 
-def _transform(text: str, *, lower: bool) -> str:
+def _transform(text: str, operation: str) -> str:
     if text.isascii():
-        return text.lower() if lower else text
+        if operation == "lower":
+            return text.lower()
+        if operation == "upper":
+            return text.upper()
+        return text
     icu = _icu()
     _, units, length = _text_units(text)
     # Most case mappings and normalizations fit in the original UTF-16 length.
@@ -124,10 +135,12 @@ def _transform(text: str, *, lower: bool) -> str:
     while True:
         buffer = (ctypes.c_uint16 * capacity)()
         status = _I32()
-        if lower:
-            size = icu.lower(buffer, capacity, units, length, b"", ctypes.byref(status))
+        if operation in ("lower", "upper"):
+            convert_case = icu.lower if operation == "lower" else icu.upper
+            size = convert_case(buffer, capacity, units, length, b"", ctypes.byref(status))
         else:
-            size = icu.normalize(icu.nfkc, units, length, buffer, capacity, ctypes.byref(status))
+            normalizer = getattr(icu, operation)
+            size = icu.normalize(normalizer, units, length, buffer, capacity, ctypes.byref(status))
         if status.value == 15:  # U_BUFFER_OVERFLOW_ERROR
             capacity = size
             continue
@@ -136,11 +149,23 @@ def _transform(text: str, *, lower: bool) -> str:
 
 
 def lowercase(text: str) -> str:
-    return _transform(text, lower=True)
+    return _transform(text, "lower")
+
+
+def uppercase(text: str) -> str:
+    return _transform(text, "upper")
+
+
+def normalize_nfd(text: str) -> str:
+    return _transform(text, "nfd")
 
 
 def normalize_nfkc(text: str) -> str:
-    return _transform(text, lower=False)
+    return _transform(text, "nfkc")
+
+
+def normalize_nfc(text: str) -> str:
+    return _transform(text, "nfc")
 
 
 def locale_sort_key(text: str) -> bytes:

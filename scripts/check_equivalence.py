@@ -4,17 +4,22 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import subprocess
 import sys
 
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from equivalence.harness import run_suite  # noqa: E402
+from equivalence.harness import _command, run_suite  # noqa: E402
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--target", choices=("v2026.9.9", "v2026.12.3"),
+                        help="Release to measure. An existing September checkout selects the historical target.")
+    parser.add_argument("--release-archive", type=Path,
+                        help="Original openclaw-2026.12.3.tgz for the December package-byte check.")
     parser.add_argument("--reference", type=Path, required=True,
                         help="Unmodified Git checkout at the exact pinned OpenClaw commit.")
     parser.add_argument("--node", type=Path, required=True, help="Supported Node executable.")
@@ -25,11 +30,32 @@ def main() -> int:
     parser.add_argument("--include-prospective", action="store_true",
                         help="Compatibility option; completed prospective fixtures are now registered by default.")
     parser.add_argument("--dependencies", type=Path, default=ROOT / ".reference/npm",
-                        help="Verified native npm artifact cache (prepared explicitly; no implicit downloads).")
+                        help="Prepared dependencies. For December, provide the npm cache used for the locked install.")
     parser.add_argument("--release-runtime", type=Path, default=ROOT / ".reference/release-runtime",
-                        help="Authenticated official runtime for full lifecycle cases (explicit setup required).")
+                        help="Prepared release runtime. For December, provide the installed node_modules/openclaw directory.")
     parser.add_argument("--report", type=Path, required=True, help="Retain every mismatch and coverage gap as JSON.")
     args = parser.parse_args()
+    target = args.target
+    if target is None:
+        historical = json.loads((ROOT / "equivalence/reference.json").read_text())
+        try:
+            actual = _command(["git", "rev-parse", "HEAD"], cwd=args.reference)
+        except (OSError, RuntimeError):
+            actual = None
+        target = historical["tag"] if actual == historical["commit"] else "v2026.12.3"
+    if target == "v2026.12.3":
+        from equivalence.targets.december_2026.compare import run
+
+        if args.heartbeat_scratch_only or args.include_prospective or args.smoke:
+            parser.error("The December command measures its registered families and reports gaps against all 128.")
+        if args.release_archive is None:
+            parser.error("Supply --release-archive for the December comparison.")
+        try:
+            return run(args.reference.resolve(), args.node.resolve(), args.release_runtime.resolve(),
+                       args.dependencies.resolve(), args.release_archive.resolve(), args.report.resolve())
+        except (OSError, RuntimeError, ValueError, KeyError, subprocess.SubprocessError) as exc:
+            print(f"December comparison could not be verified: {exc}", file=sys.stderr)
+            return 2
     cases = None
     if args.heartbeat_scratch_only:
         from equivalence.heartbeat_scratch_acceptance import build_cases as scratch_cases

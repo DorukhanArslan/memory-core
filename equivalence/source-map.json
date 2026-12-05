@@ -332,19 +332,19 @@
           "path": "memory_core/live/__init__.py",
           "symbol": "SubjectMemory.open",
           "anchor": "class SubjectMemory:",
-          "line": 391
+          "line": 396
         },
         {
           "path": "memory_core/live/__init__.py",
           "symbol": "_resolve_subject_workspace",
           "anchor": "def _resolve_subject_workspace(",
-          "line": 814
+          "line": 819
         },
         {
           "path": "memory_core/live/__init__.py",
           "symbol": "_rebase_config_onto_subject",
           "anchor": "def _rebase_config_onto_subject(config: MemoryConfig, workspace: Path) -> MemoryConfig:",
-          "line": 833
+          "line": 838
         },
         {
           "path": "memory_core/client.py",
@@ -391,8 +391,8 @@
         {
           "path": "memory_core/index/mmr.py",
           "symbol": "tokenize",
-          "anchor": "def tokenize(text: str) -> set[str]:",
-          "line": 17
+          "anchor": "def tokenize(",
+          "line": 20
         }
       ],
       "implementation": "present",
@@ -419,8 +419,8 @@
         {
           "path": "memory_core/index/fts.py",
           "symbol": "build_fts_query",
-          "anchor": "def build_fts_query(raw: str) -> str | None:",
-          "line": 20
+          "anchor": "def build_fts_query(",
+          "line": 75
         }
       ],
       "implementation": "present",
@@ -448,7 +448,7 @@
           "path": "memory_core/index/fts.py",
           "symbol": "bm25_rank_to_score",
           "anchor": "def bm25_rank_to_score(rank: float) -> float:",
-          "line": 29
+          "line": 87
         }
       ],
       "implementation": "present",
@@ -2183,7 +2183,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore._search_candidates",
           "anchor": "    def _search_candidates(",
-          "line": 1523
+          "line": 1528
         }
       ],
       "implementation": "present",
@@ -2225,19 +2225,19 @@
           "path": "memory_core/index/hybrid.py",
           "symbol": "merge_hybrid_results",
           "anchor": "def merge_hybrid_results(",
-          "line": 230
+          "line": 240
         },
         {
           "path": "memory_core/index/hybrid.py",
           "symbol": "select_hybrid_search_results",
           "anchor": "def select_hybrid_search_results(",
-          "line": 447
+          "line": 482
         },
         {
           "path": "memory_core/index/hybrid.py",
           "symbol": "HybridResult.to_payload",
           "anchor": "    def to_payload(self) -> dict[str, Any]:",
-          "line": 99
+          "line": 101
         },
         {
           "path": "memory_core/index/_js_exp.py",
@@ -2303,37 +2303,37 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.search_path_candidates",
           "anchor": "    def search_path_candidates(",
-          "line": 1876
+          "line": 1895
         },
         {
           "path": "memory_core/index/keyword_search.py",
           "symbol": "prepare_exact_path_matcher",
           "anchor": "def prepare_exact_path_matcher(query: str) -> Callable[[str], int]:",
-          "line": 125
+          "line": 135
         },
         {
           "path": "memory_core/index/keyword_search.py",
           "symbol": "merge_keyword_search_hits",
           "anchor": "def merge_keyword_search_hits(",
-          "line": 234
+          "line": 244
         },
         {
           "path": "memory_core/index/keyword_search.py",
           "symbol": "limit_keyword_search_hits",
           "anchor": "def limit_keyword_search_hits(results: list[KeywordHit], non_exact_limit: int) -> list[KeywordHit]:",
-          "line": 271
+          "line": 281
         },
         {
           "path": "memory_core/index/keyword_search.py",
           "symbol": "normalized_literal_contains",
           "anchor": "def normalized_literal_contains(value: object, term: object) -> int:",
-          "line": 203
+          "line": 213
         },
         {
           "path": "memory_core/index/hybrid.py",
           "symbol": "score_exact_path_tie_for_temporal_decay",
           "anchor": "def score_exact_path_tie_for_temporal_decay(content_score: float) -> float:",
-          "line": 225
+          "line": 235
         }
       ],
       "implementation": "present",
@@ -2369,14 +2369,14 @@
         {
           "path": "memory_core/index/mmr.py",
           "symbol": "apply_mmr_to_hybrid_results",
-          "anchor": "def apply_mmr_to_hybrid_results(results: list, *, enabled: bool = False, lambda_: float = 0.7) -> list:",
-          "line": 130
+          "anchor": "def apply_mmr_to_hybrid_results(",
+          "line": 138
         },
         {
           "path": "memory_core/index/mmr.py",
           "symbol": "_normalize_lower",
-          "anchor": "def _normalize_lower(text: str) -> str:",
-          "line": 126
+          "anchor": "def _normalize_lower(",
+          "line": 133
         }
       ],
       "implementation": "present",
@@ -2410,13 +2410,13 @@
           "path": "memory_core/index/temporal_decay.py",
           "symbol": "apply_temporal_decay_to_hybrid_results",
           "anchor": "def apply_temporal_decay_to_hybrid_results(",
-          "line": 122
+          "line": 133
         },
         {
           "path": "memory_core/index/temporal_decay.py",
           "symbol": "_extract_timestamp",
           "anchor": "def _extract_timestamp(",
-          "line": 80
+          "line": 91
         }
       ],
       "implementation": "partial",
@@ -2522,19 +2522,19 @@
           "path": "memory_core/index/hybrid.py",
           "symbol": "apply_importance_multiplier",
           "anchor": "def apply_importance_multiplier(results: list[_Result]) -> list[_Result]:",
-          "line": 204
+          "line": 214
         },
         {
           "path": "memory_core/index/hybrid.py",
           "symbol": "apply_project_ranking",
           "anchor": "def apply_project_ranking(",
-          "line": 211
+          "line": 221
         },
         {
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore._finalize_keyword_only",
           "anchor": "    def _finalize_keyword_only(",
-          "line": 1713
+          "line": 1730
         },
         {
           "path": "memory_core/index/sqlite_store.py",
@@ -3125,7 +3125,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore._search_candidates",
           "anchor": "    def _search_candidates(",
-          "line": 1523
+          "line": 1528
         },
         {
           "path": "memory_core/tools/memory_get.py",
@@ -4162,13 +4162,13 @@
           "path": "memory_core/bootstrap/files.py",
           "symbol": "load_workspace_bootstrap_files",
           "anchor": "def load_workspace_bootstrap_files(",
-          "line": 258
+          "line": 268
         },
         {
           "path": "memory_core/bootstrap/context.py",
           "symbol": "build_workspace_context",
           "anchor": "def build_workspace_context(",
-          "line": 133
+          "line": 134
         },
         {
           "path": "memory_core/bootstrap/classification.py",
@@ -4214,19 +4214,19 @@
           "path": "memory_core/bootstrap/budget.py",
           "symbol": "build_bootstrap_context_files",
           "anchor": "def build_bootstrap_context_files(",
-          "line": 393
+          "line": 411
         },
         {
           "path": "memory_core/bootstrap/budget.py",
           "symbol": "analyze_bootstrap_budget",
           "anchor": "def analyze_bootstrap_budget(",
-          "line": 569
+          "line": 628
         },
         {
           "path": "memory_core/bootstrap/budget.py",
           "symbol": "build_bootstrap_prompt_warning",
           "anchor": "def build_bootstrap_prompt_warning(",
-          "line": 759
+          "line": 824
         }
       ],
       "implementation": "present",
@@ -6553,7 +6553,7 @@
           "path": "memory_core/_icu.py",
           "symbol": "word_tokens",
           "anchor": "def word_tokens(",
-          "line": 157
+          "line": 182
         }
       ],
       "implementation": "partial",
@@ -6938,7 +6938,7 @@
           "path": "memory_core/live/__init__.py",
           "symbol": "SubjectMemory",
           "anchor": "class SubjectMemory:",
-          "line": 391
+          "line": 396
         },
         {
           "path": "memory_core/host/managed_session.py",

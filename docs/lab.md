@@ -1,31 +1,40 @@
-# Bellek konsolu
+# Memory console
 
-Depo kökünden başlatıp tarayıcıda [konsolu aç](http://127.0.0.1:3000).
+Run the console from the repository root and open it in your browser. [Local console](http://127.0.0.1:3000)
 
 ```bash
 python -m pip install ".[demo]"
 python -m uvicorn demo.app:app --host 127.0.0.1 --port 3000
 ```
 
-**İlk konuşma.** Mesaj kutusuna `/hatırla Proje toplantısı perşembe günü.` yaz. Mesajın altındaki `MEMORY.md` ve **Satır farkını gör**, SDK’nın nereye ne yazdığını gösterir. Ardından `/ara toplantı` gönder. Dönen kaynak bağlantısı dosyayı ilgili satırlarda açar. Sohbet ortada, dosyalar solda, seçtiğin turun ayrıntıları sağda kalır.
+## A first conversation
 
-**Modelle dene.** **Model bağla** ile anahtar girince aynı kutuda doğal dille “Toplantımız perşembe günü, bunu hatırla” yazabilirsin. Araç çağrılarını model seçer. Yanıt akarken SDK’nın hangi aracı çağırdığını görürsün. **Araçlar** menüsü ise aynı konuşmada işlemi kendin seçmeni sağlar. Yerel modda düz metin sözcük araması yapar. `/hatırla`, `/ara`, `/günlük` ve `/tercih` doğrudan ilgili SDK aracını çağırır.
+Send `/remember Our project review is on Thursday.` and open **View changes** under the reply to see the lines added to `MEMORY.md`. Then send `/search project review` and click the citation to read those lines beside the conversation. The file explorer also opens Markdown files in nested folders.
 
-| Konsolda | Deneyebileceğin işlemler |
+Local commands run directly against the SDK. Use `/journal` to append to the daily journal, or `/prefer` to save a preference. In local mode, a plain message searches memory. **Tools** lets you choose an SDK operation and supply its arguments in the same conversation.
+
+## Working with the SDK
+
+| View | What you can try |
 | --- | --- |
-| Dosya gezgini | Alt klasörler dahil Markdown dosyalarını bul, oku, oluştur ve düzenle. Kaynak bağlantısı sağ inceleyiciyi açar. **Bağlam** sekmesi modele verilen dosyaları gösterir. Başka bir düzenleme araya girerse kaydetme işlemi çakışmayı bildirir. |
-| Arama ve kaynak | Yerel kelime araması, kaynak satırları, oturum geçmişinde arama, isteğe bağlı embedding ile hibrit arama. |
-| Bellek yazımı | Kalıcı not ekleme, düzeltme ve unutma, tarihli günlük, kullanıcı tercihleri. Araçların alanları SDK’nın kendi şemasından üretilir. |
-| Oturum ve sohbet | Ana oturum, alt ajan ve zamanlanmış görev için model bağlamını karşılaştır. Mesajları sakla, yeniden aç, oturumu arşivle, günlük aktarımı yap. Bir aracı oturum içinde elle çalıştır veya modele seçtir. LangGraph için konuşma satırlarını ve hassas metin maskelemesini incele. |
-| Dizin ve bakım | Dizini denetle veya yenile. Günlükten sinyal topla, hafif, REM ve derin pekiştirme turlarını dene, uygun kayıtları kalıcı belleğe yükselt. Bakım kayıtlarını denetle veya onar. Görev tanımla, kaldır, kontrol listesi yaz ve heartbeat’i elle çalıştır. |
-| Konu belleği | Bir konu kimliğine not ekle, ayrı bir konu kimliğiyle ara ve hangi bağlamın modele gittiğini gör. İsteğe bağlı olarak model yanıtının olaylarını akarken izle veya konuşmayı özetlet. |
-| Tur izi | Mesajdaki **Turu incele** ile araç girdilerini, çıktıları, kaynakları ve satır farklarını aç. Model turunda gönderilen sistem istemi de görülebilir. Oturum listesinden arşivlenmiş konuşmalara geri dön. |
+| Files and sources | Browse Markdown, create documents from the tool library, edit files, or follow a citation to highlighted lines. The editor detects concurrent changes. |
+| Search and writing | Search memory or session history, save and correct notes, forget entries, and set preferences. Semantic search uses the configured embedding provider. |
+| Sessions | Compare the context used for main, subagent, and scheduled sessions. Record turns, reopen conversations, archive a session, or flush to a journal. Inspect LangGraph transcript rows and redacted text. |
+| Maintenance | Refresh the index, collect journal signals, run light, REM, or deep consolidation, promote entries, and audit or repair maintenance records. Schedule jobs and run a heartbeat. |
+| Subject memory | Write and retrieve notes for a subject, inspect its model context, stream a model response, or summarize a conversation. |
+| Inspector | **Context** shows the live workspace and files attached to the prompt. **Inspect turn** opens inputs, outputs, changes, and the system prompt captured for a model turn. **Source** shows the current file. |
 
-**Dosyalar.** Kişisel ve iş alanları varsayılan olarak `~/.memory-core/notebook/{personal,work}/` içindedir. `MEMORY_CORE_NOTEBOOK_DIR` ile bu iki klasörü içeren ana dizini seçebilirsin. Önceki defterdeki notlar aynı dosyalardan okunur. Dosya gezgini normal Markdown dosyalarını gösterir. Sembolik bağlantılar ve Git kayıtları kapsam dışıdır. Düzenleyici tek dosyada 4 MiB’a kadar destekler.
+## Model access
 
-Konuşmanın mesajları ve tur izleri seçili çalışma alanındaki yerel SQLite dosyasında saklanır ve sunucu yeniden başladığında açılır. Arama sonucu seçtiğinde dosyanın diskteki güncel hali açılır. **Satır farkı** işlemin yapıldığı anı gösterir. Büyük dosyaların ve uzun sonuçların gösterimi sınırlıdır.
+Choose **Connect GPT** and enter a key for the current tab, or set `OPENAI_API_KEY` in the server environment. The tab key takes precedence and clears on reload. The dialog shows the configured model and destination host. Override the defaults with `OPENAI_MODEL`, `OPENAI_EMBEDDING_MODEL`, and `OPENAI_BASE_URL`.
 
-**Model sağlayıcısı.** Anahtarı **Model bağla** ile yalnızca açık tarayıcı sekmesine girebilir veya sunucunun ortamında `OPENAI_API_KEY` tanımlayabilirsin. Sekme anahtarı sayfa yenilenince silinir. Gerekirse `OPENAI_MODEL`, `OPENAI_EMBEDDING_MODEL` ve `OPENAI_BASE_URL` ile modeli ve sağlayıcıyı seç. Yalnızca sohbet, canlı model akışı, model özeti ve hibrit arama çağrıları sağlayıcıya içerik gönderir. Hibrit arama seçili alanın dizinlenebilir bellek belgelerini embedding sağlayıcısına gönderebilir. Normal açılış ve kelime araması yerel çalışır. [SDK çağrıları](../demo/console.py)
+**SDK online** indicates the local workspace is available. **GPT offline** means the console has no key. **Key configured** means a credential is available. **Check access** looks up the configured model with the provider and can report **Model accessible**. A successful chat turn displays **Chat verified**. A compatible provider may support chat without supporting the model lookup.
+
+Opening the workspace and running keyword searches stay local. Model chat, live subject turns, summaries, and hybrid searches send their inputs to the provider when invoked. Hybrid search can send the selected workspace’s indexable memory documents to the embedding provider.
+
+## Storage
+
+Personal and work notebooks live under `~/.memory-core/notebook/{personal,work}/`. Set `MEMORY_CORE_NOTEBOOK_DIR` to choose their parent directory. Existing notebooks and archived conversations open in place. Each workspace keeps its messages and turn evidence in a local SQLite database. Saved diffs show what changed at the time of a turn. The explorer follows regular Markdown files, skips Git metadata and symlinks, and supports editing files up to 4 MiB. [SDK operations](../demo/console.py)
 
 ## Oracle checkout
 

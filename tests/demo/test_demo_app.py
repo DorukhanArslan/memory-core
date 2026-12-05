@@ -15,31 +15,32 @@ def test_notebook_lifecycle_and_workspace_isolation(tmp_path):
         )
 
     client = TestClient(create_app(tmp_path))
-    assert submit(client, "add", "Sade kahve severim.").status_code == 200
-    assert submit(client, "add", "Sade kahve severim.").status_code == 409
+    assert submit(client, "add", "I like black coffee.").status_code == 200
+    assert submit(client, "add", "I like black coffee.").status_code == 409
     client = TestClient(create_app(tmp_path))
-    hit = client.get("/", params={"q": "kahve"})
-    assert "MEMORY.md · Satır" in hit.text and "<code>- Sade kahve severim.</code>" in hit.text
-    other = client.get("/", params={"q": "kahve", "book": "work"})
+    hit = client.get("/", params={"q": "coffee"})
+    assert "MEMORY.md · Lines" in hit.text and "<code>- I like black coffee.</code>" in hit.text
+    other = client.get("/", params={"q": "coffee", "book": "work"})
     assert (
-        "Eşleşen not yok" in other.text and "<code>- Sade kahve severim.</code>" not in other.text
+        "No matching notes" in other.text
+        and "<code>- I like black coffee.</code>" not in other.text
     )
-    assert submit(client, "replace", "Yeşil çay severim.", "Sade kahve severim.").status_code == 200
-    assert submit(client, "remove", original="Sade kahve severim.").status_code == 409
-    assert "Eşleşen not yok" in client.get("/", params={"q": "kahve"}).text
-    assert "<code>- Yeşil çay severim.</code>" in client.get("/", params={"q": "çay"}).text
-    assert submit(client, "remove", original="Yeşil çay severim.").status_code == 200
+    assert submit(client, "replace", "I like green tea.", "I like black coffee.").status_code == 200
+    assert submit(client, "remove", original="I like black coffee.").status_code == 409
+    assert "No matching notes" in client.get("/", params={"q": "coffee"}).text
+    assert "<code>- I like green tea.</code>" in client.get("/", params={"q": "tea"}).text
+    assert submit(client, "remove", original="I like green tea.").status_code == 200
     reopened = TestClient(create_app(tmp_path))
-    assert "Eşleşen not yok" in reopened.get("/", params={"q": "çay"}).text
-    assert "Yeşil çay severim." not in (tmp_path / "personal" / "MEMORY.md").read_text()
+    assert "No matching notes" in reopened.get("/", params={"q": "tea"}).text
+    assert "I like green tea." not in (tmp_path / "personal" / "MEMORY.md").read_text()
 
     # A numbered note is literal text, including when selected for correction or removal.
-    assert submit(reopened, "add", "1. arşiv").status_code == 200
-    assert submit(reopened, "remove", original="1. arşiv").status_code == 200
+    assert submit(reopened, "add", "1. archive").status_code == 200
+    assert submit(reopened, "remove", original="1. archive").status_code == 200
 
 
 def conversation(
-    client, name, arguments, message="Deneme", *, book="personal", session=None, headers=None
+    client, name, arguments, message="Test", *, book="personal", session=None, headers=None
 ):
     base = "/api/" + book
     current = session or client.get(base + "/workspace").json()["session"]
@@ -60,16 +61,16 @@ def test_conversation_evidence_survives_edit_and_session_change(tmp_path):
     def run(name, **args):
         return conversation(client, name, args)[-1]["turn"]
 
-    created = run("create_document", path="proje/notlar.md", text="# Proje\n")
-    assert created["ok"] and "+# Proje" in created["changes"][0]["diff"]
+    created = run("create_document", path="project/notes.md", text="# Project\n")
+    assert created["ok"] and "+# Project" in created["changes"][0]["diff"]
     files = {f["path"]: f for f in client.get(root + "/workspace").json()["files"]}
-    assert files["AGENTS.md"]["injected"] and not files["proje/notlar.md"]["source"]
-    doc = client.get(root + "/file", params={"path": "proje/notlar.md"}).json()
-    assert client.put(root + "/file", json=dict(doc, content="# Kararlar")).status_code == 200
+    assert files["AGENTS.md"]["injected"] and not files["project/notes.md"]["source"]
+    doc = client.get(root + "/file", params={"path": "project/notes.md"}).json()
+    assert client.put(root + "/file", json=dict(doc, content="# Decisions")).status_code == 200
     assert client.put(root + "/file", json=doc).status_code == 409
     assert client.get("/api/work/file", params={"path": doc["path"]}).status_code == 404
-    saved = run("append_daily_note", text="Turkuaz takvim")
-    hit = run("memory_search", query="turkuaz", corpus="memory")["result"]["results"][0]
+    saved = run("append_daily_note", text="Turquoise calendar")
+    hit = run("memory_search", query="turquoise", corpus="memory")["result"]["results"][0]
     assert hit["path"] == saved["changes"][0]["path"]
     assert run("new_session")["ok"]
     client = TestClient(create_app(tmp_path))
@@ -90,7 +91,7 @@ def test_chat_stream_records_actual_sdk_tool_and_live_subject_events(tmp_path, m
 
     client = TestClient(create_app(tmp_path))
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    refused = conversation(client, "chat", {"text": "Merhaba"})[-1]["turn"]
+    refused = conversation(client, "chat", {"text": "Hello"})[-1]["turn"]
     assert not refused["ok"] and "OPENAI_API_KEY" in refused["error"]
 
     answers = iter(
@@ -104,12 +105,12 @@ def test_chat_stream_records_actual_sdk_tool_and_live_subject_events(tmp_path, m
                         "type": "function",
                         "function": {
                             "name": "append_daily_note",
-                            "arguments": '{"text":"Test günlüğü"}',
+                            "arguments": '{"text":"Test journal"}',
                         },
                     }
                 ],
             },
-            {"role": "assistant", "content": "Kaydettim."},
+            {"role": "assistant", "content": "Saved."},
         ]
     )
 
@@ -122,7 +123,7 @@ def test_chat_stream_records_actual_sdk_tool_and_live_subject_events(tmp_path, m
 
     monkeypatch.setattr(provider, "complete", model)
     key = {"X-Model-Key": "offline-adapter-test"}
-    frames = conversation(client, "chat", {"text": "Test günlüğü yaz"}, headers=key)
+    frames = conversation(client, "chat", {"text": "Write in my test journal"}, headers=key)
     assert [f["type"] for f in frames] == [
         "start",
         "prompt",
@@ -132,18 +133,67 @@ def test_chat_stream_records_actual_sdk_tool_and_live_subject_events(tmp_path, m
         "done",
     ]
     turn = frames[-1]["turn"]
-    assert turn["result"]["reply"] == "Kaydettim." and turn["ok"]
+    assert turn["result"]["reply"] == "Saved." and turn["ok"]
     assert turn["calls"][0]["result"]["path"] == turn["changes"][0]["path"]
     assert (
-        "+- Test günlüğü" in turn["changes"][0]["diff"]
-        or "+Test günlüğü" in turn["changes"][0]["diff"]
+        "+- Test journal" in turn["changes"][0]["diff"]
+        or "+Test journal" in turn["changes"][0]["diff"]
     )
     assert "offline-adapter-test" not in json.dumps(frames)
 
     async def chunks(messages):
-        yield "Konu açıldı."
+        yield "Subject opened."
 
     monkeypatch.setattr(provider, "stream_text", chunks)
-    frames = conversation(client, "stream", {"subject": "proje", "query": "Plan"}, headers=key)
-    assert any(row.get("event", {}).get("text") == "Konu açıldı." for row in frames)
+    frames = conversation(client, "stream", {"subject": "project", "query": "Plan"}, headers=key)
+    assert any(row.get("event", {}).get("text") == "Subject opened." for row in frames)
     assert frames[-1]["turn"]["ok"]
+
+
+def test_legacy_notebook_section_can_still_be_updated(tmp_path):
+    client = TestClient(create_app(tmp_path))
+    root = "/api/personal"
+    client.get(root + "/workspace")
+    # The previous notebook stored its list under this heading.
+    doc = client.get(root + "/file", params={"path": "MEMORY.md"}).json()
+    content = doc["content"] + "\n## Notlarım\n\n- original note\n"
+    assert client.put(root + "/file", json=dict(doc, content=content)).is_success
+    data = {"book": "personal", "text": "original note"}
+    assert client.post("/notes", data=dict(data, action="add")).status_code == 409
+    assert client.post(
+        "/notes", data=dict(data, action="replace", original="original note", text="edited")
+    ).is_success
+    assert client.post("/notes", data=dict(data, action="remove", original="edited")).is_success
+
+
+def test_model_access_checks_only_metadata_with_effective_key(tmp_path, monkeypatch):
+    import httpx
+    from demo import provider
+
+    client = TestClient(create_app(tmp_path))
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setenv("OPENAI_BASE_URL", "https://provider.example/v1")
+    monkeypatch.setenv("OPENAI_MODEL", "test/model")
+    calls = []
+
+    def lookup(url, headers, timeout):
+        calls.append((url, headers))
+        status = 200 if headers["Authorization"] == "Bearer tab-test" else 401
+        return httpx.Response(status, json={"id": "test/model"}, request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(provider.httpx, "get", lookup)
+    assert client.get("/api/personal/workspace").json()["provider"] is False
+    assert client.post("/api/personal/model/check").status_code == 409
+    assert calls == []
+    monkeypatch.setenv("OPENAI_API_KEY", "server-test")
+    rejected = client.post("/api/personal/model/check")
+    assert rejected.status_code == 403 and "server-test" not in rejected.text
+    accepted = client.post("/api/personal/model/check", headers={"X-Model-Key": "tab-test"})
+    assert accepted.json() == {"model": "test/model"}
+    assert calls == [
+        (
+            "https://provider.example/v1/models/test%2Fmodel",
+            {"Authorization": "Bearer server-test"},
+        ),
+        ("https://provider.example/v1/models/test%2Fmodel", {"Authorization": "Bearer tab-test"}),
+    ]

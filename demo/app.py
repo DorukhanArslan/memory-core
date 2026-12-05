@@ -16,15 +16,16 @@ from fastapi.templating import Jinja2Templates
 
 from demo import CONSOLE_TITLE, NOTEBOOK_DIR_ENV
 from demo.console import Console, GROUPS, VERSION
-from demo.provider import configured
+from demo.provider import check_model_access, configured, model_name
 from demo import conversation
 from memory_core import CurationError, __version__
 from memory_core.project_name import DISPLAY_NAME, STATE_DIRNAME
 
 HERE = Path(__file__).resolve().parent
 Book = Literal["personal", "work"]
-BOOKS = {"personal": "Kişisel defter", "work": "İş defteri"}
-SECTION = "Notlarım"
+BOOKS = {"personal": "Personal", "work": "Work"}
+SECTION = "Notes"
+NOTE_SECTIONS = {SECTION, "Notlarım"}  # Original notebooks use the Turkish heading.
 
 
 class ChatTurn(BaseModel):
@@ -41,17 +42,17 @@ class FileEdit(BaseModel):
 
 
 MESSAGES = {
-    "add": "Not kaydedildi.",
-    "replace": "Not güncellendi.",
-    "remove": "Not unutuldu.",
-    "pending": "Not dosyası güncellendi. Arama dizini henüz yenilenemedi.",
+    "add": "Note saved.",
+    "replace": "Note updated.",
+    "remove": "Note removed.",
+    "pending": "Note saved. The search index still needs a refresh.",
 }
 
 
 def read_source(memory, path, start, count):
     page = memory.get(path, from_line=start, lines=count)
     if page.get("status") != "ok":
-        raise HTTPException(503, "Kaynak şu anda okunamıyor.")
+        raise HTTPException(503, "The source could not be read.")
     # The SDK can append a continuation hint after the actual source lines.
     return page["text"].split("\n")[: page["lines"]], page.get("nextFrom")
 
@@ -60,14 +61,14 @@ def entries(memory):
     """Present only the Markdown list managed by this example, using SDK line numbers."""
     result = []
     start = 1
-    in_section = False
+    section = ""
     while True:
         lines, next_start = read_source(memory, "MEMORY.md", start, 120)
         for number, line in enumerate(lines, start):
             if line.startswith("## "):
-                in_section = line == f"## {SECTION}"
-            elif in_section and line.startswith("- "):
-                result.append({"line": number, "text": line[2:]})
+                section = line[3:]
+            elif section in NOTE_SECTIONS and line.startswith("- "):
+                result.append({"line": number, "text": line[2:], "section": section})
         if next_start is None:
             return result
         start = next_start
@@ -105,7 +106,7 @@ def create_app(workspace: Path | None = None) -> FastAPI:
         ):
             from fastapi.responses import JSONResponse
 
-            return JSONResponse({"detail": "İşlemi konsoldan çalıştır."}, status_code=403)
+            return JSONResponse({"detail": "Run this operation from the console."}, status_code=403)
         response = await call_next(request)
         response.headers["Cache-Control"] = (
             "no-cache" if request.url.path.startswith("/static/") else "no-store"
@@ -126,13 +127,23 @@ def create_app(workspace: Path | None = None) -> FastAPI:
                 "version": VERSION,
                 "sdk": __version__,
                 "provider": configured(),
-                "model": os.environ.get("OPENAI_MODEL", "gpt-4.1-mini"),
+                "model": model_name(),
                 "providerHost": urlsplit(
                     os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1")
                 ).hostname,
                 "session": c.state().session_id,
                 "sessions": [row["sessionId"] for row in c.sessions()],
             }
+
+    def tab_key(request):
+        key = request.headers.get("x-model-key")
+        if key and len(key) > 2048:
+            raise HTTPException(422, "Invalid model key.")
+        return key
+
+    @app.post("/api/{book}/model/check")
+    def model_access(book: Book, request: Request):
+        return check_model_access(tab_key(request))
 
     @app.get("/api/{book}/conversation")
     def conversation_history(book: Book, session: str, before: int | None = None):
@@ -142,10 +153,8 @@ def create_app(workspace: Path | None = None) -> FastAPI:
     def conversation_turn(book: Book, turn: ChatTurn, request: Request):
         c = selected(book)
         if turn.name not in c.tools and turn.name not in c.ops:
-            raise HTTPException(404, "SDK işlemi bulunamadı.")
-        key = request.headers.get("x-model-key")
-        if key and len(key) > 2048:
-            raise HTTPException(422, "Model anahtarı geçersiz.")
+            raise HTTPException(404, "Unknown SDK operation.")
+        key = tab_key(request)
         return StreamingResponse(
             conversation.stream_turn(c, turn.name, turn.arguments, turn.message, turn.session, key),
             media_type="application/x-ndjson",
@@ -170,7 +179,7 @@ def create_app(workspace: Path | None = None) -> FastAPI:
         if query:
             answer = memory.search(query, corpus="memory")
             if answer.get("unavailable") or answer.get("disabled") or answer.get("error"):
-                error = "Arama şu anda kullanılamıyor. Tekrar deneyebilirsin."
+                error = "Search is unavailable. Try again."
                 status = 503
             for hit in answer.get("results", []):
                 start, end = hit["startLine"], hit["endLine"]
@@ -227,17 +236,17 @@ def create_app(workspace: Path | None = None) -> FastAPI:
         original: Annotated[str, Form(max_length=500)] = "",
     ):
         if request.headers.get("sec-fetch-site") == "cross-site":
-            raise HTTPException(403, "Bu değişikliği defterden yap.")
+            raise HTTPException(403, "Submit this change from the notebook.")
         with selected(book).lock:
             memory = open_book(book)
-            saved = {note["text"] for note in entries(memory)}
+            saved = {note["text"]: note["section"] for note in entries(memory)}
             curator = memory.curator()
             if action != "add" and original not in saved:
                 return page(
                     request,
                     memory,
                     book,
-                    error="Bu not değişmiş. Güncel kaydı kontrol et.",
+                    error="This note has changed. Check its current contents.",
                     status=409,
                 )
             # Pass the full Markdown item to the curator. Its list-marker normalization
@@ -246,22 +255,24 @@ def create_app(workspace: Path | None = None) -> FastAPI:
             new_item = "- " + text.strip()
             try:
                 if action == "remove":
-                    written = curator.remove_memory_entry(old_item, section=SECTION)
+                    written = curator.remove_memory_entry(old_item, section=saved[original])
                 else:
                     if text.strip() in saved and (action == "add" or text.strip() != original):
                         return page(
-                            request, memory, book, error="Bu not zaten defterde.", status=409
+                            request, memory, book, error="This note already exists.", status=409
                         )
                     if action == "add":
                         written = curator.add_memory_entry(SECTION, new_item)
                     else:
-                        written = curator.replace_memory_entry(old_item, new_item, section=SECTION)
+                        written = curator.replace_memory_entry(
+                            old_item, new_item, section=saved[original]
+                        )
             except CurationError:
                 return page(
                     request,
                     memory,
                     book,
-                    error="Kayıt değiştirilemedi. Notu tek satır olarak kontrol et.",
+                    error="Could not update the note. Check that it fits on one line.",
                     status=422,
                 )
         notice = "pending" if written.after_write_error else action

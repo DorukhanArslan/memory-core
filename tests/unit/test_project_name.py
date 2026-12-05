@@ -204,7 +204,7 @@ def test_a_probe_rename_renames_the_package_and_every_derived_name(probe_tree):
     assert json.loads(probe.stdout) == {
         "names": ["probe-kit", "Probe Kit", "probe_kit", "PROBE_KIT", "PROBE_KIT_", ".probe-kit"],
         "identity": ["<<<BEGIN_PROBE_KIT_INTERNAL_CONTEXT>>>", "[Probe Kit heartbeat poll]"],
-        "console": ["Probe Kit · Bellek konsolu", "PROBE_KIT_NOTEBOOK_DIR"],
+        "console": ["Probe Kit · Memory console", "PROBE_KIT_NOTEBOOK_DIR"],
         "upstream_plugin": [UPSTREAM_COMPONENT, True],
     }
     assert rename_project.read_declaration(probe_tree) == rename_project.ProjectName(

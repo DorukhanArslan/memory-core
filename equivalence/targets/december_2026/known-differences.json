@@ -46,7 +46,7 @@
   },
   {
     "conditions": ["indexing.embedding-cache.outcomes", "indexing.embedding-cache.boundaries"],
-    "observation": "For an unchanged note, the release issued one document request and the SDK issued four over eight operations switching the cache off and on.",
+    "observation": "For an unchanged note, the release issued one document request and the SDK issued four over eight operations switching the cache off and on. The release retained zero temporary rows at all eight checkpoints. The original condition requires a nonempty cache at least once in that history.",
     "evidence": "https://github.com/DorukhanArslan/memory-core/blob/92c8c75b22ad3f0d8d191e438962415b82e95d95/independent-review/december-2026/cache-disable-reopen.json"
   },
   {

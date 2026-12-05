@@ -37,6 +37,7 @@ FAMILIES = {
     "promotion.ranking-gates",
     "promotion.recall-signals",
     "prompt.bootstrap-budget",
+    "retrieval.exact-path-priority",
     "retrieval.hybrid-scoring",
     "retrieval.mmr",
     "retrieval.temporal-decay",
@@ -118,6 +119,10 @@ def checked_cases(scope: dict, catalog: dict) -> list[dict]:
 
 def python_observation(case: dict, temporary: Path) -> tuple[object, dict | None]:
     op, data = case["operation"], case["input"]
+    if case["requirement"] == "retrieval.exact-path-priority":
+        from equivalence.targets.december_2026.exact_path import observe_sdk
+
+        return observe_sdk(case, temporary)
     if op == "engine-unicode-collation":
         from equivalence.engine_unicode_collation import run_sdk
 
@@ -224,6 +229,10 @@ def compare_results(cases: list[dict], packet: dict, temporary: Path) -> list[di
         validation_error = None
         if native["ok"] and sdk["ok"]:
             try:
+                if case["requirement"] == "retrieval.exact-path-priority":
+                    from equivalence.targets.december_2026.exact_path import validate_pair
+
+                    validate_pair(case, native["result"], sdk["result"], native["evidence"], sdk_diag, packet)
                 if case["operation"] == "transcript-boundary-runtime":
                     from equivalence.transcript_boundary_acceptance import review_pair
 

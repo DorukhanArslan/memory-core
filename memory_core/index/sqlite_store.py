@@ -1940,6 +1940,10 @@ class SQLiteMemoryStore:
         """``searchPathKeyword`` with bounded, live paths and coherent first chunks."""
         if limit <= 0:
             return []
+        # December's path worker admits candidates against its own lexical query.
+        # The original user query still ranks the merged results in the caller.
+        if self.config.openclaw_version == "v2026.12.3":
+            exact_path_query = query
         match_exact_path = prepare_exact_path_matcher(exact_path_query)
         db.create_function(
             "memory_exact_path_specificity", 1,

@@ -7,6 +7,8 @@ import { runEngineNumericBoundaries } from "../../engine-numeric-boundaries.mjs"
 import { observeRecallSignals } from "./recall-signals.mjs";
 import { promotionRanking } from "./promotion-ranking.mjs";
 import { observeSearch } from "./search.mjs";
+import { runExactPathPriority } from "../../exact-path-priority.mjs";
+import { runExactPathRuntime } from "../../exact-path-runtime.mjs";
 import { observeGet } from "./get.mjs";
 import { runSessionProjection } from "./transcript-projection.mjs";
 import { runTranscriptBoundaryRuntime } from "../../transcript-boundary-runtime.mjs";
@@ -45,6 +47,18 @@ async function publicationMetadata(sourcePath) {
 
 async function observe({operation, input}, evidence) {
   switch (operation) {
+    case "exact-path-priority": {
+      const owners = new Set();
+      const source = name => { owners.add(name); return importReference(name); };
+      const result = await runExactPathPriority(input, source, { decemberSdk: publicSdk });
+      evidence.sourceImports = [...owners].sort();
+      return result;
+    }
+    case "exact-path-runtime": {
+      const result = await runExactPathRuntime(input, {runtimeRoot: packageRoot, evidenceDirectory: process.cwd()});
+      [evidence.diagnostic] = JSON.parse(fs.readFileSync("native-raw.json", "utf8"));
+      return result;
+    }
     case "memory-budget-runtime":
     case "memory-budget-apply-runtime":
       return observeBudget({operation, input}, {packageRoot, temporary: process.cwd(), evidence});

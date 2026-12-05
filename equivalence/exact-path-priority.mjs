@@ -2,11 +2,11 @@
 // Ranking, path admission, row projection and score selection execute upstream.
 import { DatabaseSync } from "node:sqlite";
 
-function arrangeDatabase(input) {
+function arrangeDatabase(input, sqlite) {
   if ((input.ftsTokenizer ?? "unicode61") !== "unicode61") {
     throw Error("Only the paired unicode61 path-index capability is verified");
   }
-  const db = new DatabaseSync(":memory:");
+  const db = sqlite ? sqlite.openNodeSqliteDatabase(":memory:") : new DatabaseSync(":memory:");
   try {
     const encoding = input.encoding ?? "UTF-8";
     if (!["UTF-8", "UTF-16le", "UTF-16be"].includes(encoding)) throw Error("Unsupported SQLite encoding");
@@ -22,6 +22,11 @@ function arrangeDatabase(input) {
       [JSON.stringify([row.path, row.source]), { path: row.path, source: row.source }])).values()];
     const insertPath = db.prepare("INSERT INTO memory_index_paths_fts(path,source) VALUES (?,?)");
     for (const row of paths) insertPath.run(row.path, row.source);
+    if (sqlite) {
+      // The December query uses the production path/source index explicitly.
+      db.exec("CREATE INDEX idx_memory_index_chunks_path_source ON memory_index_chunks(path, source)");
+      sqlite.admitSqliteSchema(db);
+    }
     return db;
   } catch (error) {
     db.close();
@@ -31,7 +36,7 @@ function arrangeDatabase(input) {
 
 const asMap = (value) => value === null ? null : new Map(Object.entries(value));
 
-export async function runExactPathPriority(input, importReference) {
+export async function runExactPathPriority(input, importReference, { decemberSdk } = {}) {
   if (!["matcher", "path-search", "path-hybrid", "pipeline"].includes(input.kind)) {
     throw Error(`Unsupported source exact-path operation: ${input.kind}`);
   }
@@ -41,7 +46,7 @@ export async function runExactPathPriority(input, importReference) {
     return { specificities: input.paths.map((path) => match(path)) };
   }
   const query = await importReference("extensions/memory-core/src/memory/keyword-query.ts");
-  const db = arrangeDatabase(input);
+  const db = arrangeDatabase(input, decemberSdk && await decemberSdk("sqlite-worker-runtime"));
   try {
     const sourceFilter = input.sources?.length ? {
       sql: ` AND memory_index_paths_fts.source IN (${input.sources.map(() => "?").join(",")})`,
@@ -77,9 +82,16 @@ export async function runExactPathPriority(input, importReference) {
     for (const name of ["sessionSourceMtimes", "memorySourceMtimes"]) {
       if (Object.hasOwn(input, name)) mergeParams[name] = asMap(input[name]);
     }
+    if (decemberSdk) {
+      const foundation = await decemberSdk("memory-core-host-engine-foundation");
+      const defaults = foundation.resolveMemorySearchConfig({}, "main").query.hybrid;
+      mergeParams.mmr = { ...defaults.mmr, ...mergeParams.mmr };
+      mergeParams.temporalDecay = { ...defaults.temporalDecay, ...mergeParams.temporalDecay };
+    }
     const merged = await hybrid.mergeHybridResults(mergeParams);
     const selected = hybrid.selectHybridSearchResults({
       merged, keyword: mergeParams.keyword, maxResults: input.maxResults, minScore: input.minScore,
+      ...(decemberSdk ? { vectorCandidates: mergeParams.vector } : {}),
     });
     return { pathRows, merged, selected };
   } finally {

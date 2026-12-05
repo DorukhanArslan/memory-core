@@ -6,6 +6,25 @@ import { mock } from "node:test";
 import { pathToFileURL } from "node:url";
 import { gzipSync } from "node:zlib";
 
+const septemberStore = "dist/short-term-promotion-store-B6T388Bo.mjs";
+const septemberBindings = {
+  configure: ["dist/dreaming-state-VYUvbU-n.mjs", "p"],
+  openStore: ["dist/plugin-state-store-BPUaLoVD.mjs", "r"],
+  close: ["dist/plugin-state-store-BPUaLoVD.mjs", "u"],
+  sweep: ["dist/dreaming-phases-rmgXNBLP.mjs", "r"],
+  raw: [septemberStore, "i"], recall: [septemberStore, "a"], signals: [septemberStore, "r"],
+  writeRecall: [septemberStore, "l"], writeSignals: [septemberStore, "c"],
+};
+const decemberStore = "dist/dreaming-dreams-file-BDSlVgsf.mjs";
+const decemberBindings = {
+  configure: ["dist/dreaming-state-Cet9ZTRp.mjs", "f"],
+  openStore: ["dist/plugin-sdk/plugin-state-store-runtime.js", "createPluginStateKeyedStore"],
+  close: ["dist/openclaw-state-db-BE8ZFbVw.mjs", "closeOpenClawStateDatabaseAsync"],
+  sweep: ["dist/dreaming-sweep-phases-DgPkNQbc.mjs", "runDreamingSweepPhases"],
+  raw: [decemberStore, "_"], recall: [decemberStore, "v"], signals: [decemberStore, "g"],
+  writeRecall: [decemberStore, "S"], writeSignals: [decemberStore, "x"],
+};
+
 const hashes = new Set([
   "85658fb6772686c97774a717720651b6ae831bcb87f7c57ca6b4508f75141260",
   "7628489d955457a203b55c9165e00e7f5296fb2a8d6b9bef6300dfe79923d178",
@@ -77,7 +96,10 @@ async function runPhase(input, runtimeConfig, phase, boundHashes, rem) {
   const env = {OPENCLAW_STATE_DIR: path.join(root, "state"), OPENCLAW_HOME: root,
     OPENCLAW_CONFIG_PATH: path.join(root, "openclaw.json")};
   const savedEnv = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]));
-  const cfg = {agents: {defaults: {workspace, userTimezone: "UTC"}, list: [{id: "main", workspace}]},
+  const december = runtimeConfig.openclawVersion === "v2026.12.3";
+  const bindings = december ? decemberBindings : septemberBindings;
+  const agents = december ? {ownership: "explicit", entries: {main: {workspace}}} : {list: [{id: "main", workspace}]};
+  const cfg = {agents: {defaults: {workspace, userTimezone: "UTC"}, ...agents},
     logging: {level: "silent", consoleLevel: "silent", file: path.join(root, "openclaw.log")}};
   const options = input.options;
   const pluginConfig = {dreaming: {enabled: options.enabled, timezone: options.timezone,
@@ -123,9 +145,9 @@ async function runPhase(input, runtimeConfig, phase, boundHashes, rem) {
       await fs.writeFile(file, body, {flag: "wx"});
       await fs.utimes(file, nowMs / 1000, nowMs / 1000);
     }
-    const configure = await owner("dist/dreaming-state-VYUvbU-n.mjs", "p");
-    const openStore = await owner("dist/plugin-state-store-BPUaLoVD.mjs", "r");
-    close = await owner("dist/plugin-state-store-BPUaLoVD.mjs", "u");
+    const configure = await owner(...bindings.configure);
+    const openStore = await owner(...bindings.openStore);
+    close = await owner(...bindings.close);
     configure(options => {
       const selectedOptions = {...options, env};
       const store = openStore("memory-core", selectedOptions);
@@ -133,16 +155,15 @@ async function runPhase(input, runtimeConfig, phase, boundHashes, rem) {
         returnedMethods: Object.keys(store)});
       return store;
     });
-    const sweep = await owner("dist/dreaming-phases-rmgXNBLP.mjs", "r");
-    const storeModule = "dist/short-term-promotion-store-B6T388Bo.mjs";
-    const readCarrier = await owner(storeModule, "i");
-    const readRecall = await owner(storeModule, "a");
-    const readSignals = await owner(storeModule, "r");
+    const sweep = await owner(...bindings.sweep);
+    const readCarrier = await owner(...bindings.raw);
+    const readRecall = await owner(...bindings.recall);
+    const readSignals = await owner(...bindings.signals);
     const readEvents = await owner("dist/plugin-sdk/memory-host-events.js", "readMemoryHostEventRecords");
-    const writeRecall = Object.hasOwn(input.files, recallFile) ? await owner(storeModule, "l") : undefined;
+    const writeRecall = Object.hasOwn(input.files, recallFile) ? await owner(...bindings.writeRecall) : undefined;
     if (writeRecall) await call("writeStore", [workspace, JSON.parse(input.files[recallFile])], writeRecall);
     if (Object.hasOwn(input.files, signalFile)) await call("writePhaseSignalStore", [workspace, JSON.parse(input.files[signalFile])],
-      await owner(storeModule, "c"));
+      await owner(...bindings.writeSignals));
     raw.snapshots.push(await snapshot(root, raw.blobs));
     const logger = Object.fromEntries(["info", "debug", "error", "warn"].map(level =>
       [level, (...args) => raw.logs.push({level, args})]));

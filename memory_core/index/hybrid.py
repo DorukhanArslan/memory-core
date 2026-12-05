@@ -364,6 +364,7 @@ def merge_hybrid_results(
     decayed = apply_temporal_decay_to_hybrid_results(
         merged,
         temporal_decay=decay,
+        openclaw_version=openclaw_version,
         workspace_dir=workspace_dir,
         now_ms=now_ms,
         session_source_mtimes=session_source_mtimes,

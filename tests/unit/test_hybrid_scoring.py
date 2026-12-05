@@ -181,3 +181,16 @@ def test_selector_all_lexical_fallback_excludes_negative_scores_but_keeps_zero()
     zero = HybridResult("zero.md", 1, 1, 0.0, 0.0, 0.0, "zero", "memory")
     assert select_hybrid_search_results(merged=[negative, zero], keyword=[negative, zero],
                                         max_results=2, min_score=0.5) == [zero]
+
+def test_december_zero_half_life_preserves_js_zero_and_nan_results():
+    import math
+
+    from memory_core.index.temporal_decay import calculate_temporal_decay_multiplier
+
+    assert calculate_temporal_decay_multiplier(age_in_days=3, half_life_days=0) == 1
+    assert calculate_temporal_decay_multiplier(
+        age_in_days=3, half_life_days=0, openclaw_version="v2026.12.3",
+    ) == 0
+    assert math.isnan(calculate_temporal_decay_multiplier(
+        age_in_days=0, half_life_days=0, openclaw_version="v2026.12.3",
+    ))

@@ -1657,6 +1657,7 @@ class SQLiteMemoryStore:
                     for item in vector
                 ],
                 temporal_decay=decay,
+                openclaw_version=self.config.openclaw_version,
                 workspace_dir=workspace_dir,
                 session_source_mtimes=session_mtimes,
                 memory_source_mtimes=memory_mtimes,
@@ -1732,6 +1733,7 @@ class SQLiteMemoryStore:
             ]
         decayed = apply_temporal_decay_to_hybrid_results(
             inputs,
+            openclaw_version=self.config.openclaw_version,
             temporal_decay=TemporalDecayConfig(
                 enabled=applies_decay,
                 half_life_days=self.config.temporal_decay_half_life_days,

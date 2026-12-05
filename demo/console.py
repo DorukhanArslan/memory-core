@@ -41,26 +41,26 @@ VERSION = "v2026.12.3"
 ZONE = "Europe/Istanbul"
 SESSION_KEY = "agent:main:dm:console"
 TEMPLATES = {
-    "AGENTS.md": "# Çalışma kuralları\n\nYanıt verirken kullandığın bellek kaynağını belirt.\n",
-    "IDENTITY.md": "# Kimlik\n\nYerel bellek asistanı.\n",
-    "SOUL.md": "# Üslup\n\nKısa ve açık yanıt ver.\n",
+    "AGENTS.md": "# Workspace instructions\n\nCite the memory source you use when answering.\n",
+    "IDENTITY.md": "# Identity\n\nLocal memory assistant.\n",
+    "SOUL.md": "# Style\n\nUse clear, concise English.\n",
 }
 GROUPS = {
-    "recall": "Arama ve kaynak",
-    "write": "Bellek yazımı",
-    "session": "Oturum ve sohbet",
-    "maintenance": "Dizin ve bakım",
-    "live": "Konu belleği",
+    "recall": "Search & sources",
+    "write": "Memory writing",
+    "session": "Sessions & chat",
+    "maintenance": "Index & maintenance",
+    "live": "Subject memory",
 }
 TOOL_NAMES = {
-    "memory_search": "Bellekte ara",
-    "memory_get": "Kaynak satırlarını oku",
-    "add_memory_entry": "Kalıcı not ekle",
-    "replace_memory_entry": "Notu güncelle",
-    "remove_memory_entry": "Notu unut",
-    "upsert_user_directive": "Kullanıcı tercihi yaz",
-    "append_daily_note": "Günlüğe ekle",
-    "set_proactive_preferences": "Proaktif tercihi yaz",
+    "memory_search": "Search memory",
+    "memory_get": "Read source lines",
+    "add_memory_entry": "Save a memory",
+    "replace_memory_entry": "Update a note",
+    "remove_memory_entry": "Forget a note",
+    "upsert_user_directive": "Set a user preference",
+    "append_daily_note": "Append a daily note",
+    "set_proactive_preferences": "Set proactive preferences",
 }
 
 
@@ -196,19 +196,19 @@ class Console:
             or rel.suffix.lower() != ".md"
             or ".git" in rel.parts
         ):
-            raise HTTPException(404, "Markdown dosyası bulunamadı.")
+            raise HTTPException(404, "Markdown file not found.")
         path = self.root / rel
         if path.resolve() != path:
-            raise HTTPException(404, "Markdown dosyası bulunamadı.")
+            raise HTTPException(404, "Markdown file not found.")
         return path
 
     def file(self, name):
         path = self.markdown_path(name)
         if not path.is_file():
-            raise HTTPException(404, "Markdown dosyası bulunamadı.")
+            raise HTTPException(404, "Markdown file not found.")
         doc = read_workspace_bootstrap_file(path, self.root, max_bytes=4 * 1024 * 1024)
         if doc.status != "ok":
-            raise HTTPException(422, doc.reason or "Dosya okunamadı.")
+            raise HTTPException(422, doc.reason or "Could not read the file.")
         return {
             "path": path.relative_to(self.root).as_posix(),
             "content": doc.content,
@@ -218,15 +218,19 @@ class Console:
     def save(self, name, content, revision):
         current = self.file(name)
         if current["revision"] != revision:
-            raise HTTPException(409, "Dosya değişti. Güncel sürümü açıp karşılaştır.")
+            raise HTTPException(409, "The file has changed. Open the latest version to compare.")
         try:
             commit_memory_content(self.root / name, content=content, expected_hash=revision)
         except MemoryWriteConflictError:
-            raise HTTPException(409, "Dosya değişti. Güncel sürümü açıp karşılaştır.") from None
+            raise HTTPException(
+                409, "The file has changed. Open the latest version to compare."
+            ) from None
         try:
             self.refresh_file_index(name)
         except Exception:
-            raise HTTPException(503, "Dosya kaydedildi. Dizini yenile işlemini çalıştır.") from None
+            raise HTTPException(
+                503, "File saved. Run Refresh the index to make it searchable."
+            ) from None
         return self.file(name)
 
     def refresh_file_index(self, name):
@@ -236,12 +240,12 @@ class Console:
         else:
             self.memory.store.reindex(self.memory.workspace)
 
-    @operation("write", "Markdown dosyası oluştur", "publish_bootstrap_file")
+    @operation("write", "Create a Markdown file", "publish_bootstrap_file")
     def create_document(self, path: str, text: str):
         target = self.markdown_path(path)
         target.parent.mkdir(parents=True, exist_ok=True)
         if not publish_bootstrap_file(target, text):
-            raise HTTPException(409, "Bu dosya zaten var. Gezginden açıp düzenleyebilirsin.")
+            raise HTTPException(409, "This file already exists. Open it in the explorer to edit.")
         self.refresh_file_index(path)
         return {"path": path, "created": True}
 
@@ -258,7 +262,7 @@ class Console:
 
     def execute(self, name, args):
         if name not in self.ops:
-            raise HTTPException(404, "SDK işlemi bulunamadı.")
+            raise HTTPException(404, "Unknown SDK operation.")
         fn = self.ops[name]
         if fn.spec["provider"]:
             from demo.provider import credentials
@@ -266,7 +270,7 @@ class Console:
             credentials()
         return as_data(fn(**fn.inputs.model_validate(args).model_dump()))
 
-    @operation("session", "Model bağlamını gör", "HostKit.before_turn")
+    @operation("session", "Inspect the model context", "HostKit.before_turn")
     def prompt(self, kind: Literal["main", "subagent", "cron"] = "main"):
         state = self.state()
         preview = self.kit.before_turn(
@@ -279,7 +283,7 @@ class Console:
             "files": [f.path for f in preview.workspace.files],
         }
 
-    @operation("session", "Mesaj kaydet", "MemorySessionCatalog.append_message")
+    @operation("session", "Record a message", "MemorySessionCatalog.append_message")
     def append_message(self, text: str, role: Literal["user", "assistant"] = "user"):
         state = self.state()
         saved = self.catalog.append_message(
@@ -288,7 +292,7 @@ class Console:
         self.memory.store.reindex(self.memory.workspace)
         return saved
 
-    @operation("session", "Konuşmayı geri aç", "MemorySessionCatalog.read_continuation")
+    @operation("session", "Reopen a conversation", "MemorySessionCatalog.read_continuation")
     def history(self, session_id: str = ""):
         return (
             self.catalog.read_continuation(
@@ -297,7 +301,7 @@ class Console:
             or {}
         )
 
-    @operation("session", "Oturumları listele", "MemorySessionCatalog.list_transcript_instances")
+    @operation("session", "List sessions", "MemorySessionCatalog.list_transcript_instances")
     def sessions(self):
         return self.catalog.list_transcript_instances(include_all_windows=True)
 
@@ -308,7 +312,7 @@ class Console:
             if isinstance(event.get("message"), dict)
         ]
 
-    @operation("session", "Oturumu kapat ve arşivle", "HostKit.on_new_session")
+    @operation("session", "Archive the current session", "HostKit.on_new_session")
     def new_session(self):
         prior = self.state()
         opened = self.kit.on_new_session(
@@ -318,7 +322,7 @@ class Console:
         self.catalog.upsert_session(SESSION_KEY, {**opened.session.entry, "chatType": "direct"})
         return {"session": opened.session.to_json(), "path": opened.saved.rel_path}
 
-    @operation("session", "Bağlamı günlüğe aktar", "HostKit.request_flush")
+    @operation("session", "Flush context to the journal", "HostKit.request_flush")
     def flush(self, text: str):
         state = self.state()
         request = self.kit.request_flush(state, transcript=self.messages())
@@ -329,7 +333,7 @@ class Console:
         self.catalog.upsert_session(SESSION_KEY, dict(outcome.session.entry))
         return {"path": request.target, "write": write, "outcome": outcome}
 
-    @operation("maintenance", "Dizini incele", "SQLiteMemoryStore.index_identity")
+    @operation("maintenance", "Inspect the index", "SQLiteMemoryStore.index_identity")
     def index(self):
         return {
             "identity": self.memory.store.index_identity(),
@@ -337,20 +341,20 @@ class Console:
             "sources": [f.rel_path for f in self.memory.workspace.discover_indexable_files()],
         }
 
-    @operation("maintenance", "Dizini yenile", "SQLiteMemoryStore.reindex")
+    @operation("maintenance", "Refresh the index", "SQLiteMemoryStore.reindex")
     def reindex(self):
         count = self.memory.store.reindex(self.memory.workspace)
         return {"files": count, **self.index()}
 
-    @operation("maintenance", "Bakım kayıtlarını denetle", "audit_short_term_promotion_artifacts")
+    @operation("maintenance", "Audit maintenance records", "audit_short_term_promotion_artifacts")
     def audit(self):
         return audit_short_term_promotion_artifacts(self.memory.config, int(time.time() * 1000))
 
-    @operation("maintenance", "Bakım kayıtlarını onar", "repair_short_term_promotion_artifacts")
+    @operation("maintenance", "Repair maintenance records", "repair_short_term_promotion_artifacts")
     def repair(self):
         return repair_short_term_promotion_artifacts(self.memory.config, int(time.time() * 1000))
 
-    @operation("maintenance", "Kalıcı belleğe yükselt", "run_short_term_promotion")
+    @operation("maintenance", "Promote to long-term memory", "run_short_term_promotion")
     def promote(self):
         return run_short_term_promotion(
             config=self.memory.config,
@@ -359,7 +363,7 @@ class Console:
             timezone=ZONE,
         )
 
-    @operation("maintenance", "Bellek pekiştirme turu", "run_dreaming_sweep")
+    @operation("maintenance", "Run memory consolidation", "run_dreaming_sweep")
     def dream(self, phase: Literal["light", "rem", "deep"] = "light"):
         return run_dreaming_sweep(
             config=self.memory.config,
@@ -369,12 +373,12 @@ class Console:
             timezone=ZONE,
         )
 
-    @operation("maintenance", "Zamanlanmış işleri listele", "FileAutomationStore.list_jobs")
+    @operation("maintenance", "List scheduled jobs", "FileAutomationStore.list_jobs")
     def jobs(self):
         return self.automation.list_jobs(agent_id=self.memory.config.agent_id)
 
     @operation(
-        "maintenance", "Periyodik kontrol listesi yaz", "FileAutomationStore.write_job_scratch"
+        "maintenance", "Write a heartbeat checklist", "FileAutomationStore.write_job_scratch"
     )
     def scratch(self, text: str):
         agent = self.memory.config.agent_id
@@ -388,7 +392,7 @@ class Console:
             expected_owner_generation=owner.generation,
         )
 
-    @operation("maintenance", "Periyodik kontrolü çalıştır", "HostKit.heartbeat_prompt")
+    @operation("maintenance", "Run a heartbeat", "HostKit.heartbeat_prompt")
     def heartbeat(self, reply: str = "HEARTBEAT_OK"):
         run = self.kit.heartbeat_prompt(self.state(), source="interval")
         result = {"turn": run.turn}
@@ -401,16 +405,13 @@ class Console:
             workspace_dir=self.root, subject_id=subject, config=self.memory.config
         )
 
-    @operation("live", "Konuya not ekle", "SubjectMemory.memory.curator")
+    @operation("live", "Save a subject note", "SubjectMemory.memory.curator")
     def subject_note(self, subject: str, text: str):
         return (
-            self.subject(subject)
-            .memory.curator()
-            .add_memory_entry("Notlarım", text)
-            .to_tool_result()
+            self.subject(subject).memory.curator().add_memory_entry("Notes", text).to_tool_result()
         )
 
-    @operation("live", "Canlı oturum bağlamını hazırla", "SubjectMemory.prepare_live_turn")
+    @operation("live", "Prepare live session context", "SubjectMemory.prepare_live_turn")
     def live_context(self, subject: str, query: str):
         memory = self.subject(subject)
         return memory.prepare_live_turn(
@@ -418,7 +419,7 @@ class Console:
             identity=LiveIdentityStore(self.root).load(),
         )
 
-    @operation("session", "Modelle sohbet et", "HostSessionRunner.run_turn", provider=True)
+    @operation("session", "Chat with a model", "HostSessionRunner.run_turn", provider=True)
     def chat(self, text: str):
         from demo.provider import chat_turn
 
@@ -426,7 +427,7 @@ class Console:
 
     @operation(
         "live",
-        "Konuşmayı konu belleğine özetle",
+        "Summarize a conversation into subject memory",
         "SubjectMemory.record_session_summary",
         provider=True,
     )
@@ -442,7 +443,7 @@ class Console:
 
     @operation(
         "recall",
-        "Anlam benzerliğiyle ara",
+        "Search by semantic similarity",
         "OpenAICompatibleEmbeddingProvider + Memory.search",
         provider=True,
     )
@@ -456,7 +457,7 @@ class Console:
             self.kit, self.catalog, session=self.state(), interrupted_publication="openclaw"
         )
 
-    @operation("session", "Oturum içinde araç çalıştır", "HostSessionRunner.run_turn")
+    @operation("session", "Run a tool within a session", "HostSessionRunner.run_turn")
     def manual_turn(
         self, text: str, tool: Literal["memory_search", "append_daily_note"] = "memory_search"
     ):
@@ -490,7 +491,9 @@ class Console:
             "failures": as_data(outcome.failures),
         }
 
-    @operation("maintenance", "Günlükten pekiştirme sinyali topla", "ingest_daily_memory_signals")
+    @operation(
+        "maintenance", "Collect journal signals for consolidation", "ingest_daily_memory_signals"
+    )
     def ingest(self):
         return ingest_daily_memory_signals(
             config=self.memory.config,
@@ -500,10 +503,10 @@ class Console:
             timezone=ZONE,
         )
 
-    @operation("maintenance", "Periyodik görev tanımla", "FileAutomationStore.save_jobs")
+    @operation("maintenance", "Schedule a recurring job", "FileAutomationStore.save_jobs")
     def schedule(self, text: str, minutes: int = 60):
         if not 1 <= minutes <= 525600:
-            raise ValueError("Süre 1 ile 525600 dakika arasında olmalı.")
+            raise ValueError("Choose an interval between 1 and 525600 minutes.")
         now = int(time.time() * 1000)
         job = AutomationJob(
             uuid4().hex,
@@ -518,26 +521,26 @@ class Console:
         self.automation.save_jobs([job], expected_jobs=[(None, job)])
         return job
 
-    @operation("maintenance", "Zamanlanmış görevi kaldır", "FileAutomationStore.save_jobs")
+    @operation("maintenance", "Remove a scheduled job", "FileAutomationStore.save_jobs")
     def unschedule(self, job_id: str):
         if not any(job.id == job_id for job in self.jobs()):
-            raise ValueError("Bu alanda belirtilen görev bulunamadı.")
+            raise ValueError("Job not found in this workspace.")
         self.automation.save_jobs([], remove=[job_id])
         return {"removed": job_id}
 
-    @operation("session", "LangGraph konuşma satırlarını gör", "langgraph.transcript_rows")
+    @operation("session", "Inspect LangGraph transcript rows", "langgraph.transcript_rows")
     def graph_rows(self):
         from memory_core.adapters.langgraph import transcript_rows
 
         return transcript_rows(self.messages())
 
-    @operation("session", "Hassas metni maskele", "redact_sensitive_text")
+    @operation("session", "Redact sensitive text", "redact_sensitive_text")
     def redact(self, text: str):
         from memory_core.redact import redact_sensitive_text
 
         return {"text": redact_sensitive_text(text)}
 
-    @operation("live", "Canlı model akışını izle", "SubjectMemory.stream_live_turn", provider=True)
+    @operation("live", "Stream a live model turn", "SubjectMemory.stream_live_turn", provider=True)
     def stream(self, subject: str, query: str):
         from demo.provider import credentials, stream_text
 

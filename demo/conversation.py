@@ -109,7 +109,7 @@ def file_edit(console, before, saved, start):
         {
             "session": console.state().session_id,
             "name": "edit_document",
-            "message": name + " dosyasını düzenle",
+            "message": "Edit " + name,
             "arguments": {"path": name},
             "at": int(time.time() * 1000),
             "ms": round((time.monotonic() - start) * 1000),
@@ -125,7 +125,7 @@ def file_edit(console, before, saved, start):
 def for_display(value, *, limit=16000):
     # Bound displayed collections and long strings before retaining tool evidence.
     if isinstance(value, str):
-        return value if len(value) <= limit else value[:limit] + "\n[… gösterim kısaltıldı]"
+        return value if len(value) <= limit else value[:limit] + "\n[… preview shortened]"
     if isinstance(value, list):
         return [for_display(v, limit=min(limit, 4000)) for v in value[:40]]
     if isinstance(value, dict):
@@ -143,7 +143,12 @@ def stream_turn(console, name, arguments, message, session, key):
     def execute():
         with console.lock:
             if console.state().session_id != session:
-                emit({"type": "error", "message": "Oturum değişti. Konuşmayı yenile."})
+                emit(
+                    {
+                        "type": "error",
+                        "message": "The session has changed. Reload the conversation.",
+                    }
+                )
                 return
             start = time.monotonic()
             files = console.inventory()
@@ -159,7 +164,7 @@ def stream_turn(console, name, arguments, message, session, key):
                 "session": session,
             }
             if name == "redact":
-                turn.update(message="Hassas metni maskele", arguments={})
+                turn.update(message="Redact sensitive text", arguments={})
             emit({"type": "start", "context": context})
 
             def observed(event):
@@ -230,7 +235,7 @@ def stream_turn(console, name, arguments, message, session, key):
             emit(
                 {
                     "type": "error",
-                    "message": "Tur kaydı tamamlanamadı. Yenileyip dosyaları kontrol et.",
+                    "message": "Could not finish recording the turn. Reload and check the files.",
                 }
             )
         finally:

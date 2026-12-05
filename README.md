@@ -230,14 +230,14 @@ annotations are returned as metadata and do not automatically select or inject m
 
 ## Try the SDK console
 
-The Turkish-language SDK console is a single-page chat. Each turn shows the tools that actually ran, their results, cited source lines and Markdown edits. Browse files alongside the conversation, inspect the model context, or select an SDK operation in the composer. Both personal and work conversations survive restarts.
+The SDK console is a single-page chat. Each turn shows the tools that actually ran, their results, cited source lines and Markdown edits. Browse files alongside the conversation, inspect the model context, or select an SDK operation in the composer. Both personal and work conversations survive restarts.
 
 ```bash
 python -m pip install ".[demo]"
 python -m uvicorn demo.app:app --host 127.0.0.1 --port 3000
 ```
 
-Open [localhost:3000](http://127.0.0.1:3000). Send `/hatırla Proje toplantısı perşembe günü.`, then `/ara toplantı`. Click the citation to open the source beside the chat. Local commands work offline. Choose **Model bağla** for natural-language model turns and streaming, or configure server credentials. Existing personal and work notebooks open in place. [Console guide](docs/lab.md)
+Open [localhost:3000](http://127.0.0.1:3000). Send `/remember Our project review is on Thursday.`, then `/search project review`. Click the citation to open the source beside the chat. Local commands work offline. Choose **Connect GPT** to add a tab key, or set `OPENAI_API_KEY` on the server. **Check access** asks the provider about the selected model without sending notes. Existing personal and work notebooks open in place. [Console guide](docs/lab.md)
 
 ## OpenClaw reference
 

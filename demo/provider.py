@@ -5,6 +5,7 @@ import json
 import os
 from contextvars import ContextVar
 from pathlib import Path
+from urllib.parse import quote
 
 import httpx
 from fastapi import HTTPException
@@ -27,18 +28,48 @@ def configured():
     return bool(os.environ.get("OPENAI_API_KEY"))
 
 
-def credentials():
-    key = request_key.get() or os.environ.get("OPENAI_API_KEY")
+def model_name():
+    return os.environ.get("OPENAI_MODEL", "gpt-4.1-mini")
+
+
+def credentials(tab_key=None):
+    key = tab_key or request_key.get() or os.environ.get("OPENAI_API_KEY")
     if not key:
         raise HTTPException(
-            409, "Sunucuda OPENAI_API_KEY tanımlandıktan sonra bu işlem kullanılabilir."
+            409, "Connect a tab key or set OPENAI_API_KEY on the server to use this operation."
         )
     return key, os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
 
 
+def check_model_access(tab_key=None):
+    key, base = credentials(tab_key)
+    model = model_name()
+    try:
+        response = httpx.get(
+            f"{base}/models/{quote(model, safe='')}",
+            headers={"Authorization": "Bearer " + key},
+            timeout=8,
+        )
+        if response.status_code in (401, 403):
+            raise HTTPException(
+                403, "The provider rejected access. Check the key and model permissions."
+            )
+        if response.status_code == 404:
+            raise HTTPException(
+                404, "The provider could not find this model or its lookup endpoint."
+            )
+        response.raise_for_status()
+        metadata = response.json()
+        if not isinstance(metadata, dict) or not metadata.get("id"):
+            raise ValueError("Missing model identifier")
+    except (httpx.HTTPError, ValueError) as exc:
+        raise HTTPException(502, "Could not verify model access with this provider.") from exc
+    return {"model": model}
+
+
 def complete(messages, tools=()):
     key, base = credentials()
-    payload = {"model": os.environ.get("OPENAI_MODEL", "gpt-4.1-mini"), "messages": messages}
+    payload = {"model": model_name(), "messages": messages}
     if tools:
         payload["tools"] = [{"type": "function", "function": t} for t in tools]
     try:
@@ -54,7 +85,7 @@ def complete(messages, tools=()):
         data = response.json()
         return data["choices"][0]["message"], data.get("usage") or {}
     except (httpx.HTTPError, KeyError, ValueError, IndexError) as exc:
-        raise HTTPException(502, "Model sağlayıcısı geçerli bir yanıt döndürmedi.") from exc
+        raise HTTPException(502, "The model provider did not return a valid response.") from exc
 
 
 def streamed_answer(base, key, payload):
@@ -94,7 +125,7 @@ def streamed_answer(base, key, payload):
                 if choice.get("finish_reason"):
                     finished = True
         if not finished:
-            raise ValueError("Model akışı tamamlanmadan bağlantı kapandı.")
+            raise ValueError("The connection closed before the model finished streaming.")
     answer = {"role": "assistant", "content": "".join(text) or None}
     if calls:
         answer["tool_calls"] = [calls[k] for k in sorted(calls)]
@@ -193,7 +224,7 @@ def chat_turn(console, text):
                         "content": json.dumps(result, ensure_ascii=False),
                     }
                 )
-        raise ValueError("Model sekiz turda yanıtı tamamlayamadı.")
+        raise ValueError("The model did not finish within eight steps.")
 
     outcome = asyncio.run(console.runner().run_turn(text, execute=execute, execute_flush=execute))
     return {
@@ -208,7 +239,7 @@ def chat_turn(console, text):
 async def stream_text(messages):
     key, base = credentials()
     payload = {
-        "model": os.environ.get("OPENAI_MODEL", "gpt-4.1-mini"),
+        "model": model_name(),
         "messages": messages,
         "stream": True,
     }
@@ -232,7 +263,7 @@ async def stream_text(messages):
                         if isinstance(text, str):
                             yield text
     except (httpx.HTTPError, ValueError, KeyError) as exc:
-        raise ValueError("Model akışı tamamlanamadı.") from exc
+        raise ValueError("The model stream could not finish.") from exc
 
 
 def hybrid_search(root: Path, query: str):
@@ -252,4 +283,4 @@ def hybrid_search(root: Path, query: str):
             query, corpus="memory"
         )
     except Exception as exc:
-        raise HTTPException(502, "Vektör dizini veya embedding sağlayıcısı kullanılamadı.") from exc
+        raise HTTPException(502, "The vector index or embedding provider is unavailable.") from exc

@@ -20,7 +20,7 @@ function draw() {
   for (const scale of [0.58, 1]) {
     ctx.beginPath();
     ctx.ellipse(cx, cy, width * 0.37 * scale, height * 0.34 * scale, 0, 0, 2 * Math.PI);
-    ctx.strokeStyle = "#30433a";
+    ctx.strokeStyle = "#393c42";
     ctx.lineWidth = 0.85;
     ctx.setLineDash([2, 5]);
     ctx.stroke();
@@ -34,7 +34,7 @@ function draw() {
     ctx.lineTo(cx + (dx - cx) * 0.62, cy + (dy - cy) * 0.42);
     ctx.lineTo(dx, dy);
     ctx.setLineDash(file.source ? [] : [4, 3]);
-    ctx.strokeStyle = file.source ? "#958468" : file.injected ? "#648874" : "#576561";
+    ctx.strokeStyle = file.source ? "#9f795b" : file.injected ? "#718691" : "#62666d";
     ctx.lineWidth = 1.1;
     ctx.stroke();
   }
@@ -76,11 +76,11 @@ export function renderMap(files, active, book, open) {
       () => open(file.path),
     );
     el.title = file.path;
-    el.setAttribute("aria-label", "Dosyayı aç: " + file.path);
+    el.setAttribute("aria-label", "Open file: " + file.path);
     el.setAttribute("aria-pressed", String(file.path === active));
     return { x, y, file };
   });
-  node(book === "personal" ? "Kişisel alan" : "İş alanı", "layers", "core", 50, 50);
-  document.querySelector("#map-meta").textContent = count + " / " + files.length + " dosya";
+  node(book === "personal" ? "Personal" : "Work", "layers", "core", 50, 50);
+  document.querySelector("#map-meta").textContent = count + " / " + files.length + " files";
   draw();
 }

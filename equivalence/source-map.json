@@ -5677,19 +5677,19 @@
           "path": "memory_core/redact.py",
           "symbol": "redact_sensitive_text",
           "anchor": "def redact_sensitive_text(",
-          "line": 1955
+          "line": 1956
         },
         {
           "path": "memory_core/redact.py",
           "symbol": "redact_model_visible_secrets",
           "anchor": "def redact_model_visible_secrets(",
-          "line": 2483
+          "line": 2484
         },
         {
           "path": "memory_core/redact.py",
           "symbol": "create_sensitive_text_redactor",
           "anchor": "def create_sensitive_text_redactor(",
-          "line": 2003
+          "line": 2004
         },
         {
           "path": "memory_core/session_transcript_append.py",
@@ -5941,7 +5941,7 @@
           "path": "memory_core/redact.py",
           "symbol": "configure_logging_redaction",
           "anchor": "def configure_logging_redaction(",
-          "line": 1869
+          "line": 1870
         },
         {
           "path": "memory_core/consolidation/artifact_provenance.py",

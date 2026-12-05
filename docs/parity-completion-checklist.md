@@ -4,11 +4,11 @@
 
 ## Aralık 2026
 
-**55/128 koşul doğrulandı, 73 koşul açık.** Birleşik koşuda 814 örneğin 813 tanesi eşleşti. 1 örnekte davranış farkı görüldü. Ölçümü engellenen örnek olmadı. [128 koşulun Türkçe listesi](https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/durum.md) · [Ölçüm raporu](https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/comparison.json)
+**57/128 koşul doğrulandı, 71 koşul açık.** Birleşik koşuda 910 örneğin 890 tanesi eşleşti. 1 örnekte davranış farkı görüldü. 19 yardımcı örnek Aralık’ta kaldırılan bir işlevi çağırdığı için çalıştırılamadı. Bu örneklere puan atanmamıştı. [128 koşulun Türkçe listesi](https://github.com/DorukhanArslan/memory-core/blob/c283185d6bc290524e479b67aab1822f27c4db35/independent-review/december-2026/durum.md) · [Ölçüm raporu](https://github.com/DorukhanArslan/memory-core/blob/c283185d6bc290524e479b67aab1822f27c4db35/independent-review/december-2026/comparison.json)
 
 İki sohbet aynı anda kapandığında iki not da doğru kaynaktan geri okundu. Şifrelerin sohbet kaydındaki görünürlüğü, bakımın kullanıcılar arasındaki etkisi ve bir kayıt hatasından toparlanma açık. [Davranışlar ve kalan işler](openclaw-2026-12-3-equivalence.md)
 
-**Sabit koşullarla görülen üst sınır 109/128.** En az 19 ayrı koşul, Aralık sürümünün gözlenen davranışıyla çelişiyor. Örneğin eski kural, aramanın dizin elle onarılana kadar beklemesini istiyor. Aralık sürümü dizini ilk aramada onardı ve notu buldu. [Koşullar ve ölçüm kayıtları](https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/durum.md)
+**Sabit koşullarla görülen üst sınır 109/128.** En az 19 ayrı koşul, Aralık sürümünün gözlenen davranışıyla çelişiyor. Örneğin eski kural, aramanın dizin elle onarılana kadar beklemesini istiyor. Aralık sürümü dizini ilk aramada onardı ve notu buldu. [Koşullar ve ölçüm kayıtları](https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/durum.md) [71 açık koşulun durumu](https://github.com/DorukhanArslan/memory-core/blob/c283185d6bc290524e479b67aab1822f27c4db35/independent-review/december-2026/acik-kosullar.md)
 
 ## Eylül 2026 sürümünün geçmiş ölçümleri
 
@@ -103,15 +103,16 @@ Her satır doğrulandığında **+1** getirir. Üç koşul için de kayıtlı ö
 
 | Sürüm | Diskte kalan not | İçerik kontrolü |
 | --- | ---: | --- |
-| OpenClaw v2026.9.9 · ana hedef | 1 | İki sohbetin metinlerinden yalnızca biri kaldı. |
+| OpenClaw v2026.9.9 · Eylül hedefi | 1 | İki sohbetin metinlerinden yalnızca biri kaldı. |
 | OpenClaw v2026.9.35 | 2 | Her iki metin de SDK’nın sakladığı karşılığıyla bayt bayt eşleşti. |
 | OpenClaw v2026.11.10 | 2 | İkinci sohbet sonuna `-2` eklenen bir dosyaya yazıldı. Her iki metin de SDK ile eşleşti. |
+| OpenClaw v2026.12.3 · güncel hedef | 2 | İki not da doğru sohbetin içeriği ve kaynak bilgisiyle korundu. [Aralık ölçümü](https://github.com/DorukhanArslan/memory-core/blob/c283185d6bc290524e479b67aab1822f27c4db35/independent-review/december-2026/durum.md#ayrı-denemelerde-görülenler) |
 
-Bu davranış için doğrulanmış güncel hedef **v2026.11.10**. Deneme iki OpenClaw sohbetinin aynı anda kapanmasını kapsıyor. Ana kontrol listesi v2026.9.9 sürümünü ölçüyor ve bu sürümde `sessions.reset-hook.outcomes` açık. [Ölçüm kaydı](https://github.com/DorukhanArslan/memory-core/blob/3a287e8725b016b5d15e14df38629fc6d9829b26/independent-review/remaining-memory-conditions/reset-release-research.md) · [v2026.11.10 dosya seçimi ve yazımı](https://github.com/openclaw/openclaw/blob/6ea542fd97e2876aa4c871ccc494ed5419a03c5c/src/hooks/bundled/session-memory/handler.ts#L338)
+Kasım sürümü ara karşılaştırmaydı. Güncel hedef **v2026.12.3**. Eylül arşivinde tek not kaldığı için Eylül’ün `sessions.reset-hook.outcomes` koşulu açık. [Ölçüm kaydı](https://github.com/DorukhanArslan/memory-core/blob/3a287e8725b016b5d15e14df38629fc6d9829b26/independent-review/remaining-memory-conditions/reset-release-research.md) · [v2026.11.10 dosya seçimi ve yazımı](https://github.com/openclaw/openclaw/blob/6ea542fd97e2876aa4c871ccc494ed5419a03c5c/src/hooks/bundled/session-memory/handler.ts#L338)
 
 ### İki sohbet notu için ürün kararı
 
-- [x] **Aynı anda kapanan iki sohbetin notlarını ve hangi sohbetten geldiklerini koru.** Bu davranışın karşılaştırma sürümü **v2026.11.10**. İki güvenilir sohbet kapanırken önceki SDK ikinci notu güvenilmeyen kaynak olarak kaydedebiliyordu. `babb8fd` ile dört örneğin dördünde de dosya adları, metinler ve kaynak kayıtları OpenClaw ile eşleşti. Modelin dosya adı önerdiği ve hata metni döndürdüğü iki ek örnekte de aynı dosyalar yazıldı.
+- [x] **Aynı anda kapanan iki sohbetin notlarını ve hangi sohbetten geldiklerini koru.** Kasım ara ölçümü **v2026.11.10** sürümünü kullandı. İki güvenilir sohbet kapanırken önceki SDK ikinci notu güvenilmeyen kaynak olarak kaydedebiliyordu. `babb8fd` ile dört örneğin dördünde de dosya adları, metinler ve kaynak kayıtları OpenClaw ile eşleşti. Modelin dosya adı önerdiği ve hata metni döndürdüğü iki ek örnekte de aynı dosyalar yazıldı.
 - [ ] **Sohbet kapatmanın tüm sonuçlarını eşleştir.** Başka bir uygulama tam kayıt sırasında seçilen adı kullanırsa iki sistem de o dosyayı koruyor. OpenClaw v2026.11.10 iki sohbetten yalnız birinin notunu yayımladı. SDK iki sohbeti de yeni adlarla sakladı. Bu fark Kasım koşulunu açık tutuyor.
 
 Sabit **v2026.9.9 puanı 125/128**. Bu sürüm için daha önce geçen yedi sohbet örneği düzeltilmiş SDK’da da geçti. İki sohbetli ürün kararını ayrı sürümde izliyoruz. [Örnekler ve ölçüm kaydı](https://github.com/DorukhanArslan/memory-core/blob/8b63ffc6792ec4bda5f6537b14ba2f94b5ac3f5a/independent-review/concurrent-session-notes-20261205/README.md)

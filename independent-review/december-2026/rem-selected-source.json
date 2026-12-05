@@ -1,0 +1,110 @@
+{
+  "target": "v2026.12.3",
+  "upstream": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+  "currentBase": "7c89d14190e54aca778becf309e7b8f4fa6903ff",
+  "receiptSdkCommit": "d6fae75e6284ea44fc2ae458e506c0f1fdd42766",
+  "unchangedSdkOwners": {
+    "memory_core/consolidation": "054812d65c74d73c592d9e93decb333807913143"
+  },
+  "fixture": "dream-rem-themes-evidence-diary",
+  "covers": [
+    "dreaming.rem.outcomes",
+    "dreaming.rem.boundaries"
+  ],
+  "registeredCases": 8,
+  "authenticatedObservation": {
+    "stage": "runDreamingSweepPhases, before the December whole-sweep narrative publisher",
+    "releaseFiles": 3440,
+    "packages": 41,
+    "workers": 4,
+    "phaseCallSite": "extensions/memory-core/src/dreaming.ts:145",
+    "persistPhaseSignalCallSite": "extensions/memory-core/src/dreaming-sweep-phases.ts:67",
+    "candidateKeys": "extensions/memory-core/src/dreaming-phases.ts:949"
+  },
+  "frozenGate": {
+    "commit": "d607da18f5cc5f140a44113558110ab30b1613af",
+    "rules": [
+      {
+        "file": "equivalence/dream_rem_sdk_evidence.py",
+        "firstLine": 14,
+        "lastLine": 14,
+        "text": "    \"themes-evidence-diary\": [((\"fern\", \"dew\"), (), \"completed\")],"
+      },
+      {
+        "file": "equivalence/dream_rem_sdk_evidence.py",
+        "firstLine": 42,
+        "lastLine": 48,
+        "text": "        expected[\"entries\"][key][\"lastRemConsideredAt\"] = timestamp\n    for key in leaders:\n        signal = expected[\"entries\"].setdefault(key, {\"key\": key, \"lightHits\": 0, \"remHits\": 0})\n        signal.update(lastRemAt=timestamp, remHits=signal[\"remHits\"] + 1)\n    if leaders or considered:\n        expected[\"updatedAt\"] = timestamp\n    same(signals, expected, \"Persisted REM hits or stage consumption changed\")"
+      },
+      {
+        "file": "equivalence/dream_rem_sdk_evidence.py",
+        "firstLine": 66,
+        "lastLine": 73,
+        "text": "        truths = texts[texts.index(\"### Possible Lasting Truths\") + 1:]\n        if leaders:\n            require(len(truths) == len(leaders), \"REM report has an unexpected number of lasting truths\")\n            for text, key in zip(truths, leaders, strict=True):\n                entry = original[\"entries\"][key]\n                require(text.startswith(\"- \" + entry[\"snippet\"] + \" [confidence=\") and\n                        text.endswith(f\" evidence={entry['path']}:{entry['startLine']}-{entry['endLine']}]\"),\n                        \"Published truth lost the physical source range or selected the wrong memory\")"
+      },
+      {
+        "file": "equivalence/dream_rem.py",
+        "firstLine": 104,
+        "lastLine": 110,
+        "text": "def validate_registration(cases):\n    family = members(cases)\n    if family:\n        if [r[\"id\"] for r in family] != [r[\"id\"] for r in build_cases()]:\n            raise ValueError(\"Both REM points require every ordered fixture\")\n        for row in family:\n            validate_case(row)"
+      },
+      {
+        "file": "equivalence/dream_rem.py",
+        "firstLine": 120,
+        "lastLine": 121,
+        "text": "        return False\n    return all(r[\"status\"] == \"matched\" and r.get(\"runtimeEvidenceValidated\") is True for r in family)"
+      }
+    ]
+  },
+  "release": {
+    "signals": {
+      "entries": {
+        "dew": {
+          "key": "dew",
+          "lastRemAt": "2026-01-01T12:00:00.000Z",
+          "lightHits": 0,
+          "remHits": 1
+        },
+        "fern-copy": {
+          "key": "fern-copy",
+          "lastRemAt": "2026-01-01T12:00:00.000Z",
+          "lightHits": 0,
+          "remHits": 1
+        }
+      },
+      "updatedAt": "2026-01-01T12:00:00.000Z",
+      "version": 1
+    },
+    "publishedFernSource": "- Ferns unfurled beside the east dome. [confidence=0.67 evidence=memory/2025-11-01-observatory.md:7-7]",
+    "reportSha256": "8ffa836c1670dcde6450156a29ed1887deb8d656be33b6b2272da0f1e3bbcada"
+  },
+  "sdk": {
+    "signals": {
+      "entries": {
+        "dew": {
+          "key": "dew",
+          "lastRemAt": "2026-01-01T12:00:00.000Z",
+          "lightHits": 0,
+          "remHits": 1
+        },
+        "fern": {
+          "key": "fern",
+          "lastRemAt": "2026-01-01T12:00:00.000Z",
+          "lightHits": 0,
+          "remHits": 1
+        }
+      },
+      "updatedAt": "2026-01-01T12:00:00.000Z",
+      "version": 1
+    },
+    "publishedFernSource": "- Ferns unfurled beside the east dome. [confidence=0.67 evidence=memory/2025-11-01-observatory.md:3-3]",
+    "reportSha256": "2bdcff61db57c208ea1ca148b5ee7c417fa2575774a7c5f7ab72fe6512e482be"
+  },
+  "receiptSha256": {
+    "originalPair": "f0e446c008522bb6089486ddecebf95b588cb7b964956c5af698e1d81049953f",
+    "explicitDecemberSdk": "ab6c84fc2618de9c8891800dd88674a4ee114d662a75376c29cfe38f4c87ed25"
+  },
+  "otherSevenCasesRun": false,
+  "scoreCreditRequested": false,
+  "scope": "This contradicts the required persisted REM signal keys and report source ranges for an original case shared by both points. The separate whole-sweep narrative publisher was not measured here; its callback count is not cited as a blocker."
+}

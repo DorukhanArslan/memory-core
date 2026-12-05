@@ -13,6 +13,18 @@ Eylül sürümünün ayrı sonucu **125/128** (`v2026.9.9`). Aralık puanı yuka
 | Engelli | 0 | Gerekli kanıt veya ölçüm koşulu sağlanamadı. |
 | Ölçülmedi | 76 | Birleşik koşuda bu koşul henüz ölçülmedi. |
 
+## Sabit listeyle 128'e ulaşılabilir mi?
+
+Aralık sürümünde aşağıdaki altı zorunlu örnek, Eylül listesinin istediği sonuçla çelişiyor. Bu örnekler birbirinden farklı **10 koşula** bağlı. Sürüm ve kabul kuralları sabit tutulduğunda buradan çıkan üst sınır **118/128**. Diğer koşulların tümü geçse bile bu sınır geçerli. Birleşik ölçümde doğrulanmış puan **51/128**. [Sabit örnek kataloğu](../../equivalence/targets/december_2026/catalog.json)
+
+| Konu | Etkilenen koşul | Aynı örnekte gözlenen davranış |
+|---|---:|---|
+| Arama dizinini tanıma | 2 | Modeli eksik eski kayıtta Aralık sürümü hata verdi. Ayrı bir örnekte iki sistem de eski dizini onardı ve notu buldu. Eylül kuralı aramayı reddedip dizini olduğu gibi bırakmayı istiyor. [Eksik model](index-identity-after-upgrade.json) · [Dizin onarımı](index-identity-boundary.json) |
+| Önceden hesaplanan metin vektörleri | 2 | Aynı not yerindeyken geçici önbellek açılıp kapatıldı. Aralık sürümü sekiz adım boyunca bu önbelleğe hiç satır yazmadı. Her iki koşul da bu örnekte en az bir satır istiyor. [Deneme](cache-disable-reopen.json) · [Kural](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/embedding_cache_lifecycle_evidence.py#L401) |
+| Bakım günlüğünde kaynak gösterme | 2 | Aynı cümle notta iki kez geçiyor. Aralık sürümü kalıcı kayıtta ve günlükte 7. satırdaki kopyayı seçti. İki koşulun ortak örneği 3. satırı istiyor. [Kayıt, kaynak satırları ve kurallar](rem-selected-source.json) |
+| Hatalı aramayı yeniden deneme | 2 | Ayar değişince eski örnek ikinci aramanın başlamasını bekliyor. Aralık sürümü ilk hatayı yeniden gösterdi. [İstekler ve sonuçları](search-retries.json) · [Kural](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/deadline_contract.py#L160) |
+| Yarım kalan aramadan toparlanma | 2 | Kısmi sonuç geri çekilip arama zaman aşımına uğradı. Aralık sürümü bir sonraki aramada sağlayıcıya tekrar sordu. Kayıtlı örnek ilk hatanın yeniden kullanılmasını istiyor. [İstekler ve sonuçları](search-retries.json) · [Kural](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/deadline_contract.py#L198) |
+
 ## Birleşik ölçümde fark veya engel görülen koşullar
 
 - **Sohbetten hatırlanacak metni seçme.** Araç çıktıları, hatalı ve yinelenen mesajlar · 79 kayıtlı örnek, 1 örnekte fark.

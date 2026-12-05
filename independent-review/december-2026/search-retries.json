@@ -1,0 +1,191 @@
+{
+  "sdk": "7c89d14190e54aca778becf309e7b8f4fa6903ff",
+  "inputCatalog": "785eafa7199e5b9c323f63c610b14f9c28694f5f4b1980a57bd7dbc578baa57b",
+  "node": "e32e2d16081cf644f88392934288086e7662529d0d43277c34f7aad2207cfafb",
+  "releaseAuthentication": "c30c00a4259927075a698117cfcb2700fc24f00641a2f39af0e5844d2c3b5e0e",
+  "rows": [
+    {
+      "id": "deadline-contract-true-timeout-cached-late-result-expiry",
+      "points": [
+        "tools.deadline-cooldown.outcomes",
+        "tools.deadline-cooldown.boundaries"
+      ],
+      "frozenBarrier": {
+        "op": "barrier",
+        "settled": [
+          "cached"
+        ]
+      },
+      "native": {
+        "starts": [
+          1000000,
+          1030000
+        ],
+        "settled": [
+          {
+            "id": "timed-out",
+            "paths": [],
+            "error": "memory_search timed out after 30s"
+          }
+        ],
+        "endedAfterCommand": "cached",
+        "outcome": {
+          "name": "Error",
+          "message": "Controlled fixture did not reach its explicit barrier: explicit provider/control observations"
+        }
+      },
+      "sdk": {
+        "starts": [
+          1000000,
+          1090000
+        ],
+        "settled": [
+          {
+            "id": "timed-out",
+            "paths": [],
+            "error": "memory_search timed out after 30s"
+          },
+          {
+            "id": "cached",
+            "paths": [],
+            "error": "memory_search timed out after 30s"
+          },
+          {
+            "id": "recovered",
+            "paths": [
+              "memory/recovered.md"
+            ]
+          }
+        ]
+      },
+      "artifacts": {
+        "input.json": "d409bdd215bf55680d627eeaf70f9c189c4faf19f7d22b8cb2ba1fc20400414d",
+        "sdk.json": "aaf3c63418cb86d0233c2bc1b7bae07be65a5b827345bfaa7e704431dc352c3f",
+        "native.json": "9a97f62c2eac5b85596d6f6b02c1eafb943a4fbb66352b8e9f21bcd62d597b33",
+        "native-raw.json": "0f40dfa28523e33fbc0fcd09f9db6ef426a0caf1ea0c7d9dda9c33b05f638dec"
+      }
+    },
+    {
+      "id": "deadline-contract-configuration-change-clears-cooldown",
+      "points": [
+        "tools.deadline-cooldown.outcomes",
+        "tools.deadline-cooldown.boundaries"
+      ],
+      "frozenBarrier": {
+        "op": "barrier",
+        "dispatches": {
+          "memory": 2
+        }
+      },
+      "native": {
+        "starts": [
+          1000000
+        ],
+        "settled": [
+          {
+            "id": "failed",
+            "paths": [],
+            "error": "provider unavailable"
+          },
+          {
+            "id": "recovered",
+            "paths": [],
+            "error": "provider unavailable"
+          }
+        ],
+        "endedAfterCommand": "recovered",
+        "outcome": {
+          "name": "Error",
+          "message": "Controlled fixture did not reach its explicit barrier: explicit provider/control observations"
+        }
+      },
+      "sdk": {
+        "starts": [
+          1000000,
+          1000000
+        ],
+        "settled": [
+          {
+            "id": "failed",
+            "paths": [],
+            "error": "provider unavailable"
+          },
+          {
+            "id": "recovered",
+            "paths": [
+              "memory/reconfigured.md"
+            ]
+          }
+        ]
+      },
+      "artifacts": {
+        "input.json": "f6569f57df1f2c82a27c2abdea2950f3c45692ef4f8e55618774365ac6a231a6",
+        "sdk.json": "f1e79d26d017557072690c9f7ba74e1f92e29f67d7aaa125d659ce38ed08c408",
+        "native.json": "9a97f62c2eac5b85596d6f6b02c1eafb943a4fbb66352b8e9f21bcd62d597b33",
+        "native-raw.json": "9868c370620c683deac052919f8d44de31d60ca688c1678faae8e363c114586d"
+      }
+    },
+    {
+      "id": "deadline-contract-partial-invalidation-withholds-old-snapshot",
+      "points": [
+        "tools.unavailable-partial.outcomes",
+        "tools.unavailable-partial.boundaries"
+      ],
+      "frozenBarrier": {
+        "op": "barrier",
+        "settled": [
+          "cached"
+        ]
+      },
+      "native": {
+        "starts": [
+          1000000,
+          1030000
+        ],
+        "settled": [
+          {
+            "id": "invalidated",
+            "paths": [],
+            "error": "memory_search timed out after 30s"
+          }
+        ],
+        "endedAfterCommand": "cached",
+        "outcome": {
+          "name": "Error",
+          "message": "Controlled fixture did not reach its explicit barrier: explicit provider/control observations"
+        }
+      },
+      "sdk": {
+        "starts": [
+          1000000
+        ],
+        "settled": [
+          {
+            "id": "invalidated",
+            "paths": [],
+            "error": "memory_search timed out after 30s"
+          },
+          {
+            "id": "cached",
+            "paths": [],
+            "error": "memory_search timed out after 30s"
+          }
+        ]
+      },
+      "artifacts": {
+        "input.json": "ed971503c0fe99adcd1c1ad4b227061fc36f377c274fe2ef01a6cc507a8f6424",
+        "sdk.json": "e0c616e4658e3952b90d2afc7557994d8f2705d738d228958f2fff4d915de94c",
+        "native.json": "9a97f62c2eac5b85596d6f6b02c1eafb943a4fbb66352b8e9f21bcd62d597b33",
+        "native-raw.json": "14b1db9dc10343b6aea6801ecbd5f6d2c3b3c03a3f8b81cfdc276b24269819e6"
+      }
+    }
+  ],
+  "installed": {
+    "dist/tools-D7UD3Br6.mjs": "85a3fbe940426ba0c158d50094bca87709ddda638d7db63e243997304baa8b5b",
+    "dist/plugin-sdk/memory-core-host-engine-storage.js": "491676ec6876fb7ada7786ae4afcf08e56e09090435a33b5261381d272355501",
+    "dist/memory-state-i2XItcpM.mjs": "8c133b5abcfc6c3f9f5f40b453483078bab1f7ff34ecdd617668968de706304c",
+    "dist/extensions/memory-core/manager-runtime.js": "2fe17dfd7c9082ef25b88f5dfeff17ffda16ddab9a8f5b00a15682b94c452043",
+    "dist/tools.runtime.js": "7cb1f0e000fe76e3f9540666db93e90708a93879f9373fa6c4272409b0263ceb"
+  },
+  "adapterSha256": "69f10c1ea229999f9f6ac80f9997d704549859e4f3bf494ebc03dcbe59546ef7"
+}

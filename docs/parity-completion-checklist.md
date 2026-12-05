@@ -103,6 +103,13 @@ Her satır doğrulandığında **+1** getirir. Üç koşul için de kayıtlı ö
 
 Bu davranış için doğrulanmış güncel hedef **v2026.11.10**. Deneme iki OpenClaw sohbetinin aynı anda kapanmasını kapsıyor. Ana kontrol listesi v2026.9.9 sürümünü ölçüyor ve bu sürümde `sessions.reset-hook.outcomes` açık. [Ölçüm kaydı](https://github.com/DorukhanArslan/memory-core/blob/3a287e8725b016b5d15e14df38629fc6d9829b26/independent-review/remaining-memory-conditions/reset-release-research.md) · [v2026.11.10 dosya seçimi ve yazımı](https://github.com/openclaw/openclaw/blob/6ea542fd97e2876aa4c871ccc494ed5419a03c5c/src/hooks/bundled/session-memory/handler.ts#L338)
 
+### v2026.11.10’da araç cevabı ve takip notu onarımı
+
+5 Aralık’ta yayımlanmış OpenClaw v2026.11.10 paketi ile SDK `4b89e1e` karşılaştırıldı. Bu iki ölçümün v2026.9.9 puanına etkisi **+0**.
+
+- **Aynı araç cevabı.** Üç örnekte de aynı ham cevap ikinci kez verildiğinde iki sistem de yeni bir kopya üretti. Hazırlanmış cevap tekrar verildiğinde SDK önceki kopyayı kullandı, OpenClaw yeni bir kopya üretti. İlk işlemin metni üç örneğin ikisinde eşleşti. Uzun metin örneğinde ilk sonuç aynıydı. Hazırlanmış metin yeniden işlendiğinde yalnız OpenClaw’da değişti. [Üç örneğin sonuçları](https://github.com/DorukhanArslan/memory-core/blob/c100c2dcb9f03c0f8fdd3a9e57ea67e561ebd974/independent-review/nov10-tool-results-and-repair/tool-results.json)
+- **Takip notu onarımı.** A’da yarım kalan taşıma, B’de aynı içerikli bir not ve her iki projede önceden etkin birer görev vardı. OpenClaw’ın takip notu denetimi iki denemede de yalnız A’yı bildirdi. Önerdiği `openclaw doctor --fix` komutu ayrı profillerde yalnız A’nın notunu, ortak profilde iki notu da ilgili göreve taşıdı. Sonuçlar depolar yeniden açılınca doğrulandı. SDK’nın gösterdiği çağrı, klasör ve görev deposu eksik olduğu için durdu. [OpenClaw ölçümü](https://github.com/DorukhanArslan/memory-core/blob/c100c2dcb9f03c0f8fdd3a9e57ea67e561ebd974/independent-review/nov10-tool-results-and-repair/openclaw-doctor.json) · [SDK ölçümü](https://github.com/DorukhanArslan/memory-core/blob/c100c2dcb9f03c0f8fdd3a9e57ea67e561ebd974/independent-review/nov10-tool-results-and-repair/sdk-doctor.json)
+
 ## “Tamamlandı” diyebilmek için
 
 İşaretler, yanındaki kanıtla kapanır. Bu kutular ayrı bir yüzde veya puan değildir.

@@ -1,8 +1,8 @@
 # OpenClaw v2026.12.3 bellek eşdeğerliği
 
-**49/128 koşul doğrulandı, 79 koşul açık.** Birleşik koşuda 805 örneğin 804 tanesi eşleşti. 1 örnekte davranış farkı görüldü. Ölçümü engellenen örnek olmadı. [128 koşulun Türkçe listesi](https://github.com/DorukhanArslan/memory-core/blob/3d0419b71d43d4ccbfd9903578c43de680a8cc1a/independent-review/december-2026/durum.md) · [Ölçüm raporu](https://github.com/DorukhanArslan/memory-core/blob/3d0419b71d43d4ccbfd9903578c43de680a8cc1a/independent-review/december-2026/comparison.json)
+**51/128 koşul doğrulandı, 77 koşul açık.** Birleşik koşuda 808 örneğin 807 tanesi eşleşti. 1 örnekte davranış farkı görüldü. Ölçümü engellenen örnek olmadı. [128 koşulun Türkçe listesi](https://github.com/DorukhanArslan/memory-core/blob/ff7058f70b34fd8d025662c9169f982a58565294/independent-review/december-2026/durum.md) · [Ölçüm raporu](https://github.com/DorukhanArslan/memory-core/blob/ff7058f70b34fd8d025662c9169f982a58565294/independent-review/december-2026/comparison.json)
 
-Bağımsız Eylül sonucu **125/128**. Aralık karşılaştırması aynı 1.674 girdiyi ve aynı kapsamı kullanıyor. Yukarıdaki puan SDK `2c259af4` ve OpenClaw `v2026.12.3` için ölçüldü. Ek kontrollerin 3 tanesi de geçti. Bu kontroller 1.674 örneğe eklenmiyor. [Doğrulanan sürüm](https://github.com/DorukhanArslan/memory-core/blob/f044534003dc5ceb094988c7807654e3e4ac1026/independent-review/december-2026/release-auth.json)
+Bağımsız Eylül sonucu **125/128**. Aralık karşılaştırması aynı 1.674 girdiyi ve aynı kapsamı kullanıyor. Yukarıdaki puan SDK `6ed91057` ve OpenClaw `v2026.12.3` için ölçüldü. Ek kontrollerin 3 tanesi de geçti. Bu kontroller 1.674 örneğe eklenmiyor. [Doğrulanan sürüm](https://github.com/DorukhanArslan/memory-core/blob/f044534003dc5ceb094988c7807654e3e4ac1026/independent-review/december-2026/release-auth.json)
 
 ## Kullanıcı açısından ne değişti?
 
@@ -20,6 +20,7 @@ Bağımsız Eylül sonucu **125/128**. Aralık karşılaştırması aynı 1.674 
 | Eski ve yeni notları birleştirme | Yedi örnekte ekleme, birleştirme, eski notun yerini alma ve son anda yapılan düzenlemeyi koruma kararları eşleşti. |
 | Arka planda not seçme | Yedi senaryoda iki sistem de aynı notları seçti. On kontrol anında yazılan dosyalar, olaylar ve notların durumu eşleşti. |
 | Not değiştiğinde aramayı yenileme | Not ekleme, değiştirme, adlandırma, silme ve yeniden açma örnekleri eşleşti. Eski dizin yenilendiğinde başlık uzun paragrafıyla birlikte bulunabiliyor. |
+| Notun hangi bölümünün değiştiğini hatırlama | Bir metnin yalnızca bir bölümü değiştiğinde yeniden yazılan bölümün tarihi güncelleniyor. Aynı kalan bölümün önceki tarihi ve kaynağı korunuyor. |
 
 ## Açık kalan işler
 

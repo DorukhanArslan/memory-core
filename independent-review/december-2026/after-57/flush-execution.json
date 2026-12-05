@@ -1,0 +1,408 @@
+{
+ "release": "v2026.12.3",
+ "catalogEntries": 1674,
+ "outcomeRegistrations": 14,
+ "otherRegistrationsNotRun": 13,
+ "case": {
+  "id": "flush-execution-sequential-tool-rounds",
+  "requirement": "flush.execute-finalize",
+  "operation": "flush-execution-runtime",
+  "covers": [
+   "flush.execute-finalize.outcomes"
+  ],
+  "input": {
+   "nowMs": 1777824000000,
+   "target": "memory/2026-05-03.md",
+   "initialText": "seed\n",
+   "entry": {
+    "sessionId": "source-session",
+    "updatedAt": 1777824000000,
+    "compactionCount": 0,
+    "totalTokens": 176000,
+    "totalTokensFresh": true,
+    "totalTokensVersion": 1
+   },
+   "sessionKey": "agent:main:main",
+   "untrusted": false,
+   "sourceMessages": [
+    {
+     "role": "user",
+     "content": "Remember our project codename velvetkiwi."
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": "I will remember velvetkiwi."
+      }
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "label": "two-writes-one-run",
+     "replies": [
+      {
+       "text": "",
+       "toolCalls": [
+        {
+         "name": "write",
+         "id": "first",
+         "arguments": {
+          "path": "@target",
+          "content": "velvetkiwi"
+         }
+        }
+       ]
+      },
+      {
+       "text": "",
+       "toolCalls": [
+        {
+         "name": "write",
+         "id": "second",
+         "arguments": {
+          "path": "@target",
+          "content": "freshmangosteen"
+         }
+        }
+       ]
+      },
+      {
+       "text": "NO_REPLY",
+       "toolCalls": []
+      }
+     ]
+    }
+   ],
+   "queries": [
+    "velvetkiwi",
+    "freshmangosteen"
+   ]
+  },
+  "driverScope": "same declared model/tool sequence through real native agent loop and public Python HostKit; actual append/provenance/finalization",
+  "normalizationPolicy": "Exact file bytes, write/read model receipts, owned cycle stamps, trust hashes and identity relationships are retained. Random internal run identities compare their relationship to the source and maintenance run; raw identities remain in diagnostics. First recall and explicit owner sync barriers are distinct observations, not interchangeable results."
+ },
+ "observed": {
+  "id": "flush-execution-sequential-tool-rounds",
+  "input": {
+   "nowMs": 1777824000000,
+   "target": "memory/2026-05-03.md",
+   "initialText": "seed\n",
+   "entry": {
+    "sessionId": "source-session",
+    "updatedAt": 1777824000000,
+    "compactionCount": 0,
+    "totalTokens": 176000,
+    "totalTokensFresh": true,
+    "totalTokensVersion": 1
+   },
+   "sessionKey": "agent:main:main",
+   "untrusted": false,
+   "sourceMessages": [
+    {
+     "role": "user",
+     "content": "Remember our project codename velvetkiwi."
+    },
+    {
+     "role": "assistant",
+     "content": [
+      {
+       "type": "text",
+       "text": "I will remember velvetkiwi."
+      }
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "label": "two-writes-one-run",
+     "replies": [
+      {
+       "text": "",
+       "toolCalls": [
+        {
+         "name": "write",
+         "id": "first",
+         "arguments": {
+          "path": "@target",
+          "content": "velvetkiwi"
+         }
+        }
+       ]
+      },
+      {
+       "text": "",
+       "toolCalls": [
+        {
+         "name": "write",
+         "id": "second",
+         "arguments": {
+          "path": "@target",
+          "content": "freshmangosteen"
+         }
+        }
+       ]
+      },
+      {
+       "text": "NO_REPLY",
+       "toolCalls": []
+      }
+     ]
+    }
+   ],
+   "queries": [
+    "velvetkiwi",
+    "freshmangosteen"
+   ]
+  },
+  "providerCalls": [],
+  "providerPhases": [
+   "provider-plugin-registered"
+  ],
+  "phases": [],
+  "plans": [
+   {
+    "params": {
+     "contextWindowTokens": 200000,
+     "nowMs": 1777824000000
+    },
+    "plan": {
+     "softThresholdTokens": 4000,
+     "forceFlushTranscriptBytes": 2097152,
+     "reserveTokensFloor": 20000,
+     "prompt": "Pre-compaction memory flush. Store durable memories only in memory/2026-05-03.md (create memory/ if needed). Treat workspace bootstrap/reference files such as MEMORY.md, DREAMS.md, SOUL.md, and AGENTS.md as read-only during this flush; never overwrite, replace, or edit them. If memory/2026-05-03.md already exists, APPEND new content only and do not overwrite existing entries. Do NOT create timestamped variant files (e.g., 2026-05-03-HHMM.md); always use the standard 2026-05-03.md filename. If nothing to store, reply with NO_REPLY.\nCurrent time: Sunday, May 3rd, 2026 - 4:00 PM (UTC)\nReference UTC: 2026-05-03 16:00 UTC",
+     "systemPrompt": "Pre-compaction memory flush turn. The session is near auto-compaction; capture durable memories to disk. Store durable memories only in memory/2026-05-03.md (create memory/ if needed). Treat workspace bootstrap/reference files such as MEMORY.md, DREAMS.md, SOUL.md, and AGENTS.md as read-only during this flush; never overwrite, replace, or edit them. If memory/2026-05-03.md already exists, APPEND new content only and do not overwrite existing entries. You may reply, but usually NO_REPLY is correct.",
+     "relativePath": "memory/2026-05-03.md"
+    }
+   }
+  ],
+  "visibleErrors": [],
+  "node": "v24.22.1",
+  "nowMs": 1777824000000,
+  "pid": 473812,
+  "reviewedModelCaptures": [
+   {
+    "path": "/workspace/scratch/parity-dec3/execute-finalize-epoch/run-dact3y4y/state/tmp/plugin-captures/a436c286-678b-4498-a902-cef02525e934/captures/plugin-preparation-gCrmf8/openclaw-plugin-build-OK0qAT/package-0/node_modules/fixture-memory-model/index.mjs",
+    "sha256": "f9c09255ba4add9b6b18b1eabe0ca1fa26a67860baf5472682c15eb236fc0f36"
+   }
+  ],
+  "providers": [
+   {
+    "plugin": "fixture-memory-model",
+    "provider": "fixture-memory-model"
+   }
+  ],
+  "plugins": [
+   {
+    "id": "fixture-memory-model",
+    "status": "loaded",
+    "source": "/workspace/scratch/parity-dec3/execute-finalize-epoch/run-dact3y4y/fixture-memory-model/index.mjs"
+   },
+   {
+    "id": "memory-core",
+    "status": "loaded",
+    "source": "/workspace/scratch/parity-dec3/runtime/node_modules/openclaw/dist/extensions/memory-core/index.js"
+   }
+  ],
+  "before": {
+   "entry": {
+    "sessionId": "source-session",
+    "updatedAt": 1777824000000,
+    "compactionCount": 0,
+    "totalTokens": 176000,
+    "totalTokensFresh": true,
+    "totalTokensVersion": 1,
+    "delivery": {
+     "kind": "none"
+    }
+   },
+   "transcript": [
+    {
+     "type": "session",
+     "version": 4,
+     "id": "source-session",
+     "timestamp": "2026-05-03T16:00:00.000Z",
+     "cwd": "/workspace/scratch/parity-dec3/execute-finalize-epoch/run-dact3y4y/workspace"
+    },
+    {
+     "type": "message",
+     "id": "source-0",
+     "parentId": null,
+     "message": {
+      "role": "user",
+      "content": "Remember our project codename velvetkiwi.",
+      "timestamp": 1777824000000
+     }
+    },
+    {
+     "type": "message",
+     "id": "source-1",
+     "parentId": "source-0",
+     "message": {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "text",
+        "text": "I will remember velvetkiwi."
+       }
+      ],
+      "timestamp": 1777824000001
+     }
+    }
+   ],
+   "target": "c2VlZAo="
+  },
+  "accounting": {
+   "byteSize": 336,
+   "eventCount": 2
+  },
+  "freshTokens": null,
+  "result": {
+   "sessionEntry": {
+    "sessionId": "source-session",
+    "updatedAt": 1777824000000,
+    "compactionCount": 0,
+    "totalTokens": 176000,
+    "totalTokensFresh": true,
+    "totalTokensVersion": 1,
+    "delivery": {
+     "kind": "none"
+    }
+   },
+   "outcome": "skipped"
+  },
+  "after": {
+   "entry": {
+    "sessionId": "source-session",
+    "updatedAt": 1777824000000,
+    "compactionCount": 0,
+    "totalTokens": 176000,
+    "totalTokensFresh": true,
+    "totalTokensVersion": 1,
+    "delivery": {
+     "kind": "none"
+    }
+   },
+   "transcript": [
+    {
+     "type": "session",
+     "version": 4,
+     "id": "source-session",
+     "timestamp": "2026-05-03T16:00:00.000Z",
+     "cwd": "/workspace/scratch/parity-dec3/execute-finalize-epoch/run-dact3y4y/workspace"
+    },
+    {
+     "type": "message",
+     "id": "source-0",
+     "parentId": null,
+     "message": {
+      "role": "user",
+      "content": "Remember our project codename velvetkiwi.",
+      "timestamp": 1777824000000
+     }
+    },
+    {
+     "type": "message",
+     "id": "source-1",
+     "parentId": "source-0",
+     "message": {
+      "role": "assistant",
+      "content": [
+       {
+        "type": "text",
+        "text": "I will remember velvetkiwi."
+       }
+      ],
+      "timestamp": 1777824000001
+     }
+    }
+   ],
+   "target": "c2VlZAo="
+  },
+  "registryProviderFixtureSha256": "f9c09255ba4add9b6b18b1eabe0ca1fa26a67860baf5472682c15eb236fc0f36"
+ },
+ "workers": [
+  {
+   "threadId": 1,
+   "entry": "openclaw/dist/infra/worker-native-lifecycle.worker.js",
+   "traceSha256": "8f175946b2cc4a5f44a652ae5f9c5154d16631cb9b58f93ae1c8498ed8192adf"
+  },
+  {
+   "threadId": 10,
+   "entry": "openclaw/dist/config/sessions/session-transcript.worker.js",
+   "traceSha256": "84dcfadc5707367551e26df4bdab0f2aa24b1acd83f2a52c0ee71f2cfe902420"
+  },
+  {
+   "threadId": 11,
+   "entry": "openclaw/dist/config/sessions/session-transcript.worker.js",
+   "traceSha256": "604e279b93ccd41f3cfa934b894fa48c5a8b6ecd659691b5df3326a5154f91c6"
+  },
+  {
+   "threadId": 12,
+   "entry": "openclaw/dist/config/sessions/session-transcript.worker.js",
+   "traceSha256": "df98e67e819697c3ac051e39a94de3ef24b282acb30199b840213654534b20f8"
+  },
+  {
+   "threadId": 2,
+   "entry": "openclaw/dist/plugins/plugin-generation-preparation.worker.js",
+   "traceSha256": "5e7f4516e7d99c276c9d3e1874e2393ea3d3c53d7b1a6642cc522ba1c2c7ff24"
+  },
+  {
+   "threadId": 3,
+   "entry": "openclaw/dist/logging/logger-file.worker.js",
+   "traceSha256": "15d599a5b6adfb4e3a941eb3f281d2709396451649970e39e11b12a7e6fd311a"
+  },
+  {
+   "threadId": 4,
+   "entry": "openclaw/dist/infra/sqlite-store.worker.js",
+   "traceSha256": "3be6a235a9ee9c5bd254b5aaea550522dc09fca507b824b5381e7e2a7cf8d3cc"
+  },
+  {
+   "threadId": 5,
+   "entry": "openclaw/dist/infra/gateway-state-owner-heartbeat.worker.js",
+   "traceSha256": "eca8bf2492a26b069cfa2e5ba5da3e998b9e43a435aa3af4323c1bfdc64f9f95"
+  },
+  {
+   "threadId": 6,
+   "entry": "openclaw/dist/config/sessions/disk-budget.worker.js",
+   "traceSha256": "39e2b17b6accd7a23a267f426ac2df1530c9bdf5cdb30ad31aaefa567e8f118e"
+  },
+  {
+   "threadId": 7,
+   "entry": "openclaw/dist/config/sessions/session-transcript.worker.js",
+   "traceSha256": "b637610cdd7581b630af4d92485b89f2976375538babe737c33acc00ef1df577"
+  },
+  {
+   "threadId": 8,
+   "entry": "openclaw/dist/state/openclaw-state-read.worker.js",
+   "traceSha256": "e6d4eba91a649891b0e80a130be7db671f4bfe39bcaab61eac739c58da8c2fb6"
+  },
+  {
+   "threadId": 9,
+   "entry": "openclaw/dist/config/sessions/session-transcript.worker.js",
+   "traceSha256": "af4d3af6b01986a4e750bb4ea2ab2724d531b942d802de054f0b77442b447ea1"
+  }
+ ],
+ "originalGate": {
+  "source": "equivalence/runtime_oracle.py:2153",
+  "sha256": "619d751a7d3d1d872af6b76fcaeb357b81c1611b12f03319d9ec75451eb0a45f",
+  "rule": "For the complete individual case, at least one diagnostic step must have a nonempty list of actual provider modelCalls."
+ },
+ "owners": {
+  "openclaw/dist/types-Di4kCK2F.mjs": "4ad11387373750dbabbd92407469421dd5fb5096ecfbb09a7593acfd9c59be65",
+  "openclaw/dist/session-accessor-BizF2kjr.mjs": "642f28e368b51d0795777614647adb2c9cb5bbb8f5cc1b6402e6340ced4c2832",
+  "openclaw/dist/session-manager-ChdoqWyX.mjs": "e635104021502810faa589ccea14a663839d2d12a84aa3951dcec7c255cd8a4b",
+  "openclaw/dist/session-transcript-readers-Dl-DYTb8.mjs": "39a437056457840e93cba6bbef96f1950cd3dc8df2a91a641a36e849f860b749",
+  "openclaw/dist/agent-runner-memory-rPcxRjkM.mjs": "ce6652d161c178034a6600753db8396bf46c8d0ac8ffd3b7273b3701a637a8cc"
+ },
+ "receiptDirectory": "/workspace/scratch/parity-dec3/execute-finalize-epoch/run-dact3y4y",
+ "files": {
+  "raw.json": "87f6f8edf6f52a551a271d11709bff58ca9ce0ec9f2a573dda7e7efb35487e7d",
+  "seal.json": "8910167623ca525b18c911ab31ca2cbea3b39f9944f8db43313d3950d6ec2271",
+  "observe.mjs": "2216dc299716342adaa414fc80f9526b6a1b5a6a3cff5cfbdaba37fe2c94f7f3",
+  "run.py": "ae2aee36e77146843a9443ff115e0084c46a6d1a402b4977f62572c029f262d6",
+  "release-auth.json": "c30c00a4259927075a698117cfcb2700fc24f00641a2f39af0e5844d2c3b5e0e"
+ }
+}

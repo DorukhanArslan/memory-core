@@ -1,0 +1,638 @@
+{
+  "scope": "OpenClaw v2026.12.3 and the standard standalone December SDK, unchanged frozen workspace configuration. Three assigned cases, one predeclared instrumented repeat and one preliminary measurement with uninstrumented workers. Both conditions stay open.",
+  "points": [
+    "storage.workspace-isolation.outcomes",
+    "storage.workspace-isolation.boundaries"
+  ],
+  "addedPoints": 0,
+  "release": {
+    "inputCommit": "d607da18f5cc5f140a44113558110ab30b1613af",
+    "commit": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+    "authSha256": "c30c00a4259927075a698117cfcb2700fc24f00641a2f39af0e5844d2c3b5e0e",
+    "nodeBinarySha256": "e32e2d16081cf644f88392934288086e7662529d0d43277c34f7aad2207cfafb",
+    "packagesSealed": 49,
+    "filesSealed": 3903,
+    "loadedFilesDigest": "dc590f006bea2a64954db90a1123ff3c10051485ea08bcb3644e6579ac714d2a",
+    "workerThreadsPerInstrumentedCase": 12,
+    "signedReleaseEvidence": "https://github.com/DorukhanArslan/memory-core/blob/07927fe9a2c4df81696cc5b465dc1d71a45f234a/independent-review/december-2026/release-auth.json"
+  },
+  "sdk": {
+    "productCommit": "ac01d709e81de8bebc9b4148529661918b432d5f",
+    "version": "v2026.12.3",
+    "entry": "Ordinary SubjectMemory.open with explicit literal subject and one shared MemoryConfig(agent_id=main), using public run_memory_search_tool; no command override, managed watcher, fabricated state or experimental product patch.",
+    "observerScriptSha256": "1e73a3b6d5c50ca652817ad1603d8abd251ce8a66829d219227300a304bbed7e",
+    "observerSourceSha256": "2ea4cad5d461780a58113e2b60bd01dd5f3151893a75673bbd19480708021ec8",
+    "observerSourceCommit": "7483f7580071bbbf04d0374a4bae00a4e1855760"
+  },
+  "nativeAdapterCommit": "849779adaefc11b22150da4ecbe959213198a792",
+  "originalGate": "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/workspace_isolation_evidence.py#L129",
+  "schemaDigestDefinition": "SHA-256 of each original capture’s step IDs and ordered owner agent IDs and actual SQL table-column maps, in canonical compact UTF-8 JSON with sorted keys and literal Unicode. Physical row data is bound by raw capture hashes. Absolute fixture paths in raw/config hashes are specific to one run; reruns have new roots.",
+  "publicDigestDefinition": "SHA-256 of compact sorted-key UTF-8 JSON with literal Unicode. Original public-reply arrays, file contents, SQL-backed publication metadata and both JSON/text tool envelopes compared, including absent vs null.",
+  "cli": {
+    "id": "workspace-isolation-explicit-owner-workspaces",
+    "command": "openclaw memory status --agent bob --json",
+    "exit": 1,
+    "reason": "agents.list moved to keyed agents.entries",
+    "rawConfigSha256": "8a58b4f146f19dea25d9da2c7efeb0b884418b221fa2b59f62702a7857203d8c",
+    "stdoutSha256": "d1945739da03331d426de3062fed99505a0a1f5b7c02cbbbb2e8ec21204e02ef",
+    "stderrSha256": "cd3a5e14b6e40e10081632473e5cf5889234257791eba5b47e35b16b71c9441a",
+    "inMemoryResult": "The frozen in-memory route accepted its original cfg. All three native cases passed the unmodified validator using actual plugin registration, search/get, database, files and owner resolutions."
+  },
+  "columns": [
+    "step",
+    "agent",
+    "query",
+    "nativeNotice",
+    "sdkNotice",
+    "numberOfDifferentFieldsInCompletePublicEnvelopes"
+  ],
+  "notices": {
+    "notice-1": {
+      "stale": true,
+      "warning": "Memory index has pending updates. Results use the last published index.",
+      "action": "Retry after background indexing, or run: openclaw memory status --index --agent alice. Rebuilding uses keyword indexing only and does not call an embedding provider."
+    },
+    "notice-2": {
+      "stale": true,
+      "warning": "Memory index has pending updates. Results use the last published index.",
+      "action": "Retry after background indexing, or run: openclaw memory status --index --agent bob. Rebuilding uses keyword indexing only and does not call an embedding provider."
+    }
+  },
+  "cases": [
+    {
+      "case": "workspace-isolation-explicit-owner-workspaces",
+      "run": "registered",
+      "frozenDefinitionSha256": "66c789a73e2a409e77b86c62bd71527aeb1eedf1497274e2d2210d429f154bb6",
+      "requestedConfigSha256": "17d9aebb3176a55275c4b81e9c0f477a079348cc10008ad11f9b84b54751722a",
+      "nativeSqlSchemasSha256": "38f967a04f208a6ccb56155e35318446dc60c2298599cbbf71fceaf2682d777e",
+      "sdkSqlSchemasSha256": "3dd6f732c49d1951db4236b5c7dabee72fdaac4fcca42a2e5c1b5775511f741e",
+      "nativeRawBytesSha256": "81e7638dec49d7da7d988b993c85a6b3fbc34475fddc279a010f4b15e9ac6d76",
+      "nativePublicSha256": "cfe2d4c656c0fe1ac4789d1e3ac04434740627e1150764bdfbc1667d72d4283f",
+      "sdkRawBytesSha256": "f1f4fe841083c4a90ff36690b92dc372959b4ec411aeefa2ba42691b6978e519",
+      "sdkPublicSha256": "a00949480cf1c6ad192cbcaa45325f98b2be4c84b1080900d6c0a171b6cb3252",
+      "wholeResultDifferences": {
+        "action": 4,
+        "stale": 4,
+        "warning": 4
+      },
+      "outsideNoticeFieldsDifferent": 0,
+      "queries": [
+        [
+          "initial-independent-owners",
+          "alice",
+          "alice-own",
+          null,
+          null,
+          0
+        ],
+        [
+          "initial-independent-owners",
+          "alice",
+          "alice-cannot-search-bob",
+          null,
+          null,
+          0
+        ],
+        [
+          "initial-independent-owners",
+          "bob",
+          "bob-own",
+          null,
+          null,
+          0
+        ],
+        [
+          "initial-independent-owners",
+          "bob",
+          "bob-cannot-search-alice",
+          null,
+          null,
+          0
+        ],
+        [
+          "alice-write-and-bob-checkpoint",
+          "alice",
+          "alice-updated",
+          "notice-1",
+          null,
+          6
+        ],
+        [
+          "alice-write-and-bob-checkpoint",
+          "bob",
+          "bob-preserved",
+          null,
+          null,
+          0
+        ],
+        [
+          "alice-write-and-bob-checkpoint",
+          "bob",
+          "bob-cannot-search-alice-update",
+          null,
+          null,
+          0
+        ],
+        [
+          "alice-delete-and-all-handles-reopen",
+          "alice",
+          "alice-deleted",
+          null,
+          null,
+          0
+        ],
+        [
+          "alice-delete-and-all-handles-reopen",
+          "bob",
+          "bob-after-reopen",
+          "notice-2",
+          null,
+          6
+        ]
+      ],
+      "nativeWarnings": 2,
+      "sdkWarnings": 0,
+      "realOwnerDirtyAfterSteps": [
+        [
+          "initial-independent-owners",
+          []
+        ],
+        [
+          "alice-write-and-bob-checkpoint",
+          [
+            "alice"
+          ]
+        ],
+        [
+          "alice-delete-and-all-handles-reopen",
+          [
+            "bob"
+          ]
+        ]
+      ]
+    },
+    {
+      "case": "workspace-isolation-legacy-default-and-nested-owner",
+      "run": "registered",
+      "frozenDefinitionSha256": "b6588c5531c5b7680aed74d109941d5368c625aaa7a5a5b60dd102dd7ddca09c",
+      "requestedConfigSha256": "ab59520c13ffa99be378f2ea9d2ad5041ea6e0728c1f7ab4b9960a745c4b52b6",
+      "nativeSqlSchemasSha256": "38f967a04f208a6ccb56155e35318446dc60c2298599cbbf71fceaf2682d777e",
+      "sdkSqlSchemasSha256": "3dd6f732c49d1951db4236b5c7dabee72fdaac4fcca42a2e5c1b5775511f741e",
+      "nativeRawBytesSha256": "38500c8d22e03344b5e39df0152030a29129e2dd521e1d25eeab82ff28e0b31a",
+      "nativePublicSha256": "92570d6aea37d6552c97d53590d0adced59da94ff754241f991bbddc1bc98a72",
+      "sdkRawBytesSha256": "6902bdf233133d6f6feb53376d969e6e158953bee97c641a7f3493fdb0630bc9",
+      "sdkPublicSha256": "90f2269d5909d62eef05e6846704973bbf41cf3c512a20641fe940448a48c202",
+      "wholeResultDifferences": {
+        "action": 2,
+        "stale": 2,
+        "warning": 2
+      },
+      "outsideNoticeFieldsDifferent": 0,
+      "queries": [
+        [
+          "initial-independent-owners",
+          "alice",
+          "alice-own",
+          null,
+          null,
+          0
+        ],
+        [
+          "initial-independent-owners",
+          "alice",
+          "alice-cannot-search-bob",
+          null,
+          null,
+          0
+        ],
+        [
+          "initial-independent-owners",
+          "bob",
+          "bob-own",
+          null,
+          null,
+          0
+        ],
+        [
+          "initial-independent-owners",
+          "bob",
+          "bob-cannot-search-alice",
+          null,
+          null,
+          0
+        ],
+        [
+          "alice-write-and-bob-checkpoint",
+          "alice",
+          "alice-updated",
+          null,
+          null,
+          0
+        ],
+        [
+          "alice-write-and-bob-checkpoint",
+          "bob",
+          "bob-preserved",
+          null,
+          null,
+          0
+        ],
+        [
+          "alice-write-and-bob-checkpoint",
+          "bob",
+          "bob-cannot-search-alice-update",
+          null,
+          null,
+          0
+        ],
+        [
+          "alice-delete-and-all-handles-reopen",
+          "alice",
+          "alice-deleted",
+          null,
+          null,
+          0
+        ],
+        [
+          "alice-delete-and-all-handles-reopen",
+          "bob",
+          "bob-after-reopen",
+          "notice-2",
+          null,
+          6
+        ]
+      ],
+      "nativeWarnings": 1,
+      "sdkWarnings": 0,
+      "realOwnerDirtyAfterSteps": [
+        [
+          "initial-independent-owners",
+          []
+        ],
+        [
+          "alice-write-and-bob-checkpoint",
+          []
+        ],
+        [
+          "alice-delete-and-all-handles-reopen",
+          [
+            "bob"
+          ]
+        ]
+      ]
+    },
+    {
+      "case": "workspace-isolation-shared-config-relative-index-override",
+      "run": "registered",
+      "frozenDefinitionSha256": "5aea1b38e6af8b3daaf93d640c243214115ba0fb9afca90edd52eb2e06d27fd9",
+      "requestedConfigSha256": "f3fc78b3f52d3e7dc5e6fafcd8f57c22a77fb5230cd9cbce899242c6bbc936f9",
+      "nativeSqlSchemasSha256": "38f967a04f208a6ccb56155e35318446dc60c2298599cbbf71fceaf2682d777e",
+      "sdkSqlSchemasSha256": "3dd6f732c49d1951db4236b5c7dabee72fdaac4fcca42a2e5c1b5775511f741e",
+      "nativeRawBytesSha256": "6f00011cc5cf402973b8b38779d0ea285bdd829785a520fd68ac308a1747f9f6",
+      "nativePublicSha256": "cfe2d4c656c0fe1ac4789d1e3ac04434740627e1150764bdfbc1667d72d4283f",
+      "sdkRawBytesSha256": "3bcf8c5f2d072deb48f430592053070d556666ce447dd2b4154c574dc99332c0",
+      "sdkPublicSha256": "a00949480cf1c6ad192cbcaa45325f98b2be4c84b1080900d6c0a171b6cb3252",
+      "wholeResultDifferences": {
+        "action": 4,
+        "stale": 4,
+        "warning": 4
+      },
+      "outsideNoticeFieldsDifferent": 0,
+      "queries": [
+        [
+          "initial-independent-owners",
+          "alice",
+          "alice-own",
+          null,
+          null,
+          0
+        ],
+        [
+          "initial-independent-owners",
+          "alice",
+          "alice-cannot-search-bob",
+          null,
+          null,
+          0
+        ],
+        [
+          "initial-independent-owners",
+          "bob",
+          "bob-own",
+          null,
+          null,
+          0
+        ],
+        [
+          "initial-independent-owners",
+          "bob",
+          "bob-cannot-search-alice",
+          null,
+          null,
+          0
+        ],
+        [
+          "alice-write-and-bob-checkpoint",
+          "alice",
+          "alice-updated",
+          "notice-1",
+          null,
+          6
+        ],
+        [
+          "alice-write-and-bob-checkpoint",
+          "bob",
+          "bob-preserved",
+          null,
+          null,
+          0
+        ],
+        [
+          "alice-write-and-bob-checkpoint",
+          "bob",
+          "bob-cannot-search-alice-update",
+          null,
+          null,
+          0
+        ],
+        [
+          "alice-delete-and-all-handles-reopen",
+          "alice",
+          "alice-deleted",
+          null,
+          null,
+          0
+        ],
+        [
+          "alice-delete-and-all-handles-reopen",
+          "bob",
+          "bob-after-reopen",
+          "notice-2",
+          null,
+          6
+        ]
+      ],
+      "nativeWarnings": 2,
+      "sdkWarnings": 0,
+      "realOwnerDirtyAfterSteps": [
+        [
+          "initial-independent-owners",
+          []
+        ],
+        [
+          "alice-write-and-bob-checkpoint",
+          [
+            "alice"
+          ]
+        ],
+        [
+          "alice-delete-and-all-handles-reopen",
+          [
+            "bob"
+          ]
+        ]
+      ]
+    },
+    {
+      "case": "workspace-isolation-explicit-owner-workspaces",
+      "run": "predeclared-repeat",
+      "frozenDefinitionSha256": "66c789a73e2a409e77b86c62bd71527aeb1eedf1497274e2d2210d429f154bb6",
+      "requestedConfigSha256": "2a0d1dfe33a55d778a1ab811c7caa4ec7f1c7e7b9971bc12faafdd920ab8df56",
+      "nativeSqlSchemasSha256": "38f967a04f208a6ccb56155e35318446dc60c2298599cbbf71fceaf2682d777e",
+      "sdkSqlSchemasSha256": "3dd6f732c49d1951db4236b5c7dabee72fdaac4fcca42a2e5c1b5775511f741e",
+      "nativeRawBytesSha256": "c128439070d2884bc3c6b703c0d5b327950ca046a25eab4fd0731b9f13095759",
+      "nativePublicSha256": "cfe2d4c656c0fe1ac4789d1e3ac04434740627e1150764bdfbc1667d72d4283f",
+      "sdkRawBytesSha256": "f1f4fe841083c4a90ff36690b92dc372959b4ec411aeefa2ba42691b6978e519",
+      "sdkPublicSha256": "a00949480cf1c6ad192cbcaa45325f98b2be4c84b1080900d6c0a171b6cb3252",
+      "wholeResultDifferences": {
+        "action": 4,
+        "stale": 4,
+        "warning": 4
+      },
+      "outsideNoticeFieldsDifferent": 0,
+      "queries": [
+        [
+          "initial-independent-owners",
+          "alice",
+          "alice-own",
+          null,
+          null,
+          0
+        ],
+        [
+          "initial-independent-owners",
+          "alice",
+          "alice-cannot-search-bob",
+          null,
+          null,
+          0
+        ],
+        [
+          "initial-independent-owners",
+          "bob",
+          "bob-own",
+          null,
+          null,
+          0
+        ],
+        [
+          "initial-independent-owners",
+          "bob",
+          "bob-cannot-search-alice",
+          null,
+          null,
+          0
+        ],
+        [
+          "alice-write-and-bob-checkpoint",
+          "alice",
+          "alice-updated",
+          "notice-1",
+          null,
+          6
+        ],
+        [
+          "alice-write-and-bob-checkpoint",
+          "bob",
+          "bob-preserved",
+          null,
+          null,
+          0
+        ],
+        [
+          "alice-write-and-bob-checkpoint",
+          "bob",
+          "bob-cannot-search-alice-update",
+          null,
+          null,
+          0
+        ],
+        [
+          "alice-delete-and-all-handles-reopen",
+          "alice",
+          "alice-deleted",
+          null,
+          null,
+          0
+        ],
+        [
+          "alice-delete-and-all-handles-reopen",
+          "bob",
+          "bob-after-reopen",
+          "notice-2",
+          null,
+          6
+        ]
+      ],
+      "nativeWarnings": 2,
+      "sdkWarnings": 0,
+      "realOwnerDirtyAfterSteps": [
+        [
+          "initial-independent-owners",
+          []
+        ],
+        [
+          "alice-write-and-bob-checkpoint",
+          [
+            "alice"
+          ]
+        ],
+        [
+          "alice-delete-and-all-handles-reopen",
+          [
+            "bob"
+          ]
+        ]
+      ]
+    },
+    {
+      "case": "workspace-isolation-explicit-owner-workspaces",
+      "run": "preliminary-ordinary-untraced",
+      "frozenDefinitionSha256": "66c789a73e2a409e77b86c62bd71527aeb1eedf1497274e2d2210d429f154bb6",
+      "requestedConfigSha256": "978e2fabba432dc211fdf77c9a5cbd09b710eb1717a43ee6219e98eae1815c39",
+      "nativeSqlSchemasSha256": "38f967a04f208a6ccb56155e35318446dc60c2298599cbbf71fceaf2682d777e",
+      "sdkSqlSchemasSha256": "3dd6f732c49d1951db4236b5c7dabee72fdaac4fcca42a2e5c1b5775511f741e",
+      "nativeRawBytesSha256": "7c689dafe5deef840a0e2381456a17fc3f781358605c6107c5205f7c817f17c0",
+      "nativePublicSha256": "6af7a2c1889f2a08abcd11cb77c85b1174c62ba602e58bafccd122b11d8432e2",
+      "sdkRawBytesSha256": "f1f4fe841083c4a90ff36690b92dc372959b4ec411aeefa2ba42691b6978e519",
+      "sdkPublicSha256": "a00949480cf1c6ad192cbcaa45325f98b2be4c84b1080900d6c0a171b6cb3252",
+      "wholeResultDifferences": {
+        "action": 2,
+        "stale": 2,
+        "warning": 2
+      },
+      "outsideNoticeFieldsDifferent": 0,
+      "queries": [
+        [
+          "initial-independent-owners",
+          "alice",
+          "alice-own",
+          null,
+          null,
+          0
+        ],
+        [
+          "initial-independent-owners",
+          "alice",
+          "alice-cannot-search-bob",
+          null,
+          null,
+          0
+        ],
+        [
+          "initial-independent-owners",
+          "bob",
+          "bob-own",
+          null,
+          null,
+          0
+        ],
+        [
+          "initial-independent-owners",
+          "bob",
+          "bob-cannot-search-alice",
+          null,
+          null,
+          0
+        ],
+        [
+          "alice-write-and-bob-checkpoint",
+          "alice",
+          "alice-updated",
+          null,
+          null,
+          0
+        ],
+        [
+          "alice-write-and-bob-checkpoint",
+          "bob",
+          "bob-preserved",
+          null,
+          null,
+          0
+        ],
+        [
+          "alice-write-and-bob-checkpoint",
+          "bob",
+          "bob-cannot-search-alice-update",
+          null,
+          null,
+          0
+        ],
+        [
+          "alice-delete-and-all-handles-reopen",
+          "alice",
+          "alice-deleted",
+          null,
+          null,
+          0
+        ],
+        [
+          "alice-delete-and-all-handles-reopen",
+          "bob",
+          "bob-after-reopen",
+          "notice-2",
+          null,
+          6
+        ]
+      ],
+      "nativeWarnings": 1,
+      "sdkWarnings": 0,
+      "realOwnerDirtyAfterSteps": [
+        [
+          "initial-independent-owners",
+          []
+        ],
+        [
+          "alice-write-and-bob-checkpoint",
+          []
+        ],
+        [
+          "alice-delete-and-all-handles-reopen",
+          [
+            "bob"
+          ]
+        ]
+      ]
+    }
+  ],
+  "limitations": [
+    "The model records Alice’s pending state from the real current index status. The ordinary preliminary search was current while both protected-clock explicit captures saw a pending update with the same note and index rows. No stable Alice result is assumed.",
+    "An ordinary standalone SDK subject does not own a background filesystem watcher. This diagnostic does not substitute a managed host or claim release CLI compatibility."
+  ],
+  "replay": {
+    "requirements": "Use an isolated checkout containing the following two review commits, the original authenticated v2026.12.3 source/package/cache, official release Node, and the SDK dependencies. The audit checkout is separate from the product checkout. New temporary roots and timing can change raw hashes and notices.",
+    "reviewedNativeCommit": "849779adaefc11b22150da4ecbe959213198a792",
+    "comparisonCommit": "7483f7580071bbbf04d0374a4bae00a4e1855760",
+    "runFrom": "A clean checkout of comparisonCommit, with its declared Python dependencies installed. The native adapter code is byte-for-byte the same as nativeAdapterCommit. Set OPENCLAW_RELEASE_SOURCE, OPENCLAW_PACKAGE, RELEASE_NODE, OPENCLAW_NPM_CACHE and OPENCLAW_SIGNED_TGZ to the authenticated source tree, lock-installed openclaw package directory, official Node executable, npm cache and official npm tarball. Verified original CLI and preliminary/repeat capture evidence above are historical; this replay runs the three registered in-memory owner cases once each. The code needs no network when local inputs are present.",
+    "shell": "PYTHONPATH=\"$PWD\" python - <<'PY'\nimport hashlib, json, os, subprocess, tempfile\nfrom pathlib import Path\nfrom equivalence.storage_boundaries import build_workspace_isolation_cases\nfrom equivalence.targets.december_2026.compare import transport, compare_results\nfrom equivalence.targets.december_2026.workspace_isolation_native import worker_environment, collect_native\nfrom equivalence.targets.december_2026.seal import seal\nrepo = Path.cwd()\nenvpath = lambda k: Path(os.environ[k]).resolve(strict=True)\nsource, package, node = (envpath(k) for k in ('OPENCLAW_RELEASE_SOURCE', 'OPENCLAW_PACKAGE', 'RELEASE_NODE'))\ncache, archive = envpath('OPENCLAW_NPM_CACHE'), envpath('OPENCLAW_SIGNED_TGZ')\ndef commit(root):\n    return subprocess.check_output(['git', '-C', root, 'rev-parse','HEAD'],text=True).strip()\nassert commit(repo) == '7483f7580071bbbf04d0374a4bae00a4e1855760'\nassert commit(source) == 'c690870c055d6fa0c7b421b5e95ed207b2f79704'\nassert hashlib.sha256(node.read_bytes()).hexdigest() == 'e32e2d16081cf644f88392934288086e7662529d0d43277c34f7aad2207cfafb'\nassert hashlib.sha256(archive.read_bytes()).hexdigest() == '3022f659e396161056adf407fc8c7dea67491dbe804748744fee78b64ca9fcc9'\nbase = Path(tempfile.mkdtemp(prefix='dec3-original-workspace-evidence-'))\nfor case in build_workspace_isolation_cases():\n    home=base/case['id']; home.mkdir()\n    sdk_stage=home/'sdk'; sdk_stage.mkdir()\n    env={'HOME':str(home),'OPENCLAW_HOME':str(home),'TZ':'UTC','LANG':'C.UTF-8','CI':'1','PATH':os.defpath,\n         'OPENCLAW_NO_RESPAWN':'1',**worker_environment(case,home,package)}\n    with (home/'stderr.log').open('wb') as err:\n        result=subprocess.run([node,'--experimental-transform-types',repo/'equivalence/targets/december_2026/native.mjs',source,package],\n                              cwd=home,env=env,input=transport([case]),stdout=subprocess.PIPE,stderr=err,check=True,timeout=300)\n    batch=json.loads(result.stdout)\n    assert batch['rows'][0]['ok'], batch['rows'][0]\n    collect_native(case,batch,home,package)\n    auth=seal(source,package,cache,archive,batch)\n    row,=compare_results([case],batch,sdk_stage)\n    print(case['id'],row['status'],auth['loadedPackageFileCount'],home)\nPY"
+  },
+  "pairedPhysicalRecordsValidated": true,
+  "countsOnThreeOriginalRuns": {
+    "originalQueries": 27,
+    "nativeWarnedQueries": 5,
+    "sdkWarnedQueries": 0,
+    "differentFieldsInBothPublicEnvelopeCarriers": 30,
+    "otherFieldDifferences": 0
+  }
+}

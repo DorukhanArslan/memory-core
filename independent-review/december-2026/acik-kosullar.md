@@ -6,6 +6,8 @@ Yayımlanmış 19 sabit çelişkinin getirdiği üst sınır **109/128**. Sonrak
 
 İlk listeden sonra 2 koşul doğrulandı. Güncel ölçümde kapananlar tabloda ayrıca işaretli.
 
+Çalışma alanları, not hazırlama, sohbet kapanışı ve sıralama için sonraki denemeler ayrıca kaydedildi. [57 puandan sonraki bulgular](after-57/README.md)
+
 | Koşul | Özgün örnek | Durum | Gerekçe |
 |---|---:|---|---|
 | `automation.job-state.boundaries` | 1 | Sabit çelişki adayı doğrulandı | Tamamlanan görevler gerçek sohbet olayı üretti. Sabit kural ise iş kimliğini taşıyan heartbeat bildirimi istiyor. [Kural](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/automation_job_state_evidence.py#L21) |

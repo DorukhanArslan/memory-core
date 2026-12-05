@@ -1,0 +1,167 @@
+{
+  "kind": "december-forget-index-fence-causal-owner-review",
+  "target": {
+    "release": "v2026.12.3",
+    "commit": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+    "signedReleaseReceiptSha256": "c30c00a4259927075a698117cfcb2700fc24f00641a2f39af0e5844d2c3b5e0e",
+    "frozenCatalogCommit": "d607da18f5cc5f140a44113558110ab30b1613af"
+  },
+  "points": [
+    "forget.index-fence.outcomes",
+    "forget.index-fence.boundaries"
+  ],
+  "caseId": "forget-index-fence-v6-keyword-worker-before-forget-enrichment-after",
+  "registeredCaseCount": 13,
+  "completeCasesRunForThisReview": 0,
+  "scoreChange": 0,
+  "protectedInput": {
+    "manifest": "docs/forget_index_fence_v6_literals.json",
+    "manifestSha256": "ce4ee37230a9a814d7f8440e7e9cc513ae5140ee2980aa01c45480493ef4998d",
+    "selectedStepOneBased": 19,
+    "step": {
+      "operation": "await-original-watch-effects",
+      "actors": [
+        "foreground",
+        "builder",
+        "forgetter",
+        "promoter"
+      ],
+      "label": "selectedWatch",
+      "afterCalls": [
+        "forget:selected"
+      ]
+    },
+    "before": {
+      "operation": "original-forget",
+      "actor": "forgetter",
+      "label": "selected"
+    },
+    "after": {
+      "operation": "capture-physical-state",
+      "label": "afterForgetBeforeOriginalEnrichment"
+    },
+    "nativeSettlement": "Bind the committed path/version to a genuine delivered OS/Chokidar fact and actual accepted reconciliation snapshot, then follow that same original watchTimer through clear/replacement/fire, reconciling/settling promises, source settling and original onChange sync(watch). Retain actual owner/callback/resource identities and the original inner sync-return Promise through source-qualified async_hooks; do not wrap, call or replace sync methods. Await actual accepted successors when pendingChange causes the original finally path to schedule them. Do not invoke a callback, refresh a timer, sleep or poll to cause completion."
+  },
+  "frozenGates": [
+    {
+      "source": "equivalence/forget_index_fence_v6.py",
+      "lines": [
+        94,
+        103
+      ],
+      "sha256": "1460f18c5958a6a3abaf2a07f649f7138065c81f0d874b87b6809e615ef5f6fc",
+      "url": "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/forget_index_fence_v6.py#L94-L103",
+      "role": "Her iki koşul 13 kayıtlı örneğin tamamına bağlı."
+    },
+    {
+      "source": "equivalence/forget_index_fence_native_watch_evidence.py",
+      "lines": [
+        393,
+        411
+      ],
+      "sha256": "511e0cd1e0385b956bf4bb8569bfee09555f9d427ea309d6fb7a0272ecc5b054",
+      "url": "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/forget_index_fence_native_watch_evidence.py#L393-L411",
+      "role": "Aynı izleyicinin gerçek zamanlayıcısının asyncId değeri, gerçek dizin güncelleme Promise zincirinin ataları arasında bulunmalı."
+    },
+    {
+      "source": "equivalence/forget_index_fence_native_watch_evidence.py",
+      "lines": [
+        493,
+        504
+      ],
+      "sha256": "511e0cd1e0385b956bf4bb8569bfee09555f9d427ea309d6fb7a0272ecc5b054",
+      "url": "https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/forget_index_fence_native_watch_evidence.py#L493-L504",
+      "role": "Değişikliğin teslim edildiği her olumlu gözlemde gerçek iç watch-sync Promise şart."
+    }
+  ],
+  "releaseOwners": [
+    {
+      "source": "extensions/memory-core/src/memory/manager-watch-ops.ts",
+      "lines": [
+        69,
+        85
+      ],
+      "sha256": "e99fe77cc1ddf3f4e3e20d94ac46ca70694f30afabe0dff08b1d45ab2d5c7a02",
+      "url": "https://github.com/openclaw/openclaw/blob/c690870c055d6fa0c7b421b5e95ed207b2f79704/extensions/memory-core/src/memory/manager-watch-ops.ts#L69-L85",
+      "role": "Yerel yönetici izleyiciyi açar ve gerçek dizin güncellemesini onChange içinde başlatır."
+    },
+    {
+      "source": "extensions/memory-core/src/memory/local-file-watcher.ts",
+      "lines": [
+        60,
+        83
+      ],
+      "sha256": "aa1e0c0a52e559ddca2d58521c1e7ffeea9a793f1095e969a506934beb61d59b",
+      "url": "https://github.com/openclaw/openclaw/blob/c690870c055d6fa0c7b421b5e95ed207b2f79704/extensions/memory-core/src/memory/local-file-watcher.ts#L60-L83",
+      "role": "Dosya olaylarını ayrı bir Node worker alır ve onun iletileri yöneticiye döner."
+    },
+    {
+      "source": "extensions/memory-core/src/remote/memory-files-worker.ts",
+      "lines": [
+        17,
+        22
+      ],
+      "sha256": "ffe54a1a778eed54ec50a4a2e419df0a5f8057f999c67a45eef4434279838439",
+      "url": "https://github.com/openclaw/openclaw/blob/c690870c055d6fa0c7b421b5e95ed207b2f79704/extensions/memory-core/src/remote/memory-files-worker.ts#L17-L22",
+      "role": "Çalışan, yerel dosya izleme işleyicisini yükler."
+    },
+    {
+      "source": "extensions/memory-core/src/remote/memory-watch.worker.ts",
+      "lines": [
+        80,
+        90
+      ],
+      "sha256": "b5f757812a7a8b9f19c8f89313c9af1aa6d810cc178e52e2566c12fea89a782e",
+      "url": "https://github.com/openclaw/openclaw/blob/c690870c055d6fa0c7b421b5e95ed207b2f79704/extensions/memory-core/src/remote/memory-watch.worker.ts#L80-L90",
+      "role": "Çalışanın onChange işleyicisi başka bir iş parçacığına yalnızca change ve abonelik kimliğini yollar."
+    },
+    {
+      "source": "extensions/memory-core/src/memory/local-file-watcher.ts",
+      "lines": [
+        279,
+        308
+      ],
+      "sha256": "aa1e0c0a52e559ddca2d58521c1e7ffeea9a793f1095e969a506934beb61d59b",
+      "url": "https://github.com/openclaw/openclaw/blob/c690870c055d6fa0c7b421b5e95ed207b2f79704/extensions/memory-core/src/memory/local-file-watcher.ts#L279-L308",
+      "role": "Alıcı olayı teslim aldıktan sonra kendi Promise zincirinde yöneticinin callback’ini çalıştırır."
+    },
+    {
+      "source": "extensions/memory-core/src/memory/file-watcher.ts",
+      "lines": [
+        160,
+        182
+      ],
+      "sha256": "dc0995b04854f9319daa747ad68086e3ecf9a00c73b7392026329c6eb1823be2",
+      "url": "https://github.com/openclaw/openclaw/blob/c690870c055d6fa0c7b421b5e95ed207b2f79704/extensions/memory-core/src/memory/file-watcher.ts#L160-L182",
+      "role": "Çalışan dizini release’in dosya gözlem aboneliğiyle izler."
+    }
+  ],
+  "previousOrdinaryPrefix": {
+    "caseId": "forget-index-fence-v6-shared-clean-dryrun-unresolved-promotion-controls",
+    "release": "v2026.12.3",
+    "originalReceiptSha256": "2b5bc43155d3cb8ad891008b56f53cbac6286a284fb688734e8aae1977e5705d",
+    "ordinaryComparisonSummarySha256": "b9458598f1173120d7b2ca77f9f12a05a11bae82627510dacd9a3bcae8db8257",
+    "recordedWorkers": [
+      {
+        "threadId": 7,
+        "entry": "openclaw/dist/agents/workspace-memory.worker.js",
+        "selectedLoadedModules": [
+          "openclaw/dist/memory-watch.worker-BYIFkdeV.mjs",
+          "openclaw/dist/file-watcher-B-vZo6Vz.mjs"
+        ],
+        "workerTraceSha256": "0b9130463318205d60cfb3dc5ec8e3d3e0f84ddb4ad23cfdc9d9b0304cecb02f"
+      },
+      {
+        "threadId": 9,
+        "entry": "@openclaw/fs-safe/dist/watch-io-worker.js",
+        "selectedLoadedModules": [
+          "@openclaw/fs-safe/dist/watch-io-worker.js"
+        ],
+        "workerTraceSha256": "0ef2b74d250b76a324d990027163f5767d08845c0138bf5ccbce3d7e95606e45"
+      }
+    ],
+    "supportedObservations": "Önceki ilk örnekte dry-run ile bulunamayan oturumu unutma raporları ve isabetler eşleşti. Arama penceresi sonradan SDK’da güncellendi. Bu gözlem, durdurulmuş arama sırasında unutma örneğini yürütmedi."
+  },
+  "decision": "Aralık sürümünde dosya değişikliğini algılayan zamanlayıcı ve yöneticinin dizini güncellemek için oluşturduğu Promise iki ayrı JavaScript iş parçacığında. Gerçek iletinin ardından işlem yine yapılabilir. Özgün kabul ölçütünün istediği aynı zamanlayıcıya ait async_hooks ata ilişkisi bu iletinin öbür tarafına taşınmıyor. Her iki koşul açık.",
+  "limit": "Kaynak ve mevcut ölçüm kaydı incelendi. Bu inceleme 13 akışı yeniden çalıştırmadı, unutulan bir notun yeniden görünmesi veya Aralık sürümünde veri kaybı hakkında sonuç çıkarmadı."
+}

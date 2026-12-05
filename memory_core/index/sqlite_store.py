@@ -1702,6 +1702,7 @@ class SQLiteMemoryStore:
             temporal_decay=decay,
             mmr_enabled=self.flags.mmr,
             mmr_lambda=self.config.mmr_lambda,
+            openclaw_version=self.config.openclaw_version,
             session_source_mtimes=session_mtimes,
             memory_source_mtimes=memory_mtimes,
             active_project_keys=list(active_project_keys) if active_project_keys is not None else None,

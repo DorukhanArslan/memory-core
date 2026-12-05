@@ -3,9 +3,12 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 from memory_core.flags import FeatureFlags
 from memory_core.project_name import STATE_DIRNAME
+
+OpenClawVersion = Literal["v2026.9.9", "v2026.12.3"]
 
 # The watcher debounce in OpenClaw src/agents/memory-search.ts.
 DEFAULT_MEMORY_WATCH_DEBOUNCE_MS = 1500
@@ -41,6 +44,11 @@ class MemoryConfig:
     # Convenience clients may still pass their own explicit limits.
     search_max_results: int = 6
     search_min_score: float = 0.35
+    openclaw_version: OpenClawVersion = "v2026.9.9"
+
+    def __post_init__(self) -> None:
+        if self.openclaw_version not in ("v2026.9.9", "v2026.12.3"):
+            raise ValueError(f"Unsupported OpenClaw version: {self.openclaw_version!r}")
 
     def effective_flags(self) -> FeatureFlags:
         """Resolve feature flags; explicit `flags` wins over legacy booleans."""

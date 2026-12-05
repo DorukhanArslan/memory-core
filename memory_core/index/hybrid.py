@@ -15,6 +15,7 @@ from enum import Enum
 import math
 from typing import Any, TypeVar
 
+from memory_core.config import OpenClawVersion
 from memory_core.bootstrap._js import js_trim, js_truthy, locale_sort_key
 from memory_core.index.mmr import apply_mmr_to_hybrid_results
 from memory_core.index.temporal_decay import (
@@ -237,6 +238,7 @@ def merge_hybrid_results(
     temporal_decay: TemporalDecayConfig | None = None,
     mmr_enabled: bool = False,
     mmr_lambda: float = 0.7,
+    openclaw_version: OpenClawVersion = "v2026.9.9",
     now_ms: int | None = None,
     is_non_text_media_path: Callable[[str], bool] | None = None,
     session_source_mtimes: Mapping[str, float | None] | None = None,
@@ -399,7 +401,9 @@ def merge_hybrid_results(
             return entries
         for entry in entries:
             entry.score = entry.ranking_score
-        reranked = apply_mmr_to_hybrid_results(entries, enabled=True, lambda_=mmr_lambda)
+        reranked = apply_mmr_to_hybrid_results(
+            entries, enabled=True, lambda_=mmr_lambda, openclaw_version=openclaw_version,
+        )
         for entry in reranked:
             entry.score = _project_score_multiplier(entry.project_key, active_projects)
         return reranked
@@ -417,7 +421,7 @@ def merge_hybrid_results(
         path_only = [e for e in tier if not (e.content_score > 0) and e.lexical_rank == 0]
         exact.extend(rerank_exact_group(content_backed) + rerank_exact_group(path_only))
     ranked = exact + (
-        apply_mmr_to_hybrid_results(non_exact, enabled=True, lambda_=mmr_lambda)
+        apply_mmr_to_hybrid_results(non_exact, enabled=True, lambda_=mmr_lambda, openclaw_version=openclaw_version)
         if mmr_enabled
         else non_exact
     )

@@ -1,6 +1,8 @@
 # OpenClaw v2026.12.3 memory comparison
 
-**December comparison: 49/128 verified conditions.** Of 805 original inputs, 804 matched. One transcript differed. The ranking, exact-path and heading-with-long-paragraph controls all passed, with zero blocked cases. [Türkçe 128 koşul](durum.md) · [Full summary](comparison.json) · [Clean wheel check](wheel.json)
+**The December comparison verified 51/128 conditions.** Of 808 original inputs, 807 matched. One transcript differed. All additional controls passed. [Türkçe 128 koşul](durum.md) · [Full summary](comparison.json) · [Clean wheel check](wheel.json)
+
+The [previous 49-point run](run-49.json) preceded the change to partial updates. After an edit the SDK now preserves the last update time of an unchanged part of a note. The registered note, provider and conversation examples compare the stored text, source links and revision information.
 
 The [47-point run](run-47.json) preceded the change to index updates. All 26 file and session update examples matched the release. The [upgrade record](heading-upgrade.json) follows the same SQLite database from an installed old December SDK through the upgrade, an ordinary refresh and a new process. The heading remained with its paragraph after the second open.
 
@@ -34,3 +36,5 @@ The following targeted comparisons were run with the December release and remain
 [Fresh and customized workspaces](bootstrap-fresh-and-custom.json) · [Flush with the December SDK profile](flush-trigger-sdk.json.gz) · [REM source and SDK](rem-source.json.gz) · [REM with the December SDK profile](rem-sdk.json.gz)
 
 The [subsequent index identity check](index-identity-after-upgrade.json) compares all 79 source-level cases on the index-upgrade candidate. Of these, 76 agreed and three records with missing model information produced distinct error behavior. The published profile and model-input controls are in [the format report](index-format-models.json). The two scheduled deep-dreaming conditions, diary publication and durable session restoration have separate [scheduled](scheduled-deep.json), [diary](diary.json) and [session](durable-sessions.json) records.
+
+Two [resumed model request examples](resumed-context.json) separately record the additional time and timezone message in the release, differing formatting of the tool result, and the replay of two user messages in a forked conversation.

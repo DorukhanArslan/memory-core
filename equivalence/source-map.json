@@ -494,7 +494,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore._prepare_source_chunks",
           "anchor": "    def _prepare_source_chunks(entry: IndexSourceSnapshot, tokens: int, overlap: int) -> list[MemoryChunk]:",
-          "line": 1170
+          "line": 1218
         }
       ],
       "implementation": "present",
@@ -586,13 +586,13 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.reindex",
           "anchor": "    def reindex(self, workspace: MemoryWorkspace, *, force: bool = False) -> int:",
-          "line": 733
+          "line": 766
         },
         {
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore._prepare_source_chunks",
           "anchor": "    def _prepare_source_chunks(entry: IndexSourceSnapshot, tokens: int, overlap: int) -> list[MemoryChunk]:",
-          "line": 1170
+          "line": 1218
         },
         {
           "path": "memory_core/index/preparation.py",
@@ -628,7 +628,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore._reindex_locked",
           "anchor": "    def _reindex_locked(",
-          "line": 804
+          "line": 837
         },
         {
           "path": "memory_core/client.py",
@@ -652,7 +652,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "read_index_source",
           "anchor": "def read_index_source(",
-          "line": 172
+          "line": 205
         }
       ],
       "implementation": "partial",
@@ -1031,19 +1031,19 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.index_identity",
           "anchor": "    def index_identity(self, *, db: sqlite3.Connection | None = None) -> dict[str, Any]:",
-          "line": 673
+          "line": 706
         },
         {
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore._resolve_index_identity",
           "anchor": "    def _resolve_index_identity(",
-          "line": 687
+          "line": 720
         },
         {
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore._on_index_preparation_admitted",
           "anchor": "    def _on_index_preparation_admitted(",
-          "line": 555
+          "line": 588
         },
         {
           "path": "memory_core/host/managed_index.py",
@@ -1123,7 +1123,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.reindex",
           "anchor": "    def reindex(self, workspace: MemoryWorkspace, *, force: bool = False) -> int:",
-          "line": 733
+          "line": 766
         },
         {
           "path": "memory_core/workspace.py",
@@ -1135,7 +1135,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "read_index_source",
           "anchor": "def read_index_source(file: MemoryFile) -> IndexSourceSnapshot | None:",
-          "line": 172
+          "line": 205
         },
         {
           "path": "memory_core/session_corpus.py",
@@ -1153,7 +1153,7 @@
           "path": "memory_core/index/publication.py",
           "symbol": "missing_metadata_sources",
           "anchor": "def missing_metadata_sources(db: sqlite3.Connection) -> set[tuple[str, str]]:",
-          "line": 132
+          "line": 133
         }
       ],
       "implementation": "partial",
@@ -1188,7 +1188,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.reindex",
           "anchor": "    def reindex(self, workspace: MemoryWorkspace, *, force: bool = False) -> int:",
-          "line": 733
+          "line": 766
         },
         {
           "path": "memory_core/consolidation/origins.py",
@@ -1200,31 +1200,31 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.publish_prepared_index",
           "anchor": "    def publish_prepared_index(",
-          "line": 559
+          "line": 592
         },
         {
           "path": "memory_core/index/publication.py",
           "symbol": "PreparedIndexRevision",
           "anchor": "class PreparedIndexRevision:",
-          "line": 73
+          "line": 74
         },
         {
           "path": "memory_core/index/publication.py",
           "symbol": "write_prepared_index",
           "anchor": "def write_prepared_index(db: sqlite3.Connection, prepared: PreparedIndexRevision) -> None:",
-          "line": 142
+          "line": 143
         },
         {
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.read_published_index",
           "anchor": "    def read_published_index(self, *, db: sqlite3.Connection | None = None) -> dict:",
-          "line": 532
+          "line": 565
         },
         {
           "path": "memory_core/index/publication.py",
           "symbol": "ensure_publication_schema",
           "anchor": "def ensure_publication_schema(db: sqlite3.Connection) -> None:",
-          "line": 86
+          "line": 87
         }
       ],
       "implementation": "present",
@@ -1283,7 +1283,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.reindex",
           "anchor": "    def reindex(self, workspace: MemoryWorkspace, *, force: bool = False) -> int:",
-          "line": 733
+          "line": 766
         },
         {
           "path": "memory_core/consolidation/forget.py",
@@ -2021,7 +2021,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.search",
           "anchor": "    def search(",
-          "line": 1219
+          "line": 1267
         },
         {
           "path": "memory_core/tools/memory_search.py",
@@ -2033,13 +2033,13 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore._search_connection",
           "anchor": "    def _search_connection(self, signal: CancellationSignal | None) -> Iterator[sqlite3.Connection]:",
-          "line": 304
+          "line": 337
         },
         {
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.index_identity",
           "anchor": "    def index_identity(self, *, db: sqlite3.Connection | None = None) -> dict[str, Any]:",
-          "line": 673
+          "line": 706
         },
         {
           "path": "memory_core/host/managed_index.py",
@@ -2099,7 +2099,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore._on_search_snapshot",
           "anchor": "    def _on_search_snapshot(",
-          "line": 350
+          "line": 383
         }
       ],
       "implementation": "partial",
@@ -2165,7 +2165,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.search_vector_candidates",
           "anchor": "    def search_vector_candidates(",
-          "line": 1409
+          "line": 1457
         },
         {
           "path": "memory_core/index/vector.py",
@@ -2183,7 +2183,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore._search_candidates",
           "anchor": "    def _search_candidates(",
-          "line": 1544
+          "line": 1592
         }
       ],
       "implementation": "present",
@@ -2303,7 +2303,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.search_path_candidates",
           "anchor": "    def search_path_candidates(",
-          "line": 1927
+          "line": 1975
         },
         {
           "path": "memory_core/index/keyword_search.py",
@@ -2510,13 +2510,13 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.attach_recall_metadata",
           "anchor": "    def attach_recall_metadata(",
-          "line": 1355
+          "line": 1403
         },
         {
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.read_recall_metadata",
           "anchor": "    def read_recall_metadata(",
-          "line": 1325
+          "line": 1373
         },
         {
           "path": "memory_core/index/hybrid.py",
@@ -2534,13 +2534,13 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore._finalize_keyword_only",
           "anchor": "    def _finalize_keyword_only(",
-          "line": 1752
+          "line": 1800
         },
         {
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.search",
           "anchor": "    def search(",
-          "line": 1219
+          "line": 1267
         },
         {
           "path": "memory_core/client.py",
@@ -3125,7 +3125,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore._search_candidates",
           "anchor": "    def _search_candidates(",
-          "line": 1544
+          "line": 1592
         },
         {
           "path": "memory_core/tools/memory_get.py",
@@ -3580,7 +3580,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "read_index_source",
           "anchor": "def read_index_source(file: MemoryFile) -> IndexSourceSnapshot | None:",
-          "line": 172
+          "line": 205
         },
         {
           "path": "memory_core/session_catalog.py",
@@ -5613,7 +5613,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.reindex",
           "anchor": "    def reindex(self, workspace: MemoryWorkspace, *, force: bool = False) -> int:",
-          "line": 733
+          "line": 766
         },
         {
           "path": "memory_core/consolidation/forget.py",
@@ -5625,7 +5625,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.publish_prepared_index",
           "anchor": "    def publish_prepared_index(",
-          "line": 559
+          "line": 592
         }
       ],
       "implementation": "partial",
@@ -6354,7 +6354,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "reindex",
           "anchor": "    def reindex(",
-          "line": 733
+          "line": 766
         }
       ],
       "implementation": "partial",
@@ -6406,7 +6406,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.reindex",
           "anchor": "    def reindex(self, workspace: MemoryWorkspace, *, force: bool = False) -> int:",
-          "line": 733
+          "line": 766
         },
         {
           "path": "memory_core/consolidation/artifacts.py",
@@ -6430,7 +6430,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.publish_prepared_index",
           "anchor": "    def publish_prepared_index(",
-          "line": 559
+          "line": 592
         }
       ],
       "implementation": "partial",
@@ -6863,7 +6863,7 @@
           "path": "memory_core/index/sqlite_store.py",
           "symbol": "SQLiteMemoryStore.reindex_sources",
           "anchor": "    def reindex_sources(",
-          "line": 762
+          "line": 795
         },
         {
           "path": "memory_core/session_catalog.py",

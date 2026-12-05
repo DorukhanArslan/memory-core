@@ -1,17 +1,17 @@
 # OpenClaw bellek eşdeğerliği
 
-**Aralık sürümü · 49/128 doğrulandı, 79 koşul açık.** OpenClaw `v2026.12.3` ve Python SDK `2c259af4` karşılaştırıldı. [Ölçüm raporu](comparison.json)
+**Aralık sürümü · 51/128 doğrulandı, 77 koşul açık.** OpenClaw `v2026.12.3` ve Python SDK `6ed91057` karşılaştırıldı. [Ölçüm raporu](comparison.json)
 
-1.674 kayıtlı örneğin 805 tanesi çalıştırıldı. 804 örnek eşleşti, 1 örnekte fark görüldü, 0 örnekte karşılaştırma engellendi. 869 örnek henüz çalıştırılmadı.
+1.674 kayıtlı örneğin 808 tanesi çalıştırıldı. 807 örnek eşleşti, 1 örnekte fark görüldü, 0 örnekte karşılaştırma engellendi. 866 örnek henüz çalıştırılmadı.
 
 Eylül sürümünün ayrı sonucu **125/128** (`v2026.9.9`). Aralık puanı yukarıdaki sürümde yeniden ölçülen koşullardan oluşur. [Eylül ölçümü](https://github.com/DorukhanArslan/memory-core/actions/runs/46170496898)
 
 | Durum | Koşul | Anlamı |
 |---|---:|---|
-| Geçti | 49 | Gerekli karşılaştırmalar geçti. |
+| Geçti | 51 | Gerekli karşılaştırmalar geçti. |
 | Fark var | 1 | Karşılaştırılan örneklerde en az bir davranış farklı çıktı. |
 | Engelli | 0 | Gerekli kanıt veya ölçüm koşulu sağlanamadı. |
-| Ölçülmedi | 78 | Birleşik koşuda bu koşul henüz ölçülmedi. |
+| Ölçülmedi | 76 | Birleşik koşuda bu koşul henüz ölçülmedi. |
 
 ## Birleşik ölçümde fark veya engel görülen koşullar
 
@@ -51,7 +51,7 @@ Her satırdaki iki koşul ayrı puanlanır. Aynı örnek birden çok koşulu sı
 | Kelime eşleşmesine puan verme | [Ham sırayı arama puanına çevirme](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L107) · **Geçti** | [Sınırdaki puan farklarını ayırt etme](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L111) · **Geçti** |
 | Markdown notunu parçalara ayırma | [Başlıklar, satırlar ve örtüşen parçalar](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L123) · **Geçti** | [Her parçanın doğru kaynak satırlarını göstermesi](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L127) · **Geçti** |
 | Uzun ve çok dilli notları bölme | [Emoji ve Doğu Asya yazılarının uzunluğu](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L139) · **Geçti** | [Parçalar bölünürken geçerli karakterlerin korunması](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L143) · **Geçti** |
-| Not parçalarının kaynağı | [Parçanın kimliği ve kaynak kaydı](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L155) · **Ölçülmedi** | [Not değişince hangi parçanın yenilendiği](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L159) · **Ölçülmedi** |
+| Not parçalarının kaynağı | [Parçanın kimliği ve kaynak kaydı](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L155) · **Geçti** | [Not değişince hangi parçanın yenilendiği](https://github.com/DorukhanArslan/memory-core/blob/d607da18f5cc5f140a44113558110ab30b1613af/equivalence/scope.json#L159) · **Geçti** |
 
 ### Arama dizinini güncel tutma
 

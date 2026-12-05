@@ -1,0 +1,95 @@
+{
+  "target": {
+    "repository": "https://github.com/openclaw/openclaw.git",
+    "tag": "v2026.12.3",
+    "tagObject": "1369557fc6eaf451908002c416b03df0f0f36202",
+    "source": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+    "tree": "16c74b57159ecf53aa404277ac68cc83f7c54c67",
+    "signedTagVerification": "valid",
+    "gitStatusPorcelain": "",
+    "npmLatestObserved": "2026.12.3",
+    "githubPublishedAt": "2026-12-05T02:39:46Z"
+  },
+  "release": {
+    "build": {
+      "version": "2026.12.3",
+      "commit": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+      "builtAt": "2026-12-04T23:47:49.907Z",
+      "buildId": "2026.12.3-release-c690870c055d-2026-12-04T23-47-49.907Z"
+    },
+    "package": {
+      "integrity": "sha512-ZEgIm5BgB2z74hJq8xYgOIGgSZLf3mn6nN1rcnNC4nu9nfxQKkO6njgT/zFBiLJ0Ancww/bB/rumvY7nN3DTgA==",
+      "sha256": "3022f659e396161056adf407fc8c7dea67491dbe804748744fee78b64ca9fcc9",
+      "sha1": "10b5e5dcab88e78e80867681a3d60d8b33000198",
+      "verifiedRegistrySignatures": [
+        "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+        "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U"
+      ],
+      "tarBytes": 114423877
+    },
+    "tarball": "https://registry.npmjs.org/openclaw/-/openclaw-2026.12.3.tgz",
+    "compiledOwnersSha256": {
+      "openclaw.mjs": "f59773629d9546b5c06aca6e97a566861b0ca976d07aa339af98b0331ce1936e",
+      "dist/build-info.json": "c55e4c18a2769db828ddb9e1be26956bdd8dcb0c463e842c7d6cca32893139a8",
+      "dist/bundled/session-memory/handler.js": "937895d064cba5358738959e7e4b458faf9d0568b814b6f54d915f399ea5593a",
+      "dist/doctor-heartbeat-scratch-migration-BSbwxd-1.mjs": "819ded402679c6bdfe8d04ec58a7195a6acfc7f18c82f3acdcbc478c83645032",
+      "dist/doctor-heartbeat-scratch-migration-DYPr_H4Q.mjs": "04f2aa6b18953d1ecd7736c8933892c8cf37b71250908ae357bafed80d9737a4"
+    }
+  },
+  "node": {
+    "sha256": "e32e2d16081cf644f88392934288086e7662529d0d43277c34f7aad2207cfafb",
+    "version": "v24.22.1",
+    "integrity": "sha512-ogMoFZRQLCX7VpzQAtfs7q0DVFa7D79LKhmttHZNGJrz0Yp5/LtU0MISM7gvThSo6AbVelac9uVu9Jfm1464ow==",
+    "registrySignatureKeyId": "SHA256:DhQ8wR5APBvFHLF/+Tc+AYvPOdTpcIDqOhxsBHRwC7U",
+    "selection": "Same as .github/workflows/openclaw-npm-release.yml line 104",
+    "executable": "release-bin/node",
+    "openclawCli": "release-bin/openclaw",
+    "actualVersionOutput": "OpenClaw 2026.12.3 (c690870)"
+  },
+  "installation": {
+    "method": "npm 11.9.0 install from verified registry tarball, package lifecycle enabled; npm ls --all --omit=dev exit 0",
+    "upstreamPnpmLockBlob": "731aca892e0005d010f10e2903e03227d6f13896",
+    "upstreamPnpmLockSha256": "f0d3627fde710eb4f206a37935fb709e49f1f4a7209150f066184c824fbf4742",
+    "installedNpmLockSha256": "09f0339c4d2b59d71a4daf919490af234546e2b7db2c30add0f3b328ff102c55",
+    "publishedFileVerification": {
+      "officialArchiveFileCount": 20967,
+      "officialArchivePathBytesSha256": "01c9e5a654aa10207744061ba2e6667dc4076c4ee2b31d7a39b3631292d8226a",
+      "installedRecordCount": 20971,
+      "installedPathBytesSha256": "44f6f3e05881c771503b711c34ec790aca513429db61fa31080e1334168c3284",
+      "missingCount": 1,
+      "changedCount": 0,
+      "addedCount": 5,
+      "missing": [
+        ".openclaw-lifecycle-pending"
+      ],
+      "changed": [],
+      "extraFirst10": [
+        "node_modules/.bin/acorn",
+        "node_modules/.bin/chrome-devtools",
+        "node_modules/.bin/chrome-devtools-mcp",
+        "node_modules/.bin/ciao-bcs",
+        "node_modules/.bin/playwright-core"
+      ]
+    },
+    "transitiveArchives": {
+      "counts": {
+        "locked": 590,
+        "physicallyInstalledWithOwnIntegrity": 357,
+        "bundledPackageEntries": 158,
+        "notInstalledOnThisPlatform": 75,
+        "installedWithoutLockIntegrity": 0,
+        "physicalArchiveIntegrityChecked": 357
+      },
+      "archivesByInstalledLocationIntegritySha256": "2c00c1b5d96e86f39d5d83710527632eea0d1f1f2c2171db04e2cc38e5b82ab8",
+      "exceptions": []
+    }
+  },
+  "attestation": {
+    "verifiedOffline": true,
+    "npmTrustRoot": "embedded in genuine npm 11.9.0; live TUF refresh unavailable",
+    "receiptSha256": "017758883d803d8f3b3211897559fa18af0ca9a22c0f7aaa8042f29abcb34952",
+    "workflowCommit": "a7672f3e51a180e78a8d96f79f7b367bbf62faf5",
+    "workflowRun": "https://github.com/openclaw/openclaw/actions/runs/47464026812",
+    "sourceIdentity": "Workflow at separate tooling commit checks out requested release tag. Matching embedded source SHA and tag determine target. No reproducible build performed."
+  }
+}

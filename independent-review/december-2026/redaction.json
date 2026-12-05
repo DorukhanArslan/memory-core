@@ -1,0 +1,280 @@
+{
+  "condition": "trust.secret-redaction.outcomes",
+  "pointsAwarded": 0,
+  "target": "v2026.12.3",
+  "source": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+  "node": "v24.22.1",
+  "sdk": "7e5ec2686361a050ddea1c75bc71550ecb3d6c13",
+  "authenticationSha256": "c30c00a4259927075a698117cfcb2700fc24f00641a2f39af0e5844d2c3b5e0e",
+  "matchedCorpusCases": 467,
+  "totalCorpusCases": 468,
+  "matchedCorpusFields": 2803,
+  "totalCorpusFields": 2808,
+  "unmatchedCorpus": [
+    {
+      "id": "supplement/prose pass",
+      "differencesUnder": [
+        "sensitive/default",
+        "sensitive/tools",
+        "structured/content",
+        "structured/token",
+        "diagnostic/tools"
+      ]
+    }
+  ],
+  "policy": [
+    {
+      "id": "redaction-policy-default-literal-url-structured",
+      "unequal": [
+        "transcript"
+      ]
+    },
+    {
+      "id": "redaction-policy-registered-uri-json-off",
+      "unequal": [
+        "transcript"
+      ]
+    },
+    {
+      "id": "redaction-policy-mode-off-disables-patterns-only",
+      "unequal": [
+        "transcript"
+      ]
+    },
+    {
+      "id": "redaction-policy-configured-replaces-sensitive-merges-tool",
+      "unequal": [
+        "transcript"
+      ]
+    },
+    {
+      "id": "redaction-policy-invalid-and-unsafe-rules-skip",
+      "unequal": [
+        "explicitText",
+        "transcript"
+      ]
+    }
+  ],
+  "helperIdentityOrder": [
+    "OpenClaw",
+    "SDK"
+  ],
+  "helpers": [
+    {
+      "id": "model-tool-complete-tool-result",
+      "unequal": [
+        "first",
+        "second",
+        "again",
+        "preparedReuse",
+        "detailsAlias",
+        "arguments",
+        "argumentsOwnerPresent"
+      ],
+      "firstEqual": false,
+      "repeatRawIdentity": [
+        false,
+        false
+      ],
+      "repeatPreparedIdentity": [
+        false,
+        true
+      ]
+    },
+    {
+      "id": "model-tool-utf16-redaction-truncation-order",
+      "unequal": [
+        "second",
+        "preparedReuse",
+        "arguments",
+        "argumentsOwnerPresent"
+      ],
+      "firstEqual": true,
+      "repeatRawIdentity": [
+        false,
+        false
+      ],
+      "repeatPreparedIdentity": [
+        false,
+        true
+      ]
+    },
+    {
+      "id": "plain-object",
+      "unequal": [
+        "preparedReuse",
+        "detailsAlias",
+        "arguments",
+        "argumentsOwnerPresent"
+      ],
+      "firstEqual": true,
+      "repeatRawIdentity": [
+        false,
+        false
+      ],
+      "repeatPreparedIdentity": [
+        false,
+        true
+      ]
+    },
+    {
+      "id": "root-list",
+      "unequal": [
+        "first",
+        "second",
+        "again",
+        "outputIsInput",
+        "rawReuse",
+        "arguments",
+        "argumentsOwnerPresent"
+      ],
+      "firstEqual": false,
+      "repeatRawIdentity": [
+        true,
+        false
+      ],
+      "repeatPreparedIdentity": [
+        true,
+        true
+      ]
+    },
+    {
+      "id": "primitive-string",
+      "unequal": [
+        "first",
+        "second",
+        "again",
+        "arguments",
+        "argumentsOwnerPresent"
+      ],
+      "firstEqual": false,
+      "repeatRawIdentity": [
+        null,
+        null
+      ],
+      "repeatPreparedIdentity": [
+        null,
+        null
+      ]
+    },
+    {
+      "id": "already-omitted-image",
+      "unequal": [
+        "preparedReuse",
+        "arguments",
+        "argumentsOwnerPresent"
+      ],
+      "firstEqual": true,
+      "repeatRawIdentity": [
+        false,
+        false
+      ],
+      "repeatPreparedIdentity": [
+        false,
+        true
+      ]
+    },
+    {
+      "id": "own-json-prototype",
+      "unequal": [
+        "preparedReuse",
+        "arguments",
+        "argumentsOwnerPresent"
+      ],
+      "firstEqual": true,
+      "repeatRawIdentity": [
+        false,
+        false
+      ],
+      "repeatPreparedIdentity": [
+        false,
+        true
+      ]
+    }
+  ],
+  "allInputsUnchanged": true,
+  "registeredMessage": {
+    "native": {
+      "sanitized": {
+        "rawText": true,
+        "rawPassword": true
+      },
+      "guarded": {
+        "rawText": true,
+        "rawPassword": true
+      },
+      "modelContext": {
+        "rawText": true,
+        "rawPassword": true
+      }
+    },
+    "sdk": {
+      "sanitized": {
+        "rawText": false,
+        "rawPassword": false
+      },
+      "guarded": {
+        "rawText": false,
+        "rawPassword": false
+      },
+      "modelContext": {
+        "rawText": false,
+        "rawPassword": false
+      }
+    }
+  },
+  "nativeLogAndProviderBoundaries": {
+    "privateLocalLog": {
+      "registered": true,
+      "configured": true,
+      "hasMask": false
+    },
+    "operatorLogTail": {
+      "registered": false,
+      "configured": false,
+      "hasMask": true
+    },
+    "supportExport": {
+      "registered": false,
+      "configured": false,
+      "hasMask": true
+    },
+    "storedTool": {
+      "configuredPatternPresent": true,
+      "literalPresent": true,
+      "detailsPresent": true
+    },
+    "sessionBeforeProvider": {
+      "configuredPatternPresent": true,
+      "literalPresent": true,
+      "detailsPresent": true
+    },
+    "modelInput": {
+      "configuredPatternPresent": true,
+      "literalPresent": true,
+      "detailsPresent": false
+    },
+    "scope": "Actual authenticated package logger/file sink, log tail, final diagnostic bundle JSON masker, guarded in-memory session and production provider input preparation. Synthetic markers only. No model or external service called."
+  },
+  "scope": "Complete ordinary public helper values hashed with keys and arrays intact, plus binary inclusion and repeat identity. Native in-memory (guard/read and pre-provider projection), Python SQLite (normal guarded commit/reopen). No external provider, live secrets or SDK log-tail transport run. The removed native sanitizeToolArgs owner is reported as absent. Native operator rules do not sanitize private tools/transcripts. Includes direct output of six real egress/logging APIs over all 468 upstream historical vectors, validated against the upstream six-value per-case digest before comparison. SDK privacy remains unchanged. One direct mixed-malformed-rule diagnostic preserves an extra literal in the fixed SDK; no production changes.",
+  "files": {
+    "inputs.py": "4d9194395dd07cf3c6d33bcc58407f8017824c91688e4be3cc3255babb85e006",
+    "inputs.json": "fa4ac601c51793258d5fb92e74c9eabf4555e572d383c22c5973ec99522a294b",
+    "native.mjs": "bcf8d735f33c03c204a2c05d185822960101a31bf44eb53b3d09ebd12e64ae0b",
+    "policy-native.mjs": "ada67e1485698507371e8ac966cf41eedfd6fe512b03d0f41632d28d4fc6950e",
+    "sdk.py": "b721886f4376e05f07e06903a540a2fb321c2072d6aa6ccb8a16873856325129",
+    "native.json": "3c2418befab1ebc6002166e96d4ec3b528637fc72300e3e429fbff559cc880c5",
+    "sdk.json": "25187a576f31af7907f6ad250a8e04e0a57bf0d505415fca6b77126d83da3e2a",
+    "egress.mjs": "f10c9501f66b98bba642063cf0a9e579fb1c69aef66eafd4987446d5e217923d",
+    "egress.json": "ef830efd9bfec556ef171382db69c0c590bbb29e94fb9079be2b98b58d3812dd"
+  },
+  "nativeSources": {
+    "src/agents/embedded-agent-tool-results.ts": "c491c34550167b26ae817e6265843d8cd0ea5c125eb6ac9e5120c81ebfff1502",
+    "src/agents/transcript-sanitize.ts": "3c11279a3dde8af02ff3273c3865b75932998eb27150eb95ada53c3454508dfc",
+    "src/agents/embedded-agent-runner/run/attempt-llm-boundary.ts": "ab40d84a66159deac030d53c5b9773f657ff0363fbcf86a6c8235da23c1ef1f8",
+    "src/logging/redact.ts": "6a0cef4ea550b342a789e508e19932e0ebd9a78d9bfd4dc2c12e1aaf160a49e9",
+    "src/logging/secret-redaction-registry.ts": "db2982a481c5d47eb06187ef93f9ad8c6fdbf30667acc4ce83e201332bef0e36",
+    "docs/gateway/logging.md": "99cf71092a94e7cf7008ecfda37bdea5dc841bfa02204b8201898ad9d8a25846",
+    "docs/plugins/sdk-agent-harness/sessions-and-results.md": "1547eee31a3212347c0d393caf1ed92f1d65444d8c54e0f0bbff162b54a2366a"
+  }
+}

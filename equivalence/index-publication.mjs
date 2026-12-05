@@ -8,7 +8,7 @@ import { DatabaseSync } from "node:sqlite";
 const metaKey = "memory_index_meta_v1";
 const compact = (value) => JSON.stringify(value);
 
-export async function runIndexPublication(input, importReference, preparePublication = () => ({})) {
+export async function runIndexPublication(input, importReference, { preparePublication } = {}) {
   const schema = await importReference("packages/memory-host-sdk/src/host/memory-schema.ts");
   const kernel = await importReference("extensions/memory-core/src/memory/manager-db-kernel.ts");
   const codec = await importReference("packages/memory-host-sdk/src/host/embedding-vector.ts");
@@ -111,7 +111,7 @@ export async function runIndexPublication(input, importReference, preparePublica
       `BEGIN SELECT RAISE(ABORT,'injected publication failure:${failure}'); END`);
     const expected = kernel.readMemoryDatabaseRevision(target);
     if (input.stale) target.exec("UPDATE memory_index_state SET revision=revision+1 WHERE id=1");
-    const publication = await preparePublication(sourceName);
+    const publication = await preparePublication?.(sourceName);
     const baseRevision = kernel.readMemoryDatabaseRevision(target);
     const before = state(target);
     const events = [];

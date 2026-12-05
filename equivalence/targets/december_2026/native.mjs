@@ -148,7 +148,7 @@ async function observe(definition, evidence) {
       return result;
     }
     case "index-publication":
-      return runIndexPublication(input, importReference, publicationMetadata);
+      return runIndexPublication(input, importReference, { preparePublication: publicationMetadata });
     default:
       return lexical(operation, input, evidence.witnesses, importReference);
   }

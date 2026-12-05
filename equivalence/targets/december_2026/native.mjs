@@ -7,6 +7,8 @@ import { runEngineNumericBoundaries } from "../../engine-numeric-boundaries.mjs"
 import { promotionRanking } from "./promotion-ranking.mjs";
 import { observeSearch } from "./search.mjs";
 import { observeGet } from "./get.mjs";
+import { runSessionProjection } from "./transcript-projection.mjs";
+import { runTranscriptBoundaryRuntime } from "../../transcript-boundary-runtime.mjs";
 import { runStorageDiscovery } from "../../storage-discovery.mjs";
 import { runEngineUnicodeCollation } from "../../engine-unicode-collation.mjs";
 import { runIndexPublication } from "../../index-publication.mjs";
@@ -72,6 +74,12 @@ async function observe({operation, input}, evidence) {
         locale: Intl.Collator().resolvedOptions().locale};
       return result;
     }
+    case "session-projection":
+      return runSessionProjection(input, importReference, publicSdk, evidence);
+    case "transcript-boundary-runtime":
+      return runTranscriptBoundaryRuntime(input, {
+        runtimeRoot: packageRoot, evidenceDirectory: process.cwd(), openclawVersion: "v2026.12.3",
+      });
     case "bootstrap-budget":
       return bootstrap(input, fromRelease);
     case "storage-discovery":

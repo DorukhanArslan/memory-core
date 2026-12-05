@@ -40,6 +40,7 @@ FAMILIES = {
     "retrieval.mmr",
     "retrieval.temporal-decay",
     "retrieval.vector-scoring",
+    "sessions.transcript-filtering",
     "storage.discovery",
     "tools.get-contract",
 }
@@ -104,6 +105,10 @@ def python_observation(case: dict, temporary: Path) -> tuple[object, dict | None
         from equivalence.engine_numeric_boundaries import run_engine_numeric_boundaries
 
         return run_engine_numeric_boundaries(data, openclaw_version=VERSION), None
+    if op == "transcript-boundary-runtime":
+        from equivalence.targets.december_2026 import transcript_sources
+
+        return transcript_sources.observe_sdk(case, temporary)
     if op == "promotion-ranking-runtime":
         from equivalence.targets.december_2026.promotion_reader import observe_sdk
 
@@ -281,6 +286,13 @@ def tally(scope: dict, rows: list[dict]) -> dict:
                 ]
                 if len(required) != 4:
                     raise ValueError("Missing Unicode ordering comparison")
+            if family["id"] == "sessions.transcript-filtering":
+                # Include the diagnostic cases for the same reader, including all archive/observer boundaries.
+                boundary = point["id"] == "sessions.transcript-filtering.boundaries"
+                required = [r for r in rows if r["requirement"] == family["id"]
+                            and r["id"].startswith("transcript-boundary-") == boundary]
+                if len(required) != (9 if boundary else 79):
+                    raise ValueError("The complete transcript reader comparison is missing")
             counts = Counter(r["status"] for r in required)
             if counts["mismatched"]:
                 status = "mismatched"
@@ -367,16 +379,23 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
 
         def observe_native(group):
             home = Path(tempfile.mkdtemp(dir=temporary, prefix="case-"))
+            from equivalence.targets.december_2026 import transcript_sources
+
+            physical = len(group) == 1 and group[0]["operation"] == "transcript-boundary-runtime"
+            worker_env = transcript_sources.worker_environment(group[0], home, package) if physical else {}
             job = subprocess.run(
                 [node, "--experimental-transform-types", HERE / "native.mjs", checkout, package],
                 cwd=home,
-                env={**env, "HOME": str(home), "OPENCLAW_HOME": str(home), "TMPDIR": str(home)},
+                env={**env, **worker_env, "HOME": str(home), "OPENCLAW_HOME": str(home), "TMPDIR": str(home)},
                 input=json.dumps(group, ensure_ascii=True, allow_nan=False).encode(),
                 capture_output=True,
                 check=True,
                 timeout=300,
             )
-            return json.loads(job.stdout), job.stderr.decode(errors="replace")
+            batch = json.loads(job.stdout)
+            if physical:
+                transcript_sources.collect_native(group[0], batch, home, package)
+            return batch, job.stderr.decode(errors="replace")
 
         packet = {"sources": {}, "installed": {}, "rows": []}
         diagnostics = []

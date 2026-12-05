@@ -78,7 +78,7 @@ async function executeSearchContractRuntime(input, runtimeConfig) {
   process.env.OPENCLAW_STATE_DIR = runtimeConfig.stateDirectory;
   process.env.OPENCLAW_CONFIG_PATH = runtimeConfig.configPath;
   const originalNow = Date.now;
-  let closeManagers;
+  let closeManagers, restoreSearch;
   try {
     for (const [relative, text] of Object.entries(input.files ?? {})) {
       if (path.isAbsolute(relative) || relative.split(/[\\/]/).includes("..")) {
@@ -142,11 +142,15 @@ async function executeSearchContractRuntime(input, runtimeConfig) {
     }
     raw.constructorExecuted = true;
     raw.provider = "none";
-    const originalSearch = manager.search;
-    manager.search = async function (...args) {
+    // December acquires a request manager per call. Observe its public method on the
+    // release class so each dispatch is recorded even when the manager is reopened.
+    const searchOwner = december ? MemoryIndexManager.prototype : manager;
+    const originalSearch = searchOwner.search;
+    searchOwner.search = async function (...args) {
       raw.dispatches.push({ query: args[0], options: args[1] });
       return await originalSearch.apply(this, args);
     };
+    restoreSearch = () => { searchOwner.search = originalSearch; };
     if (input.supplements?.length) {
       const state = await imp(december ? "dist/memory-state-i2XItcpM.mjs" : "dist/memory-state-BmtUbXjH.mjs");
       const register = december ? state.g : state.m;
@@ -190,6 +194,7 @@ async function executeSearchContractRuntime(input, runtimeConfig) {
     return { provider: "none", steps };
   } finally {
     Date.now = originalNow;
+    restoreSearch?.();
     await persist();
     await closeManagers?.();
     for (const [key, value] of Object.entries(prior)) {

@@ -43,6 +43,7 @@ FAMILIES = {
     "sessions.transcript-filtering",
     "storage.discovery",
     "tools.get-contract",
+    "tools.search-contract",
 }
 
 
@@ -134,6 +135,10 @@ def python_observation(case: dict, temporary: Path) -> tuple[object, dict | None
         return observe_sdk(case, temporary)
     if case["requirement"] == "compaction.memory-budget":
         from equivalence.targets.december_2026.memory_budget import observe_sdk
+
+        return observe_sdk(case, temporary)
+    if case["requirement"] == "tools.search-contract":
+        from equivalence.targets.december_2026.search_reader import observe_sdk
 
         return observe_sdk(case, temporary)
     if case["requirement"] == "tools.get-contract":
@@ -248,6 +253,10 @@ def compare_results(cases: list[dict], packet: dict, temporary: Path) -> list[di
                         native["evidence"]["diagnostic"],
                         sdk_diag,
                     )
+                if case["requirement"] == "tools.search-contract":
+                    from equivalence.targets.december_2026.search_reader import validate_pair
+
+                    validate_pair(case, native["result"], sdk["result"], native["evidence"], sdk_diag)
                 if case["requirement"] == "tools.get-contract":
                     from equivalence.targets.december_2026.get_reader import validate_pair
 
@@ -405,7 +414,9 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
             from equivalence.targets.december_2026 import transcript_sources
 
             physical = len(group) == 1 and group[0]["operation"] == "transcript-boundary-runtime"
-            worker_env = transcript_sources.worker_environment(group[0], home, package) if physical else {}
+            search = len(group) == 1 and group[0]["operation"] == "search-contract-runtime"
+            worker_env = (transcript_sources.worker_environment(group[0], home, package, freeze_date=physical)
+                          if physical or search else {})
             job = subprocess.run(
                 [node, "--experimental-transform-types", HERE / "native.mjs", checkout, package],
                 cwd=home,
@@ -416,6 +427,9 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
                 timeout=300,
             )
             batch = json.loads(job.stdout)
+            if search and batch["rows"][0]["ok"]:
+                _, workers, _ = transcript_sources.collect_workers(batch, home, package)
+                batch["rows"][0]["evidence"]["workers"] = workers
             if physical:
                 transcript_sources.collect_native(group[0], batch, home, package)
             return batch, job.stderr.decode(errors="replace")

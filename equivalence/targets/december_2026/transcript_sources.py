@@ -28,13 +28,13 @@ WORKER_READER = {
 }
 
 
-def worker_environment(case, home, package):
+def worker_environment(case, home, package, *, freeze_date=True):
     traces = home / "traces"
     traces.mkdir()
     return {
         "NODE_OPTIONS": "--import=" + Path(__file__).with_name("transcript-worker.mjs").as_uri(),
         "DEC3_TRANSCRIPT_TRACES": str(traces),
-        "DEC3_TRANSCRIPT_NOW_MS": str(case["input"]["nowMs"]),
+        **({"DEC3_TRANSCRIPT_NOW_MS": str(case["input"]["nowMs"])} if freeze_date else {}),
         "DEC3_TRANSCRIPT_PACKAGES": str(package.parent),
     }
 
@@ -45,26 +45,8 @@ def collect_native(case, batch, home, package):
     if not row["ok"]:
         return
     raw = json.loads((home / "native-raw.json").read_bytes())
-    pids, workers, imports = set(), [], []
     main_files = {p.removeprefix("openclaw/") for p in batch["installed"] if p.startswith("openclaw/")}
-    for trace in sorted((home / "traces").glob("worker-*.jsonl")):
-        content = trace.read_bytes()
-        thread, *modules = [json.loads(line) for line in content.splitlines()]
-        pid, tid = thread["pid"], thread["threadId"]
-        entry = Path(thread["argv"][1]).relative_to(package.parent).as_posix()
-        if (thread["kind"] != "worker" or thread["nowMs"] != case["input"]["nowMs"] or tid <= 0
-                or trace.name != f"worker-{pid}-{tid}.jsonl" or entry not in {m["path"] for m in modules}):
-            raise ValueError("Worker identity, entry or clock did not match the native source case")
-        workers.append({**thread, "entry": entry, "modules": [m["path"] for m in modules],
-                        "traceSha256": hashlib.sha256(content).hexdigest()})
-        pids.add(pid)
-        for module in modules:
-            name, sha = module["path"], module["sha256"]
-            if batch["installed"].setdefault(name, sha) != sha:
-                raise ValueError("Loaded worker release file changed: " + name)
-            if name.startswith("openclaw/"):
-                imports.append({"package": "node_modules/openclaw", "path": name.removeprefix("openclaw/"),
-                                "pid": pid, "threadId": tid})
+    pids, workers, imports = collect_workers(batch, home, package, expected_now=case["input"]["nowMs"])
     if len(pids) != 1:
         raise ValueError("Each transcript fixture requires its own native process and observed workers")
     validate_transcript_boundary_raw(row, case, raw, home, release_by_pid={pids.pop(): main_files},
@@ -77,3 +59,26 @@ def observe_sdk(case, temporary):
     result = run_transcript_boundary(case["input"], evidence_directory=directory, openclaw_version="v2026.12.3")
     raw, = json.loads((directory / "python-raw.json").read_bytes())
     return result, raw
+
+
+def collect_workers(batch, home, package, *, expected_now=None):
+    pids, workers, imports = set(), [], []
+    for trace in sorted((home / "traces").glob("worker-*.jsonl")):
+        content = trace.read_bytes()
+        thread, *modules = [json.loads(line) for line in content.splitlines()]
+        pid, tid = thread["pid"], thread["threadId"]
+        entry = Path(thread["argv"][1]).relative_to(package.parent).as_posix()
+        if (thread["kind"] != "worker" or (expected_now is not None and thread["nowMs"] != expected_now) or tid <= 0
+                or trace.name != f"worker-{pid}-{tid}.jsonl" or entry not in {m["path"] for m in modules}):
+            raise ValueError("Worker identity, entry or clock did not match the native source case")
+        workers.append({**thread, "entry": entry, "modules": [m["path"] for m in modules],
+                        "traceSha256": hashlib.sha256(content).hexdigest()})
+        pids.add(pid)
+        for module in modules:
+            name, sha = module["path"], module["sha256"]
+            if batch["installed"].setdefault(name, sha) != sha:
+                raise ValueError("Loaded worker release file changed: " + name)
+            if name.startswith("openclaw/"):
+                imports.append({"package": "node_modules/openclaw", "path": name.removeprefix("openclaw/"),
+                                "pid": pid, "threadId": tid})
+    return pids, workers, imports

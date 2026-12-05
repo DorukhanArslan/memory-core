@@ -8,9 +8,11 @@ import { createHash } from "node:crypto";
 import { isMainThread, threadId } from "node:worker_threads";
 
 if (!isMainThread && process.env.DEC3_TRANSCRIPT_TRACES) {
-  const now = Number(process.env.DEC3_TRANSCRIPT_NOW_MS);
-  if (!Number.isSafeInteger(now)) throw Error("Expected a literal transcript clock");
-  mock.timers.enable({apis: ["Date"], now});
+  if (process.env.DEC3_TRANSCRIPT_NOW_MS !== undefined) {
+    const now = Number(process.env.DEC3_TRANSCRIPT_NOW_MS);
+    if (!Number.isSafeInteger(now)) throw Error("Expected a literal transcript clock");
+    mock.timers.enable({apis: ["Date"], now});
+  }
   const packages = fs.realpathSync(process.env.DEC3_TRANSCRIPT_PACKAGES);
   const file = path.join(process.env.DEC3_TRANSCRIPT_TRACES, `worker-${process.pid}-${threadId}.jsonl`);
   const append = row => fs.appendFileSync(file, JSON.stringify(row) + "\n");

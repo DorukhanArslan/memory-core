@@ -60,6 +60,26 @@ def test_raw_tool_resolves_query_defaults_and_explicit_values(tmp_path, monkeypa
     ]
 
 
+@pytest.mark.parametrize(("version", "session_window"), [("v2026.9.9", 1), ("v2026.12.3", 200)])
+def test_session_candidate_window_reaches_the_manager(tmp_path, monkeypatch, version, session_window):
+    config, store = indexed_store(tmp_path, openclaw_version=version)
+    config = replace(config, session_search=True)
+    search = store.search
+    windows = []
+
+    def observe(query, **options):
+        windows.append(options["max_results"])
+        return search(query, **options)
+
+    monkeypatch.setattr(store, "search", observe)
+    for corpus, expected in (("all", session_window), ("memory", 3)):
+        result = execute_memory_search_tool(
+            config, store, {"query": "cobalt", "maxResults": 3, "minScore": 0, "corpus": corpus},
+        )
+        assert result["debug"]["searchWindow"] == windows[-1] == expected
+        assert [hit["path"] for hit in result["results"]] == ["MEMORY.md"]
+
+
 def test_real_store_result_and_full_debug_have_native_field_presence(tmp_path):
     config, store = indexed_store(tmp_path, memory_get_max_chars=1)
     clock = iter([100, 101, 105, 111])

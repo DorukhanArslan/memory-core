@@ -8,7 +8,7 @@ Retrieve relevant notes with source lines. Bring them into the next session with
 `memory-core` brings selected parts of [OpenClaw](https://github.com/openclaw/openclaw)'s memory system to a standalone Python SDK.
 OpenClaw is the technical reference. You keep your model, tools, and agent loop; the SDK supplies the memory layer.
 
-[Quickstart](#quickstart) · [How it works](#how-it-works) · [Integrations](#integrations) · [Try the notebook](#try-the-memory-notebook) · [Docs](#documentation)
+[Quickstart](#quickstart) · [How it works](#how-it-works) · [Integrations](#integrations) · [Try the SDK console](#try-the-sdk-console) · [Docs](#documentation)
 
 ## Why memory-core?
 
@@ -228,16 +228,16 @@ kit = HostKit(memory, active_project_keys=["alpha"])
 `memory_search` schema is unchanged; tool arguments cannot override this host context. Trigger
 annotations are returned as metadata and do not automatically select or inject memories.
 
-## Try the memory notebook
+## Try the SDK console
 
-The Turkish-language notebook demonstrates the SDK in a browser. Save a note, search for a word, open the cited Markdown lines, then edit or forget it. Two local notebooks let you try separate workspaces. The example uses SQLite keyword search and runs without a model provider.
+The Turkish-language SDK console is a single-page chat. Each turn shows the tools that actually ran, their results, cited source lines and Markdown edits. Browse files alongside the conversation, inspect the model context, or select an SDK operation in the composer. Both personal and work conversations survive restarts.
 
 ```bash
 python -m pip install ".[demo]"
 python -m uvicorn demo.app:app --host 127.0.0.1 --port 3000
 ```
 
-Open [localhost:3000](http://127.0.0.1:3000). Click **Bu notu dene**, save the sample and search for `kahve`. Notes survive restarts. The workspace location and corresponding Python calls are in the [notebook guide](docs/lab.md).
+Open [localhost:3000](http://127.0.0.1:3000). Send `/hatırla Proje toplantısı perşembe günü.`, then `/ara toplantı`. Click the citation to open the source beside the chat. Local commands work offline. Choose **Model bağla** for natural-language model turns and streaming, or configure server credentials. Existing personal and work notebooks open in place. [Console guide](docs/lab.md)
 
 ## OpenClaw reference
 
@@ -268,7 +268,7 @@ Select OpenClaw **v2026.12.3** with `openclaw_version="v2026.12.3"` on `MemoryCo
 | [Workspace Layout](docs/workspace_layout.md) | Files, initialization, and prompt limits |
 | [Feature Flags](docs/feature_flags.md) | Search modes and optional capabilities |
 | [Package Boundary](docs/package_boundary.md) | SDK, adapters, demo, and host responsibilities |
-| [Memory notebook](docs/lab.md) | Browser example, storage and SDK calls |
+| [SDK console](docs/lab.md) | Browser example, storage and SDK calls |
 | [Parity Matrix](docs/parity_matrix.md) | Upstream evidence and compatibility limits |
 | [Full Equivalence Checklist](docs/full-equivalence-checklist.md) | Historical fixed acceptance conditions and evidence |
 | [Parity Completion Tracker](docs/parity-completion-checklist.md) | Living list of SDK behaviors, OpenClaw differences and release changes (Turkish) |
@@ -303,11 +303,11 @@ MEMORY_CORE_LIVE_OPENAI=1 uv run --frozen pytest -q tests/integration/test_langg
 
 The installed package contains `memory_core/` and inline type annotations through `py.typed`.
 Clean consumer checks cover selected interfaces; dynamic options and some callbacks still accept `Any`.
-The notebook, examples, tests, and scripts remain in the checkout.
+The console, examples, tests, and scripts remain in the checkout.
 
-For optional dependencies, run `python -m pip install ".[demo]"` for the notebook, or
+For optional dependencies, run `python -m pip install ".[demo]"` for the console, or
 `python -m pip install ".[langgraph]" langchain-openai` for the LangGraph example.
-The `demo` extra installs dependencies, not the notebook application.
+The `demo` extra installs dependencies, not the console application.
 
 <details>
 <summary><strong>Real embedding example</strong></summary>

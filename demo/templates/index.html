@@ -1,85 +1,67 @@
 <!doctype html>
-<html lang="tr">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f6ef">
-  <title>{{ title }}</title>
-  <link rel="stylesheet" href="{{ url_for('static', path='styles.css') }}">
-  <script defer src="{{ url_for('static', path='notebook.js') }}"></script>
-</head>
-<body>
-<header class="top">
-  <div class="shell top-inner">
-    <a class="brand" href="/"><i class="mark" aria-hidden="true"></i>{{ project }}</a>
-    <nav aria-label="Defter seçimi">
-      {% for key, name in books.items() %}<a href="/?book={{ key }}" {% if key == book %}aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}
-    </nav>
-  </div>
+<html lang="tr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101516"><title>{{ title }}</title>
+<link rel="stylesheet" href="{{ url_for('static', path='styles.css') }}">
+<script type="module" src="{{ url_for('static', path='console.js') }}"></script>
+</head><body data-book="{{ book }}">
+<a href="#main" class="skip">İçeriğe geç</a>
+<header class="mast">
+  <div class="brand"><span class="logomark" aria-hidden="true"><i></i><i></i><i></i></span><b>{{ project }}</b><span class="brand-type">KONSOL</span></div>
+  <div class="crumb"><i data-icon="layers"></i><span>Çalışma alanları</span><em>/</em><strong>{{ 'Kişisel' if book == 'personal' else 'İş' }}</strong></div>
+  <span class="connection" id="connection" role="status">Bağlanıyor</span>
+  <label class="book-picker"><i data-icon="folder"></i><span class="sr">Çalışma alanı</span><select id="book">{% for key, name in books.items() %}<option value="{{ key }}" {{ 'selected' if key == book else '' }}>{{ name }}</option>{% endfor %}</select></label>
 </header>
-<main class="shell">
-  <div class="hero">
-    <div><h1>Bellek defteri<span>.</span></h1><p>Bir not kaydet, bir kelimeyle geri çağır. Bulduğun bilginin kaynağını açıp okuyabilirsin.</p></div>
-    <button type="button" class="sample" id="sample" data-text="Sade kahve severim.">
-      <span class="sample-head"><i class="pin" aria-hidden="true"></i>Örnek not</span>
-      <span class="sample-text">Sade kahve severim.</span>
-      <span class="sample-action">Bu notu dene <i class="arrow" aria-hidden="true"></i></span>
-    </button>
-  </div>
-  {% if error or notice %}<p class="notice {% if error %}error{% endif %}" role="{{ 'alert' if error else 'status' }}">{{ error or notice }}</p>{% endif %}
-  <div class="columns">
-    <section class="compose card" aria-labelledby="compose-title">
-      <div class="card-heading"><i class="glyph pencil" aria-hidden="true"></i><h2 id="compose-title">Not yaz</h2></div>
-      <form method="post" action="/notes">
-        <input type="hidden" name="book" value="{{ book }}"><input type="hidden" name="action" value="add">
-        <label for="new-note">Hatırlanacak bilgi</label>
-        <textarea id="new-note" name="text" rows="4" maxlength="500" required placeholder="Örneğin, toplantılarımı sabah yapmayı tercih ederim.">{{ draft }}</textarea>
-        <div class="compose-actions"><small>Tek satırlık bir not</small><button class="primary" type="submit"><span aria-hidden="true">+</span> Kaydet</button></div>
-      </form>
-      <details class="api"><summary>SDK çağrılarını gör</summary>
-        <dl><dt>Kaydet</dt><dd><code>memory.curator().add_memory_entry(...)</code></dd>
-          <dt>Geri çağır</dt><dd><code>memory.search(...)</code></dd>
-          <dt>Kaynağı oku</dt><dd><code>memory.get(...)</code></dd></dl>
-      </details>
+<div class="layout">
+  <aside class="side" aria-label="Gezinme">
+    <nav class="nav"><button id="go-chat" aria-current="page"><i data-icon="chat"></i>Sohbet</button><button id="go-tools"><i data-icon="terminal"></i>SDK araçları</button></nav>
+    <section class="explorer"><div class="side-heading"><h2>Dosya gezgini</h2><span id="file-count"></span></div>
+      <label class="filter"><i data-icon="search"></i><input id="filter" type="search" placeholder="Dosya bul…" aria-label="Dosyaları filtrele"><kbd>/</kbd></label>
+      <div id="tree" class="tree" aria-live="polite"></div>
     </section>
-    <section class="records card" aria-labelledby="list-title">
-      <div class="card-heading"><i class="glyph stack" aria-hidden="true"></i><h2 id="list-title">{{ 'Arama sonuçları' if query else 'Kayıtlı notlar' }}</h2>
-        <span class="count">{{ hits|length if query else notes|length }}</span></div>
-      <form class="search" method="get" action="/">
-        <input type="hidden" name="book" value="{{ book }}"><label class="sr" for="query">Bellekte ara</label>
-        <i class="magnifier" aria-hidden="true"></i><input id="query" type="search" name="q" maxlength="200" value="{{ query }}" placeholder="Bellekte bir kelime ara…">
-        <button type="submit">Ara</button>
-      </form>
-      {% if query %}
-        <div class="query-line"><span>“{{ query }}” için sonuçlar</span><a href="/?book={{ book }}">Aramayı temizle</a></div>
-        {% for hit in hits %}<article class="entry"><p class="snippet">{{ hit.snippet }}</p>
-          <details class="source"><summary>{{ hit.path }} · Satır {{ hit.start }}–{{ hit.end }}</summary>
-            <ol start="{{ hit.start }}">{% for line in hit.source %}<li><code>{{ line }}</code></li>{% endfor %}</ol>
-          </details></article>
-        {% else %}<div class="empty"><i class="empty-icon" aria-hidden="true"></i><h3>Eşleşen not yok</h3><p>Notunda geçen başka bir kelimeyi dene.</p></div>{% endfor %}
-      {% else %}
-        {% for note in notes|reverse %}<article class="entry">
-          <p>{{ note.text }}</p>
-          <details class="source"><summary>MEMORY.md · Satır {{ note.line }}</summary>
-            <ol start="{{ note.line }}"><li><code>- {{ note.text }}</code></li></ol></details>
-          <div class="entry-actions">
-            <details><summary>Düzenle</summary>
-              <form method="post" action="/notes" class="edit">
-                <input type="hidden" name="book" value="{{ book }}"><input type="hidden" name="action" value="replace">
-                <input type="hidden" name="original" value="{{ note.text }}">
-                <label for="edit-{{ note.line }}">Güncel not</label><input id="edit-{{ note.line }}" name="text" value="{{ note.text }}" maxlength="500" required>
-                <button class="sub-btn" type="submit">Değişikliği kaydet</button>
-              </form>
-            </details>
-            <details><summary>Unut</summary><form class="forget" method="post" action="/notes">
-              <input type="hidden" name="book" value="{{ book }}"><input type="hidden" name="action" value="remove">
-              <input type="hidden" name="original" value="{{ note.text }}"><p>Bu kayıt defterden ve arama sonuçlarından silinecek.</p>
-              <button type="submit" class="sub-btn danger">Notu unut</button>
-            </form></details>
-          </div></article>
-        {% else %}<div class="empty"><i class="empty-icon" aria-hidden="true"></i><h3>Henüz not yok</h3><p>İlk notunu kaydettiğinde burada görünecek.</p></div>{% endfor %}
-      {% endif %}
+    <section class="capabilities"><div class="side-heading"><h2>SDK yetkinlikleri</h2></div><div id="capabilities"></div></section>
+    <div class="runtime"><div class="runtime-icon"><i data-icon="cpu"></i></div><div><b>Python SDK · v{{ sdk }}</b><span>OpenClaw {{ version }}</span></div></div>
+  </aside>
+  <main id="main" tabindex="-1">
+    {% if error or notice %}<p class="feedback" role="status">{{ error or notice }}</p>{% endif %}
+    {% if query %}<details class="legacy" open><summary>“{{ query }}” araması</summary>{% for hit in hits %}<p>{{ hit.path }} · Satır {{ hit.start }}–{{ hit.end }}</p>{% for line in hit.source %}<code>{{ line }}</code>{% endfor %}{% else %}<p>Eşleşen not yok</p>{% endfor %}</details>{% endif %}
+    <div id="error" class="feedback" role="alert" hidden></div>
+    <div class="page-head"><div><div class="eyebrow"><span class="small-rule"></span>OTURUM</div><h1>Bellek sohbeti</h1></div><div class="session-actions"><button id="inspect-btn" class="button" title="İnceleyiciyi aç"><i data-icon="panel"></i></button><label class="session-picker"><i data-icon="clock"></i><select id="sessions" aria-label="Konuşma geçmişi"></select></label><button id="new-session" class="button" title="Yeni oturum"><i data-icon="plus"></i><span id="new-label">Yeni</span></button></div></div>
+    <div class="talk-stack">
+      <div id="thread" class="thread" role="log" aria-label="Konuşma" tabindex="0"></div>
+      <div class="compose-zone">
+        <div id="tool-picker" class="picker" hidden><div class="picker-head"><b>Konuşmada araç kullan</b><button class="icon-button" id="close-picker" title="Araçları kapat"><i data-icon="x"></i></button></div><div class="picker-filter"><i data-icon="search"></i><input type="search" id="tool-filter" placeholder="İşlem veya SDK çağrısı ara…" aria-label="Araç ara"></div><div class="picker-groups" id="tool-groups"></div><div id="tool-list"></div></div>
+        <form id="composer" class="composer">
+          <div id="selected-tool" hidden></div>
+          <div id="extra-fields" class="fields"></div>
+          <label class="sr" for="utterance">Sohbet mesajı</label>
+          <textarea id="utterance" rows="2" maxlength="16000" placeholder="Bir şey sor veya hatırlamasını iste…" required></textarea>
+          <div class="compose-foot"><button id="pick" type="button" class="cmd-button" title="SDK araçları"><i data-icon="terminal"></i>Araçlar</button><button id="model" type="button" class="model-button"><i data-icon="cpu"></i><span>Model bağlantısı</span></button><button type="submit" id="send" class="send-btn">Gönder <i data-icon="arrow"></i></button></div>
+        </form>
+        <div class="compose-note"><span id="mode-note"></span><span><kbd>Enter</kbd> gönder</span></div>
+      </div>
+    </div>
+  </main>
+  <aside class="inspector" id="inspector" aria-label="Konuşma inceleyicisi">
+    <div class="inspector-heading"><span class="eyebrow"><i data-icon="panel"></i> İNCELEYİCİ</span><button class="icon-button" id="close-inspector" title="İnceleyiciyi kapat"><i data-icon="x"></i></button></div>
+    <nav class="ins-tabs" aria-label="İnceleyici görünümü"><button data-pane="trace">Tur izi</button><button data-pane="file">Dosya</button><button data-pane="context" aria-current="page">Bağlam</button></nav>
+    <section id="trace-pane" hidden><div id="trace-content"></div></section>
+    <section id="context-pane"><div class="ins-title"><h2>Oturum bağlamı</h2><span class="tag ctx">HostKit</span></div>
+      <div id="diagram" class="diagram"><canvas aria-hidden="true"></canvas><div id="nodes"></div></div><div class="mini-legend"><span><i class="swatch mint"></i> Bağlam</span><span><i class="swatch gold"></i> Arama kaynağı</span><span id="map-meta"></span></div>
+      <div class="doc-head"><h3>Modele verilen dosyalar</h3><span id="context-count" class="tag"></span></div><div id="context-files"></div><div class="doc-head"><h3>Arama dizini</h3></div><div class="index-facts" id="index-facts"></div>
+      <button class="text-btn" id="preview-prompt">Sistem istemini konuşmada aç <i data-icon="arrow"></i></button>
     </section>
-  </div>
-  <footer><span class="status-dot"></span> Notlar seçtiğin defterde saklanır.</footer>
-</main>
+    <section id="file-pane" hidden>
+    <div class="file-title"><span class="file-icon"><i data-icon="file"></i></span><div><span class="eyebrow">MARKDOWN</span><h2 id="file-name">Dosya seç</h2></div></div>
+    <code class="file-path" id="file-path"></code><div class="file-tags" id="file-tags"></div>
+    <div class="doc-head"><h3>Kaynak metni</h3><button id="edit" class="text-btn" disabled><i data-icon="edit"></i>Düzenle</button></div>
+    <div id="source" class="source"></div><textarea id="editor" hidden aria-label="Markdown kaynağı" spellcheck="false"></textarea>
+    <div class="edit-controls" id="edit-controls" hidden><button id="save" class="primary">Kaydet</button><button id="cancel" class="button">Vazgeç</button></div>
+    <div class="file-foot" id="file-foot"></div><div class="file-info" id="file-info"></div>
+    </section>
+  </aside>
+</div>
+<dialog id="provider-dialog"><form id="provider-form"><div class="picker-head"><h2>Model bağlantısı</h2><button class="icon-button" id="close-provider" type="button" title="Kapat"><i data-icon="x"></i></button></div><p id="provider-info"></p><label>API anahtarı<input id="page-key" type="password" autocomplete="off" placeholder="API anahtarını gir"></label><div class="dialog-actions"><button type="button" id="clear-provider" class="button">Sekme anahtarını kaldır</button><button class="primary">Uygula</button></div></form></dialog>
+<div id="toast" role="status" hidden></div>
+<noscript>Sohbeti ve SDK araçlarını kullanmak için JavaScript’i etkinleştir.</noscript>
 </body></html>

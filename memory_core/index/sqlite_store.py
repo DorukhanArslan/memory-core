@@ -169,6 +169,39 @@ def _text_hash(text: str) -> str:
     return hashlib.sha256(js_utf8_encode(text)).hexdigest()
 
 
+def _chunk_publication_fields(chunk: MemoryChunk, entry: IndexSourceSnapshot, model: str) -> dict:
+    start, end = chunk.start_line, chunk.end_line
+    line_map = entry.index_entry.line_map if entry.index_entry is not None else None
+    if line_map:
+        start = line_map[start - 1] if start <= len(line_map) and line_map[start - 1] is not None else start
+        end = line_map[end - 1] if end <= len(line_map) and line_map[end - 1] is not None else end
+    chunk_hash = _text_hash(chunk.text)
+    return {"id": _text_hash(f"{chunk.source}:{chunk.path}:{start}:{end}:{chunk_hash}:{model}"),
+            "start_line": start, "end_line": end, "hash": chunk_hash}
+
+
+def _eligible_index_rows(db: sqlite3.Connection, key: tuple[str, str], model: str, *, semantic: bool,
+                         dimensions: int | None) -> dict[str, int]:
+    """Content IDs and dimensions eligible for a source-local incremental plan."""
+    columns = "c.id, c.embedding" if semantic else "c.id, NULL"
+    rows = db.execute(f"SELECT {columns} FROM chunks c JOIN {CHUNK_DETAILS_TABLE} d ON d.chunk_id=c.id "
+                      "WHERE c.source=? AND c.path=? AND d.model=?", (*key, model))
+    eligible = {}
+    for chunk_id, encoded in rows:
+        if not semantic:
+            eligible[chunk_id] = 0
+            continue
+        try:
+            vector = json.loads(encoded)
+        except (TypeError, ValueError):
+            continue
+        valid = (is_valid_memory_embedding(vector) if dimensions is None
+                 else is_valid_memory_embedding(vector, dimensions))
+        if valid:
+            eligible[chunk_id] = len(vector)
+    return eligible
+
+
 def read_index_source(file: MemoryFile) -> IndexSourceSnapshot | None:
     """Inspect one source without changing newline or invalid-UTF-8 semantics.
 
@@ -1000,8 +1033,9 @@ class SQLiteMemoryStore:
 
         prepared: dict[tuple[str, str], list[MemoryChunk]] = {}
         chunks: list[MemoryChunk] = []
+        retained_ids: set[str] = set()
         embeddings: list[list[float]] = []
-        chunk_refs: list[dict[str, str]] = []
+        chunk_refs: list[dict] = []
         if provider is not None:
             def accept_generated(batch, generated, candidate):
                 nonlocal active_dimensions
@@ -1058,11 +1092,32 @@ class SQLiteMemoryStore:
                 source_chunks = attach_memory_headings(source_chunks, entry.text, chunk_tokens)
             if provider is not None:
                 source_chunks = enforce_embedding_max_input_tokens(embedding_provider, source_chunks)
+            source_refs = [_chunk_publication_fields(chunk, entry, next_meta["model"]) for chunk in source_chunks]
+            if (self.config.openclaw_version == "v2026.12.3" and not rebuild and source_chunks
+                    and entry.kind != "multimodal" and previous_counts.get(key)):
+                # The ordinary index owner keeps content and embeddings under the canonical
+                # row ID; provenance/recall still follow the newly prepared source.
+                ids = {ref["id"] for ref in source_refs}
+                with closing(self.connect()) as db:
+                    eligible = _eligible_index_rows(db, key, next_meta["model"], semantic=provider is not None,
+                                                    dimensions=active_dimensions or (meta or {}).get("vectorDims"))
+                keep = ids & eligible.keys()
+                if provider is not None and keep:
+                    if active_dimensions is None:
+                        active_dimensions = next(eligible[ref["id"]] for ref in source_refs if ref["id"] in keep)
+                    keep = {chunk_id for chunk_id in keep if eligible[chunk_id] == active_dimensions}
+                if keep or (eligible and entry.source == "sessions"):
+                    # Duplicate canonical IDs represent one row in an incremental plan.
+                    unique = {}
+                    for ref, chunk in zip(source_refs, source_chunks, strict=True):
+                        unique.setdefault(ref["id"], (ref, chunk))
+                    source_refs = [ref for ref, _ in unique.values()]
+                    source_chunks = [chunk for _, chunk in unique.values()]
+                    retained_ids.update(keep)
             prepared[key] = source_chunks
             source_offset = len(chunks)
             chunks.extend(source_chunks)
             embeddings.extend([] for _ in source_chunks)
-            source_refs = [{"hash": _text_hash(chunk.text)} for chunk in source_chunks]
             chunk_refs.extend(source_refs)
             if provider is not None and source_chunks:
                 # Fresh cache lookup at each source boundary permits reuse of
@@ -1070,7 +1125,7 @@ class SQLiteMemoryStore:
                 with self.connect() as db:
                     cached = load_memory_embedding_cache(
                         db, enabled=self.embedding_cache_enabled, provider_identities=identities,
-                        hashes=[entry["hash"] for entry in source_refs],
+                        hashes=[ref["hash"] for ref in source_refs if ref["id"] not in retained_ids],
                     )
                 # Hits and generated vectors must inhabit one space, including
                 # across provider aliases and an ordinary process restart.
@@ -1081,7 +1136,9 @@ class SQLiteMemoryStore:
                         del cached[chunk_hash]
                     elif active_dimensions is None:
                         active_dimensions = len(embedding)
-                collected = collect_memory_cached_embeddings(source_refs, cached)
+                collected = collect_memory_cached_embeddings(
+                    [None if ref["id"] in retained_ids else ref for ref in source_refs], cached,
+                )
                 embeddings[source_offset:source_offset + len(source_chunks)] = collected["embeddings"]
                 source_missing = [{**item, "index": source_offset + item["index"]}
                                   for item in collected["missing"]]
@@ -1126,7 +1183,6 @@ class SQLiteMemoryStore:
             source_lines = entry.text.replace("\r\n", "\n").split("\n") if entry.source == "memory" else []
             metadata_by_span = {}
             line_provenance = entry.index_entry.line_provenance if entry.index_entry is not None else None
-            line_map = entry.index_entry.line_map if entry.index_entry is not None else None
             for chunk in source_chunks:
                 provenance = resolve_chunk_provenance(
                     source=entry.source, path_origin_class=classification["originClass"],
@@ -1140,19 +1196,11 @@ class SQLiteMemoryStore:
                         curated_root=classification["curatedRoot"],
                         project_scope_eligible=entry.source == "memory" and entry.path.upper() != "USER.MD",
                     )
-                start, end = chunk.start_line, chunk.end_line
-                if line_map:
-                    start = line_map[start - 1] if start <= len(line_map) and line_map[start - 1] is not None else start
-                    end = line_map[end - 1] if end <= len(line_map) and line_map[end - 1] is not None else end
-                chunk_hash = _text_hash(chunk.text)
-                chunk_id = _text_hash(
-                    f"{chunk.source}:{chunk.path}:{start}:{end}:{chunk_hash}:{next_meta['model']}"
-                )
+                ref = chunk_refs[offset]
                 published_chunks.append(PreparedChunk(
-                    id=chunk_id, path=chunk.path, source=chunk.source,
-                    start_line=start, end_line=end,
-                    text=chunk.text, embedding=tuple(embeddings[offset]),
-                    hash=chunk_hash, model=next_meta["model"], updated_at=updated_at,
+                    **ref, path=chunk.path, source=chunk.source, text=chunk.text,
+                    embedding=tuple(embeddings[offset]), model=next_meta["model"],
+                    updated_at=updated_at, retained=ref["id"] in retained_ids,
                     provenance=provenance, recall=metadata_by_span[span],
                 ))
                 offset += 1

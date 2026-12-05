@@ -25,6 +25,7 @@ VERSION = "v2026.12.3"
 # Every historically registered input for each selected family must be present.
 # The other families keep their full denominator and an explicit unmeasured status.
 FAMILIES = {
+    "chunking.entry-provenance",
     "chunking.markdown-boundaries",
     "chunking.utf16-cjk-budget",
     "compaction.memory-budget",
@@ -123,6 +124,10 @@ def checked_cases(scope: dict, catalog: dict) -> list[dict]:
 
 def python_observation(case: dict, temporary: Path) -> tuple[object, dict | None]:
     op, data = case["operation"], case["input"]
+    if case["requirement"] == "chunking.entry-provenance":
+        from equivalence.targets.december_2026.entry_provenance import observe_sdk
+
+        return observe_sdk(case, temporary)
     if op in {"index-lifecycle-runtime", "published-headings-runtime"}:
         from equivalence.targets.december_2026.incremental import observe_sdk
 
@@ -245,6 +250,10 @@ def compare_results(cases: list[dict], packet: dict, temporary: Path) -> list[di
         validation_error = None
         if native["ok"] and sdk["ok"]:
             try:
+                if case["requirement"] == "chunking.entry-provenance":
+                    from equivalence.targets.december_2026.entry_provenance import validate_pair
+
+                    validate_pair(case, native["result"], native["evidence"], sdk_diag)
                 if case["operation"] in {"index-lifecycle-runtime", "published-headings-runtime"}:
                     from equivalence.targets.december_2026.incremental import validate_pair
 
@@ -480,13 +489,16 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
 
         def observe_native(group):
             home = Path(tempfile.mkdtemp(dir=temporary, prefix="case-"))
-            from equivalence.targets.december_2026 import dreaming_light, transcript_sources
+            from equivalence.targets.december_2026 import dreaming_light, entry_provenance, transcript_sources
 
             operation = group[0]["operation"] if len(group) == 1 else None
             physical = operation == "transcript-boundary-runtime"
             search = operation == "search-contract-runtime"
             worker_env = {}
-            if physical or search:
+            entry = bool(operation and group[0]["requirement"] == "chunking.entry-provenance")
+            if entry:
+                worker_env = entry_provenance.worker_environment(group[0], home, package)
+            elif physical or search:
                 worker_env = transcript_sources.worker_environment(group[0], home, package, freeze_date=physical)
             elif operation == "dream-light-runtime":
                 worker_env = dreaming_light.worker_environment(group[0], home, package)
@@ -503,6 +515,8 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
             if search and batch["rows"][0]["ok"]:
                 _, workers, _ = transcript_sources.collect_workers(batch, home, package)
                 batch["rows"][0]["evidence"]["workers"] = workers
+            if entry and batch["rows"][0]["ok"]:
+                entry_provenance.collect_native(group[0], batch, home, package)
             if physical:
                 transcript_sources.collect_native(group[0], batch, home, package)
             elif operation == "dream-light-runtime":

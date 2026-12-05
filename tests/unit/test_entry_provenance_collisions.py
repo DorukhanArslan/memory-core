@@ -3,8 +3,12 @@ from dataclasses import replace
 import json
 import os
 from pathlib import Path
+import sqlite3
+
+import pytest
 
 from memory_core.config import MemoryConfig
+from memory_core.embeddings.base import FakeEmbeddingProvider
 from memory_core.flags import FeatureFlags
 from memory_core.index.identity import INDEX_SOURCES_TABLE
 from memory_core.index.publication import (
@@ -96,3 +100,68 @@ def test_same_canonical_id_updates_complete_metadata_once_instead_of_salted_iden
                                        "supersedesKey": "earlier"}
     assert published["recall"] == {"importance": 9, "triggers": "final", "projectKey": "final"}
     assert len(actual["fts"]) == len(actual["details"]) == len(actual["provenance"]) == len(actual["recall"]) == 1
+
+
+def test_december_reuses_published_vector_and_refreshes_annotations_on_retry(tmp_path, monkeypatch):
+    class Provider(FakeEmbeddingProvider):
+        def __init__(self):
+            super().__init__(2)
+            self.requests = []
+
+        def embed_documents(self, texts):
+            self.requests.append(list(texts))
+            return [[len(self.requests), 1] for _ in texts]
+
+    provider = Provider()
+    config = MemoryConfig(workspace_dir=tmp_path, openclaw_version="v2026.12.3")
+    workspace = MemoryWorkspace(tmp_path)
+    store = SQLiteMemoryStore(config, provider, embedding_cache_enabled=False)
+    note = tmp_path / "MEMORY.md"
+    _write(note, "- Keep this. <!--importance: 1--><!--trigger: before-->\n- Replace this.")
+    monkeypatch.setattr("memory_core.index.sqlite_store.time.time_ns", lambda: 1_800_000_000_000_000_000)
+    store.reindex(workspace)
+    before = store.read_published_index()
+    kept, removed = sorted(before["chunks"], key=lambda row: row["startLine"])
+    assert provider.requests == [[kept["text"], removed["text"]]]
+    assert kept["recall"] == {"importance": 1, "triggers": "before", "projectKey": None}
+
+    _write(note, "- Keep this. <!--importance: 8--><!--trigger: after--><!--project: Fern-->\n- New words.")
+    monkeypatch.setattr("memory_core.index.sqlite_store.time.time_ns", lambda: 1_800_000_020_000_000_000)
+    with store.connect() as db:
+        db.execute(f"CREATE TRIGGER refuse_changed_source BEFORE INSERT ON {INDEX_SOURCES_TABLE} "
+                   "BEGIN SELECT RAISE(ABORT, 'source publication failed'); END")
+    with pytest.raises(sqlite3.IntegrityError, match="source publication failed"):
+        store.reindex(workspace)
+    reopened = SQLiteMemoryStore(config, provider, embedding_cache_enabled=False)
+    assert reopened.read_published_index() == before
+    with reopened.connect() as db:
+        db.execute("DROP TRIGGER refuse_changed_source")
+        assert db.execute("SELECT COUNT(*) FROM memory_embedding_cache").fetchone() == (0,)
+
+    reopened.reindex(workspace)
+    after = reopened.read_published_index()
+    retained, added = sorted(after["chunks"], key=lambda row: row["startLine"])
+    assert provider.requests[1:] == [[added["text"]], [added["text"]]]
+    assert retained == {**kept, "recall": {"importance": 8, "triggers": "after", "projectKey": "Fern"}}
+    assert retained["updatedAt"] == 1_800_000_000_000 and retained["embedding"] == [1, 1]
+    assert added["updatedAt"] == 1_800_000_020_000 and added["embedding"] == [3, 1]
+    assert {row["id"] for row in after["fts"]} == {retained["id"], added["id"]}
+    assert removed["id"] not in {row["chunkId"] for row in after["details"]}
+
+
+def test_december_refresh_repairs_chunk_details_missing_from_an_older_store(tmp_path, monkeypatch):
+    config = MemoryConfig(workspace_dir=tmp_path, openclaw_version="v2026.12.3",
+                          flags=FeatureFlags(vector_search=False))
+    workspace = MemoryWorkspace(tmp_path)
+    _write(tmp_path / "MEMORY.md", "- Existing entry.")
+    store = SQLiteMemoryStore(config, None)
+    store.reindex(workspace)
+    original, = store.read_published_index()["details"]
+    with store.connect() as db:
+        db.execute("DROP TABLE memory_index_chunk_details")
+
+    reopened = SQLiteMemoryStore(config, None)
+    assert reopened.read_published_index()["details"] == [{**original, "model": "legacy-unknown", "updatedAt": 0}]
+    monkeypatch.setattr("memory_core.index.sqlite_store.time.time_ns", lambda: 1_800_000_000_000_000_000)
+    reopened.reindex(workspace)
+    assert reopened.read_published_index()["details"] == [{**original, "updatedAt": 1_800_000_000_000}]

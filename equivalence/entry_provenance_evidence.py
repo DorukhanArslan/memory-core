@@ -114,7 +114,7 @@ def validate_entry_physical_state(snapshot):
     return by_table
 
 
-def validate_entry_observations(raw, value, public):
+def validate_entry_observations(raw, value, public, *, openclaw_version="v2026.9.9"):
     """Bind complete public output to actual literal write/read/prepare receipts."""
     base = raw["fixtureBase"]
     calls = raw["calls"]
@@ -144,7 +144,8 @@ def validate_entry_observations(raw, value, public):
                 "sessionId": item.get("entry", {}).get("sessionId", item.get("sessionId", value.get("sessionId")))}
 
     def replacement(events, target):
-        _same(take("replaceTranscriptEvents"), {"operation": "replaceTranscriptEvents", "target": target,
+        owner = "withTranscriptWriteSequence.replaceEvents" if openclaw_version == "v2026.12.3" else "replaceTranscriptEvents"
+        _same(take(owner), {"operation": owner, "target": target,
               "events": events, "returnedUndefined": True}, "The genuine transcript replacement lost its literal records or actual return")
 
     for item in value.get("sessions", []):

@@ -8,7 +8,30 @@ import { createHash } from "node:crypto";
 import { isMainThread, threadId } from "node:worker_threads";
 
 if (!isMainThread && process.env.DEC3_TRANSCRIPT_TRACES) {
-  if (process.env.DEC3_TRANSCRIPT_NOW_MS !== undefined) {
+  if (process.env.DEC3_ENTRY_CLOCK) {
+    // Native transcript mutation/measurement may cross multiple worker isolates.
+    // Each worker must observe the same advancing literal Date as the CLI owner.
+    const clock = process.env.DEC3_ENTRY_CLOCK;
+    const observations = path.join(process.env.DEC3_TRANSCRIPT_TRACES, `clock-${threadId}.jsonl`);
+    let last;
+    const read = () => {
+      const now = Number(fs.readFileSync(clock, "utf8"));
+      if (!Number.isSafeInteger(now)) throw Error("Invalid entry publication clock");
+      if (now !== last) {
+        last = now;
+        fs.appendFileSync(observations, JSON.stringify(now) + "\n");
+      }
+      return now;
+    };
+    const NativeDate = Date;
+    globalThis.Date = new Proxy(NativeDate, {
+      get(target, key, receiver) { return key === "now" ? read : Reflect.get(target, key, receiver); },
+      construct(target, args, newTarget) {
+        return Reflect.construct(target, args.length ? args : [read()], newTarget);
+      },
+      apply() { return new NativeDate(read()).toString(); },
+    });
+  } else if (process.env.DEC3_TRANSCRIPT_NOW_MS !== undefined) {
     const now = Number(process.env.DEC3_TRANSCRIPT_NOW_MS);
     if (!Number.isSafeInteger(now)) throw Error("Expected a literal transcript clock");
     mock.timers.enable({apis: ["Date"], now});

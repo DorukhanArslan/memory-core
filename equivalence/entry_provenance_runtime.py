@@ -47,7 +47,7 @@ def _logical(store):
     return {name: value[name] for name in ("sources", "chunks", "provenance", "recall", "details", "fts", "paths")}
 
 
-def run_entry_provenance(arguments, *, evidence_directory=None):
+def run_entry_provenance(arguments, *, evidence_directory=None, openclaw_version="v2026.9.9"):
     import memory_core
     from memory_core.config import MemoryConfig
     from memory_core.flags import FeatureFlags
@@ -106,7 +106,8 @@ def run_entry_provenance(arguments, *, evidence_directory=None):
                     raise RuntimeError("This preparation profile executes no query/provider loop")
 
             provider = Provider()
-        config = MemoryConfig(workspace_dir=workspace, flags=FeatureFlags(vector_search=provider is not None))
+        config = MemoryConfig(workspace_dir=workspace, flags=FeatureFlags(vector_search=provider is not None),
+                              openclaw_version=openclaw_version)
         store = SQLiteMemoryStore(config, provider)
         memory_workspace = MemoryWorkspace(workspace, openclaw_state_dir=state if session_mode else None,
             session_catalog=catalog, index_sources=["sessions"] if session_mode else ["memory"])

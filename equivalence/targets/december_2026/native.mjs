@@ -28,6 +28,8 @@ import { bootstrap } from "./bootstrap.mjs";
 import { hybridScoring } from "./hybrid-scoring.mjs";
 import { vectorScoring } from "./storage-search.mjs";
 import { install } from "./source-loader.mjs";
+import { observeFlushUsage } from "./flush-usage.mjs";
+import { observeFlushContract } from "./flush-contract.mjs";
 import { observeForgetLineage } from "./forget-lineage.mjs";
 
 const [checkout, packageRoot] = process.argv.slice(2);
@@ -61,6 +63,10 @@ async function observe(definition, evidence) {
       return observeEntryMemory(input, {fromRelease, evidence});
     case "entry-provider-preparation-runtime":
       return observeEntryProvider(input, {fromRelease, importReference, evidence});
+    case "flush-trigger-runtime":
+      return observeFlushUsage(definition, {fromRelease, evidence});
+    case "flush-contract":
+      return observeFlushContract(input, importReference, evidence);
     case "forget-boundaries-runtime":
     case "forget-lineage-runtime":
       return observeForgetLineage(definition, {packageRoot, evidence});

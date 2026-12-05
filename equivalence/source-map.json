@@ -3843,7 +3843,7 @@
           "path": "memory_core/host/kit.py",
           "symbol": "on_new_session",
           "anchor": "def on_new_session(",
-          "line": 783
+          "line": 785
         }
       ],
       "implementation": "partial",
@@ -4032,19 +4032,19 @@
           "path": "memory_core/host/session.py",
           "symbol": "SessionState",
           "anchor": "class SessionState:",
-          "line": 45
+          "line": 46
         },
         {
           "path": "memory_core/host/session.py",
           "symbol": "to_json",
           "anchor": "def to_json(self) -> dict[str, Any]:",
-          "line": 109
+          "line": 112
         },
         {
           "path": "memory_core/host/session.py",
           "symbol": "from_json",
           "anchor": "def from_json(cls, data: Mapping[str, Any]) -> SessionState:",
-          "line": 121
+          "line": 124
         },
         {
           "path": "memory_core/session_catalog.py",
@@ -4541,7 +4541,7 @@
           "path": "memory_core/host/lifecycle.py",
           "symbol": "HostSessionRunner._prepare_model_prompt",
           "anchor": "    def _prepare_model_prompt(self, effective_prompt, options, context, user_key,",
-          "line": 1244
+          "line": 1246
         },
         {
           "path": "memory_core/host/lifecycle.py",
@@ -4653,19 +4653,19 @@
           "path": "memory_core/memory_flush.py",
           "symbol": "build_memory_flush_plan_from_config",
           "anchor": "def build_memory_flush_plan_from_config(",
-          "line": 314
+          "line": 315
         },
         {
           "path": "memory_core/memory_flush.py",
           "symbol": "validate_daily_memory_target",
           "anchor": "def validate_daily_memory_target(relative_path: str) -> str:",
-          "line": 220
+          "line": 221
         },
         {
           "path": "memory_core/memory_flush.py",
           "symbol": "ensure_memory_flush_target_file",
           "anchor": "def ensure_memory_flush_target_file(",
-          "line": 823
+          "line": 878
         },
         {
           "path": "memory_core/host/lifecycle.py",
@@ -4713,13 +4713,13 @@
           "path": "memory_core/host/kit.py",
           "symbol": "HostKit.prepare_flush",
           "anchor": "    def prepare_flush(",
-          "line": 628
+          "line": 629
         },
         {
           "path": "memory_core/memory_flush.py",
           "symbol": "resolve_memory_flush_runtime_accounting",
           "anchor": "def resolve_memory_flush_runtime_accounting(",
-          "line": 556
+          "line": 587
         },
         {
           "path": "memory_core/flush_token_estimation.py",
@@ -4730,20 +4730,20 @@
         {
           "path": "memory_core/memory_flush.py",
           "symbol": "resolve_fresh_session_total_tokens",
-          "anchor": "def resolve_fresh_session_total_tokens(entry: dict[str, Any] | None) -> int | float | None:",
-          "line": 385
+          "anchor": "def resolve_fresh_session_total_tokens(",
+          "line": 398
         },
         {
           "path": "memory_core/memory_flush.py",
           "symbol": "explain_memory_flush_trigger",
           "anchor": "def explain_memory_flush_trigger(",
-          "line": 645
+          "line": 698
         },
         {
           "path": "memory_core/memory_flush.py",
           "symbol": "record_memory_flush_failure",
           "anchor": "def record_memory_flush_failure(",
-          "line": 787
+          "line": 842
         },
         {
           "path": "memory_core/host/kit.py",
@@ -6189,7 +6189,7 @@
           "path": "memory_core/host/kit.py",
           "symbol": "HostKit.heartbeat_task_prompt",
           "anchor": "    def heartbeat_task_prompt(",
-          "line": 903
+          "line": 905
         },
         {
           "path": "memory_core/automation_schedule.py",
@@ -6201,7 +6201,7 @@
           "path": "memory_core/host/kit.py",
           "symbol": "run_heartbeat_task",
           "anchor": "def run_heartbeat_task(",
-          "line": 926
+          "line": 928
         },
         {
           "path": "memory_core/consolidation/dreaming_automation.py",
@@ -6490,7 +6490,7 @@
           "path": "memory_core/memory_flush.py",
           "symbol": "build_memory_flush_plan_from_config",
           "anchor": "def build_memory_flush_plan_from_config(",
-          "line": 314
+          "line": 315
         },
         {
           "path": "memory_core/model_prompt.py",
@@ -6833,7 +6833,7 @@
           "path": "memory_core/host/kit.py",
           "symbol": "HostKit.on_new_session",
           "anchor": "    def on_new_session(",
-          "line": 783
+          "line": 785
         },
         {
           "path": "demo/lab_runtime.py",

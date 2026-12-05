@@ -15,6 +15,8 @@ import tempfile
 from typing import Any
 from unittest.mock import patch
 
+from memory_core.config import OpenClawVersion
+
 
 NOW_MS = 1777824000000
 _OWNED_ENTRY_FIELDS = (
@@ -269,7 +271,8 @@ def _project_entry(entry: dict[str, Any]) -> dict[str, Any]:
 
 
 def run_flush_runtime(arguments: dict[str, Any], *,
-                      evidence_directory: Path | None = None) -> dict[str, Any]:
+                      evidence_directory: Path | None = None,
+                      openclaw_version: OpenClawVersion = "v2026.9.9") -> dict[str, Any]:
     """Run public HostKit preparation and reconstruct host state between attempts.
 
     The explicit host adapter persists returned ``SessionState`` as JSON and
@@ -279,7 +282,7 @@ def run_flush_runtime(arguments: dict[str, Any], *,
     from memory_core.config import MemoryConfig
     from memory_core.flags import FeatureFlags
     from memory_core.host import HostKit, SessionState
-    from memory_core.memory_flush import resolve_memory_flush_runtime_skip
+    from memory_core.memory_flush import ensure_memory_flush_target_file, resolve_memory_flush_runtime_skip
     from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
 
     supplied = deepcopy(arguments)
@@ -288,9 +291,13 @@ def run_flush_runtime(arguments: dict[str, Any], *,
         state_path = root / "session-state.json"
         settings = deepcopy(supplied.get("flushConfig", {}))
         memory = Memory.from_workspace(
-            root, config=MemoryConfig(workspace_dir=root, flags=FeatureFlags(vector_search=False)),
+            root, config=MemoryConfig(workspace_dir=root, flags=FeatureFlags(vector_search=False),
+                                      openclaw_version=openclaw_version),
             initialize=False,
         )
+        december = openclaw_version == "v2026.12.3"
+        if december:
+            (root / "memory").write_text("fixture: target preparation unavailable", encoding="utf-8")
         kit = HostKit(memory, now_ms=lambda: NOW_MS, flush_config=settings,
                       identity=OPENCLAW_COMPAT_RUNTIME_IDENTITY)
         state = SessionState(session_key=supplied.get("sessionKey", "agent:main:main"),
@@ -313,9 +320,20 @@ def run_flush_runtime(arguments: dict[str, Any], *,
             visible = [event["message"] for event in events if isinstance(event.get("message"), dict)]
             attempt_count = 0
 
-            def fail_preparation(*_args: Any, **_kwargs: Any) -> None:
+            preparation_paths = []
+            preparation_errors = []
+
+            def fail_preparation(*args: Any, **kwargs: Any) -> None:
                 nonlocal attempt_count
                 attempt_count += 1
+                if december:
+                    preparation_paths.append(args[1])
+                    try:
+                        ensure_memory_flush_target_file(*args, **kwargs)
+                    except (OSError, ValueError) as error:
+                        preparation_errors.append({"type": type(error).__name__, "message": str(error)})
+                        raise
+                    raise AssertionError("The occupied directory unexpectedly accepted a flush target")
                 raise OSError(_PREPARATION_ERROR)
 
             with patch("memory_core.host.kit.ensure_memory_flush_target_file", fail_preparation):
@@ -346,6 +364,10 @@ def run_flush_runtime(arguments: dict[str, Any], *,
                         "persistedSession": None if persisted is None else persisted.to_json(),
                         "decision": asdict(record.flush_decision), "events": deepcopy(events),
                         "injectedFailure": "target-preparation" if attempt_count else None})
+            if december:
+                raw[-1].update(sdkVersion=openclaw_version, preparationPaths=preparation_paths,
+                               preparationErrors=preparation_errors,
+                               persistedJson=state_path.read_text(encoding="utf-8") if state_path.is_file() else None)
         if evidence_directory is not None:
             evidence_directory.mkdir(parents=True, exist_ok=True)
             (evidence_directory / "python-raw.json").write_text(

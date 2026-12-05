@@ -227,3 +227,93 @@ def test_paused_action_names_the_runtime(tmp_path):
         "keyword indexing only and does not call an embedding provider."
     )
     assert memory_core["debug"]["action"] == memory_core["action"]
+
+
+def test_december_model_format_upgrade_reembeds_unchanged_text_before_reusing_cache(tmp_path):
+    from dataclasses import replace
+    from memory_core.config import EmbeddingInputFormat
+
+    class Capture(FakeEmbeddingProvider):
+        model = "local/EMBEDDINGGEMMA-300m"
+
+        def __init__(self):
+            super().__init__()
+            self.documents = []
+            self.queries = []
+
+        def embed_documents(self, texts):
+            self.documents.extend(texts)
+            return super().embed_documents(texts)
+
+        def embed_query(self, text):
+            self.queries.append(text)
+            return super().embed_query(text)
+
+    model = Capture()
+    workspace = _workspace(tmp_path)
+    old = SQLiteMemoryStore(_config(tmp_path), model)
+    old.reindex(workspace)
+    old_text, = model.documents
+    old_key = old.read_index_meta()["providerKey"]
+
+    config = replace(old.config, openclaw_version="v2026.12.3")
+    store = SQLiteMemoryStore(config, model)
+    assert store.index_identity()["versionOrder"] == "older"
+    assert store.search("glacier")[0].path == "MEMORY.md"
+    assert model.queries == []
+    store.reindex(workspace)
+    new_meta = store.read_index_meta()
+    assert new_meta["embeddingInputFormatVersion"] == 1
+    assert new_meta["providerKey"] != old_key
+    assert model.documents == [old_text, "title: none | text: " + old_text]
+    assert store.search("glacier")
+    assert model.queries == ["task: search result | query: glacier"]
+
+    explicit = replace(config, embedding_input_format=EmbeddingInputFormat(query="", document=""))
+    store = SQLiteMemoryStore(explicit, model)
+    assert store.index_identity()["code"] == "provider_settings"
+    store.reindex(workspace)
+    assert model.documents[-1] == old_text
+    assert store.read_index_meta()["providerKey"] not in {old_key, new_meta["providerKey"]}
+    assert store.search("glacier")
+    assert model.queries[-1] == "glacier"
+
+    # Changing a query instruction affects future queries, never the persisted document space.
+    reopened = SQLiteMemoryStore(replace(explicit, embedding_query_instruction="find: "), model)
+    assert reopened.index_identity() == {"status": "valid"}
+    reopened.reindex(workspace)
+    assert len(model.documents) == 3
+    assert reopened.search("glacier")
+    assert model.queries[-1] == "find: glacier"
+
+
+def test_december_identity_keeps_only_compatible_lexical_rows_during_format_upgrade(tmp_path):
+    from dataclasses import replace
+
+    model = FakeEmbeddingProvider()
+    model.model = "nvidia/nemotron-3.5-embed-large"
+    store = SQLiteMemoryStore(replace(_config(tmp_path), openclaw_version="v2026.12.3"), model)
+    store.reindex(_workspace(tmp_path))
+    stored = store.read_index_meta()
+    assert stored["embeddingInputFormatVersion"] == 1
+
+    def publish_fragment(**values):
+        with store.connect() as db:
+            db.execute("UPDATE memory_index_meta SET value=? WHERE key=?",
+                       (json.dumps({**stored, **values}), MEMORY_INDEX_META_KEY))
+
+    publish_fragment(embeddingInputFormatVersion=0)
+    assert store.index_identity() == {
+        "status": "mismatched", "reason": "index embedding input format changed",
+        "code": "embedding_input_format", "owner": "openclaw", "versionOrder": "older",
+        "lexicalCompatible": True,
+    }
+    assert store.search("glacier")
+    publish_fragment(embeddingInputFormatVersion=0, scopeHash="different scope")
+    assert "lexicalCompatible" not in store.index_identity()
+    assert store.search("glacier") == []
+
+    publish_fragment(embeddingInputFormatVersion=2, chunkingVersion=5)
+    identity = store.index_identity()
+    assert (identity["code"], identity["versionOrder"]) == ("embedding_input_format", "newer")
+    assert store.search("glacier") == []

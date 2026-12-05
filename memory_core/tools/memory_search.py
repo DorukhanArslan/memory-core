@@ -46,6 +46,7 @@ from typing import TYPE_CHECKING, Any
 from memory_core.bootstrap._js import js_trim
 from memory_core.cancellation import CancellationSignal, resolve_memory_search_abort_error
 from memory_core.config import MemoryConfig, OpenClawVersion
+from memory_core.index.identity import lexical_format_upgrade
 from memory_core.index.hybrid import HYBRID_METADATA_MISSING
 from memory_core.index.sqlite_store import SQLiteMemoryStore
 from memory_core.runtime_identity import MEMORY_CORE_RUNTIME_IDENTITY, RuntimeIdentity
@@ -1094,11 +1095,13 @@ def _run_memory_search_tool(
             identity if identity is not None else store.index_identity()
         )
         fts = status.get("fts") or {}
-        chunking_upgrade = (paused is not None and paused.get("owner") == "openclaw"
-                            and paused.get("code") == "chunking_version"
-                            and paused.get("chunkingVersionOnly") is True
-                            and bool(fts.get("enabled") and fts.get("available")))
-        if paused is not None and not chunking_upgrade:
+        if config.openclaw_version == "v2026.12.3":
+            lexical_upgrade = paused is not None and lexical_format_upgrade(paused)
+        else:
+            lexical_upgrade = (paused is not None and paused.get("owner") == "openclaw"
+                               and paused.get("code") == "chunking_version"
+                               and paused.get("chunkingVersionOnly") is True)
+        if paused is not None and not (lexical_upgrade and fts.get("enabled") and fts.get("available")):
             return {"paused": paused, "status": status}
         # Public status owns model-field presence; FTS-only status omits it.
         candidates = [_serialize_result(item) for item in hits]

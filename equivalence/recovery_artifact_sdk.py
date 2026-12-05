@@ -28,7 +28,7 @@ def public_paths(value, workspace, recall, lock):
     return value
 
 
-def run_sdk(value, *, evidence_directory):
+def run_sdk(value, *, evidence_directory, openclaw_version="v2026.9.9"):
     from memory_core.config import MemoryConfig
     from memory_core.consolidation import (audit_dreaming_artifacts, audit_short_term_promotion_artifacts,
                                           repair_dreaming_artifacts, repair_short_term_promotion_artifacts)
@@ -41,10 +41,12 @@ def run_sdk(value, *, evidence_directory):
     directory = Path(evidence_directory).resolve()
     directory.mkdir(exist_ok=True, parents=True)
     workspace = Path(mkdtemp(prefix="sdk-recovery-", dir=directory))
-    config = MemoryConfig(workspace_dir=workspace)
+    config = MemoryConfig(workspace_dir=workspace, openclaw_version=openclaw_version)
     recall, signals, lock = recall_store_path(workspace), phase_signal_store_path(workspace), promotion_lock_path(workspace)
     result = {"observations": []}
     raw = {"input": value, "root": str(workspace), "stages": [], "blobs": {}, "observations": result["observations"]}
+    if openclaw_version == "v2026.12.3":
+        raw["openclawVersion"] = config.openclaw_version
     sdk_files = ("consolidation/__init__.py", "consolidation/audit.py", "consolidation/dreaming_repair.py",
                  "consolidation/session_repair.py", "consolidation/store.py", "consolidation/store_normalization.py",
                  "consolidation/light_phase.py", "consolidation/concepts.py", "consolidation/recall.py")

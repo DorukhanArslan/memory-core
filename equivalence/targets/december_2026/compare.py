@@ -94,7 +94,7 @@ def checked_cases(scope: dict, catalog: dict) -> list[dict]:
         raise ValueError("December scope or catalog is incomplete")
     if sum(f["cases"] for f in catalog["families"].values()) != catalog["cases"]:
         raise ValueError("Historical catalog count differs")
-    for family in FAMILIES:
+    for family in catalog["families"]:
         rows = grouped[family]
         expected = catalog["families"][family]
         if len(rows) != expected["cases"] or digest(wire(rows)) != expected["sha256"]:
@@ -266,7 +266,7 @@ def compare_results(cases: list[dict], packet: dict, temporary: Path) -> list[di
                         side="native",
                     )
                 status = "matched" if _same_json(native["result"], sdk["result"]) else "mismatched"
-            except (KeyError, ValueError) as exc:
+            except (KeyError, IndexError, TypeError, ValueError) as exc:
                 validation_error = str(exc)
         rows.append(
             {

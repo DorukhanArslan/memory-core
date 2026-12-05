@@ -27,11 +27,14 @@ VERSION = "v2026.12.3"
 FAMILIES = {
     "chunking.markdown-boundaries",
     "chunking.utf16-cjk-budget",
+    "compaction.memory-budget",
+    "engine.numeric-boundaries",
     "engine.unicode-collation",
     "indexing.transaction-publication",
     "lexical.bm25",
     "lexical.fts-query",
     "lexical.tokenization",
+    "promotion.ranking-gates",
     "prompt.bootstrap-budget",
     "retrieval.hybrid-scoring",
     "retrieval.mmr",
@@ -97,6 +100,18 @@ def python_observation(case: dict, temporary: Path) -> tuple[object, dict | None
         from equivalence.engine_unicode_collation import run_sdk
 
         return run_sdk(data, openclaw_version=VERSION), None
+    if op == "engine-numeric-boundaries":
+        from equivalence.engine_numeric_boundaries import run_engine_numeric_boundaries
+
+        return run_engine_numeric_boundaries(data, openclaw_version=VERSION), None
+    if op == "promotion-ranking-runtime":
+        from equivalence.targets.december_2026.promotion_reader import observe_sdk
+
+        return observe_sdk(case, temporary)
+    if case["requirement"] == "compaction.memory-budget":
+        from equivalence.targets.december_2026.memory_budget import observe_sdk
+
+        return observe_sdk(case, temporary)
     if case["requirement"] == "tools.get-contract":
         from equivalence.targets.december_2026.get_reader import observe_sdk
 
@@ -175,10 +190,46 @@ def compare_results(cases: list[dict], packet: dict, temporary: Path) -> list[di
         validation_error = None
         if native["ok"] and sdk["ok"]:
             try:
+                if case["operation"] == "promotion-ranking-runtime":
+                    from equivalence.targets.december_2026.promotion_reader import (
+                        CONTROL_ID,
+                        validate_pair,
+                        validate_supplement,
+                    )
+
+                    validate = validate_supplement if case["id"] == CONTROL_ID else validate_pair
+                    validate(case, native["result"], sdk["result"], native["evidence"], sdk_diag)
+                if case["operation"] == "engine-numeric-boundaries":
+                    from equivalence.engine_numeric_family import validate_source_pair
+
+                    validate_source_pair(
+                        case,
+                        native["evidence"]["sourceImports"],
+                        [{"path": path} for path in packet["sources"]],
+                        native["result"],
+                        sdk["result"],
+                        openclaw_version=VERSION,
+                    )
+                if case["requirement"] == "compaction.memory-budget":
+                    from equivalence.targets.december_2026.memory_budget import validate_pair
+
+                    validate_pair(
+                        case,
+                        native["result"],
+                        sdk["result"],
+                        native["evidence"]["diagnostic"],
+                        sdk_diag,
+                    )
                 if case["requirement"] == "tools.get-contract":
                     from equivalence.targets.december_2026.get_reader import validate_pair
 
-                    validate_pair(case, native["result"], sdk["result"], native["evidence"].get("diagnostic"), sdk_diag)
+                    validate_pair(
+                        case,
+                        native["result"],
+                        sdk["result"],
+                        native["evidence"].get("diagnostic"),
+                        sdk_diag,
+                    )
                 if case["operation"] == "engine-unicode-collation":
                     from equivalence.engine_unicode_collation import validate_source_pair
 
@@ -287,7 +338,15 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
         raise ValueError("Unexpected SDK Unicode profile")
     catalog = json.loads((HERE / "catalog.json").read_bytes())
     scope = json.loads(scope_path.read_bytes())
+    from equivalence.engine_numeric_family import (
+        validate_registration as validate_numeric_registration,
+    )
+    from equivalence.targets.december_2026.promotion_reader import supplements
+
     cases = checked_cases(scope, catalog)
+    validate_numeric_registration(cases)
+    controls = supplements()
+    measured = cases + controls
     with tempfile.TemporaryDirectory(prefix="memory-december-comparison-") as name:
         temporary = Path(name)
         env = {
@@ -299,11 +358,12 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
             "PATH": os.defpath,
             "OPENCLAW_NO_RESPAWN": "1",
         }
+
         def needs_own_process(case):
             return case["operation"] == "bootstrap-budget" or case["operation"].endswith("-runtime")
 
-        groups = [[case] for case in cases if needs_own_process(case)]
-        groups.append([case for case in cases if not needs_own_process(case)])
+        groups = [[case] for case in measured if needs_own_process(case)]
+        groups.append([case for case in measured if not needs_own_process(case)])
 
         def observe_native(group):
             home = Path(tempfile.mkdtemp(dir=temporary, prefix="case-"))
@@ -331,13 +391,22 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
                             raise ValueError("Release module changed during measurement: " + path)
                 if stderr and stderr not in diagnostics:
                     diagnostics.append(stderr)
-        positions = {case["id"]: i for i, case in enumerate(cases)}
+        positions = {case["id"]: i for i, case in enumerate(measured)}
         packet["rows"].sort(key=lambda row: positions[row["id"]])
         trace = seal(checkout, package, cache, archive, packet)
-        rows = compare_results(cases, packet, temporary)
+        paired = compare_results(measured, packet, temporary)
+        rows = paired[: len(cases)]
+        supplemental = paired[len(cases) :]
     if sdk != check_sdk() or git(checkout, "status", "--porcelain", "--untracked-files=no"):
         raise ValueError("The measured source changed during comparison.")
     conditions = tally(scope, rows)
+    if any(row["status"] != "matched" for row in supplemental):
+        for point in scope["requirements"]:
+            if point["id"] == "engine.numeric-boundaries":
+                for condition in point["acceptance"]:
+                    conditions[condition["id"]].update(
+                        status="blocked", supplementalGate="rank threshold"
+                    )
     points = Counter(c["status"] for c in conditions.values())
     counts = Counter(r["status"] for r in rows)
     complete = (
@@ -352,6 +421,8 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
         wire(
             {
                 "definitions": cases,
+                "supplementalDefinitions": controls,
+                "supplementalObservations": supplemental,
                 "observations": rows,
                 "loadedPackageFiles": packet["installed"],
                 "verifiedInputs": trace,
@@ -376,6 +447,7 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
         "conditions": conditions,
         "caseCounts": dict(counts),
         "measuredCases": len(cases),
+        "supplementalCases": {row["id"]: row["status"] for row in supplemental},
         "unmeasuredCases": catalog["cases"] - len(cases),
         "fullScopePassed": complete,
         "nodeSha256": node_sha,

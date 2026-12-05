@@ -75,6 +75,8 @@ async function documents(workspace, names) {
   return result;
 }
 
+export { errorValue, allFiles, tree, physical, documents };
+
 export async function runMemoryBudgetRuntime(input, runtimeConfig) {
   if (!["memory-budget", "memory-budget-apply"].includes(input.kind) || !Number.isFinite(input.nowMs)
       || !path.isAbsolute(runtimeConfig.runtimeRoot) || !path.isAbsolute(runtimeConfig.evidenceDirectory)) {

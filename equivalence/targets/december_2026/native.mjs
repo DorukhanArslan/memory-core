@@ -2,6 +2,9 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { observeBudget } from "./memory-budget.mjs";
+import { runEngineNumericBoundaries } from "../../engine-numeric-boundaries.mjs";
+import { promotionRanking } from "./promotion-ranking.mjs";
 import { observeSearch } from "./search.mjs";
 import { observeGet } from "./get.mjs";
 import { runStorageDiscovery } from "../../storage-discovery.mjs";
@@ -39,6 +42,18 @@ async function publicationMetadata(sourcePath) {
 
 async function observe({operation, input}, evidence) {
   switch (operation) {
+    case "memory-budget-runtime":
+    case "memory-budget-apply-runtime":
+      return observeBudget({operation, input}, {packageRoot, temporary: process.cwd(), evidence});
+    case "engine-numeric-boundaries": {
+      const owners = new Set();
+      const load = name => { owners.add(name); return importReference(name); };
+      const result = await runEngineNumericBoundaries(input, load);
+      evidence.sourceImports = [...owners].sort();
+      return result;
+    }
+    case "promotion-ranking-runtime":
+      return promotionRanking(input, fromRelease, publicSdk, evidence);
     case "search-contract":
     case "search-contract-runtime":
     case "search-contract-helper-runtime":

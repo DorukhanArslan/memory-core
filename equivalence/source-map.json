@@ -3083,13 +3083,13 @@
           "path": "memory_core/tools/memory_search.py",
           "symbol": "_settle_memory_attempt",
           "anchor": "def _settle_memory_attempt(",
-          "line": 1332
+          "line": 1335
         },
         {
           "path": "memory_core/tools/memory_search.py",
           "symbol": "_merge_corpus_results",
           "anchor": "def _merge_corpus_results(",
-          "line": 1430
+          "line": 1433
         },
         {
           "path": "memory_core/tools/corpus.py",

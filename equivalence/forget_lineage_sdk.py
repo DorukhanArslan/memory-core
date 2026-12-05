@@ -282,9 +282,9 @@ def run_forget_lineage(value, evidence_directory, *, openclaw_version="v2026.9.9
     return _run_forget_lineage(value, evidence_directory, openclaw_version=openclaw_version)
 
 
-def run_forget_boundaries(value, evidence_directory):
+def run_forget_boundaries(value, evidence_directory, *, openclaw_version="v2026.9.9"):
     """Execute only the independently frozen admission boundary input."""
     from equivalence.forget_boundaries import validate_input
 
     validate_input(value)
-    return _run_forget_lineage(value, evidence_directory)
+    return _run_forget_lineage(value, evidence_directory, openclaw_version=openclaw_version)

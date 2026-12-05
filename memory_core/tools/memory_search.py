@@ -1006,11 +1006,14 @@ def _run_memory_search_tool(
             sources = {"sessions"}
         window = max_results
         if sources is None or "sessions" in sources:
-            indexed_count = sum(
-                entry.get("chunks", 0) for entry in status.get("sourceCounts", [])
-                if sources is None or entry.get("source") in sources
-            )
-            window = min(200, indexed_count if indexed_count > 0 else 200)
+            if config.openclaw_version == "v2026.12.3":
+                window = 200
+            else:
+                indexed_count = sum(
+                    entry.get("chunks", 0) for entry in status.get("sourceCounts", [])
+                    if sources is None or entry.get("source") in sources
+                )
+                window = min(200, indexed_count if indexed_count > 0 else 200)
         search_state["window"] = window
         host_options: dict[str, Any] = {}
         if active_project_keys is not None:

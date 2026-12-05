@@ -392,7 +392,7 @@ class HostKit:
         """
         return [
             memory_search_tool_definition(),
-            memory_get_tool_definition(),
+            memory_get_tool_definition(openclaw_version=self._memory.config.openclaw_version),
             *self._curator.tool_definitions(dated_daily_notes=dated_daily_notes),
         ]
 

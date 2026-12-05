@@ -35,6 +35,7 @@ FAMILIES = {
     "lexical.fts-query",
     "lexical.tokenization",
     "promotion.ranking-gates",
+    "promotion.recall-signals",
     "prompt.bootstrap-budget",
     "retrieval.hybrid-scoring",
     "retrieval.mmr",
@@ -129,6 +130,10 @@ def python_observation(case: dict, temporary: Path) -> tuple[object, dict | None
         from equivalence.targets.december_2026 import transcript_sources
 
         return transcript_sources.observe_sdk(case, temporary)
+    if op == "recall-signals-runtime":
+        from equivalence.targets.december_2026.recall_reader import observe_sdk
+
+        return observe_sdk(case, temporary)
     if op == "promotion-ranking-runtime":
         from equivalence.targets.december_2026.promotion_reader import observe_sdk
 
@@ -223,6 +228,10 @@ def compare_results(cases: list[dict], packet: dict, temporary: Path) -> list[di
                     from equivalence.transcript_boundary_acceptance import review_pair
 
                     review_pair(case, native["result"], sdk["result"], native["evidence"]["diagnostic"], [sdk_diag])
+                if case["operation"] == "recall-signals-runtime":
+                    from equivalence.targets.december_2026.recall_reader import validate_pair
+
+                    validate_pair(case, native["result"], sdk["result"], native["evidence"], sdk_diag)
                 if case["operation"] == "promotion-ranking-runtime":
                     from equivalence.targets.december_2026.promotion_reader import (
                         CONTROL_ID,

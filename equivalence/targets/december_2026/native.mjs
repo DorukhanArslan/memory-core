@@ -4,6 +4,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { observeBudget } from "./memory-budget.mjs";
 import { runEngineNumericBoundaries } from "../../engine-numeric-boundaries.mjs";
+import { observeRecallSignals } from "./recall-signals.mjs";
 import { promotionRanking } from "./promotion-ranking.mjs";
 import { observeSearch } from "./search.mjs";
 import { observeGet } from "./get.mjs";
@@ -54,6 +55,8 @@ async function observe({operation, input}, evidence) {
       evidence.sourceImports = [...owners].sort();
       return result;
     }
+    case "recall-signals-runtime":
+      return observeRecallSignals(input, fromRelease, publicSdk, evidence);
     case "promotion-ranking-runtime":
       return promotionRanking(input, fromRelease, publicSdk, evidence);
     case "search-contract":

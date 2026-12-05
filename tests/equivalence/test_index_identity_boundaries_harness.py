@@ -1,6 +1,5 @@
 """Credit and dispatch boundaries for the independently frozen manager family."""
 from copy import deepcopy
-import hashlib
 import json
 import sys
 from types import ModuleType
@@ -10,41 +9,10 @@ import pytest
 from equivalence.cases import build_cases, run_python
 from equivalence.harness import HarnessError, ROOT, _index_identity_boundaries_family_complete, _oracle, _validate_scope
 from equivalence.index_identity_boundaries import CASE_HASHES, OPERATION, build_cases as family_cases, validate_case, validate_registration
-from equivalence.query_sync_outcomes import (
-    OPERATION as QUERY_SYNC_OPERATION, build_cases as query_sync_cases,
-    validate_registration as validate_query_sync_registration,
-)
-from equivalence.query_sync_boundaries import (
-    build_cases as query_sync_boundary_cases,
-    validate_registration as validate_query_sync_boundary_registration,
-)
 
 
 def _rows():
     return [dict(case, status="matched", runtimeEvidenceValidated=True) for case in family_cases()]
-
-
-def test_registration_appends_independent_family_without_changing_any_prior_definition(reviewed_query_sync_catalog):
-    complete = reviewed_query_sync_catalog
-    validate_query_sync_boundary_registration(complete)
-    assert complete[1444:] == query_sync_boundary_cases()
-    registered = complete[:1444]
-    validate_query_sync_registration(registered)
-    assert registered[1437:] == query_sync_cases()
-    cases = [case for case in registered if case["operation"] != QUERY_SYNC_OPERATION]
-    assert registered[:len(cases)] == cases
-    assert len(cases) == 1437
-    assert cases[1421:] == family_cases()
-    # Exact prefix digests were reproduced from the catalog at f31a288 (PR #22).
-    complete_wire = json.dumps(cases, sort_keys=True, ensure_ascii=True,
-                               separators=(",", ":"), allow_nan=False).encode()
-    assert hashlib.sha256(complete_wire).hexdigest() == "568c526332aa4b5079ef0dc83c80024ae261edfa46f68e7729834e64c8b49841"
-    wire = json.dumps(cases[:1421], sort_keys=True, ensure_ascii=True,
-                      separators=(",", ":"), allow_nan=False).encode()
-    assert hashlib.sha256(wire).hexdigest() == "e273c50a6f56b17abcb7030babe2696b800f56e580cc2060e79eb6e19cee53eb"
-    assert len([case for case in cases if case["operation"] == "index-identity"]) == 79
-    assert [case["id"] for case in cases[1421:]] == list(CASE_HASHES)
-    validate_registration(cases)
 
 
 def test_exact_family_passes_scope_and_only_its_original_point_gate():

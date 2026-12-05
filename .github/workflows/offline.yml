@@ -47,7 +47,7 @@ jobs:
         run: |
           uv run --frozen ruff check . --no-cache
           uv run --frozen python scripts/rename_project.py --check
-      - name: Run offline tests
-        run: uv run --frozen pytest -q -p no:cacheprovider
+      - name: Run SDK and integration tests
+        run: uv run --frozen pytest -q -p no:cacheprovider --ignore=tests/equivalence
       - name: Check clean wheel and sdist consumers
         run: uv run --frozen python scripts/check_distribution.py

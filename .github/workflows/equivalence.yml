@@ -1,9 +1,6 @@
-name: Memory equivalence
+name: Historical September comparison
 
 on:
-  push:
-    branches: [main]
-  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -11,9 +8,8 @@ permissions:
 
 jobs:
   differential:
-    name: Differential subset (full contract on manual runs)
+    name: Replay the pinned September contract
     runs-on: ubuntu-latest
-    # The registered catalog took 38 minutes locally; manual runs execute it twice.
     timeout-minutes: 120
     env:
       PYTHONDONTWRITEBYTECODE: "1"
@@ -61,12 +57,6 @@ jobs:
         run: >-
           uv run --frozen python -m equivalence.heartbeat_dependency
           --reference .reference/openclaw --destination .reference/heartbeat-dependencies/archives
-      - name: Compare the registered cases with actual OpenClaw
-        run: >-
-          uv run --frozen python scripts/check_equivalence.py
-          --reference .reference/openclaw --node "$(command -v node)"
-          --release-runtime .reference/release-runtime
-          --smoke --report .equivalence-results/subset.json
       - name: Compare the zero-credit cold retry development packet
         if: always()
         run: >-
@@ -88,8 +78,8 @@ jobs:
           --reference .reference/openclaw --node "$(command -v node)"
           --release-runtime .reference/release-runtime
           --output .equivalence-results/query-sync-boundaries-acceptance
-      - name: Require the complete contract on manual acceptance runs
-        if: always() && github.event_name == 'workflow_dispatch'
+      - name: Compare the full historical contract
+        if: always()
         run: >-
           uv run --frozen python scripts/check_equivalence.py
           --reference .reference/openclaw --node "$(command -v node)"

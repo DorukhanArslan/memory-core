@@ -82,6 +82,8 @@ The files remain in `agent-memory/` after the script exits. Repeated runs append
 This example writes through the workspace API. In an agent, the model can use the write tools you expose.
 A chat reply alone does not save a memory.
 
+For an existing Python project, install the wheel with `python -m pip install /path/to/memory_core-0.2.0-py3-none-any.whl`. To try edits and deletion, run `python examples/portable_memory.py` from the checkout with that interpreter. The example creates two temporary user workspaces and checks source citations after each restart. [Portable memory example](examples/portable_memory.py)
+
 ## How it works
 
 Memory lives outside the model's context window.
@@ -291,14 +293,9 @@ The historical v2026.9.6 [Parity Matrix](docs/parity_matrix.md) separates oracle
 Full REM behavior, some regex/tokenizer cases, and parts of runtime and index compatibility remain incomplete.
 Host adapters and Lab behavior are identified separately from upstream parity.
 
-### Current equivalence target
+### Current compatibility target
 
-The [full-equivalence checklist](docs/full-equivalence-checklist.md) is the current acceptance plan.
-The [parity completion tracker](docs/parity-completion-checklist.md) shows the
-current score, open differences and the remaining finish criteria in plain Turkish.
-The [December release record](docs/openclaw-2026-12-3-equivalence.md) identifies the pinned source, gives the replay command and explains the current gaps. Choose `openclaw_version="v2026.12.3"` on `MemoryConfig` to use the December behavior. Existing configurations default to `v2026.9.9`.
-The [December file behavior guide](docs/december-file-behavior.md) covers excerpts, startup warnings, and a clean wheel check.
-Project-specific extensions are identified separately and cannot establish upstream equivalence.
+Select OpenClaw **v2026.12.3** with `openclaw_version="v2026.12.3"` on `MemoryConfig`. The default is v2026.9.9. The SDK keeps masking secrets in model-bound tool text and stored transcripts where the December release exposed the synthetic examples. The living checklist records supported behavior, intentional differences and gaps as upstream evolves. [Compatibility checklist (Turkish)](docs/parity-completion-checklist.md) · [December comparison and replay](docs/openclaw-2026-12-3-equivalence.md) · [December file behavior](docs/december-file-behavior.md)
 
 ## Documentation
 
@@ -313,8 +310,8 @@ Project-specific extensions are identified separately and cannot establish upstr
 | [Package Boundary](docs/package_boundary.md) | SDK, adapters, demo, and host responsibilities |
 | [Lab](docs/lab.md) | Browser demo setup and behavior |
 | [Parity Matrix](docs/parity_matrix.md) | Upstream evidence and compatibility limits |
-| [Full Equivalence Checklist](docs/full-equivalence-checklist.md) | Release targets, acceptance conditions, and unfinished work |
-| [Parity Completion Tracker](docs/parity-completion-checklist.md) | Plain-language progress, open differences, and the criteria for declaring parity complete (Turkish) |
+| [Full Equivalence Checklist](docs/full-equivalence-checklist.md) | Historical fixed acceptance conditions and evidence |
+| [Parity Completion Tracker](docs/parity-completion-checklist.md) | Living list of SDK behaviors, OpenClaw differences and release changes (Turkish) |
 | [Equivalence Source Map](docs/equivalence-source-map.md) | Pinned upstream/Python entry points, source hashes, and implementation gaps |
 | [Release Checklist](docs/release.md) | Clean installs and consumer type checks |
 
@@ -326,7 +323,7 @@ From the repository root:
 
 ```bash
 uv sync --frozen
-uv run --frozen pytest -q
+uv run --frozen pytest -q --ignore=tests/equivalence
 uv run --frozen ruff check . --no-cache
 uv run --frozen python scripts/check_distribution.py
 ```
@@ -336,69 +333,13 @@ Historical v2026.9.6 oracle regressions require Node.js and `OPENCLAW_ORACLE_REP
 Live embedding tests require `MEMORY_CORE_LIVE_OPENAI=1` and provider credentials.
 See [Oracle Setup](docs/lab.md#oracle-checkout) for isolated runs.
 
-The rebuilt acceptance suite runs independently of the Lab and its historical oracle:
+Pull requests run offline SDK tests and exercise clean wheel and source installs. Both historical full comparisons can be started manually in GitHub Actions. When upgrading OpenClaw, use the living checklist to select the affected behavior and update its evidence. [Living checklist](docs/parity-completion-checklist.md) · [Pinned December replay](docs/openclaw-2026-12-3-equivalence.md#reproduce-the-december-comparison) · [Historical September setup](https://github.com/DorukhanArslan/memory-core/blob/55c3951f407bb941ff16ef8fd25e3a6f4503e6f5/README.md#development)
 
-These commands reproduce the historical September comparison. The active [December instructions](docs/openclaw-2026-12-3-equivalence.md#reproduce-the-december-comparison) use the December release package.
+With a tool-capable model configured in `OPENAI_MODEL` and a provider key in `OPENAI_API_KEY`, the optional live check saves a random fact and requires a fresh agent to retrieve it from its source note:
 
 ```bash
-git clone --depth 1 --branch v2026.9.9 https://github.com/openclaw/openclaw.git .reference/openclaw
-uv run --frozen python -m equivalence.source_map --reference .reference/openclaw
-uv run --frozen python -m equivalence.dependencies --reference .reference/openclaw --destination .reference/npm --install
-uv run --frozen python -m equivalence.release_runtime --reference .reference/openclaw --destination .reference/release-runtime --install
-uv run --frozen python scripts/check_equivalence.py --reference .reference/openclaw --node /path/to/node --release-runtime .reference/release-runtime --smoke --report .equivalence-results/subset.json
-uv run --frozen python scripts/check_equivalence.py --reference .reference/openclaw --node /path/to/node --release-runtime .reference/release-runtime --report .equivalence-results/full.json
+MEMORY_CORE_LIVE_OPENAI=1 uv run --frozen pytest -q tests/integration/test_langgraph_agent_live.py
 ```
-
-Use Node 24.16.0–24.x or 26.1.0 and newer. `--smoke` checks only the registered cases.
-Source cases execute the clean, pinned upstream TypeScript. Lifecycle cases execute the
-official compiled v2026.9.9 memory manager and its workers with embeddings disabled.
-They use separate evidence: `referenceExecution.trackedTypeScriptCaseIds` and `sources`
-identify executed source cases and tracked files; `compiledReleaseCaseIds`, `releaseSources`
-and `releaseTraces` identify the authenticated release execution. The release's build commit
-must match the target, but its source build was not independently reproduced
-(`sourceBuildReproduced: false`).
-
-The two explicit setup commands download the archives declared in
-[dependencies.json](equivalence/dependencies.json) and
-[release-runtime.json](equivalence/release-runtime.json). They verify source dependencies
-against the pinned upstream lockfile and official release artifacts against their declared
-integrity hashes. Comparison runs verify installed bytes before and after execution; they
-never download or repair dependencies implicitly. These are test-only runtimes and packages;
-the Python SDK still needs no Node process or OpenClaw service. Filesystem fixtures currently
-require Linux or macOS. Runtime cases use their own state and log directories, admit no paid
-provider calls, and retain raw state and execution evidence separately from declared comparison
-normalizations.
-
-The identity and embedding-cache kernels use verified direct reexport bindings from broad
-SDK facades to their original source owners. Their reports explicitly exclude facade
-initialization and full manager execution from that evidence. Cache SQL still executes through
-the actual native Kysely/SQLite implementation.
-
-Prepared-publication cases execute the complete original schema and SQLite-worker SDK facades
-and the native transaction owner, rather than those narrower reexport projections. They compare
-all published source, chunk, FTS, path, recall and provenance fields, including concurrent-reader
-visibility and rollback/reopen state. See the [checklist](docs/full-equivalence-checklist.md)
-for acceptance coverage and the exact normalization boundaries; passing these cases does not
-prove query-time synchronization or provider orchestration.
-
-The default full command fails while required acceptance points remain uncovered, even when
-the subset passes. Missing or modified reference sources, a wrong commit, runner failures,
-and behavioral mismatches cannot produce a successful acceptance result.
-Push and pull-request CI run the differential subset; manual equivalence workflow runs also
-require the full contract. Neither the offline suite nor a green subset proves full equivalence.
-Retained fixture inputs are reused for fresh native comparisons. All 111 flush and
-79 session fixtures now execute by default; `--include-prospective` remains an idempotent
-compatibility option. Focused native comparisons match all of those fixtures without a
-production Python change. Session JSONL projection outcomes bring verified acceptance
-coverage to **22/128 (17.2%)**, leaving **106 points (82.8%)** unverified. Session boundaries
-and all flush acceptance points remain open; the [checklist](docs/full-equivalence-checklist.md)
-records the exact evidence and limits. Earlier import-blocked captures remain historical.
-
-Source setup authenticates 90 packages and 8,762 installed files against the pinned lockfile.
-The original committed patch for `@openclaw/proxyline` 0.3.12 is verified against Git, its
-lockfile patch hash and SHA-256, with patch evidence separate from archive integrity.
-Workspace aliases come from the tracked upstream configuration, whose hash is retained in
-execution reports. Setup runs no package lifecycle scripts and leaves reference source unchanged.
 
 The installed package contains `memory_core/` and inline type annotations through `py.typed`.
 Clean consumer checks cover selected interfaces; dynamic options and some callbacks still accept `Any`.

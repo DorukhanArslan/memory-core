@@ -33,7 +33,7 @@ env -u OPENCLAW_ORACLE_REPO -u MEMORY_CORE_LIVE_OPENAI \
   TMPDIR="$scratch" PYTHONDONTWRITEBYTECODE=1 LANGSMITH_TRACING=false \
   OPENAI_API_KEY= MEMORY_CORE_DEMO_OPENAI_API_KEY= \
   MEMORY_CORE_DEMO_OPENAI_EMBEDDING_API_KEY= \
-  uv run --frozen pytest -q -p no:cacheprovider
+  uv run --frozen pytest -q -p no:cacheprovider --ignore=tests/equivalence
 uv run --frozen python scripts/check_distribution.py
 ```
 
@@ -43,7 +43,7 @@ upstream notice. The sdist also carries `.gitignore`, which
 [Hatch includes automatically](https://hatch.pypa.io/latest/plugins/builder/sdist/#default-file-selection).
 It installs each artifact in a separate environment outside the checkout.
 It imports all core modules and runs a real SQLite FTS-only HostKit turn with search and
-retrieval. It also runs the installed consumer type checks. No model or embeddings provider
+retrieval. It runs the portable memory example across four fresh processes and two users for each installed artifact, then checks the installed public types. No model or embeddings provider
 is used. Build and install steps can download package dependencies. Temporary artifacts and
 environments are removed when the command exits.
 

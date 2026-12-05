@@ -27,12 +27,11 @@ UPSTREAM_COMPONENT = "memory-core"
 PROBE_DIST, PROBE_DISPLAY = "probe-kit", "Probe Kit"
 
 # Runs inside a renamed tree: the package imports under its new name, and the constant module,
-# the runtime identity and the Lab report the new name forms.
+# the runtime identity and the notebook report the new name forms.
 PROBE = """
 import json
 
 import demo
-from demo import lab_runtime
 from probe_kit import project_name
 from probe_kit.runtime_identity import PROBE_KIT_RUNTIME_IDENTITY as identity
 from probe_kit.bootstrap.classification import (
@@ -50,7 +49,7 @@ print(json.dumps({
         project_name.STATE_DIRNAME,
     ],
     "identity": [identity.runtime_context_begin, identity.heartbeat_transcript_prompt],
-    "lab": [demo.LAB_TITLE, lab_runtime.LAB_WORKSPACE_DIRNAME, lab_runtime.CHAT_API_KEY_ENV],
+    "notebook": [demo.NOTEBOOK_TITLE, demo.NOTEBOOK_DIR_ENV],
     "upstream_plugin": [OPENCLAW_BUILTIN_MEMORY_PLUGIN_ID,
         _builtin_memory_runtime_available({"plugins": {"slots": {"memory": "memory-core"}}})],
 }))
@@ -205,7 +204,7 @@ def test_a_probe_rename_renames_the_package_and_every_derived_name(probe_tree):
     assert json.loads(probe.stdout) == {
         "names": ["probe-kit", "Probe Kit", "probe_kit", "PROBE_KIT", "PROBE_KIT_", ".probe-kit"],
         "identity": ["<<<BEGIN_PROBE_KIT_INTERNAL_CONTEXT>>>", "[Probe Kit heartbeat poll]"],
-        "lab": ["Probe Kit Lab", "probe-kit-lab-workspace", "PROBE_KIT_DEMO_OPENAI_API_KEY"],
+        "notebook": ["Probe Kit · Bellek defteri", "PROBE_KIT_NOTEBOOK_DIR"],
         "upstream_plugin": [UPSTREAM_COMPONENT, True],
     }
     assert rename_project.read_declaration(probe_tree) == rename_project.ProjectName(
@@ -282,10 +281,10 @@ def test_the_check_reports_a_drifted_constant_module_and_spelled_names(tmp_path)
         ),
         encoding="utf-8",
     )
-    with (tree / "demo" / "lab_runtime.py").open("a", encoding="utf-8") as handle:
+    with (tree / "demo" / "app.py").open("a", encoding="utf-8") as handle:
         handle.write(f'\nSPELLED = "{name.display} Lab"\n')
     # The camel form too, although the oracle runner's upstream local shares it.
-    with (tree / "demo" / "static" / "lab" / "project.js").open("a", encoding="utf-8") as handle:
+    with (tree / "demo" / "static" / "notebook.js").open("a", encoding="utf-8") as handle:
         handle.write(f'\nexport const SPELLED = "{name.spell("camel")}";\n')
 
     result = _run(tree, "--check")
@@ -294,8 +293,8 @@ def test_the_check_reports_a_drifted_constant_module_and_spelled_names(tmp_path)
     problems = result.stdout.splitlines()
     assert len(problems) == 3, problems
     assert "DISPLAY_NAME" in problems[0]
-    assert problems[1].startswith("demo/lab_runtime.py:")
-    assert problems[2].startswith("demo/static/lab/project.js:")
+    assert problems[1].startswith("demo/app.py:")
+    assert problems[2].startswith("demo/static/notebook.js:")
 
 
 def test_the_check_lists_each_place_a_hand_edited_name_disagrees_with(tmp_path):

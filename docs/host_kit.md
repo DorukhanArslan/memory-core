@@ -1,5 +1,7 @@
 # memory-core host kit (`memory_core.host`)
 
+The Lab integration notes below document the retired host. The current [browser notebook](lab.md) uses the public `Memory` API. For a running host integration see the [Python session example](../examples/host_session_lifecycle.py).
+
 The API contract below remains useful to hosts. Its dated implementation plans
 and v2026.9.6 comparison notes are historical; current v2026.9.9 acceptance work
 is tracked in [Full Equivalence Checklist](full-equivalence-checklist.md).

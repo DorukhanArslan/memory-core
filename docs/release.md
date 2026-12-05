@@ -47,7 +47,7 @@ retrieval. It runs the portable memory example across four fresh processes and t
 is used. Build and install steps can download package dependencies. Temporary artifacts and
 environments are removed when the command exits.
 
-The Lab, examples, tests and scripts stay in the checkout. The `demo` extra installs the
+The notebook, examples, tests and scripts stay in the checkout. The `demo` extra installs the
 Lab's dependencies; it does not put the Lab in the wheel. The core still depends only on
 `httpx`. Optional framework imports must remain absent from a core-only install.
 

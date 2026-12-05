@@ -65,7 +65,7 @@ def test_demo_and_langgraph_are_the_only_extras_and_dev_tools_a_group():
     groups = _pyproject()["dependency-groups"]
 
     assert set(extras) == {"demo", "langgraph"}
-    assert {spec.split(">=")[0] for spec in extras["demo"]} == {"fastapi", "jinja2", "uvicorn"}
+    assert {spec.split(">=")[0] for spec in extras["demo"]} == {"fastapi", "jinja2", "python-multipart", "uvicorn"}
     assert {spec.split(">=")[0] for spec in extras["langgraph"]} == {"langgraph", "langchain-core"}
     assert set(groups) == {"dev"}
     assert {spec.split(">=")[0] for spec in groups["dev"]} == {

@@ -1,121 +1,180 @@
-"""memory-core Lab: app factory and the shell route (demo-only).
+"""A local notebook over the public Memory, curator, search and read APIs."""
 
-The Lab UI is one Jinja shell plus ES modules under ``demo/static/lab/``; it
-talks only to ``/api/lab/*`` (:mod:`demo.lab_api`) and the kept ``/api/*``
-endpoints (:mod:`demo.lab_kept_api`). All state lives in one
-:class:`~demo.lab_runtime.LabRuntime` whose workspaces sit in the system temp
-directory (``memory-core-lab-workspace`` and ``memory-core-live-task-demo-workspace``),
-never in the repo tree.
-"""
-
-from __future__ import annotations
-
+from functools import lru_cache
 import os
 from pathlib import Path
+from threading import Lock
+from typing import Annotated, Literal
+from urllib.parse import urlencode
 
-from fastapi import FastAPI
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi import FastAPI, Form, HTTPException, Query, Request
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
-from starlette.requests import Request
-from starlette.responses import Response
 
-from demo import LAB_TITLE
-from demo.lab_api import build_router
-from demo.lab_kept_api import build_kept_router
-from demo.lab_runtime import LabError, LabRuntime, safe_exception_message
-from memory_core.project_name import (
-    DISPLAY_NAME,
-    DIST_NAME,
-    ENV_PREFIX,
-    PACKAGE_NAME,
-    STATE_DIRNAME,
-)
+from demo import NOTEBOOK_DIR_ENV, NOTEBOOK_TITLE
+from memory_core import CurationError, FeatureFlags, Memory, MemoryConfig
+from memory_core.project_name import DISPLAY_NAME, STATE_DIRNAME
 
-DEMO_ROOT = Path(__file__).resolve().parent
-PROJECT_ROOT = DEMO_ROOT.parent
-# The name forms the shell page hands the Lab's scripts (data-* attributes of <body>), so the
-# UI spells the project name only through them.
-SHELL_CONTEXT = {
-    "lab_title": LAB_TITLE,
-    "project": {
-        "name": DIST_NAME,
-        "display": DISPLAY_NAME,
-        "package": PACKAGE_NAME,
-        "state_dir": STATE_DIRNAME,
-        "env_prefix": ENV_PREFIX,
-    },
+HERE = Path(__file__).resolve().parent
+Book = Literal["personal", "work"]
+BOOKS = {"personal": "Kişisel defter", "work": "İş defteri"}
+SECTION = "Notlarım"
+MESSAGES = {
+    "add": "Not kaydedildi.",
+    "replace": "Not güncellendi.",
+    "remove": "Not unutuldu.",
+    "pending": "Not dosyası güncellendi. Arama dizini henüz yenilenemedi.",
 }
 
-# DESIGN §8.2: model and file text never reach innerHTML, and the shell loads
-# only same-origin scripts and styles.
-SHELL_CONTENT_SECURITY_POLICY = (
-    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; "
-    "connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
-)
+
+def read_source(memory, path, start, count):
+    page = memory.get(path, from_line=start, lines=count)
+    if page.get("status") != "ok":
+        raise HTTPException(503, "Kaynak şu anda okunamıyor.")
+    # The SDK can append a continuation hint after the actual source lines.
+    return page["text"].split("\n")[: page["lines"]], page.get("nextFrom")
 
 
-class RevalidatedStaticFiles(StaticFiles):
-    """Static files the browser must revalidate, so a rebuilt Lab never runs stale CSS or JS."""
-
-    def file_response(self, *args, **kwargs) -> Response:
-        response = super().file_response(*args, **kwargs)
-        response.headers["Cache-Control"] = "no-cache"
-        return response
-
-
-def load_env_defaults(path: Path = PROJECT_ROOT / ".env") -> None:
-    """Load ``NAME=value`` lines into ``os.environ``; names already set win."""
-    if not path.is_file():
-        return
-    for raw_line in path.read_text(encoding="utf-8").splitlines():
-        line = raw_line.strip()
-        if not line or line.startswith("#") or "=" not in line:
-            continue
-        key, value = line.split("=", 1)
-        key = key.strip()
-        value = value.strip().strip('"').strip("'")
-        if key and key not in os.environ:
-            os.environ[key] = value
+def entries(memory):
+    """Present only the Markdown list managed by this example, using SDK line numbers."""
+    result = []
+    start = 1
+    in_section = False
+    while True:
+        lines, next_start = read_source(memory, "MEMORY.md", start, 120)
+        for number, line in enumerate(lines, start):
+            if line.startswith("## "):
+                in_section = line == f"## {SECTION}"
+            elif in_section and line.startswith("- "):
+                result.append({"line": number, "text": line[2:]})
+        if next_start is None:
+            return result
+        start = next_start
 
 
-def create_app(lab: LabRuntime | None = None) -> FastAPI:
-    lab = lab if lab is not None else LabRuntime()
-    app = FastAPI(title=LAB_TITLE)
-    app.state.lab = lab
-    app.mount("/static", RevalidatedStaticFiles(directory=DEMO_ROOT / "static"), name="static")
-    templates = Jinja2Templates(directory=DEMO_ROOT / "templates")
+def create_app(workspace: Path | None = None) -> FastAPI:
+    root = workspace or Path(
+        os.environ.get(NOTEBOOK_DIR_ENV) or Path.home() / STATE_DIRNAME / "notebook"
+    )
+    app = FastAPI(title=NOTEBOOK_TITLE, docs_url=None, redoc_url=None, openapi_url=None)
+    app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
+    templates = Jinja2Templates(directory=HERE / "templates")
+    write_lock = Lock()
 
-    @app.exception_handler(LabError)
-    async def lab_error_handler(request: Request, exc: LabError):
-        del request
-        return JSONResponse(exc.payload(), status_code=exc.status)
-
-    @app.exception_handler(Exception)
-    async def unexpected_error_handler(request: Request, exc: Exception):
-        del request
-        return JSONResponse(
-            {
-                "error": safe_exception_message(exc, lab.secret_values(None)),
-                "code": "internal_error",
-                "redacted": True,
-            },
-            status_code=500,
+    @lru_cache(maxsize=len(BOOKS))
+    def open_book(book: Book) -> Memory:
+        folder = root / book
+        return Memory.from_workspace(
+            folder,
+            config=MemoryConfig(
+                workspace_dir=folder,
+                flags=FeatureFlags(vector_search=False),
+                openclaw_version="v2026.12.3",
+            ),
         )
 
-    @app.get("/", response_class=HTMLResponse)
-    def shell(request: Request):
-        response = templates.TemplateResponse(request, "index.html", SHELL_CONTEXT)
-        response.headers["Content-Security-Policy"] = SHELL_CONTENT_SECURITY_POLICY
-        response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["Referrer-Policy"] = "no-referrer"
-        response.headers["Cache-Control"] = "no-cache"
-        return response
+    def page(request, memory, book, *, query="", notice="", error="", draft="", status=200):
+        notes = entries(memory)
+        hits = []
+        if query:
+            answer = memory.search(query, corpus="memory")
+            if answer.get("unavailable") or answer.get("disabled") or answer.get("error"):
+                error = "Arama şu anda kullanılamıyor. Tekrar deneyebilirsin."
+                status = 503
+            for hit in answer.get("results", []):
+                start, end = hit["startLine"], hit["endLine"]
+                source, _ = read_source(memory, hit["path"], start, end - start + 1)
+                hits.append(
+                    {
+                        "path": hit["path"],
+                        "start": start,
+                        "end": end,
+                        "source": source,
+                        "snippet": hit["snippet"].split("\n\nSource: ")[0],
+                    }
+                )
+        return templates.TemplateResponse(
+            request,
+            "index.html",
+            {
+                "title": NOTEBOOK_TITLE,
+                "project": DISPLAY_NAME,
+                "book": book,
+                "books": BOOKS,
+                "notes": notes,
+                "hits": hits,
+                "query": query,
+                "notice": notice,
+                "error": error,
+                "draft": draft,
+            },
+            status_code=status,
+            headers={"Cache-Control": "no-store"},
+        )
 
-    app.include_router(build_router(lab))
-    app.include_router(build_kept_router(lab))
+    @app.get("/")
+    def index(
+        request: Request,
+        book: Book = "personal",
+        q: Annotated[str, Query(max_length=200)] = "",
+        notice: str = "",
+    ):
+        return page(
+            request, open_book(book), book, query=q.strip(), notice=MESSAGES.get(notice, "")
+        )
+
+    @app.post("/notes")
+    def change(
+        request: Request,
+        book: Annotated[Book, Form()],
+        action: Annotated[Literal["add", "replace", "remove"], Form()],
+        text: Annotated[str, Form(max_length=500)] = "",
+        original: Annotated[str, Form(max_length=500)] = "",
+    ):
+        if request.headers.get("sec-fetch-site") == "cross-site":
+            raise HTTPException(403, "Bu değişikliği defterden yap.")
+        with write_lock:
+            memory = open_book(book)
+            saved = {note["text"] for note in entries(memory)}
+            curator = memory.curator()
+            if action != "add" and original not in saved:
+                return page(
+                    request,
+                    memory,
+                    book,
+                    error="Bu not değişmiş. Güncel kaydı kontrol et.",
+                    status=409,
+                )
+            # Pass the full Markdown item to the curator. Its list-marker normalization
+            # then preserves any number or bullet the user included in the note itself.
+            old_item = "- " + original
+            new_item = "- " + text.strip()
+            try:
+                if action == "remove":
+                    written = curator.remove_memory_entry(old_item, section=SECTION)
+                else:
+                    if text.strip() in saved and (action == "add" or text.strip() != original):
+                        return page(
+                            request, memory, book, error="Bu not zaten defterde.", status=409
+                        )
+                    if action == "add":
+                        written = curator.add_memory_entry(SECTION, new_item)
+                    else:
+                        written = curator.replace_memory_entry(old_item, new_item, section=SECTION)
+            except CurationError:
+                return page(
+                    request,
+                    memory,
+                    book,
+                    error="Kayıt değiştirilemedi. Notu tek satır olarak kontrol et.",
+                    draft=text if action == "add" else "",
+                    status=422,
+                )
+        notice = "pending" if written.after_write_error else action
+        return RedirectResponse("/?" + urlencode({"book": book, "notice": notice}), status_code=303)
+
     return app
 
 
-load_env_defaults()
 app = create_app()

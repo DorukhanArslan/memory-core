@@ -8,7 +8,7 @@ Retrieve relevant notes with source lines. Bring them into the next session with
 `memory-core` brings selected parts of [OpenClaw](https://github.com/openclaw/openclaw)'s memory system to a standalone Python SDK.
 OpenClaw is the technical reference. You keep your model, tools, and agent loop; the SDK supplies the memory layer.
 
-[Quickstart](#quickstart) · [How it works](#how-it-works) · [Integrations](#integrations) · [Try the Lab](#run-the-lab) · [Docs](#documentation)
+[Quickstart](#quickstart) · [How it works](#how-it-works) · [Integrations](#integrations) · [Try the notebook](#try-the-memory-notebook) · [Docs](#documentation)
 
 ## Why memory-core?
 
@@ -228,56 +228,16 @@ kit = HostKit(memory, active_project_keys=["alpha"])
 `memory_search` schema is unchanged; tool arguments cannot override this host context. Trigger
 annotations are returned as metadata and do not automatically select or inject memories.
 
-## Run the Lab
+## Try the memory notebook
 
-See the memory layer at work in a browser: inspect prompts, search results, saved notes, and session events.
-The Lab uses the public SDK APIs. Its chat loop and UI are demo code.
-
-From the repository root, install the development environment and configure an OpenAI-compatible chat provider.
-For example, with OpenRouter:
+The Turkish-language notebook demonstrates the SDK in a browser. Save a note, search for a word, open the cited Markdown lines, then edit or forget it. Two local notebooks let you try separate workspaces. The example uses SQLite keyword search and runs without a model provider.
 
 ```bash
-uv sync --frozen
-
-export MEMORY_CORE_DEMO_OPENAI_BASE_URL="https://openrouter.ai/api/v1"
-export MEMORY_CORE_DEMO_OPENAI_API_KEY="<your-api-key>"
-export MEMORY_CORE_DEMO_OPENAI_MODEL="<your-chat-model>"
-
-uv run --frozen python -m uvicorn demo.app:app --port 8000
+python -m pip install ".[demo]"
+python -m uvicorn demo.app:app --host 127.0.0.1 --port 3000
 ```
 
-Choose a chat model that supports tool calls. The exports override the defaults in `demo/chat_engine.py`.
-Open [localhost:8000](http://127.0.0.1:8000). Try this message:
-
-> I prefer technical answers in English. Please remember that.
-
-Inspect memory changes and search results to check whether the model saved the preference.
-The model decides whether to call a write tool. A successful reply alone does not prove persistence.
-
-<details>
-<summary><strong>HTTP smoke test</strong></summary>
-
-After the server starts with a configured chat key:
-
-```bash
-curl -s http://127.0.0.1:8000/api/lab/state
-curl -s -N -X POST http://127.0.0.1:8000/api/lab/chat/stream \
-  -H 'Content-Type: application/json' \
-  -d '{"message":"I prefer technical answers in English. Please remember that.","sessionKind":"main"}'
-```
-
-Check file changes and retrieval results in the Lab after the request.
-
-</details>
-
-The Lab stores its workspace in the system temp directory. A missing chat key returns `no_api_key`.
-An explicit `scripted` request runs without a model, memory tools, or a flush turn.
-It does not test model recall or model writes.
-
-The default OpenRouter configuration uses keyword search. The Lab uses no fake embeddings.
-For hybrid search, supply a real endpoint through `MEMORY_CORE_DEMO_OPENAI_EMBEDDING_BASE_URL` and
-`MEMORY_CORE_DEMO_OPENAI_EMBEDDING_API_KEY`. The embedding model is set with `MEMORY_CORE_DEMO_OPENAI_EMBEDDING_MODEL`.
-See [Lab Guide](docs/lab.md) for configuration, scripted modes, and demo privacy limits.
+Open [localhost:3000](http://127.0.0.1:3000). Click **Bu notu dene**, save the sample and search for `kahve`. Notes survive restarts. The workspace location and corresponding Python calls are in the [notebook guide](docs/lab.md).
 
 ## OpenClaw reference
 
@@ -291,7 +251,7 @@ These tests cover selected operations, not full compatibility or model quality.
 
 The historical v2026.9.6 [Parity Matrix](docs/parity_matrix.md) separates oracle-backed behavior, source-backed ports, and known gaps.
 Full REM behavior, some regex/tokenizer cases, and parts of runtime and index compatibility remain incomplete.
-Host adapters and Lab behavior are identified separately from upstream parity.
+Host adapters and demo behavior are identified separately from upstream parity.
 
 ### Current compatibility target
 
@@ -308,7 +268,7 @@ Select OpenClaw **v2026.12.3** with `openclaw_version="v2026.12.3"` on `MemoryCo
 | [Workspace Layout](docs/workspace_layout.md) | Files, initialization, and prompt limits |
 | [Feature Flags](docs/feature_flags.md) | Search modes and optional capabilities |
 | [Package Boundary](docs/package_boundary.md) | SDK, adapters, demo, and host responsibilities |
-| [Lab](docs/lab.md) | Browser demo setup and behavior |
+| [Memory notebook](docs/lab.md) | Browser example, storage and SDK calls |
 | [Parity Matrix](docs/parity_matrix.md) | Upstream evidence and compatibility limits |
 | [Full Equivalence Checklist](docs/full-equivalence-checklist.md) | Historical fixed acceptance conditions and evidence |
 | [Parity Completion Tracker](docs/parity-completion-checklist.md) | Living list of SDK behaviors, OpenClaw differences and release changes (Turkish) |
@@ -343,11 +303,11 @@ MEMORY_CORE_LIVE_OPENAI=1 uv run --frozen pytest -q tests/integration/test_langg
 
 The installed package contains `memory_core/` and inline type annotations through `py.typed`.
 Clean consumer checks cover selected interfaces; dynamic options and some callbacks still accept `Any`.
-The Lab, examples, tests, and scripts remain in the checkout.
+The notebook, examples, tests, and scripts remain in the checkout.
 
-For optional dependencies, run `python -m pip install ".[demo]"` for the Lab, or
+For optional dependencies, run `python -m pip install ".[demo]"` for the notebook, or
 `python -m pip install ".[langgraph]" langchain-openai` for the LangGraph example.
-The `demo` extra installs dependencies, not the Lab application.
+The `demo` extra installs dependencies, not the notebook application.
 
 <details>
 <summary><strong>Real embedding example</strong></summary>

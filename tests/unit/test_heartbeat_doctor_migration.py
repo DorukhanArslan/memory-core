@@ -5,6 +5,7 @@ from __future__ import annotations
 import errno
 import os
 from pathlib import Path
+import shlex
 import subprocess
 import sys
 import time
@@ -84,6 +85,64 @@ def test_preview_keeps_actual_dead_claim_in_place(tmp_path):
     assert (
         not store.path.exists() and not migration.heartbeat_migration_archive_dir(tmp_path).exists()
     )
+
+
+@pytest.mark.parametrize("custom", [False, True], ids=["default-store", "selected-store"])
+def test_displayed_repair_runs_against_the_selected_project_after_restart(tmp_path, custom):
+    workspace = tmp_path / "project A's notes"
+    other = tmp_path / "project B"
+    workspace.mkdir()
+    other.mkdir()
+    selected = tmp_path / "state" / "A jobs.json" if custom else None
+    state_dir = tmp_path / "shared backup" if custom else None
+    store = FileAutomationStore(workspace, store_path=selected)
+    original_owner = store.enroll_heartbeat_monitor("ops", "existing-A")
+    other_store = FileAutomationStore(other)
+    other_store.enroll_heartbeat_monitor("ops", "existing-B")
+    (other / "HEARTBEAT.md").write_text(CONTENT)
+    untouched = other_store.path.read_bytes()
+    child = subprocess.Popen([sys.executable, "-c", "pass"])
+    child.wait(timeout=10)
+    claim = workspace / f"HEARTBEAT.md.doctor-importing-{child.pid}-0123456789ab"
+    claim.write_text(CONTENT)
+
+    if custom:
+        options = dict(agent_ids=["ops", "triage"], monitor_agent_ids=["ops", "triage", "paused"],
+                       state_dir=state_dir)
+        finding, = migration.heartbeat_md_migration_findings(
+            workspace, agent_id="ops", store=store, **options
+        )
+    else:
+        finding, = migration.heartbeat_md_migration_findings(workspace, agent_id="ops")
+        options = {"agent_ids": ["ops"]}
+    command = finding.fix_hint.removeprefix("Run ").removesuffix(
+        " to migrate HEARTBEAT.md into cron scratch."
+    )
+    assert command in finding.message
+    preview = migration.migrate_heartbeat_md(workspace, store, should_repair=False, **options)
+    assert command in preview.warnings[0]
+    assert claim.read_text() == CONTENT
+    env = os.environ.copy()
+    env["PYTHONPATH"] = os.pathsep.join((str(Path(migration.__file__).resolve().parents[1]),
+                                         env.get("PYTHONPATH", "")))
+    argv = (["powershell.exe", "-NoProfile", "-Command", command]
+            if os.name == "nt" else shlex.split(command))
+    result = subprocess.run(argv, cwd=other, env=env, text=True, capture_output=True, timeout=30)
+    assert result.returncode == 0, result.stderr
+
+    reopened = FileAutomationStore(workspace, store_path=selected)
+    monitor = reopened.read_heartbeat_monitor_scratch("ops")
+    assert monitor.owner == original_owner and monitor.state.content == CONTENT
+    assert monitor.state.current_revision == 1
+    assert not claim.exists() and not (workspace / "HEARTBEAT.md").exists()
+    archive = migration.heartbeat_migration_archive_dir(workspace, state_dir=state_dir)
+    assert (archive / f"ops-{hash_heartbeat_scratch_source(CONTENT)}.md").read_text() == CONTENT
+    assert (other / "HEARTBEAT.md").read_text() == CONTENT
+    assert other_store.path.read_bytes() == untouched
+    if custom:
+        assert not FileAutomationStore(workspace).path.exists()
+        assert reopened.read_heartbeat_monitor_scratch("triage").state.content == CONTENT
+        assert reopened.read_heartbeat_monitor_scratch("paused").state.current_revision == 0
 
 
 @pytest.mark.parametrize("source_bytes", [None, b"\xff"])
@@ -391,7 +450,9 @@ def test_legacy_custom_scratch_protocol_keeps_its_existing_host_owned_abi(tmp_pa
             return underlying.delete_scratch(*args, **options)
 
     (tmp_path / "HEARTBEAT.md").write_text(CONTENT)
-    result = migration.migrate_heartbeat_md(tmp_path, LegacyCustomStore(), now_ms=NOW)
+    finding, = migration.heartbeat_md_migration_findings(tmp_path, store=LegacyCustomStore())
+    assert "finding.repair()" in finding.fix_hint
+    result = finding.repair()
     assert not result.warnings and result.changes
     assert underlying.read_scratch("main").content == CONTENT
     assert underlying.heartbeat_ownership_enabled is False

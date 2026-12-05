@@ -187,7 +187,7 @@ def heartbeat_state(lab: LabRuntime) -> dict[str, Any]:
     now = lab.heartbeat_now_ms()
     legacy = lab.root / LEGACY_HEARTBEAT_FILENAME
     findings = [
-        *(finding.to_json() for finding in heartbeat_md_migration_findings(lab.root)),
+        *(finding.to_json() for finding in heartbeat_md_migration_findings(lab.root, store=store)),
         *(finding.to_json() for finding in heartbeat_task_migration_findings(store)),
     ]
     every = lab.settings.heartbeat_every
@@ -314,7 +314,9 @@ def write_legacy_file(lab: LabRuntime, payload: dict[str, Any]) -> dict[str, Any
         raise LabError(409, f"{LEGACY_HEARTBEAT_FILENAME} already exists", code="legacy_file_exists")
     with lab.tracked("heartbeat_legacy"):
         target.write_bytes(data)
-    findings = [finding.to_json() for finding in heartbeat_md_migration_findings(lab.root)]
+    findings = [
+        finding.to_json() for finding in heartbeat_md_migration_findings(lab.root, store=automation_store(lab))
+    ]
     result = {
         "path": LEGACY_HEARTBEAT_FILENAME,
         "bytes": len(data),

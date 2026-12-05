@@ -28,6 +28,7 @@ FAMILIES = {
     "chunking.markdown-boundaries",
     "chunking.utf16-cjk-budget",
     "compaction.memory-budget",
+    "dreaming.light",
     "engine.numeric-boundaries",
     "engine.unicode-collation",
     "indexing.transaction-publication",
@@ -35,6 +36,7 @@ FAMILIES = {
     "lexical.fts-query",
     "lexical.tokenization",
     "promotion.apply-reconcile",
+    "promotion.deep-consolidation",
     "promotion.ranking-gates",
     "promotion.recall-signals",
     "prompt.bootstrap-budget",
@@ -120,7 +122,11 @@ def checked_cases(scope: dict, catalog: dict) -> list[dict]:
 
 def python_observation(case: dict, temporary: Path) -> tuple[object, dict | None]:
     op, data = case["operation"], case["input"]
-    if op == "promotion-apply-family-runtime":
+    if op == "dream-light-runtime":
+        from equivalence.targets.december_2026.dreaming_light import observe_sdk
+
+        return observe_sdk(case, temporary)
+    if op in {"deep-consolidation-runtime", "promotion-apply-family-runtime"}:
         from equivalence.targets.december_2026.apply_reader import observe_sdk
 
         return observe_sdk(case, temporary)
@@ -234,7 +240,11 @@ def compare_results(cases: list[dict], packet: dict, temporary: Path) -> list[di
         validation_error = None
         if native["ok"] and sdk["ok"]:
             try:
-                if case["operation"] == "promotion-apply-family-runtime":
+                if case["operation"] == "dream-light-runtime":
+                    from equivalence.targets.december_2026.dreaming_light import validate_pair
+
+                    validate_pair(case, native["result"], sdk["result"], native["evidence"], sdk_diag)
+                if case["operation"] in {"deep-consolidation-runtime", "promotion-apply-family-runtime"}:
                     from equivalence.targets.december_2026.apply_reader import validate_pair
 
                     validate_pair(case, native["result"], sdk["result"], native["evidence"], sdk_diag)
@@ -455,12 +465,16 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
 
         def observe_native(group):
             home = Path(tempfile.mkdtemp(dir=temporary, prefix="case-"))
-            from equivalence.targets.december_2026 import transcript_sources
+            from equivalence.targets.december_2026 import dreaming_light, transcript_sources
 
-            physical = len(group) == 1 and group[0]["operation"] == "transcript-boundary-runtime"
-            search = len(group) == 1 and group[0]["operation"] == "search-contract-runtime"
-            worker_env = (transcript_sources.worker_environment(group[0], home, package, freeze_date=physical)
-                          if physical or search else {})
+            operation = group[0]["operation"] if len(group) == 1 else None
+            physical = operation == "transcript-boundary-runtime"
+            search = operation == "search-contract-runtime"
+            worker_env = {}
+            if physical or search:
+                worker_env = transcript_sources.worker_environment(group[0], home, package, freeze_date=physical)
+            elif operation == "dream-light-runtime":
+                worker_env = dreaming_light.worker_environment(group[0], home, package)
             job = subprocess.run(
                 [node, "--experimental-transform-types", HERE / "native.mjs", checkout, package],
                 cwd=home,
@@ -476,6 +490,8 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
                 batch["rows"][0]["evidence"]["workers"] = workers
             if physical:
                 transcript_sources.collect_native(group[0], batch, home, package)
+            elif operation == "dream-light-runtime":
+                dreaming_light.collect_native(group[0], batch, home, package)
             return batch, job.stderr.decode(errors="replace")
 
         packet = {"sources": {}, "installed": {}, "rows": []}

@@ -4,6 +4,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { observeBudget } from "./memory-budget.mjs";
 import { observeApplyFamily } from "./promotion-apply.mjs";
+import { runDreamLightRuntime } from "../../dream-light-runtime.mjs";
 import { runEngineNumericBoundaries } from "../../engine-numeric-boundaries.mjs";
 import { observeRecallSignals } from "./recall-signals.mjs";
 import { promotionRanking } from "./promotion-ranking.mjs";
@@ -49,6 +50,11 @@ async function publicationMetadata(sourcePath) {
 async function observe(definition, evidence) {
   const {operation, input} = definition;
   switch (operation) {
+    case "dream-light-runtime":
+      return runDreamLightRuntime(input, {
+        runtimeRoot: packageRoot, evidenceDirectory: process.cwd(), openclawVersion: "v2026.12.3",
+      });
+    case "deep-consolidation-runtime":
     case "promotion-apply-family-runtime":
       return observeApplyFamily(definition, packageRoot, evidence, installed);
     case "exact-path-priority": {

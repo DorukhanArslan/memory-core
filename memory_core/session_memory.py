@@ -67,6 +67,7 @@ from __future__ import annotations
 
 import contextlib
 import errno
+import hashlib
 import json
 import math
 import os
@@ -74,7 +75,7 @@ import posixpath
 import re
 import secrets
 import time
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from datetime import timezone as dt_timezone
@@ -911,21 +912,29 @@ def format_local_session_timestamp(
     )
 
 
+def _session_claim_path(path: Path, claim_dir: Path) -> Path:
+    # The writer passes a physical memory directory, including for workspace aliases.
+    digest = hashlib.sha256(os.fsencode(os.path.normcase(path))).hexdigest()
+    return claim_dir / f".session-memory-{digest}.claim"
+
+
 def resolve_available_memory_filename(
-    memory_dir: str | os.PathLike[str], date_str: str, slug: str
+    memory_dir: str | os.PathLike[str], date_str: str, slug: str, claim_dir: Path | None = None,
 ) -> str:
     """Port of ``resolveAvailableMemoryFilename`` (handler.ts:88-108).
 
     ``<date>-<slug>.md``, then ``-2``, ``-3``... while the name is taken.
-    Deviation (stricter): any directory entry takes the name, a dangling
-    symlink included; upstream's ``fs.access`` follows symlinks, so it treats a
-    dangling one as free and its write then replaces the link.
+    An existing directory entry (including a dangling symlink) or a session
+    writer's sidecar claim takes the name.
     """
     basename = f"{date_str}-{slug}"
     suffix = 1
     while True:
         filename = f"{basename}.md" if suffix == 1 else f"{basename}-{suffix}.md"
-        if not os.path.lexists(os.path.join(os.fspath(memory_dir), filename)):
+        path = Path(memory_dir) / filename
+        if not os.path.lexists(path) and (
+            claim_dir is None or not os.path.lexists(_session_claim_path(path, claim_dir))
+        ):
             return filename
         suffix += 1
 
@@ -1015,6 +1024,32 @@ def _fsync_directory(directory: Path) -> None:
 _EXCLUSIVE_FLAGS = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0)
 
 
+@contextlib.contextmanager
+def _claim_session_filename(path: Path, claim_dir: Path | None) -> Iterator[bool]:
+    if claim_dir is None:
+        # Untracked writes need only the existing exclusive Markdown publication.
+        yield True
+        return
+    # A provenance reservation must still be rolled back when Markdown publication fails.
+    # Claim beside the ledger, independently of write permissions on the memory directory.
+    claim_dir.mkdir(parents=True, exist_ok=True)
+    claim = _session_claim_path(path, claim_dir)
+    try:
+        fd = os.open(claim, _EXCLUSIVE_FLAGS, 0o600)
+    except FileExistsError:
+        yield False
+        return
+    with os.fdopen(fd, "wb") as handle:
+        owned = os.fstat(handle.fileno())
+        try:
+            yield not os.path.lexists(path)
+        finally:
+            handle.close()  # Windows requires the handle to close before unlink.
+            with contextlib.suppress(OSError):
+                if os.path.samestat(owned, claim.stat(follow_symlinks=False)):
+                    claim.unlink()
+
+
 def _create_exclusive(path: Path, data: bytes) -> bool:
     try:
         fd = os.open(path, _EXCLUSIVE_FLAGS, 0o666)
@@ -1074,29 +1109,32 @@ class _SessionMemoryNameCollision(FileExistsError):
 def _write_session_memory_file(
     memory_dir: Path, date_str: str, slug: str, entry: str,
     provenance: MemoryWriteProvenanceObserver | None = None,
+    claim_dir: Path | None = None,
 ) -> str:
     data = js_utf8_encode(entry)
     while True:
-        filename = resolve_available_memory_filename(memory_dir, date_str, slug)
+        filename = resolve_available_memory_filename(memory_dir, date_str, slug, claim_dir)
         if SESSION_MEMORY_FILE_RE.match(filename) is None:
             raise UnsafeMemoryPathError(f"not a session memory file name: memory/{filename}")
+        path = memory_dir / filename
+
         def commit() -> None:
             if not _publish_new_file(memory_dir, filename, data):
                 raise _SessionMemoryNameCollision(filename)
 
-        try:
-            if provenance is None:
-                commit()
-            else:
-                provenance.write(
-                    absolute_path=memory_dir / filename,
-                    content_before="",
-                    content_after=entry,
-                    commit=commit,
-                )
-        except _SessionMemoryNameCollision:
-            continue
-        return filename
+        with _claim_session_filename(path, claim_dir) as acquired:
+            if not acquired:
+                continue
+            try:
+                if provenance is None:
+                    commit()
+                else:
+                    provenance.write(
+                        absolute_path=path, content_before="", content_after=entry, commit=commit,
+                    )
+            except _SessionMemoryNameCollision:
+                continue
+            return filename
 
 
 def save_session_memory(
@@ -1227,7 +1265,8 @@ def save_session_memory(
         session_key=session_key,
         now=lambda: int(timestamp_ms),
     )
-    filename = _write_session_memory_file(memory_dir, timestamp.date, slug, entry, provenance)
+    claim_dir = artifact_provenance.path.resolve().parent if artifact_provenance is not None else None
+    filename = _write_session_memory_file(memory_dir, timestamp.date, slug, entry, provenance, claim_dir)
     return SessionMemoryResult(
         path=memory_dir / filename,
         rel_path=f"memory/{filename}",

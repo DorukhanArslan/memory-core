@@ -3831,13 +3831,13 @@
           "path": "memory_core/session_memory.py",
           "symbol": "save_session_memory",
           "anchor": "def save_session_memory(",
-          "line": 1102
+          "line": 1140
         },
         {
           "path": "memory_core/session_memory.py",
           "symbol": "capture_session_memory_events",
           "anchor": "def capture_session_memory_events(events: Iterable[object]) -> list[object]:",
-          "line": 409
+          "line": 410
         },
         {
           "path": "memory_core/host/kit.py",

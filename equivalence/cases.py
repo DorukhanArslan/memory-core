@@ -7,10 +7,12 @@ side imports the pinned upstream TypeScript implementations at execution time.
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from pathlib import Path
 import math
 import random
+from tempfile import TemporaryDirectory
 from typing import Any
 
 
@@ -419,6 +421,16 @@ def build_cases(*, include_prospective: bool = False) -> list[dict[str, Any]]:
     return cases
 
 
+@contextmanager
+def _diagnostic_directory(case):
+    selected = case.get("_diagnosticDirectory")
+    if selected is None:
+        with TemporaryDirectory() as directory:
+            yield Path(directory)
+    else:
+        yield Path(selected)
+
+
 def run_python(case: dict[str, Any]) -> Any:
     """Execute the installed Python implementation; never manufacture a match."""
     operation, arguments = case["operation"], case["input"]
@@ -455,7 +467,8 @@ def run_python(case: dict[str, Any]) -> Any:
     if operation == "workspace-lock-process-runtime":
         from equivalence.workspace_lock_evidence import run_sdk_case
 
-        return run_sdk_case(case)
+        with _diagnostic_directory(case) as directory:
+            return run_sdk_case({**case, "_diagnosticDirectory": directory})
     if operation == "engine-datetime-clock":
         from equivalence.datetime_regex_family import run_clock
 
@@ -537,7 +550,9 @@ def run_python(case: dict[str, Any]) -> Any:
         return run_prompt_runtime_context(arguments, evidence_directory=case.get("_diagnosticDirectory"))
     if operation == "dream-diary-publication-runtime":
         from equivalence.dream_diary_sdk import run_sdk
-        return run_sdk({k: v for k, v in case.items() if k != "_diagnosticDirectory"}, case.get("_diagnosticDirectory"))
+        fixture = {k: v for k, v in case.items() if k != "_diagnosticDirectory"}
+        with _diagnostic_directory(case) as directory:
+            return run_sdk(fixture, directory)
     if operation == "recovery-forget-interruption-runtime":
         from equivalence.recovery_failure_sdk import run_interrupted_forget
         if case.get("_diagnosticDirectory") is None:
@@ -552,7 +567,8 @@ def run_python(case: dict[str, Any]) -> Any:
             from equivalence.recovery_artifact_sdk import run_sdk
         else:
             from equivalence.recovery_index_repair import run_recovery_index_repair as run_sdk
-        return run_sdk(arguments, evidence_directory=case["_diagnosticDirectory"])
+        with _diagnostic_directory(case) as directory:
+            return run_sdk(arguments, evidence_directory=directory)
     if operation == "dream-deep-runtime":
         from equivalence.dream_deep_sdk import run_sdk
 
@@ -623,13 +639,15 @@ def run_python(case: dict[str, Any]) -> Any:
         from equivalence.redaction_sdk import run_redaction_policy, run_model_sessions, run_model_tool_result
 
         if operation == "model-session-runtime" and "trust.secret-redaction.boundaries" in case.get("covers", ()):
-            return run_model_sessions(arguments, evidence_directory=case.get("_diagnosticDirectory"), retain_database=True)
+            with _diagnostic_directory(case) as directory:
+                return run_model_sessions(arguments, evidence_directory=directory, retain_database=True)
         runner = {"redaction-policy-source": run_redaction_policy, "model-session-runtime": run_model_sessions,
                   "model-tool-result-runtime": run_model_tool_result}[operation]
         from equivalence.configured_redaction import IDS as configured_ids
 
         if case["id"] == configured_ids[1]:
-            return run_model_sessions(arguments, evidence_directory=case.get("_diagnosticDirectory"), retain_phase_images=True)
+            with _diagnostic_directory(case) as directory:
+                return run_model_sessions(arguments, evidence_directory=directory, retain_phase_images=True)
         return runner(arguments, evidence_directory=case.get("_diagnosticDirectory"))
     if operation == "trust-worker-runtime":
         from equivalence.trust_worker_profile import run_trust_worker

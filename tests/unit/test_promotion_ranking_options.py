@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -92,6 +93,17 @@ def test_relevance_only_weights_control_the_inclusive_score_gate(tmp_path: Path)
     )
     assert evaluations[0].score == 0.75
     assert evaluations[0].reasons == ("score 0.750 < 0.750",)
+
+
+def test_december_applies_its_fixed_weights_to_candidates_and_the_score_gate(tmp_path: Path):
+    config = _workspace(tmp_path)
+    december = replace(config, openclaw_version="v2026.12.3")
+    ordinary = _rank(december)
+    assert len(ordinary) == 1
+    assert ordinary[0].score < 0.75
+    assert _rank(december, weights=RELEVANCE_ONLY) == ordinary
+    assert _rank(december, weights=RELEVANCE_ONLY, min_score=0.75) == []
+    assert [c.score for c in _rank(config, weights=RELEVANCE_ONLY, min_score=0.75)] == [0.75]
 
 
 @pytest.mark.parametrize("weights", [{"relevance": 3}, {"frequency": -1, "recency": 2}])

@@ -806,7 +806,7 @@ def rank_short_term_promotion_candidates(
 
     ``max_age_days < 0`` disables the age gate. ``include_promoted`` includes previously
     promoted entries for inspection. Partial ``weights`` override the component defaults
-    before nonnegative normalization (short-term-promotion-utils.ts ``normalizeWeights``).
+    before nonnegative normalization for v2026.9.9. The December policy uses fixed weights.
     Contaminated snippets and untrusted or system origins are always excluded
     (``isPromotionOriginBlocked`` also rejects these origins during apply). The inspection
     view can list a row with primitive metadata, as OpenClaw does. Set ``for_publication``
@@ -863,7 +863,9 @@ def evaluate_short_term_promotion_candidates(
     store = read_recall_store(recall_store_path(config.workspace_dir), now_ms, for_publication=for_publication)
     phase_signals = read_phase_signal_store(phase_signal_store_path(config.workspace_dir), now_ms)
     phase_entries = phase_signals.get("entries", {})
-    normalized_weights = _normalize_promotion_weights(weights)
+    # December removed per-request component weights from its ranker.
+    effective_weights = (PROMOTION_COMPONENT_WEIGHTS if config.openclaw_version == "v2026.12.3"
+                         else _normalize_promotion_weights(weights))
     evaluations = []
     for raw in store["entries"].values():
         key = str(raw.get("key") or "")
@@ -902,7 +904,7 @@ def evaluate_short_term_promotion_candidates(
             phase_entries=phase_entries if isinstance(phase_entries, dict) else {},
             recency_half_life_days=recency_half_life_days,
         )
-        raw_score = _candidate_score(components, normalized_weights)
+        raw_score = _candidate_score(components, effective_weights)
         score = clamp_score(raw_score)
         reasons = []
         # Upstream gates the weighted score before clamping the candidate output.

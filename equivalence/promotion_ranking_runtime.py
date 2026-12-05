@@ -20,7 +20,7 @@ def _files(root):
             for path in sorted(root.rglob("*")) if path.is_file()]
 
 
-def run_promotion_ranking(arguments, *, evidence_directory=None):
+def run_promotion_ranking(arguments, *, evidence_directory=None, openclaw_version="v2026.9.9"):
     import memory_core
     from memory_core.config import MemoryConfig
     from memory_core.consolidation._util import write_json_atomic
@@ -49,7 +49,7 @@ def run_promotion_ranking(arguments, *, evidence_directory=None):
         root = Path(temporary)
         workspace = root / "workspace"
         workspace.mkdir()
-        config = MemoryConfig(workspace_dir=workspace)
+        config = MemoryConfig(workspace_dir=workspace, openclaw_version=openclaw_version)
         raw = {"input": deepcopy(value), "pid": os.getpid(), "fixtureBase": str(root),
                "implementationRoot": str(owner), "calls": [], "snapshots": []}
         store = deepcopy(value["store"])

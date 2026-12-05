@@ -23,6 +23,8 @@ from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
 from memory_core.bootstrap._js import js_json_stringify, js_trim
+from memory_core.config import OpenClawVersion
+from memory_core.embeddings.input_format import embedding_input_format_version
 from memory_core.project_name import PACKAGE_NAME
 
 MEMORY_INDEX_META_TABLE = "memory_index_meta"
@@ -38,8 +40,6 @@ NO_PROVIDER_ID = "none"
 MEMORY_SOURCES = ("memory", "sessions")
 # manager-reindex-state.ts MEMORY_INDEX_PROVENANCE_VERSION and
 # packages/memory-host-sdk/src/host/markdown-chunks.ts MEMORY_CHUNKING_VERSION at v2026.9.9.
-# The store writes both. Until the chunker is re-ported (stage 2 area 6) the chunking
-# version states the tag's number, not the pin-era chunker's.
 MEMORY_INDEX_PROVENANCE_VERSION = 1
 MEMORY_CHUNKING_VERSION = 5
 
@@ -47,6 +47,10 @@ _JS_DECIMAL_NUMBER = re.compile(
     r"[+-]?(?:Infinity|(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?)"
 )
 _JS_NON_DECIMAL_NUMBER = re.compile(r"0(?:[xX][0-9a-fA-F]+|[oO][0-7]+|[bB][01]+)")
+
+
+def chunking_version(openclaw_version: OpenClawVersion) -> int:
+    return 7 if openclaw_version == "v2026.12.3" else MEMORY_CHUNKING_VERSION
 
 
 class _Undefined:
@@ -118,6 +122,8 @@ def resolve_memory_index_provider_identities(
     *,
     cache_key_data: Mapping[str, Any] | None = None,
     aliases: Sequence[Mapping[str, Any]] = (),
+    document_prefix: str | None = None,
+    openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> list[dict[str, str]]:
     """``resolveMemoryIndexProviderIdentities``: the primary identity first, then aliases.
 
@@ -138,7 +144,16 @@ def resolve_memory_index_provider_identities(
         candidates.extend((alias["model"], alias["cacheKeyData"]) for alias in aliases)
     seen: set[str] = set()
     identities: list[dict[str, str]] = []
+    format_version = (embedding_input_format_version(resolved["model"])
+                      if provider is not None and openclaw_version == "v2026.12.3" else 0)
+    include_prefix = (openclaw_version == "v2026.12.3" and provider is not None
+                      and document_prefix is not None)
     for index, (model, key_data) in enumerate(candidates):
+        if format_version or include_prefix:
+            namespaced_key: dict[str, Any] = {"provider": key_data, "embeddingInputFormatVersion": format_version}
+            if include_prefix:
+                namespaced_key["documentPrefix"] = document_prefix
+            key_data = namespaced_key
         provider_key = hash_text(js_json_stringify(key_data))
         key = f"{model}\u0000{provider_key}"
         if (index > 0 and not model) or key in seen:
@@ -280,6 +295,7 @@ def resolve_memory_index_identity_state(
     vector_ready: bool,
     has_indexed_chunks: bool | None = None,
     fts_tokenizer: str,
+    openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> dict[str, Any]:
     """``resolveMemoryIndexIdentityState``: ``{"status": "valid"}`` or a diagnostic.
 
@@ -301,14 +317,31 @@ def resolve_memory_index_identity_state(
         }
     provenance = _version(meta, "provenanceVersion")
     chunking = _version(meta, "chunkingVersion")
-    # A newer dimension wins over an older one: a rollback cannot rewrite that index.
-    if provenance > MEMORY_INDEX_PROVENANCE_VERSION or chunking > MEMORY_CHUNKING_VERSION:
-        return _openclaw_mismatch(
-            "provenance_version" if provenance > MEMORY_INDEX_PROVENANCE_VERSION else "chunking_version",
-            "the index was written by a newer OpenClaw version; upgrade OpenClaw or reindex "
-            "explicitly",
-            "newer",
-        )
+    expected_chunking = chunking_version(openclaw_version)
+    stored_format = 0.0
+    expected_format = 0
+    if openclaw_version == "v2026.12.3":
+        stored_format = _version(meta, "embeddingInputFormatVersion")
+        indexed_model = _get(meta, "model")
+        if provider is not None and _strict_equal(_get(meta, "provider"), provider["id"]) and any(
+            _strict_equal(_get(alias, "model"), indexed_model) for alias in provider_aliases
+        ):
+            if provider.get("model") is not None:
+                indexed_model = provider["model"]
+        if isinstance(indexed_model, str):
+            expected_format = embedding_input_format_version(indexed_model)
+
+    # A newer dimension wins over any older one.
+    for stored, expected, code in (
+        (provenance, MEMORY_INDEX_PROVENANCE_VERSION, "provenance_version"),
+        (chunking, expected_chunking, "chunking_version"),
+        (stored_format, expected_format, "embedding_input_format"),
+    ):
+        if stored > expected:
+            return _openclaw_mismatch(
+                code, "the index was written by a newer OpenClaw version; upgrade OpenClaw or "
+                "reindex explicitly", "newer",
+            )
     if provenance < MEMORY_INDEX_PROVENANCE_VERSION:
         return _openclaw_mismatch(
             "provenance_version", "index provenance classifier changed", "older"
@@ -320,14 +353,17 @@ def resolve_memory_index_identity_state(
         "chunk_overlap": chunk_overlap,
         "fts_tokenizer": fts_tokenizer,
     }
-    if chunking < MEMORY_CHUNKING_VERSION:
-        # Only an older chunker may use the last published lexical corpus.
-        state = _openclaw_mismatch(
-            "chunking_version", "index chunking implementation changed", "older"
-        )
-        if _content_scope_identity_state(meta, **content_scope)["status"] == "valid":
-            state["chunkingVersionOnly"] = True
-        return state
+    for stored, expected, code, reason, lexical_flag in (
+        (chunking, expected_chunking, "chunking_version",
+         "index chunking implementation changed", "chunkingVersionOnly"),
+        (stored_format, expected_format, "embedding_input_format",
+         "index embedding input format changed", "lexicalCompatible"),
+    ):
+        if stored < expected:
+            state = _openclaw_mismatch(code, reason, "older")
+            if _content_scope_identity_state(meta, **content_scope)["status"] == "valid":
+                state[lexical_flag] = True
+            return state
 
     if provider is not None and "model" not in provider:
         expected_model: Any = UNDEFINED
@@ -370,6 +406,13 @@ def resolve_memory_index_identity_state(
     if vector_ready and has_indexed_chunks is not False and _falsy(_get(meta, "vectorDims")):
         return _configured_mismatch("vector_dims", "index vector dimensions are missing")
     return {"status": "valid"}
+
+
+def lexical_format_upgrade(identity: Mapping[str, Any]) -> bool:
+    """An older format may retain lexical reads only while the whole corpus still matches."""
+    return (identity.get("status") == "mismatched" and identity.get("owner") == "openclaw"
+            and identity.get("versionOrder") == "older"
+            and (identity.get("chunkingVersionOnly") is True or identity.get("lexicalCompatible") is True))
 
 
 def parse_index_meta(value: str | None) -> Any:

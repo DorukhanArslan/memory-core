@@ -4,8 +4,6 @@ import hashlib
 import json
 from pathlib import Path
 
-from equivalence.get_contract import map_get_fixture_paths
-from equivalence.harness import _same_json
 from equivalence.transcript_boundaries import run_transcript_boundary
 from equivalence.transcript_boundary_evidence import validate_transcript_boundary_raw
 
@@ -78,7 +76,4 @@ def observe_sdk(case, temporary):
     directory = temporary / case["id"]
     result = run_transcript_boundary(case["input"], evidence_directory=directory, openclaw_version="v2026.12.3")
     raw, = json.loads((directory / "python-raw.json").read_bytes())
-    public = map_get_fixture_paths({"provider": "none", "reads": [r["result"] for r in raw["reads"]]}, raw["fixtureBase"])
-    if not _same_json(public, result) or len(raw["sourceCaptures"]) != len(result["reads"]):
-        raise ValueError("SDK public transcript observations differ from their physical source receipts")
     return result, raw

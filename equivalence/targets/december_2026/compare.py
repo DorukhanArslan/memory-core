@@ -207,6 +207,10 @@ def compare_results(cases: list[dict], packet: dict, temporary: Path) -> list[di
         validation_error = None
         if native["ok"] and sdk["ok"]:
             try:
+                if case["operation"] == "transcript-boundary-runtime":
+                    from equivalence.transcript_boundary_acceptance import review_pair
+
+                    review_pair(case, native["result"], sdk["result"], native["evidence"]["diagnostic"], [sdk_diag])
                 if case["operation"] == "promotion-ranking-runtime":
                     from equivalence.targets.december_2026.promotion_reader import (
                         CONTROL_ID,

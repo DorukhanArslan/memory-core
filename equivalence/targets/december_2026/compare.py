@@ -51,11 +51,12 @@ def git(cwd: Path, *args: str) -> str:
 
 
 def check_sdk() -> dict:
-    if git(ROOT, "status", "--porcelain", "--untracked-files=all", "--", "memory_core"):
-        raise ValueError("Commit the SDK implementation before scoring it.")
+    if git(ROOT, "status", "--porcelain", "--untracked-files=all", "--", "memory_core", "equivalence", "scripts/check_equivalence.py"):
+        raise ValueError("Commit the SDK and comparison sources before scoring.")
     return {
         "commit": git(ROOT, "rev-parse", "HEAD"),
         "tree": git(ROOT, "rev-parse", "HEAD:memory_core"),
+        "comparisonTree": git(ROOT, "rev-parse", "HEAD:equivalence"),
     }
 
 
@@ -71,7 +72,18 @@ def json_numbers(value):
 
 
 def checked_cases(scope: dict, catalog: dict) -> list[dict]:
-    candidates = build_cases()
+    pin = json.loads((HERE / "reference.json").read_bytes())
+    if catalog["sourceCommit"] != pin["inputCatalogCommit"] or catalog["sha256"] != pin["inputCatalogSha256"]:
+        raise ValueError("Wrong historical catalog identity")
+    # The later SDK introduced four host fixtures and retired seventeen original inputs.
+    # Restore the exact published catalog without duplicating its 1,657 shared definitions.
+    archived = json.loads(gzip.decompress((HERE / "archived-inputs.json.gz").read_bytes()))
+    later = set(archived["afterFreeze"])
+    candidates = [row for row in build_cases() if row["id"] not in later]
+    for index, original in archived["archived"]:
+        candidates.insert(index, original)
+    if len(candidates) != catalog["cases"] or digest(wire(candidates)) != pin["inputCatalogSha256"]:
+        raise ValueError("The complete frozen input catalog has changed")
     grouped = defaultdict(list)
     for case in candidates:
         grouped[case["requirement"]].append(case)
@@ -462,6 +474,7 @@ def run(checkout: Path, node: Path, package: Path, cache: Path, archive: Path, r
         "sdk": sdk,
         "scopeSha256": pin["scopeSha256"],
         "historicalInputCatalog": catalog["sourceCommit"],
+        "historicalInputSha256": catalog["sha256"],
         "conditionCounts": dict(points),
         "conditions": conditions,
         "caseCounts": dict(counts),

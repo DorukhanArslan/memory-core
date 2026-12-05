@@ -1,6 +1,6 @@
 # OpenClaw bellek eşdeğerliği: bitiş ve ilerleme takibi
 
-**Durum: tamamlanmadı. Son güncelleme: 28 Kasım 2026.**
+**Durum: tamamlanmadı. Son güncelleme: 5 Aralık 2026.**
 
 Hedef, sabitlenmiş **OpenClaw v2026.9.9 bellek sözleşmesi** için eşdeğerliktir.
 Bu sayfa mevcut [ana planın bitiş şartlarını](full-equivalence-checklist.md#5-completion-evidence-and-release-decision)
@@ -87,7 +87,7 @@ Her satır doğrulandığında **+1** getirir. Üç koşul için de kayıtlı ö
 | --- | --- | ---: |
 | **Aynı adlı iki sohbet notu** · `sessions.reset-hook.outcomes` | Aynı dakikada kapanan iki sohbet için v2026.9.9 tek not bıraktı. SDK ikisini sakladı. Yeni sürümlerde doğrulanan çözüm aşağıda ayrı hedef olarak izleniyor. | Yeni sürüm araştırması tamamlandı. Sabit sürüm için süre verilemiyor. |
 | **Aynı araç cevabındaki gizli bilgiyi temizlemek** · `trust.secret-redaction.outcomes` | F08 ve F09, SDK `3054d16` ile yeniden denendi. OpenClaw v2026.9.9 kaydıyla tek fark ikinci çağrıdaydı. Aynı ham cevap tekrar verilince OpenClaw ilk temiz kopyayı döndürdü, SDK aynı içerikle yeni bir kopya üretti. | Mevcut çağrı biçiminde ham şifreyi daha uzun tutmadan aynı kopyayı bulmanın güvenli bir yolu doğrulanamadı. Süre henüz tahmin edilemiyor. |
-| **Kesilen takip notu taşıması** · `heartbeat.scratch.boundaries` | Onarılan notun hangi çalışma alanından geldiği eski kayıttan belirlenemiyor. SDK’nın doğru depoyu tanıyıp o depoda çalışan onarımı önermesi gerekiyor. | 1–3 gün |
+| **Kesilen takip notu taşıması** · `heartbeat.scratch.boundaries` | A ve B’de aynı metin vardı. SDK, A’daki geçici dosyadan yarım kalan taşımayı gördü. A için onarım çalıştırıldığında yeniden açılan A deposunda not vardı ve B’deki dosya ile depo korundu. Eski ortak yedek tek başına kaynak klasörü göstermiyor. [Önceki OpenClaw denemesi](https://github.com/DorukhanArslan/memory-core/blob/3a287e8725b016b5d15e14df38629fc6d9829b26/independent-review/remaining-memory-conditions/four-point-review.json#L323-L432) | 1–3 gün. Yeniden başlatınca verilen onarım talimatının doğru depoda çalıştığı iki sistemde karşılaştırılacak. |
 
 [İlk arama denemeleri](https://github.com/DorukhanArslan/memory-core/blob/3a287e8725b016b5d15e14df38629fc6d9829b26/independent-review/remaining-memory-conditions/flush-review.md) · [Gizli bilgi denemesi](https://github.com/DorukhanArslan/memory-core/blob/3a287e8725b016b5d15e14df38629fc6d9829b26/independent-review/remaining-memory-conditions/redaction-input-identity.json) · [Diğer dört davranışın ölçümü](https://github.com/DorukhanArslan/memory-core/blob/3a287e8725b016b5d15e14df38629fc6d9829b26/independent-review/remaining-memory-conditions/four-point-review.md)
 

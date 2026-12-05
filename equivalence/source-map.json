@@ -266,7 +266,7 @@
           "path": "memory_core/consolidation/promotion.py",
           "symbol": "_append_to_memory",
           "anchor": "def _append_to_memory(",
-          "line": 1604
+          "line": 1612
         },
         {
           "path": "memory_core/consolidation/llm_consolidation.py",
@@ -356,7 +356,7 @@
           "path": "memory_core/consolidation/recall.py",
           "symbol": "record_short_term_recalls",
           "anchor": "def record_short_term_recalls(",
-          "line": 218
+          "line": 221
         },
         {
           "path": "memory_core/consolidation/daily_ingestion.py",
@@ -1073,19 +1073,19 @@
           "path": "memory_core/tools/memory_search.py",
           "symbol": "resolve_paused_memory_index_identity",
           "anchor": "def resolve_paused_memory_index_identity(",
-          "line": 277
+          "line": 287
         },
         {
           "path": "memory_core/tools/memory_search.py",
           "symbol": "build_paused_memory_index_unavailable_result",
           "anchor": "def build_paused_memory_index_unavailable_result(",
-          "line": 295
+          "line": 305
         },
         {
           "path": "memory_core/tools/search_factory.py",
           "symbol": "create_memory_search_tool",
           "anchor": "def create_memory_search_tool(",
-          "line": 155
+          "line": 192
         }
       ],
       "implementation": "partial",
@@ -2027,7 +2027,7 @@
           "path": "memory_core/tools/memory_search.py",
           "symbol": "_run_memory_search_tool",
           "anchor": "def _run_memory_search_tool(",
-          "line": 931
+          "line": 942
         },
         {
           "path": "memory_core/index/sqlite_store.py",
@@ -2093,7 +2093,7 @@
           "path": "memory_core/tools/search_factory.py",
           "symbol": "create_memory_search_tool",
           "anchor": "def create_memory_search_tool(",
-          "line": 155
+          "line": 192
         },
         {
           "path": "memory_core/index/sqlite_store.py",
@@ -2558,7 +2558,7 @@
           "path": "memory_core/tools/memory_search.py",
           "symbol": "memory_search",
           "anchor": "def memory_search(",
-          "line": 683
+          "line": 694
         }
       ],
       "implementation": "present",
@@ -2631,25 +2631,25 @@
           "path": "memory_core/tools/memory_search.py",
           "symbol": "read_memory_search_params",
           "anchor": "def read_memory_search_params(params: object) -> MemorySearchParams:",
-          "line": 585
+          "line": 595
         },
         {
           "path": "memory_core/tools/memory_search.py",
           "symbol": "execute_memory_search_tool",
           "anchor": "def execute_memory_search_tool(",
-          "line": 609
+          "line": 619
         },
         {
           "path": "memory_core/tools/search_factory.py",
           "symbol": "create_memory_search_tool",
           "anchor": "def create_memory_search_tool(",
-          "line": 155
+          "line": 192
         },
         {
           "path": "memory_core/tools/citations.py",
           "symbol": "build_memory_search_presentation",
           "anchor": "def build_memory_search_presentation(",
-          "line": 42
+          "line": 45
         },
         {
           "path": "memory_core/tools/common.py",
@@ -2982,19 +2982,19 @@
           "path": "memory_core/tools/memory_search.py",
           "symbol": "read_memory_search_tool_cooldown_failure",
           "anchor": "def read_memory_search_tool_cooldown_failure(",
-          "line": 408
+          "line": 418
         },
         {
           "path": "memory_core/tools/memory_search.py",
           "symbol": "record_memory_search_tool_cooldown",
           "anchor": "def record_memory_search_tool_cooldown(",
-          "line": 451
+          "line": 461
         },
         {
           "path": "memory_core/tools/memory_search.py",
           "symbol": "_search_configuration_key",
           "anchor": "def _search_configuration_key(",
-          "line": 744
+          "line": 755
         },
         {
           "path": "memory_core/cancellation.py",
@@ -3083,13 +3083,13 @@
           "path": "memory_core/tools/memory_search.py",
           "symbol": "_settle_memory_attempt",
           "anchor": "def _settle_memory_attempt(",
-          "line": 1318
+          "line": 1329
         },
         {
           "path": "memory_core/tools/memory_search.py",
           "symbol": "_merge_corpus_results",
           "anchor": "def _merge_corpus_results(",
-          "line": 1416
+          "line": 1427
         },
         {
           "path": "memory_core/tools/corpus.py",
@@ -3119,7 +3119,7 @@
           "path": "memory_core/tools/memory_search.py",
           "symbol": "_run_memory_search_tool",
           "anchor": "def _run_memory_search_tool(",
-          "line": 931
+          "line": 942
         },
         {
           "path": "memory_core/index/sqlite_store.py",
@@ -3706,7 +3706,7 @@
           "path": "memory_core/consolidation/recall.py",
           "symbol": "record_short_term_recalls",
           "anchor": "def record_short_term_recalls(",
-          "line": 218
+          "line": 221
         },
         {
           "path": "memory_core/session_entry.py",
@@ -3790,7 +3790,7 @@
           "path": "memory_core/tools/memory_search.py",
           "symbol": "_run_memory_search_tool",
           "anchor": "def _run_memory_search_tool(",
-          "line": 931
+          "line": 942
         }
       ],
       "implementation": "partial",
@@ -4873,7 +4873,7 @@
           "path": "memory_core/consolidation/promotion.py",
           "symbol": "_commit_promotion",
           "anchor": "def _commit_promotion(",
-          "line": 996
+          "line": 998
         }
       ],
       "implementation": "present",
@@ -5083,13 +5083,13 @@
           "path": "memory_core/consolidation/recall.py",
           "symbol": "record_short_term_recalls",
           "anchor": "def record_short_term_recalls(",
-          "line": 218
+          "line": 221
         },
         {
           "path": "memory_core/consolidation/recall.py",
           "symbol": "record_grounded_short_term_candidates",
           "anchor": "def record_grounded_short_term_candidates(",
-          "line": 524
+          "line": 527
         }
       ],
       "implementation": "partial",
@@ -5135,19 +5135,19 @@
           "path": "memory_core/consolidation/promotion.py",
           "symbol": "rank_short_term_promotion_candidates",
           "anchor": "def rank_short_term_promotion_candidates(",
-          "line": 791
+          "line": 792
         },
         {
           "path": "memory_core/consolidation/promotion.py",
           "symbol": "evaluate_short_term_promotion_candidates",
           "anchor": "def evaluate_short_term_promotion_candidates(",
-          "line": 845
+          "line": 846
         },
         {
           "path": "memory_core/consolidation/recall.py",
           "symbol": "is_contaminated_dreaming_snippet",
-          "anchor": "def is_contaminated_dreaming_snippet(raw: str, *, allow_transcript_turn_snippet: bool = False) -> bool:",
-          "line": 607
+          "anchor": "def is_contaminated_dreaming_snippet(",
+          "line": 610
         },
         {
           "path": "memory_core/consolidation/store.py",
@@ -5159,7 +5159,7 @@
           "path": "memory_core/consolidation/store.py",
           "symbol": "read_canonical_phase_signal_store",
           "anchor": "def read_canonical_phase_signal_store(",
-          "line": 295
+          "line": 299
         },
         {
           "path": "memory_core/consolidation/store_normalization.py",
@@ -5171,7 +5171,7 @@
           "path": "memory_core/consolidation/store_normalization.py",
           "symbol": "normalize_short_term_phase_signal_store",
           "anchor": "def normalize_short_term_phase_signal_store(",
-          "line": 150
+          "line": 154
         }
       ],
       "implementation": "partial",
@@ -5223,13 +5223,13 @@
           "path": "memory_core/consolidation/promotion.py",
           "symbol": "_commit_promotion",
           "anchor": "def _commit_promotion(",
-          "line": 996
+          "line": 998
         },
         {
           "path": "memory_core/consolidation/promotion.py",
           "symbol": "build_promotion_applied_event",
           "anchor": "def build_promotion_applied_event(",
-          "line": 1262
+          "line": 1270
         }
       ],
       "implementation": "present",
@@ -6478,7 +6478,7 @@
           "path": "memory_core/consolidation/promotion.py",
           "symbol": "evaluate_short_term_promotion_candidates",
           "anchor": "def evaluate_short_term_promotion_candidates(",
-          "line": 845
+          "line": 846
         },
         {
           "path": "memory_core/index/identity.py",
@@ -6956,7 +6956,7 @@
           "path": "memory_core/tools/memory_search.py",
           "symbol": "stale index report",
           "anchor": "\"warning\": f\"Memory index is stale: {sync_error}. Search results may be incomplete.\",",
-          "line": 876
+          "line": 887
         }
       ],
       "implementation": "partial",

@@ -1,0 +1,71 @@
+{
+  "before": {
+    "report": "/workspace/scratch/parity-dec3/september-publication/before.json",
+    "sha256": "fc533884d72f33e682119b19908a2e45b2f34310adb2066229ccb5db39e7458b",
+    "distribution": {
+      "blocked": 17
+    },
+    "status": "blocked",
+    "reference": "bcfc88812a35243893585dbeca87ca41b48272ca",
+    "requiredRows": 17,
+    "ids": [
+      "publication-success",
+      "publication-reader-snapshot",
+      "publication-empty-replacement",
+      "publication-same-rows",
+      "publication-stale-revision",
+      "publication-stale-reader-snapshot",
+      "publication-begin-failure",
+      "publication-sources-failure",
+      "publication-chunks-failure",
+      "publication-details-failure",
+      "publication-recall-failure",
+      "publication-provenance-failure",
+      "publication-commit-failure",
+      "publication-commit-failure-reader-snapshot",
+      "publication-post-commit-failure",
+      "publication-orphan-metadata-replacement",
+      "publication-orphan-metadata-rollback"
+    ]
+  },
+  "committed": {
+    "report": "/workspace/scratch/parity-dec3/september-publication/committed.json",
+    "sha256": "8907e78e674fe16f91e7c3a98c28f53e0d3896aa47ed0f6e869504dbab03f296",
+    "distribution": {
+      "matched": 17
+    },
+    "status": "passed",
+    "reference": "bcfc88812a35243893585dbeca87ca41b48272ca",
+    "requiredRows": 17,
+    "ids": [
+      "publication-success",
+      "publication-reader-snapshot",
+      "publication-empty-replacement",
+      "publication-same-rows",
+      "publication-stale-revision",
+      "publication-stale-reader-snapshot",
+      "publication-begin-failure",
+      "publication-sources-failure",
+      "publication-chunks-failure",
+      "publication-details-failure",
+      "publication-recall-failure",
+      "publication-provenance-failure",
+      "publication-commit-failure",
+      "publication-commit-failure-reader-snapshot",
+      "publication-post-commit-failure",
+      "publication-orphan-metadata-replacement",
+      "publication-orphan-metadata-rollback"
+    ]
+  },
+  "december": {
+    "release": "v2026.12.3",
+    "matched": 17,
+    "total": 17,
+    "nativeSources": 245,
+    "installedSources": 458,
+    "officialReleaseAuthSha256": "c30c00a4259927075a698117cfcb2700fc24f00641a2f39af0e5844d2c3b5e0e",
+    "raw": "/workspace/scratch/parity-dec3/september-publication/december-bjs54u6p/node.json",
+    "rawSha256": "bf41958e87f83749d7e6264ab128d2b0a2f107e0efbee3bfdb5b7c16e1b9b46a"
+  },
+  "commit": "3e697f0e2b3b18519eb38a6ade7f77353f05295f"
+}

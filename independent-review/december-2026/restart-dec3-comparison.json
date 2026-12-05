@@ -1,0 +1,720 @@
+{
+  "family": "host.restart-recall",
+  "decemberScoreChange": 0,
+  "baseline": "6ed910578a43ef57163fbde0274fc658198d11d6",
+  "equivalentCodeAsOf": "3fcf3a4",
+  "release": "v2026.12.3",
+  "nativeGitCommit": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+  "signedReleaseReceiptSha256": "c30c00a4259927075a698117cfcb2700fc24f00641a2f39af0e5844d2c3b5e0e",
+  "nodeSha256": "e32e2d16081cf644f88392934288086e7662529d0d43277c34f7aad2207cfafb",
+  "originalFourLiteralCatalogSha256": "b4032af0a0a61364fd9d5cb34347c341ce5d359e9d4fce3c8e0ec7a7a4bb6771",
+  "inputRegistration": "All four original ordered producer and restart phase literals. Separate isolated native and SDK hosts, fresh OS process for reopen; no fact from producer supplied to reopened search. Real model loop passes only genuine tools. Controlled model derives final reply from actual search/get message. Both products publish to their own actual stores. No before-search explicit sync in restart. Node received stock Date input clock; default timers/background indexing unchanged. Native closes real registered memory owners, agent DB, and state DB before terminating the process, after writing phase output.",
+  "interpretation": [
+    "The model replies and all selected hits, scores, note read results and isolated-account behavior exactly matched for all four cases.",
+    "On each memory-only restart, December exposes an actual stale warning with guidance without a fresh automatic repair. The unmodified SDK omits these three fields. The whole public search envelope is part of the contract.",
+    "Original frozen warm-read guard explicitly asserts no warning (equivalence/host_restart_session_evidence.py:_search). Its causal intent records unchanged repair count. A distinct December pending warning still violates its literal absence requirement.",
+    "Mixed-source run #1 had no pending warning at the instant of the primary search. A second independent original mixed-source run did show the pending warning. Both had dirty=true in the actual end-of-turn native status. Do not replace historical per-read status with a later status or choose one scheduling outcome.",
+    "No scored adapter or product changes. A future explicit December target can distinctively test a read while publication is pending and after it settles. The unmodified registered restart explicitly forbids an added sync before the read."
+  ],
+  "harnessSha256": {
+    "pilot.py": "6141e83ac0f4196d995fbe00265ef7a04eb8768279e933251b385d8228139af7",
+    "generate.py": "b09adb0c2b80eb4c41ebc4b9acfcd383000f5e1b50fc1e953f171cd71c6ed42f",
+    "host-restart-phase.mjs": "945b6c5aee36d58408e192d2792474545d27206524a94996177a7f6afd452d2b",
+    "host-restart-phase-cli.mjs": "2f9158ed2dd9e17f84a882ecaa6f600e9717fc0d41fdbf922c8d08354090cfd0"
+  },
+  "runs": [
+    {
+      "id": "host-restart-session-memory-ascii",
+      "independentRepeat": false,
+      "phases": [
+        {
+          "label": "produce",
+          "pidNativeSdk": [
+            393539,
+            393538
+          ],
+          "sourceStateExactlyEqual": true,
+          "wholePhaseExactlyEqual": true,
+          "reads": [
+            {
+              "session": "fresh",
+              "answerNativeAndSdk": "My drink preference is aurorakumquat-739 tea.",
+              "getExactlyEqual": true,
+              "allSearchHitFieldsEqual": true,
+              "completeSearchDifference": {},
+              "coldRepairWarningBothSides": null
+            }
+          ],
+          "rawNativeSdkSha256": [
+            "f5287ac5f747a23e7342dffcac181c1ac61d50a570921db47694d122d9a37a60",
+            "c52463a371a4e6ae92a7579f3eb324e850e982ce51a697dacde0f26416c76e6f"
+          ],
+          "rawRequestNativeSdkSha256": [
+            "70bd99d4126bd6fb7e1d99e87a85d77428c35afcd175847a1d5a4c20eeff2a9a",
+            "933b191beb0e92be838656026311205a6a99cc02cddaff35d9f2926766b7745a"
+          ],
+          "nativeCloses": [
+            {
+              "operation": "closeAllMemoryIndexManagers",
+              "completed": true,
+              "returnedUndefined": true
+            },
+            {
+              "operation": "closeOpenClawAgentDatabasesAsync",
+              "completed": true,
+              "returnedUndefined": true
+            }
+          ],
+          "nativeManagerAtEndOfTurn": [
+            {
+              "agentId": "main",
+              "dirty": false,
+              "identity": {
+                "status": "valid"
+              },
+              "sources": [
+                "memory"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "restart",
+          "pidNativeSdk": [
+            393666,
+            393554
+          ],
+          "sourceStateExactlyEqual": true,
+          "wholePhaseExactlyEqual": false,
+          "reads": [
+            {
+              "session": "restarted",
+              "answerNativeAndSdk": "My drink preference is aurorakumquat-739 tea.",
+              "getExactlyEqual": true,
+              "allSearchHitFieldsEqual": true,
+              "completeSearchDifference": {
+                "action": {
+                  "native": "Retry after background indexing, or run: openclaw memory status --index --agent main. Rebuilding uses keyword indexing only and does not call an embedding provider.",
+                  "sdk": "<absent>"
+                },
+                "stale": {
+                  "native": true,
+                  "sdk": "<absent>"
+                },
+                "warning": {
+                  "native": "Memory index has pending updates. Results use the last published index.",
+                  "sdk": "<absent>"
+                }
+              },
+              "coldRepairWarningBothSides": null
+            },
+            {
+              "session": "isolated",
+              "answerNativeAndSdk": "No source-backed memory found.",
+              "getExactlyEqual": true,
+              "allSearchHitFieldsEqual": true,
+              "completeSearchDifference": {},
+              "coldRepairWarningBothSides": "Automatic memory index repair was requested. To rebuild manually, run: openclaw memory status --index --agent other. Rebuilding uses keyword indexing only and does not call an embedding provider."
+            }
+          ],
+          "rawNativeSdkSha256": [
+            "f4882f71a35d4c66e63e56773fe2ea644f05f1649401fe169412b5b29ba8e8fe",
+            "3faaee86b34e6d3ece95454c39e39908c56f657a813c81dc1549ff8cfc5b9b3b"
+          ],
+          "rawRequestNativeSdkSha256": [
+            "9a4d42a8922a6691fd3a4d4e8dcbdedd11d8f8f81657c673b09a0629db2b0ece",
+            "faa64243365b432ec69697d7e4b84dc855833faf89ef9131cc1d414b0cb704d8"
+          ],
+          "nativeCloses": [
+            {
+              "operation": "closeAllMemoryIndexManagers",
+              "completed": true,
+              "returnedUndefined": true
+            },
+            {
+              "operation": "closeOpenClawAgentDatabasesAsync",
+              "completed": true,
+              "returnedUndefined": true
+            }
+          ],
+          "nativeManagerAtEndOfTurn": [
+            {
+              "agentId": "main",
+              "dirty": true,
+              "identity": {
+                "status": "valid"
+              },
+              "sources": [
+                "memory"
+              ]
+            },
+            {
+              "agentId": "other",
+              "dirty": false,
+              "identity": {
+                "status": "valid"
+              },
+              "sources": [
+                "memory"
+              ]
+            }
+          ]
+        }
+      ],
+      "artifactRoots": "cases-5gsxug9q/host-restart-session-memory-ascii"
+    },
+    {
+      "id": "host-restart-session-get-failure",
+      "independentRepeat": false,
+      "phases": [
+        {
+          "label": "produce",
+          "pidNativeSdk": [
+            394226,
+            394196
+          ],
+          "sourceStateExactlyEqual": true,
+          "wholePhaseExactlyEqual": true,
+          "reads": [
+            {
+              "session": "fresh",
+              "answerNativeAndSdk": "My drink preference is cedarquince-913 tea.",
+              "getExactlyEqual": true,
+              "allSearchHitFieldsEqual": true,
+              "completeSearchDifference": {},
+              "coldRepairWarningBothSides": null
+            }
+          ],
+          "rawNativeSdkSha256": [
+            "bb9e66237b6f1976008a23660614de9fd06f036d34c3614f8a0798324b948b3a",
+            "a936278448fd12eb0456e3bcadc81adeb7871ebe57c618a6dc28dd29e49443c1"
+          ],
+          "rawRequestNativeSdkSha256": [
+            "f2b19f4906d2cb8434cb91242d6a71b5858b51fd127c1d344fa5e6a811c1304f",
+            "25ffd3106435f2bec7b9e2550e01e46d6e7b8693730f879fa6df1ba73f32047b"
+          ],
+          "nativeCloses": [
+            {
+              "operation": "closeAllMemoryIndexManagers",
+              "completed": true,
+              "returnedUndefined": true
+            },
+            {
+              "operation": "closeOpenClawAgentDatabasesAsync",
+              "completed": true,
+              "returnedUndefined": true
+            }
+          ],
+          "nativeManagerAtEndOfTurn": [
+            {
+              "agentId": "main",
+              "dirty": false,
+              "identity": {
+                "status": "valid"
+              },
+              "sources": [
+                "memory"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "restart",
+          "pidNativeSdk": [
+            394501,
+            394205
+          ],
+          "sourceStateExactlyEqual": true,
+          "wholePhaseExactlyEqual": false,
+          "reads": [
+            {
+              "session": "restarted",
+              "answerNativeAndSdk": "{\"path\":\"memory/2026-11-09.md\",\"text\":\"\",\"status\":\"error\",\"code\":\"MEMORY_READ_FAILED\",\"error\":\"path must be a regular file | not a file | not-file\"}",
+              "getExactlyEqual": true,
+              "allSearchHitFieldsEqual": true,
+              "completeSearchDifference": {
+                "action": {
+                  "native": "Retry after background indexing, or run: openclaw memory status --index --agent main. Rebuilding uses keyword indexing only and does not call an embedding provider.",
+                  "sdk": "<absent>"
+                },
+                "stale": {
+                  "native": true,
+                  "sdk": "<absent>"
+                },
+                "warning": {
+                  "native": "Memory index has pending updates. Results use the last published index.",
+                  "sdk": "<absent>"
+                }
+              },
+              "coldRepairWarningBothSides": null
+            },
+            {
+              "session": "isolated",
+              "answerNativeAndSdk": "No source-backed memory found.",
+              "getExactlyEqual": true,
+              "allSearchHitFieldsEqual": true,
+              "completeSearchDifference": {},
+              "coldRepairWarningBothSides": "Automatic memory index repair was requested. To rebuild manually, run: openclaw memory status --index --agent other. Rebuilding uses keyword indexing only and does not call an embedding provider."
+            }
+          ],
+          "rawNativeSdkSha256": [
+            "20099c82aef04719db9093c964292a31175993ad2a9210814ae668ecff01d130",
+            "2d328adb91d5a5a36e72866eb0526cec08f593b5e7b35cf5f7093f952d1fec32"
+          ],
+          "rawRequestNativeSdkSha256": [
+            "d6350ba5bad2469b09572b02eece9eebd1435a43dd199a48f45e1675b2897ae4",
+            "b8b604ad42378f874eab94578d4d2b82167a995058e5d13daa0c1888785905e9"
+          ],
+          "nativeCloses": [
+            {
+              "operation": "closeAllMemoryIndexManagers",
+              "completed": true,
+              "returnedUndefined": true
+            },
+            {
+              "operation": "closeOpenClawAgentDatabasesAsync",
+              "completed": true,
+              "returnedUndefined": true
+            }
+          ],
+          "nativeManagerAtEndOfTurn": [
+            {
+              "agentId": "main",
+              "dirty": true,
+              "identity": {
+                "status": "valid"
+              },
+              "sources": [
+                "memory"
+              ]
+            },
+            {
+              "agentId": "other",
+              "dirty": false,
+              "identity": {
+                "status": "valid"
+              },
+              "sources": [
+                "memory"
+              ]
+            }
+          ]
+        }
+      ],
+      "artifactRoots": "cases-9ptkjq5y/host-restart-session-get-failure"
+    },
+    {
+      "id": "host-restart-session-indexed-sessions",
+      "independentRepeat": false,
+      "phases": [
+        {
+          "label": "produce",
+          "pidNativeSdk": [
+            394189,
+            394124
+          ],
+          "sourceStateExactlyEqual": true,
+          "wholePhaseExactlyEqual": true,
+          "reads": [
+            {
+              "session": "fresh",
+              "answerNativeAndSdk": "My drink preference is aurorakumquat-739 tea.",
+              "getExactlyEqual": true,
+              "allSearchHitFieldsEqual": true,
+              "completeSearchDifference": {},
+              "coldRepairWarningBothSides": null
+            }
+          ],
+          "rawNativeSdkSha256": [
+            "3497b25d73ab25c1843e4e7be7cc2e9542eea4a652d5b651c1892e984dbac890",
+            "2d158477cf3275c3dab8363253a84e65d4732fd626713868ffd03f8f80367ed7"
+          ],
+          "rawRequestNativeSdkSha256": [
+            "f06174f8be19a86a99be7eeaee9dce002f66fe1b757ff783959e5d75b749de1f",
+            "3ed33c808b8df0fc6705dfdd78c437bacbf65ce987fc8395ad359fee8462f7b6"
+          ],
+          "nativeCloses": [
+            {
+              "operation": "closeAllMemoryIndexManagers",
+              "completed": true,
+              "returnedUndefined": true
+            },
+            {
+              "operation": "closeOpenClawAgentDatabasesAsync",
+              "completed": true,
+              "returnedUndefined": true
+            }
+          ],
+          "nativeManagerAtEndOfTurn": [
+            {
+              "agentId": "main",
+              "dirty": false,
+              "identity": {
+                "status": "valid"
+              },
+              "sources": [
+                "memory",
+                "sessions"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "restart",
+          "pidNativeSdk": [
+            394460,
+            394146
+          ],
+          "sourceStateExactlyEqual": true,
+          "wholePhaseExactlyEqual": true,
+          "reads": [
+            {
+              "session": "restarted",
+              "answerNativeAndSdk": "My drink preference is aurorakumquat-739 tea.",
+              "getExactlyEqual": true,
+              "allSearchHitFieldsEqual": true,
+              "completeSearchDifference": {},
+              "coldRepairWarningBothSides": null
+            },
+            {
+              "session": "isolated",
+              "answerNativeAndSdk": "No source-backed memory found.",
+              "getExactlyEqual": true,
+              "allSearchHitFieldsEqual": true,
+              "completeSearchDifference": {},
+              "coldRepairWarningBothSides": "Automatic memory index repair was requested. To rebuild manually, run: openclaw memory status --index --agent other. Rebuilding uses keyword indexing only and does not call an embedding provider."
+            }
+          ],
+          "rawNativeSdkSha256": [
+            "6a7b15f4c4b3ae27f7475b89470c103bb6eae2bf7613477a295f3242e5e12a9c",
+            "95fc12fc94884ef5eb7fa320b0349310758171ea541d97df4fbafe3b98d8814f"
+          ],
+          "rawRequestNativeSdkSha256": [
+            "b81fe3b0eda5503ff38e3d9177a23ea21273b8abe2f0fa3ce0e9f8f667bf8e48",
+            "f23743ad8635cd0f2215ccb1ca0f2065b04aef2c66e4fe66e6f3aaaa46dbae14"
+          ],
+          "nativeCloses": [
+            {
+              "operation": "closeAllMemoryIndexManagers",
+              "completed": true,
+              "returnedUndefined": true
+            },
+            {
+              "operation": "closeOpenClawAgentDatabasesAsync",
+              "completed": true,
+              "returnedUndefined": true
+            }
+          ],
+          "nativeManagerAtEndOfTurn": [
+            {
+              "agentId": "main",
+              "dirty": true,
+              "identity": {
+                "status": "valid"
+              },
+              "sources": [
+                "memory",
+                "sessions"
+              ]
+            },
+            {
+              "agentId": "other",
+              "dirty": false,
+              "identity": {
+                "status": "valid"
+              },
+              "sources": [
+                "memory",
+                "sessions"
+              ]
+            }
+          ]
+        }
+      ],
+      "artifactRoots": "cases-9ptkjq5y/host-restart-session-indexed-sessions"
+    },
+    {
+      "id": "host-restart-session-memory-unicode",
+      "independentRepeat": false,
+      "phases": [
+        {
+          "label": "produce",
+          "pidNativeSdk": [
+            394123,
+            394122
+          ],
+          "sourceStateExactlyEqual": true,
+          "wholePhaseExactlyEqual": true,
+          "reads": [
+            {
+              "session": "fresh",
+              "answerNativeAndSdk": "My drink preference is Ihlamur-ğüşİ-482 ☕.",
+              "getExactlyEqual": true,
+              "allSearchHitFieldsEqual": true,
+              "completeSearchDifference": {},
+              "coldRepairWarningBothSides": null
+            }
+          ],
+          "rawNativeSdkSha256": [
+            "1d5d5b444f39b1a3098f8f273230faef52062b8fde45f716ba30a646efaf70f6",
+            "88c5a1390838ceca4f7b23dbbd297accb6d95f9cbb848c04d50a5aeed3012ab2"
+          ],
+          "rawRequestNativeSdkSha256": [
+            "ffd67734459054f8a759187627ce03e525263c552670fe0731e15a1553651163",
+            "04f5efd8123bb95c7dc49b3f7e5bdc322ecc695851e1c5b6809910d23ad1adfe"
+          ],
+          "nativeCloses": [
+            {
+              "operation": "closeAllMemoryIndexManagers",
+              "completed": true,
+              "returnedUndefined": true
+            },
+            {
+              "operation": "closeOpenClawAgentDatabasesAsync",
+              "completed": true,
+              "returnedUndefined": true
+            }
+          ],
+          "nativeManagerAtEndOfTurn": [
+            {
+              "agentId": "main",
+              "dirty": false,
+              "identity": {
+                "status": "valid"
+              },
+              "sources": [
+                "memory"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "restart",
+          "pidNativeSdk": [
+            394411,
+            394145
+          ],
+          "sourceStateExactlyEqual": true,
+          "wholePhaseExactlyEqual": false,
+          "reads": [
+            {
+              "session": "restarted",
+              "answerNativeAndSdk": "My drink preference is Ihlamur-ğüşİ-482 ☕.",
+              "getExactlyEqual": true,
+              "allSearchHitFieldsEqual": true,
+              "completeSearchDifference": {
+                "action": {
+                  "native": "Retry after background indexing, or run: openclaw memory status --index --agent main. Rebuilding uses keyword indexing only and does not call an embedding provider.",
+                  "sdk": "<absent>"
+                },
+                "stale": {
+                  "native": true,
+                  "sdk": "<absent>"
+                },
+                "warning": {
+                  "native": "Memory index has pending updates. Results use the last published index.",
+                  "sdk": "<absent>"
+                }
+              },
+              "coldRepairWarningBothSides": null
+            },
+            {
+              "session": "isolated",
+              "answerNativeAndSdk": "No source-backed memory found.",
+              "getExactlyEqual": true,
+              "allSearchHitFieldsEqual": true,
+              "completeSearchDifference": {},
+              "coldRepairWarningBothSides": "Automatic memory index repair was requested. To rebuild manually, run: openclaw memory status --index --agent other. Rebuilding uses keyword indexing only and does not call an embedding provider."
+            }
+          ],
+          "rawNativeSdkSha256": [
+            "530826054a14535ef6537ef91d1e4ec789b3c2d84d7c3a2f17175a8fc0707174",
+            "266fd3c221a2c975dec04261350f5c29879824b5ee51f08be17239420404995c"
+          ],
+          "rawRequestNativeSdkSha256": [
+            "0091ad1b5612add901b0d447224974f59f5a84359ad29ba85412b92e506c25df",
+            "c4e44b18eba8561e76ca487db25c5e761818b7056850aaecc6d02235b1a5e4c6"
+          ],
+          "nativeCloses": [
+            {
+              "operation": "closeAllMemoryIndexManagers",
+              "completed": true,
+              "returnedUndefined": true
+            },
+            {
+              "operation": "closeOpenClawAgentDatabasesAsync",
+              "completed": true,
+              "returnedUndefined": true
+            }
+          ],
+          "nativeManagerAtEndOfTurn": [
+            {
+              "agentId": "main",
+              "dirty": true,
+              "identity": {
+                "status": "valid"
+              },
+              "sources": [
+                "memory"
+              ]
+            },
+            {
+              "agentId": "other",
+              "dirty": false,
+              "identity": {
+                "status": "valid"
+              },
+              "sources": [
+                "memory"
+              ]
+            }
+          ]
+        }
+      ],
+      "artifactRoots": "cases-9ptkjq5y/host-restart-session-memory-unicode"
+    },
+    {
+      "id": "host-restart-session-indexed-sessions",
+      "independentRepeat": true,
+      "phases": [
+        {
+          "label": "produce",
+          "pidNativeSdk": [
+            396104,
+            396105
+          ],
+          "sourceStateExactlyEqual": true,
+          "wholePhaseExactlyEqual": true,
+          "reads": [
+            {
+              "session": "fresh",
+              "answerNativeAndSdk": "My drink preference is aurorakumquat-739 tea.",
+              "getExactlyEqual": true,
+              "allSearchHitFieldsEqual": true,
+              "completeSearchDifference": {},
+              "coldRepairWarningBothSides": null
+            }
+          ],
+          "rawNativeSdkSha256": [
+            "09372ee516f57154acbe7281d424ed4c1390b9cf1d40580161e235f401aa7163",
+            "b4e4ca9484f7b64d91641ed7dc64c6706cdee268767ad3cc990d1bf504b6abe3"
+          ],
+          "rawRequestNativeSdkSha256": [
+            "0daa66e9cc216c1a1e6ce36a238ab51291914b3bdb49c531dd760dcfa9739e46",
+            "8e1061def18bad75a0c85700ff4742cb9f91cfbab12a659a0c03aeb1e8625234"
+          ],
+          "nativeCloses": [
+            {
+              "operation": "closeAllMemoryIndexManagers",
+              "completed": true,
+              "returnedUndefined": true
+            },
+            {
+              "operation": "closeOpenClawAgentDatabasesAsync",
+              "completed": true,
+              "returnedUndefined": true
+            }
+          ],
+          "nativeManagerAtEndOfTurn": [
+            {
+              "agentId": "main",
+              "dirty": false,
+              "identity": {
+                "status": "valid"
+              },
+              "sources": [
+                "memory",
+                "sessions"
+              ]
+            }
+          ]
+        },
+        {
+          "label": "restart",
+          "pidNativeSdk": [
+            396355,
+            396160
+          ],
+          "sourceStateExactlyEqual": true,
+          "wholePhaseExactlyEqual": false,
+          "reads": [
+            {
+              "session": "restarted",
+              "answerNativeAndSdk": "My drink preference is aurorakumquat-739 tea.",
+              "getExactlyEqual": true,
+              "allSearchHitFieldsEqual": true,
+              "completeSearchDifference": {
+                "action": {
+                  "native": "Retry after background indexing, or run: openclaw memory status --index --agent main. Rebuilding uses keyword indexing only and does not call an embedding provider.",
+                  "sdk": "<absent>"
+                },
+                "stale": {
+                  "native": true,
+                  "sdk": "<absent>"
+                },
+                "warning": {
+                  "native": "Memory index has pending updates. Results use the last published index.",
+                  "sdk": "<absent>"
+                }
+              },
+              "coldRepairWarningBothSides": null
+            },
+            {
+              "session": "isolated",
+              "answerNativeAndSdk": "No source-backed memory found.",
+              "getExactlyEqual": true,
+              "allSearchHitFieldsEqual": true,
+              "completeSearchDifference": {},
+              "coldRepairWarningBothSides": "Automatic memory index repair was requested. To rebuild manually, run: openclaw memory status --index --agent other. Rebuilding uses keyword indexing only and does not call an embedding provider."
+            }
+          ],
+          "rawNativeSdkSha256": [
+            "071d38445ae7ccbf252380e41e75bed5c9c824571a2d690ebd5c895cb5a8e438",
+            "62ce7208421121bfbe68729223221d3bffa573328e7444441f56364cbcceaecb"
+          ],
+          "rawRequestNativeSdkSha256": [
+            "29661bbcfd49977551dd8d16af9fe41619ad9be8ddcd7a5963ca56c396efed18",
+            "d6f787517daa3a8e9efcd722abdbe53ceccd4c1bd1a43c3ad303471d94a142a4"
+          ],
+          "nativeCloses": [
+            {
+              "operation": "closeAllMemoryIndexManagers",
+              "completed": true,
+              "returnedUndefined": true
+            },
+            {
+              "operation": "closeOpenClawAgentDatabasesAsync",
+              "completed": true,
+              "returnedUndefined": true
+            }
+          ],
+          "nativeManagerAtEndOfTurn": [
+            {
+              "agentId": "main",
+              "dirty": true,
+              "identity": {
+                "status": "valid"
+              },
+              "sources": [
+                "memory",
+                "sessions"
+              ]
+            },
+            {
+              "agentId": "other",
+              "dirty": false,
+              "identity": {
+                "status": "valid"
+              },
+              "sources": [
+                "memory",
+                "sessions"
+              ]
+            }
+          ]
+        }
+      ],
+      "artifactRoots": "cases-xv87ik8y/host-restart-session-indexed-sessions"
+    }
+  ]
+}

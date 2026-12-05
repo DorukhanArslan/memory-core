@@ -1,0 +1,287 @@
+{
+  "target": "v2026.12.3",
+  "upstreamCommit": "c690870c055d6fa0c7b421b5e95ed207b2f79704",
+  "sdkCommit": "abf49f78ec20af1c8c684323846cedb7a3ad420d",
+  "sdkProductTree": "f8722fa4d90dbdf7f655a8b95826273a0125ef23",
+  "case": "index-identity-boundaries-newer-chunker-older-provenance",
+  "fixtureSha256": "f4f67768ee188f9ab0936ac525dc8ef139e0b442992fcba1914e842a010df1ce",
+  "frozenGate": {
+    "catalogCommit": "d607da18f5cc5f140a44113558110ab30b1613af",
+    "source": "equivalence/index_identity_boundaries_evidence.py",
+    "sourceGitBlob": "41ae62846bb87098df70ee4b8cf757779a134f5c",
+    "rules": [
+      {
+        "firstLine": 29,
+        "lastLine": 37,
+        "text": "    \"index-identity-boundaries-missing-metadata\", \"index-identity-boundaries-malformed-metadata\",\n    \"index-identity-boundaries-older-provenance\", \"index-identity-boundaries-older-chunker-only\",\n    \"index-identity-boundaries-older-chunker-scope-incompatible\",\n}\nVALID_QUERY = REPAIRED | {\"index-identity-boundaries-matching\"}\nNEWER = {\n    \"index-identity-boundaries-newer-provenance-older-chunker\",\n    \"index-identity-boundaries-newer-chunker-older-provenance\",\n}"
+      },
+      {
+        "firstLine": 121,
+        "lastLine": 123,
+        "text": "    _search_result(result[\"seedSearch\"], result[\"source\"], positive=True)\n    _search_result(result[\"search\"], result[\"source\"], positive=case[\"id\"] in VALID_QUERY)\n    _case_diagnostics(case, diag)"
+      },
+      {
+        "firstLine": 325,
+        "lastLine": 328,
+        "text": "    require(isinstance(baseline, dict) and _same(baseline.get(\"provenanceVersion\"), 1)\n            and _same(baseline.get(\"chunkingVersion\"), 5) and baseline.get(\"provider\") == \"none\"\n            and baseline.get(\"model\") == \"fts-only\",\n            \"identity fixture did not start from the genuine current producer metadata\")"
+      },
+      {
+        "firstLine": 743,
+        "lastLine": 746,
+        "text": "    if case[\"id\"] not in VALID_QUERY:\n        require(_same(_sql_state(snapshots[\"search-owner-after-query\"]), original)\n                and _same(_sql_state(snapshots[\"search-owner-after-close\"]), original),\n                \"identity refused/newer metadata query overwrote its actual publication\")"
+      },
+      {
+        "firstLine": 748,
+        "lastLine": 751,
+        "text": "        repaired = json.loads(_meta_row(snapshots[\"search-owner-after-query\"]))\n        require(repaired.get(\"provenanceVersion\") == 1 and repaired.get(\"chunkingVersion\") == 5\n                and result[\"diagnostics\"][\"afterQuery\"] == {\"status\": \"valid\"},\n                \"identity actual first search did not naturally publish current metadata\")"
+      }
+    ],
+    "effect": "This literal is not in VALID_QUERY. The registered check requires no admission and the mutated publication to remain unchanged after query and close. The seed also requires chunkingVersion 5."
+  },
+  "nativeSetup": {
+    "configurationAccepted": true,
+    "plugin": "memory-core",
+    "producerSync": {
+      "reason": "cli"
+    },
+    "clockMs": 1794268800000,
+    "workerCount": 15,
+    "authenticatedPackageCount": 49,
+    "authenticatedLoadedFiles": 3881,
+    "loadedFileManifestSha256": "146c331736235ba83d34155571e4edce10007eb8e627557e099bdfba277e9380",
+    "openclawTarIntegrity": "sha512-ZEgIm5BgB2z74hJq8xYgOIGgSZLf3mn6nN1rcnNC4nu9nfxQKkO6njgT/zFBiLJ0Ancww/bB/rumvY7nN3DTgA==",
+    "nodeVersion": "v24.22.1",
+    "nodeSha256": "e32e2d16081cf644f88392934288086e7662529d0d43277c34f7aad2207cfafb",
+    "driverSha256": "9b2d0ce7da223dcd5d47f6a341238df9b95fbb0b36a04a98b8ae65bc5ec852b1",
+    "workerPreloadSha256": "465015e88cb2e8468ae20f3a4b7666240516e804c6687f5a63f07da43809b766"
+  },
+  "originalMutation": {
+    "kind": "merge-metadata-fields",
+    "fields": {
+      "provenanceVersion": 0,
+      "chunkingVersion": 6
+    }
+  },
+  "physicalRows": {
+    "seedMeta": {
+      "native": {
+        "model": "fts-only",
+        "provider": "none",
+        "chunkingVersion": 7,
+        "provenanceVersion": 1,
+        "embeddingInputFormatVersion": 0
+      },
+      "sdk": {
+        "model": "fts-only",
+        "provider": "none",
+        "chunkingVersion": 7,
+        "provenanceVersion": 1,
+        "embeddingInputFormatVersion": 0
+      }
+    },
+    "mutated": {
+      "native": {
+        "model": "fts-only",
+        "provider": "none",
+        "chunkingVersion": 6,
+        "provenanceVersion": 0,
+        "embeddingInputFormatVersion": 0
+      },
+      "sdk": {
+        "model": "fts-only",
+        "provider": "none",
+        "chunkingVersion": 6,
+        "provenanceVersion": 0,
+        "embeddingInputFormatVersion": 0
+      }
+    },
+    "inspectMeta": {
+      "native": {
+        "model": "fts-only",
+        "provider": "none",
+        "chunkingVersion": 6,
+        "provenanceVersion": 0,
+        "embeddingInputFormatVersion": 0
+      },
+      "sdk": {
+        "model": "fts-only",
+        "provider": "none",
+        "chunkingVersion": 6,
+        "provenanceVersion": 0,
+        "embeddingInputFormatVersion": 0
+      }
+    },
+    "beforeMeta": {
+      "native": {
+        "model": "fts-only",
+        "provider": "none",
+        "chunkingVersion": 6,
+        "provenanceVersion": 0,
+        "embeddingInputFormatVersion": 0
+      },
+      "sdk": {
+        "model": "fts-only",
+        "provider": "none",
+        "chunkingVersion": 6,
+        "provenanceVersion": 0,
+        "embeddingInputFormatVersion": 0
+      }
+    },
+    "afterMeta": {
+      "native": {
+        "model": "fts-only",
+        "provider": "none",
+        "chunkingVersion": 7,
+        "provenanceVersion": 1,
+        "embeddingInputFormatVersion": 0
+      },
+      "sdk": {
+        "model": "fts-only",
+        "provider": "none",
+        "chunkingVersion": 7,
+        "provenanceVersion": 1,
+        "embeddingInputFormatVersion": 0
+      }
+    }
+  },
+  "native": {
+    "before": [
+      {
+        "status": "mismatched",
+        "reason": "index provenance classifier changed",
+        "code": "provenance_version",
+        "owner": "openclaw",
+        "versionOrder": "older"
+      },
+      {
+        "status": "mismatched",
+        "reason": "index provenance classifier changed",
+        "code": "provenance_version",
+        "owner": "openclaw",
+        "versionOrder": "older"
+      }
+    ],
+    "after": {
+      "status": "valid"
+    },
+    "firstQuery": {
+      "results": [
+        {
+          "path": "MEMORY.md",
+          "startLine": 1,
+          "endLine": 4,
+          "score": 0.4072831498706181,
+          "textScore": 1.9999960000079996e-06,
+          "snippet": "# Library marker\n\nThe library shelf marker is copperlarch-583.\n",
+          "source": "memory",
+          "provenance": {
+            "originClass": "agent",
+            "sessionKind": "unknown",
+            "observedAt": 1794268800000
+          },
+          "corpus": "memory"
+        }
+      ],
+      "provider": "none",
+      "citations": "off",
+      "corpora": [],
+      "warning": "Automatic memory index repair was requested. To rebuild manually, run: openclaw memory status --index --agent main. Rebuilding uses keyword indexing only and does not call an embedding provider.",
+      "debug": {
+        "backend": "builtin",
+        "effectiveMode": "n/a",
+        "managerMs": 0,
+        "searchMs": 0,
+        "hits": 1,
+        "candidateHits": 1,
+        "withheldHits": 0,
+        "searchWindow": 5,
+        "toolMs": 0,
+        "outsideSearchMs": 0
+      }
+    }
+  },
+  "sdk": {
+    "before": [
+      {
+        "status": "mismatched",
+        "reason": "index provenance classifier changed",
+        "code": "provenance_version",
+        "owner": "openclaw",
+        "versionOrder": "older"
+      },
+      {
+        "status": "mismatched",
+        "reason": "index provenance classifier changed",
+        "code": "provenance_version",
+        "owner": "openclaw",
+        "versionOrder": "older"
+      }
+    ],
+    "after": {
+      "status": "valid"
+    },
+    "firstQuery": {
+      "results": [
+        {
+          "path": "MEMORY.md",
+          "startLine": 1,
+          "endLine": 4,
+          "score": 0.4072831498706181,
+          "textScore": 1.9999960000079996e-06,
+          "snippet": "# Library marker\n\nThe library shelf marker is copperlarch-583.\n",
+          "source": "memory",
+          "provenance": {
+            "originClass": "agent",
+            "sessionKind": "unknown",
+            "observedAt": 1794268800000
+          },
+          "corpus": "memory"
+        }
+      ],
+      "provider": "none",
+      "citations": "off",
+      "corpora": [],
+      "warning": "Automatic memory index repair was requested. To rebuild manually, run: openclaw memory status --index --agent main. Rebuilding uses keyword indexing only and does not call an embedding provider.",
+      "debug": {
+        "backend": "builtin",
+        "effectiveMode": "n/a",
+        "managerMs": 0,
+        "searchMs": 0,
+        "hits": 1,
+        "candidateHits": 1,
+        "withheldHits": 0,
+        "searchWindow": 5,
+        "toolMs": 0,
+        "outsideSearchMs": 0
+      }
+    }
+  },
+  "exactEquality": {
+    "seedTool": true,
+    "bothReadOnlyStatusCalls": true,
+    "bothDefaultStatusCalls": true,
+    "firstToolResult": true,
+    "finalStatus": true
+  },
+  "scope": "One genuine public diagnostic/search sequence. It disproves the frozen refusal/unchanged-database condition for this original input. Full historical owner-dispatch trace completeness and the other fifteen original cases were not certified.",
+  "scoreCreditRequested": false,
+  "archive": {
+    "filename": "boundary-witness.raw.json.gz",
+    "bytes": 518624,
+    "sha256": "8549703dea36db143a6c77479734e05ca9037e85983dfb947c7b4aa1030428e8"
+  },
+  "originalRawSha256": {
+    "native": "8566abefa35996970b740cad9b4e9fb3a157e4b1af769d9b135d031eca74cd70",
+    "sdk": "8569e4ef8cd6408b0ec1123748b7da354362d9eb61504e5927a1113feddbacf7"
+  },
+  "sdkSetup": {
+    "originalDriver": "equivalence/index_identity_boundaries_sdk.py",
+    "originalDriverSha256": "4f8ccdb45dd35a7d5cc6024a18c7545927cd4aca53dd937abf3908bc5aafd8f9",
+    "configuredDriverSha256": "7c593dff3ff6b99147b4beee92f7d644189cdb0e6ceea456f2b8a92685cddb3d",
+    "entry": "run_index_identity_boundaries_sdk_host",
+    "versionSelection": {
+      "before": "config = MemoryConfig(workspace_path,",
+      "after": "config = MemoryConfig(workspace_path, openclaw_version=\"v2026.12.3\","
+    }
+  }
+}

@@ -29,6 +29,12 @@ Bunlar birleşik koşudan ayrı ölçüldü. Tablodaki puanlar doğrudan birleş
 - **Not alma zamanını seçme.** Eski biçimdeki sayaç 176.000 sözcük parçası gösterdiğinde OpenClaw belleğe kayıt adımını atladı. SDK kayıt yapmayı denedi ve bir başarısız deneme kaydetti. [Deneme kaydı](https://github.com/DorukhanArslan/memory-core/blob/d3e28e64f86620481de20050d7d7bacb7fdd5c92/independent-review/december-2026/flush-trigger.json.gz)
 - **Arama dizininin doğru ayara ait olması.** Dizinin hangi ayarlara ait olduğunu sınayan 79 örnekten 76’sı eşleşti. Modeli belirtilmemiş üç kayıtta OpenClaw işlemi hatayla durdurdu. SDK sorunu bildiren bir sonuç döndürdü. [Deneme kaydı](https://github.com/DorukhanArslan/memory-core/blob/098a940c319bdb92a60fb31d83166387bd8a2111/independent-review/december-2026/index-identity-after-upgrade.json)
 
+- **Yeniden açınca hatırlama.** Dört örnekte yanıtlar ve okunan notlar eşleşti. Üçünde OpenClaw arama dizininin güncellenmediğini bildirdi. Dördüncüde aynı örneğin iki koşusunda uyarı değişti. Eski koşul, sıcak aramada hiç uyarı olmamasını gerektiriyor. [Dört örnek ve tekrar](restart-dec3-comparison.json)
+- **Değişmemiş notu yeniden işleme.** Aynı not yerindeyken önbelleği kapatıp açtık. Sekiz adımda OpenClaw notu modele bir kez gönderdi, SDK dört kez gönderdi. [Adım adım sayılar](cache-disable-reopen.json)
+- **Zamanı gelen işleri çalıştırma.** Yeni zamanlayıcı bugün sırası gelen iki işi çalıştırdı, yarının işini bekletti. Kaydı sınayan ayrı örnekte OpenClaw not yazmayı atladı, SDK dosyaya yazdı. [Zamanlayıcı](turn-runner.json) · [Notun yazılması](flush-first-write.json)
+
+- **Eski arama dizinini açma.** İki sistem de bu örnekte eski dizini onarıp doğru notu buldu. Eylül koşulu aynı örnekte aramanın reddedilmesini ve dizinin değişmeden kalmasını istiyor. [İki sistemin sonuçları](index-identity-boundary.json)
+
 ## 64 konu ve 128 koşul
 
 Her satırdaki iki koşul ayrı puanlanır. Aynı örnek birden çok koşulu sınayabilir. Koşul adındaki bağlantı özgün tanımı açar.

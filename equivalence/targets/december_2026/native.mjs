@@ -27,6 +27,7 @@ import { bootstrap } from "./bootstrap.mjs";
 import { hybridScoring } from "./hybrid-scoring.mjs";
 import { vectorScoring } from "./storage-search.mjs";
 import { install } from "./source-loader.mjs";
+import { observeForgetLineage } from "./forget-lineage.mjs";
 
 const [checkout, packageRoot] = process.argv.slice(2);
 const {importReference, sources, installed} = install(checkout, packageRoot);
@@ -59,6 +60,8 @@ async function observe(definition, evidence) {
       return observeEntryMemory(input, {fromRelease, evidence});
     case "entry-provider-preparation-runtime":
       return observeEntryProvider(input, {fromRelease, importReference, evidence});
+    case "forget-lineage-runtime":
+      return observeForgetLineage(definition, {packageRoot, evidence});
     case "dream-light-runtime":
       return runDreamLightRuntime(input, {
         runtimeRoot: packageRoot, evidenceDirectory: process.cwd(), openclawVersion: "v2026.12.3",

@@ -28,6 +28,12 @@ def test_all_selected_inputs_come_from_reviewed_families(cases, catalog):
     grouped = {name: [c for c in cases if c["requirement"] == name] for name in compare.FAMILIES}
     assert len({case["id"] for case in cases}) == len(cases)
     for name, rows in grouped.items():
+        if name == "forget.lineage-tombstones":
+            from equivalence.forget_lineage_outcomes import build_cases as forget_outcome_cases
+
+            assert rows == forget_outcome_cases()
+            assert len(rows) + 1 == catalog["families"][name]["cases"]
+            continue
         assert len(rows) == catalog["families"][name]["cases"]
         assert compare.digest(compare.wire(rows)) == catalog["families"][name]["sha256"]
 
@@ -140,6 +146,8 @@ def test_unmeasured_family_receives_no_credit(scope, cases):
     rows = [dict(c, status="matched") for c in cases]
     scores = compare.tally(scope, rows)
     assert len(scores) == 128
+    assert scores["forget.lineage-tombstones.outcomes"] == {"status": "verified", "cases": 3, "matched": 3}
+    assert scores["forget.lineage-tombstones.boundaries"] == {"status": "unmeasured", "cases": 0}
     for requirement in scope["requirements"]:
         if requirement["id"] in compare.FAMILIES:
             continue

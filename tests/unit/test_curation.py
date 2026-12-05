@@ -10,6 +10,7 @@ import pytest
 
 from memory_core.bootstrap import (
     DEFAULT_WORKSPACE_LAYOUT,
+    EXTENDED_WORKSPACE_LAYOUT,
     OPENCLAW_COMPAT_LAYOUT,
     WorkspaceLayout,
     initialize_agent_workspace,
@@ -430,18 +431,23 @@ def test_memory_flush_runs_never_curate(tmp_path):
 
 def test_policy_can_withdraw_operations(tmp_path):
     _write_memory(tmp_path)
-    curator = _curator(tmp_path, policy=CurationPolicy.for_layout().without(ADD_MEMORY_ENTRY))
+    layout = EXTENDED_WORKSPACE_LAYOUT
+    policy = CurationPolicy.for_layout(layout).without(ADD_MEMORY_ENTRY)
+    curator = _curator(tmp_path, layout=layout, policy=policy)
 
     assert curator.available_operations() == tuple(
         op for op in CURATION_OPERATIONS if op != ADD_MEMORY_ENTRY
     )
     with pytest.raises(CurationUnavailableError, match="may not write MEMORY.md"):
         curator.add_memory_entry("My Notes", "delta")
-    assert _curator(tmp_path).available_operations() == CURATION_OPERATIONS
+    assert _curator(tmp_path, layout=layout).available_operations() == CURATION_OPERATIONS
 
 
-def test_compat_layout_offers_everything_but_proactive_preferences(tmp_path):
-    curator = _curator(tmp_path, layout=OPENCLAW_COMPAT_LAYOUT)
+@pytest.mark.parametrize(
+    "layout_options", [{}, {"layout": OPENCLAW_COMPAT_LAYOUT}], ids=["default", "compat"]
+)
+def test_standard_layouts_offer_everything_but_proactive_preferences(tmp_path, layout_options):
+    curator = _curator(tmp_path, **layout_options)
 
     assert curator.available_operations() == tuple(
         op for op in CURATION_OPERATIONS if op != SET_PROACTIVE_PREFERENCES
@@ -636,7 +642,7 @@ def test_proactive_preferences_text_normalises_endings():
 
 
 def test_curator_sets_and_clears_proactive_preferences(tmp_path):
-    curator = _curator(tmp_path)
+    curator = _curator(tmp_path, layout=EXTENDED_WORKSPACE_LAYOUT)
     path = tmp_path / "PROACTIVE_PREFERENCES.md"
 
     assert curator.set_proactive_preferences("").action == "unchanged"
@@ -650,14 +656,17 @@ def test_curator_sets_and_clears_proactive_preferences(tmp_path):
 
 
 def test_proactive_preferences_are_bounded(tmp_path):
-    bounded = _curator(tmp_path, policy=CurationPolicy.for_layout(max_file_chars=100))
+    layout = EXTENDED_WORKSPACE_LAYOUT
+    bounded = _curator(
+        tmp_path, layout=layout, policy=CurationPolicy.for_layout(layout, max_file_chars=100)
+    )
     with pytest.raises(CurationError, match="over the 100-char context limit per file"):
         bounded.set_proactive_preferences("a" * 101)
 
-    capped = CurationPolicy.for_layout(file_caps={"PROACTIVE_PREFERENCES.md": 10})
+    capped = CurationPolicy.for_layout(layout, file_caps={"PROACTIVE_PREFERENCES.md": 10})
     assert dict(capped.file_caps) == {"USER.md": 4_000, "PROACTIVE_PREFERENCES.md": 10}
     with pytest.raises(CurationError, match="over its 10-char cap"):
-        _curator(tmp_path, policy=capped).set_proactive_preferences("a" * 11)
+        _curator(tmp_path, layout=layout, policy=capped).set_proactive_preferences("a" * 11)
     assert not (tmp_path / "PROACTIVE_PREFERENCES.md").exists()
 
 
@@ -740,7 +749,7 @@ def test_user_and_proactive_files_obey_the_same_file_safety(tmp_path):
     root.mkdir()
     (root / "USER.md").symlink_to(outside)
     (root / "PROACTIVE_PREFERENCES.md").symlink_to(outside)
-    curator = _curator(root)
+    curator = _curator(root, layout=EXTENDED_WORKSPACE_LAYOUT)
 
     with pytest.raises(CurationError, match="symlink"):
         curator.upsert_user_directive("Prefer delta.", observed="2026-09-26")

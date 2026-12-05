@@ -7,7 +7,7 @@ import os
 
 import pytest
 
-from memory_core.bootstrap import OPENCLAW_COMPAT_LAYOUT
+from memory_core.bootstrap import EXTENDED_WORKSPACE_LAYOUT, OPENCLAW_COMPAT_LAYOUT
 from memory_core.curation import (
     ADD_MEMORY_ENTRY,
     CURATION_OPERATIONS,
@@ -37,7 +37,7 @@ NOW_MS = 1790375400000  # 2026-09-25 22:30 UTC
 @pytest.fixture()
 def curator(tmp_path):
     (tmp_path / "MEMORY.md").write_text(MEMORY_MD, encoding="utf-8")
-    return MemoryCurator(tmp_path, now_ms=lambda: NOW_MS)
+    return MemoryCurator(tmp_path, layout=EXTENDED_WORKSPACE_LAYOUT, now_ms=lambda: NOW_MS)
 
 
 def test_tool_definitions_are_json_schema_specs_for_offered_operations(curator):

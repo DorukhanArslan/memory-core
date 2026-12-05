@@ -25,7 +25,7 @@ from memory_core.project_name import PACKAGE_NAME
 from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
 from memory_core.consolidation.origins import IndexRevisionFence, MemoryIndexRevisionConflictError
 from memory_core.embeddings.base import EmbeddingProvider
-from memory_core.index.chunking import MemoryChunk, chunk_markdown
+from memory_core.index.chunking import MemoryChunk, attach_memory_headings, chunk_markdown
 from memory_core.index.embedding_limits import enforce_embedding_max_input_tokens
 from memory_core.index.embedding_cache import (
     clear_memory_embedding_cache_identities,
@@ -1043,6 +1043,8 @@ class SQLiteMemoryStore:
                 entry = candidate
                 prepared_snapshots[key] = candidate
             source_chunks = self._prepare_source_chunks(entry, chunk_tokens, chunk_overlap)
+            if self.config.openclaw_version == "v2026.12.3" and entry.source == "memory":
+                source_chunks = attach_memory_headings(source_chunks, entry.text, chunk_tokens)
             if provider is not None:
                 source_chunks = enforce_embedding_max_input_tokens(embedding_provider, source_chunks)
             prepared[key] = source_chunks

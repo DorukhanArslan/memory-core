@@ -136,7 +136,7 @@ export async function runForgetLineageRuntime(input, runtimeConfig) {
     try { const value = await fn(...args); record.returnValue = returned(value); return value; }
     catch (error) { record.error = failure(error); throw error; }
   }
-  let sessions, runtimeIO, preimageNamespace, readTombstones;
+  let sessions, runtimeIO, preimageNamespace, readTombstones, observeAdmission;
   const methods = {};
   async function loadSeptemberOwners() {
     config = await imp("dist/plugin-sdk/config-runtime.js");
@@ -189,7 +189,7 @@ export async function runForgetLineageRuntime(input, runtimeConfig) {
   try {
     if (runtimeConfig.decemberBindings) {
       const bindings = await runtimeConfig.decemberBindings({imp, cfg, raw, call, owner});
-      ({config, sessions, runtimeIO, closeAgents, closeState, readTombstones} = bindings);
+      ({config, sessions, runtimeIO, closeAgents, closeState, readTombstones, observeAdmission} = bindings);
       Object.assign(methods, bindings.methods);
     } else {
       await loadSeptemberOwners();
@@ -298,6 +298,10 @@ export async function runForgetLineageRuntime(input, runtimeConfig) {
           observed.replay = { admission: decisions, backfill: { returnValue: returned(result),
             beforeCount: Object.keys(before.entries).length, afterCount: Object.keys(after.entries).length } };
           privateOperation.replay = { admission: actualAdmissions, backfill: { arguments: params, returnValue: returned(result) } };
+        } else if (operation.op === "admission" && observeAdmission) {
+          const {decisions, batches} = await observeAdmission(operation);
+          privateOperation.admissionBatches = batches;
+          observed.replay = {admission: decisions};
         } else if (operation.op === "admission") {
           const decisions = [], actualAdmissions = [];
           privateOperation.admission = actualAdmissions;

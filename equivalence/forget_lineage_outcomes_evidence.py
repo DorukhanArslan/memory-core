@@ -179,9 +179,8 @@ def _december_sqlite(snapshot, name, tables):
                              "recorded " + table + " rows differ from the reopened database")
 
 
-def validate_december_pair(case, native_public, sdk_public, native_raw, sdk_packed, installed):
-    """Recheck both independent archived captures; transport only the declared guard projection."""
-    validate_case(case)
+def december_captures(case, native_public, sdk_public, native_raw, sdk_packed, installed):
+    """Reopen the native and SDK SQLite archives and bind the CLI, lookup and complete file captures."""
     validate_december_owners(case, native_raw, installed)
     base = Path(native_raw["fixtureBase"])
     _equal(native_raw["workspace"], str(base / "workspace"), "original workspace differs from the bound release")
@@ -212,6 +211,14 @@ def validate_december_pair(case, native_public, sdk_public, native_raw, sdk_pack
                "actual native forgotten-session lookup disagrees with its committed rows")
     for snap in sdk:
         _december_sqlite(snap, "agents/main/memory.sqlite", ("memory_entry_origins", "memory_session_tombstones"))
+    return native, sdk
+
+
+def validate_december_pair(case, native_public, sdk_public, native_raw, sdk_packed, installed):
+    """Recheck both independent archived captures; transport only the declared guard projection."""
+    validate_case(case)
+    native, sdk = december_captures(case, native_public, sdk_public, native_raw, sdk_packed, installed)
+    sdk_raw = sdk_packed["callsAndFiles"]
     return _compare_captures(case, native_raw, sdk_raw, native_public, sdk_public, native, sdk, december=True)
 
 

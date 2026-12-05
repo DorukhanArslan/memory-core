@@ -61,6 +61,7 @@ async function observe(definition, evidence) {
       return observeEntryMemory(input, {fromRelease, evidence});
     case "entry-provider-preparation-runtime":
       return observeEntryProvider(input, {fromRelease, importReference, evidence});
+    case "forget-boundaries-runtime":
     case "forget-lineage-runtime":
       return observeForgetLineage(definition, {packageRoot, evidence});
     case "durable-session-runtime":

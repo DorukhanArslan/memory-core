@@ -25,10 +25,6 @@ function followupConfiguration(root, workspace, options, provider) {
   };
 }
 
-function digest(value) {
-  return createHash("sha256").update(JSON.stringify(value)).digest("hex");
-}
-
 export async function observeFlushUsage(definition, {fromRelease, evidence}) {
   const {input} = definition;
   const nowMs = input.entry.updatedAt;
@@ -155,7 +151,8 @@ export async function observeFlushUsage(definition, {fromRelease, evidence}) {
         current.closedBeforeRead = true;
         current.persistedEntry = await sessions.loadSessionEntry(scope);
         const events = await sessions.loadTranscriptEvents(tx);
-        current.reopenedEvents = {count: events.length, sha256: digest(events), events};
+        const json = JSON.stringify(events);
+        current.reopenedEvents = {count: events.length, sha256: createHash("sha256").update(json).digest("hex"), json};
         current.accounting = await readAccounting(tx, {includeByteSize: true, includeUsage: true});
       } else {
         current.persistedEntry = null;

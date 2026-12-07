@@ -79,3 +79,21 @@ def test_compaction_report_distinguishes_a_pending_call_a_filtered_call_and_a_re
     assert rows["compactionAllowedPending"] == {
         "outcome": "rejected", "reason": "invalid_replay_transcript", "toolHistory": None, "executions": [],
     }
+
+
+def test_memory_fixture_exercises_indexed_forget_repair_and_promotion(tmp_path):
+    fixture = json.loads(compare.MEMORY_FIXTURE.read_bytes())
+    rows = compare.observe_memory(tmp_path, tmp_path, None, {"HOME": str(tmp_path), "TZ": "UTC"}, native=False)
+    assert set(rows["fileDiscovery"]) == set(fixture["files"]) - {"memory/ignored.txt"}
+    assert len(rows["keywordSearch"]) == len(rows["citations"]) == 2
+    assert rows["keywordSearch"][0]["score"] > rows["keywordSearch"][1]["score"] > 0
+    for hit, presentation in zip(rows["keywordSearch"], rows["citations"], strict=True):
+        assert presentation["citation"] == f'{hit["path"]}#L{hit["startLine"]}-L{hit["endLine"]}'
+    preview, applied = rows["forgetWorkspace"]
+    assert preview["content"] == fixture["files"][fixture["forget"]["path"]]
+    assert applied["content"] == "# Keep\nPublic entry.\n"
+    assert applied["report"]["artifacts"]["indexChunks"] == applied["report"]["artifacts"]["ftsRows"] == 1
+    initial, repeat = rows["repair"]
+    assert initial["removedDanglingEntries"] == 1 and repeat["changed"] is False
+    assert len(rows["promotionRanking"]) == rows["promotionWrite"]["appended"] == 1
+    assert rows["promotionWrite"]["applied"] == [rows["promotionRanking"][0]["key"]]

@@ -3,7 +3,8 @@
     "MEMORY.md": "# Long-term notes\n\nKeep the cedar notebook.\n",
     "memory/2026-04-01.md": "The boundary durable note records a glacier expedition.\n",
     "memory/2026-04-02.md": "The market sells cherries near the glacier.\n",
-    "memory/ignored.txt": "glacier noise\n"
+    "memory/ignored.txt": "glacier noise\n",
+    "memory/2026-04-05.md": "# Session ID: forgotten-note\nPrivate diary excerpt.\n# Keep\nPublic entry.\n"
   },
   "recall": {
     "version": 1,
@@ -76,7 +77,6 @@
   },
   "forget": {
     "sessionId": "forgotten-note",
-    "path": "memory/2026-04-05.md",
-    "content": "# Session ID: forgotten-note\nPrivate diary excerpt.\n# Keep\nPublic entry.\n"
+    "path": "memory/2026-04-05.md"
   }
 }

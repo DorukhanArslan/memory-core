@@ -100,7 +100,6 @@ def measure(directory, fixture):
         "content": (root / "MEMORY.md").read_text(encoding="utf-8"),
     }
     note = root / fixture["forget"]["path"]
-    note.write_text(fixture["forget"]["content"], encoding="utf-8")
     rows["forgetWorkspace"] = []
     for dry_run in (True, False):
         report = forget_memory_entries(

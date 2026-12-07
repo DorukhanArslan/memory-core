@@ -59,7 +59,6 @@ const { forgetMemoryEntries } = await extension("memory-forget");
 const { setRuntimeConfigSnapshot } = await load("src/config/config.ts");
 setRuntimeConfigSnapshot(cfg);
 const note = path.join(root, fixture.forget.path);
-await fs.writeFile(note, fixture.forget.content);
 rows.forgetWorkspace = [];
 for (const dryRun of [true, false]) {
   const report = await forgetMemoryEntries({cfg, agentId: "main", sessionIds: [fixture.forget.sessionId], dryRun});

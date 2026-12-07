@@ -147,6 +147,8 @@ def run(checkout, node, package, archive, report, *, smoke):
     with tempfile.TemporaryDirectory(prefix="memory-current-") as tmp:
         native, native_tools = observe(Path(tmp) / "upstream", checkout, node, package, native=True)
         python, sdk_tools = observe(Path(tmp) / "sdk", checkout, node, package, native=False)
+    if check_sdk() != sdk:
+        raise ValueError("The SDK or comparison code changed during measurement")
     cases = {name: {"status": "matched" if _same_json(native[name], python[name]) else "mismatched",
                     "openclaw": native[name], "sdk": python[name]} for name in OBSERVATIONS}
     output = {"mode": "smoke" if smoke else "full", "target": reference, "npmIntegrity": PIN["npmIntegrity"], "sdk": sdk,

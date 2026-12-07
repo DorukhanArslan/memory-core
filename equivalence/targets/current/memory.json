@@ -1,0 +1,82 @@
+{
+  "files": {
+    "MEMORY.md": "# Long-term notes\n\nKeep the cedar notebook.\n",
+    "memory/2026-04-01.md": "The boundary durable note records a glacier expedition.\n",
+    "memory/2026-04-02.md": "The market sells cherries near the glacier.\n",
+    "memory/ignored.txt": "glacier noise\n"
+  },
+  "recall": {
+    "version": 1,
+    "updatedAt": "2026-04-03T10:01:00.000Z",
+    "entries": {
+      "boundary": {
+        "key": "boundary",
+        "path": "memory/2026-04-01.md",
+        "startLine": 1,
+        "endLine": 1,
+        "source": "memory",
+        "snippet": "The boundary durable note records a glacier expedition.",
+        "recallCount": 4,
+        "dailyCount": 1,
+        "groundedCount": 1,
+        "totalScore": 3,
+        "maxScore": 0.75,
+        "firstRecalledAt": "2026-04-01T10:00:00.000Z",
+        "lastRecalledAt": "2026-04-03T10:01:00.000Z",
+        "queryHashes": [
+          "query-a"
+        ],
+        "userQueryHashes": [
+          "query-a"
+        ],
+        "recallDays": [
+          "2026-04-03"
+        ],
+        "conceptTags": []
+      },
+      "missing": {
+        "key": "missing",
+        "path": "memory/2026-03-31.md",
+        "startLine": 1,
+        "endLine": 1,
+        "source": "memory",
+        "snippet": "The boundary durable note records a glacier expedition.",
+        "recallCount": 4,
+        "dailyCount": 1,
+        "groundedCount": 1,
+        "totalScore": 3,
+        "maxScore": 0.75,
+        "firstRecalledAt": "2026-04-01T10:00:00.000Z",
+        "lastRecalledAt": "2026-04-03T10:01:00.000Z",
+        "queryHashes": [
+          "query-a"
+        ],
+        "userQueryHashes": [
+          "query-a"
+        ],
+        "recallDays": [
+          "2026-04-03"
+        ],
+        "conceptTags": []
+      }
+    }
+  },
+  "nowMs": 1775210460000,
+  "query": "glacier",
+  "excerpt": {
+    "relPath": "MEMORY.md",
+    "from": 3,
+    "lines": 1
+  },
+  "scrub": {
+    "content": "Keep this sentence.\r\nPrivate glacier quote.\r\nKeep this line.\n",
+    "snippets": [
+      "Private glacier quote."
+    ]
+  },
+  "forget": {
+    "sessionId": "forgotten-note",
+    "path": "memory/2026-04-05.md",
+    "content": "# Session ID: forgotten-note\nPrivate diary excerpt.\n# Keep\nPublic entry.\n"
+  }
+}

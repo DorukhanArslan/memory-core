@@ -6,6 +6,8 @@ import threading
 
 import pytest
 
+from tests.unit.test_session_publication import ManualScheduler
+
 from memory_core.config import MemoryConfig
 from memory_core.flags import FeatureFlags
 from memory_core.host.managed_index import ManagedSQLiteMemoryStore
@@ -17,7 +19,7 @@ from memory_core.workspace import MemoryWorkspace
 NOW = 1_794_182_400_000
 
 
-def _owner(tmp_path):
+def _owner(tmp_path, *, scheduler=None):
     root = tmp_path / "workspace"
     (root / "memory").mkdir(parents=True)
     (root / "memory/2026-11-09.md").write_text("My drink preference is cedar tea.\n")
@@ -32,7 +34,8 @@ def _owner(tmp_path):
     store.reindex(workspace)
     with store.connect() as db:
         assert db.execute("PRAGMA journal_mode=WAL").fetchone()[0] == "wal"
-    controller = SessionPublicationController(store, workspace, catalog)
+    options = {} if scheduler is None else {"scheduler": scheduler, "monotonic": lambda: scheduler.now}
+    controller = SessionPublicationController(store, workspace, catalog, **options)
     return store, workspace, catalog, controller
 
 
@@ -44,7 +47,8 @@ def _append_fresh(catalog):
 
 
 def test_startup_publication_finishes_while_query_keeps_real_admitted_generation(tmp_path, monkeypatch):
-    store, _, catalog, controller = _owner(tmp_path)
+    scheduler = ManualScheduler()
+    store, _, catalog, controller = _owner(tmp_path, scheduler=scheduler)
     previous = store.search("drink preference", sources={"memory"})
     previous_revision = store.index_revision()
     _append_fresh(catalog)
@@ -57,6 +61,10 @@ def test_startup_publication_finishes_while_query_keeps_real_admitted_generation
         # already-read SQLite generation. No saved rows or timing sleep stands
         # in for the database's actual reader snapshot.
         assert controller.wait_idle(timeout=5)
+        assert store.index_revision() == previous_revision
+        assert scheduler.calls[-1][0] == 30
+        scheduler.calls[-1][1].fire()
+        assert controller.wait_idle(timeout=5)
         assert store.index_revision() > previous_revision
 
     monkeypatch.setattr(store, "_on_search_snapshot", publish_inside_read_lease)
@@ -66,6 +74,7 @@ def test_startup_publication_finishes_while_query_keeps_real_admitted_generation
         snapshot = store.lifecycle_snapshot()
         assert snapshot["sessionReadAdmissions"][-1]["revision"] == previous_revision
         assert store.index_revision() > previous_revision
+        monkeypatch.setattr(store, "_on_search_snapshot", admit)
         warm = store.search("drink preference", sources={"memory"})
         assert warm[0].text_score != previous[0].text_score
         assert store.lifecycle_snapshot()["sessionReadAdmissions"][-1]["revision"] == store.index_revision()
@@ -123,7 +132,8 @@ def test_binding_is_inert_and_rejects_other_physical_owners(tmp_path):
 
 
 def test_close_joins_admitted_controller_job_before_it_enters_store_lane(tmp_path, monkeypatch):
-    store, _, catalog, controller = _owner(tmp_path)
+    scheduler = ManualScheduler()
+    store, _, catalog, controller = _owner(tmp_path, scheduler=scheduler)
     _append_fresh(catalog)
     store.bind_session_publication(controller)
     entered, release = threading.Event(), threading.Event()
@@ -138,6 +148,8 @@ def test_close_joins_admitted_controller_job_before_it_enters_store_lane(tmp_pat
 
     monkeypatch.setattr(store, "reindex_sources", hold_publication)
     controller.start()
+    assert controller.wait_idle(5)
+    scheduler.calls[-1][1].fire()
     assert entered.wait(5)
     with ThreadPoolExecutor(max_workers=1) as pool:
         closing = pool.submit(store.close)
@@ -182,9 +194,8 @@ def test_default_timer_publishes_a_real_committed_session_without_explicit_flush
     try:
         _append_fresh(catalog)
         assert controller.status()["timerPending"] is True
-        # Exercise the actual default five-second Timer and genuine committed
-        # corpus, rather than driving an injected scheduler or flushing early.
-        assert published.wait(10)
+        # Exercise the real default timer and a committed transcript.
+        assert published.wait(40)
         assert controller.wait_idle(timeout=5)
         assert controller.status()["pending"] is False
         assert any(row["path"] == "sessions/main/fresh.jsonl"

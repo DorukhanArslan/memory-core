@@ -16,6 +16,7 @@ from copy import deepcopy
 from dataclasses import dataclass, fields, replace
 from pathlib import Path
 import threading
+import time
 from typing import Any, Literal
 
 from memory_core.client import Memory
@@ -88,7 +89,8 @@ class ManagedHostSession:
     def open(cls, workspace_dir: str | Path, *, catalog: MemorySessionCatalog,
              config: MemoryConfig | None = None, source_policy: Mapping[str, Any] | None = None,
              artifact_provenance: MemoryArtifactProvenanceStore | None = None,
-             scheduler: Scheduler | None = None, identity: RuntimeIdentity = MEMORY_CORE_RUNTIME_IDENTITY,
+             scheduler: Scheduler | None = None, monotonic: Callable[[], float] = time.monotonic,
+             identity: RuntimeIdentity = MEMORY_CORE_RUNTIME_IDENTITY,
              initialize: bool = False,
              memory_publication: Literal["on-write", "on-search"] = "on-write",
              maintenance: Literal["inline", "background"] = "inline",
@@ -113,7 +115,7 @@ class ManagedHostSession:
         ledger = artifact_provenance or MemoryArtifactProvenanceStore(index.with_name(f"{index.stem}.provenance.sqlite"))
         store = ManagedSQLiteMemoryStore(config, workspace, artifact_provenance=ledger, runtime_identity=identity,
                                         memory_publication=memory_publication)
-        controller = SessionPublicationController(store, workspace, catalog, scheduler=scheduler)
+        controller = SessionPublicationController(store, workspace, catalog, scheduler=scheduler, monotonic=monotonic)
         store.bind_session_publication(controller)
         memory = Memory(config, workspace, store, SessionVisibilityContext.from_catalog(catalog), policy)
         kit = HostKit(memory, artifact_provenance=ledger, identity=identity,
@@ -526,12 +528,16 @@ class ManagedHostSessionRunner(HostSessionRunner):
             if self.owner._control_active:
                 raise RuntimeError("Managed host publication is active")
             self.owner._active_turns += 1
+            if self.owner._active_turns == 1:
+                self.owner.controller.set_agent_busy(True)
         return _active_owners.set((*_active_owners.get(), self.owner))
 
     def _release_owner(self, token: Token[tuple[object, ...]]) -> None:
         _active_owners.reset(token)
         with self.owner._condition:
             self.owner._active_turns -= 1
+            if not self.owner._active_turns:
+                self.owner.controller.set_agent_busy(False)
             self.owner._condition.notify_all()
 
     async def acknowledge_memory_publication(self, *, expected_turn_id: str) -> None:

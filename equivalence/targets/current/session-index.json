@@ -1,0 +1,34 @@
+{
+  "first": {
+    "id": "iris",
+    "text": "We saved the cobalt itinerary."
+  },
+  "second": {
+    "id": "maple",
+    "text": "We saved the saffron itinerary."
+  },
+  "append": "The juniper itinerary is also ready.",
+  "queries": [
+    "cobalt",
+    "saffron",
+    "juniper",
+    "amber"
+  ],
+  "secondAtMs": 3000,
+  "sampleAtMs": [
+    3000,
+    4999,
+    5000,
+    32999
+  ],
+  "whileClosed": "The amber itinerary arrived while the indexer was closed.",
+  "settleAtMs": 33000,
+  "restartWindowMs": 30000,
+  "memoryNote": "The compass is ready.",
+  "turnWord": "teal",
+  "burstWord": "indigo",
+  "recoveryWord": "violet",
+  "turnDurationMs": 40000,
+  "updateIntervalMs": 20000,
+  "recoveryIntervalMs": 300000
+}

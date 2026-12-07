@@ -30,9 +30,16 @@ class ManualCall:
 class ManualScheduler:
     def __init__(self):
         self.calls = []
+        self.now = 0.0
 
     def __call__(self, delay, callback):
-        call = ManualCall(callback)
+        due = self.now + delay
+
+        def fire():
+            self.now = max(self.now, due)
+            callback()
+
+        call = ManualCall(fire)
         self.calls.append((delay, call))
         return call
 
@@ -71,7 +78,7 @@ def _rows(store, source=None):
 def _started(tmp_path):
     store, workspace, catalog = _owner(tmp_path)
     scheduler = ManualScheduler()
-    controller = SessionPublicationController(store, workspace, catalog, scheduler=scheduler)
+    controller = SessionPublicationController(store, workspace, catalog, scheduler=scheduler, monotonic=lambda: scheduler.now)
     controller.start()
     assert controller.wait_idle(3)
     return store, workspace, catalog, scheduler, controller
@@ -88,7 +95,8 @@ def test_constructor_is_inert_and_start_discovers_real_missed_commits(tmp_path):
     try:
         controller.start()
         assert controller.wait_idle(3)
-        state = controller.status()
+        assert controller.status()["pending"] and store.read_published_index() == before
+        state = controller.flush(timeout=3)
         assert state["state"] == "idle" and state["pending"] is False
         assert state["generation"] == state["publishedGeneration"] > 0
         assert "not started" in next(row["text"] for row in _rows(store) if row["path"].endswith("/alpha.jsonl"))
@@ -98,20 +106,24 @@ def test_constructor_is_inert_and_start_discovers_real_missed_commits(tmp_path):
         controller.close()
 
 
-def test_real_peer_commits_use_one_first_event_timer_and_targeted_publication(tmp_path):
+def test_real_peer_commits_restart_quiet_timer_and_publish_only_changed_sessions(tmp_path):
     store, workspace, catalog, scheduler, controller = _started(tmp_path)
     before = store.read_published_index()
     peer = MemorySessionCatalog(catalog.path, store_path=catalog.store_path, clock_ms=lambda: NOW)
     try:
         _append(peer, "alpha", "First committed update.", "first-update")
+        scheduler.now = 3.0
         _append(catalog, "alpha", "Second committed update.", "second-update")
         assert _append(peer, "alpha", "Second committed update.", "second-update")["appended"] is False
-        assert [delay for delay, _ in scheduler.calls] == [5.0]
+        assert [delay for delay, _ in scheduler.calls] == [300.0, 30.0, 30.0]
+        assert scheduler.calls[-2][1].cancelled
+        scheduler.calls[-2][1].callback()  # A cancelled callback already dispatched by a timer.
+        assert controller.wait_idle(3)
         assert controller.status()["pending"] and controller.wait_idle(0)
         assert store.read_published_index() == before
         # A memory edit is not part of this session publication claim.
         (workspace.root / "MEMORY.md").write_text("Changed outside the selected session source.\n")
-        scheduler.calls[0][1].fire()
+        scheduler.calls[-1][1].fire()
         assert controller.wait_idle(3)
         assert controller.status()["pending"] is False
         assert "Second committed" in next(row["text"] for row in _rows(store) if row["path"].endswith("/alpha.jsonl"))
@@ -136,7 +148,7 @@ def test_explicit_reconcile_removes_only_no_longer_admitted_session_sources(tmp_
         controller.close()
 
 
-def test_failed_claim_is_retained_without_timer_retry_and_explicit_flush_recovers(tmp_path, monkeypatch):
+def test_failed_claim_is_retained_with_backoff_and_explicit_flush_recovers(tmp_path, monkeypatch):
     store, _workspace, catalog, scheduler, controller = _started(tmp_path)
     original = store.reindex_sources
     failure = OSError("actual selected-source producer refused")
@@ -149,12 +161,12 @@ def test_failed_claim_is_retained_without_timer_retry_and_explicit_flush_recover
     monkeypatch.setattr(store, "reindex_sources", refuse)
     try:
         _append(catalog, "alpha", "Pending after an actual failed source operation.", "failed-update")
-        scheduler.calls[0][1].fire()
+        scheduler.calls[-1][1].fire()
         assert controller.wait_idle(3)
         state = controller.status()
         assert state["state"] == "failed" and state["pending"]
         assert state["pendingPaths"] == ["sessions/main/alpha.jsonl"]
-        assert not state["timerPending"] and len(attempts) == 1
+        assert state["timerPending"] and scheduler.calls[-1][0] == 60 and len(attempts) == 1
         with pytest.raises(OSError) as raised:
             controller.flush(timeout=3)
         assert raised.value is failure and len(attempts) == 2
@@ -181,24 +193,82 @@ def test_arrival_during_real_publication_keeps_its_own_pending_generation(tmp_pa
     monkeypatch.setattr(store, "reindex_sources", block)
     try:
         _append(catalog, "alpha", "First physical publication.", "inflight-alpha")
-        scheduler.calls[0][1].fire()
+        scheduler.calls[-1][1].fire()
         assert entered.wait(3) and not controller.wait_idle(0)
         _append(catalog, "beta", "Arrived after source admission.", "inflight-beta")
-        assert len(scheduler.calls) == 2
         if fire_while_active:
-            scheduler.calls[1][1].fire()
+            scheduler.now += 31
         release.set()
         assert controller.wait_idle(3)
-        if not fire_while_active:
-            assert controller.status()["pendingPaths"] == ["sessions/main/beta.jsonl"]
-            assert controller.status()["publishedGeneration"] < controller.status()["generation"]
-            assert "Arrived after" not in next(row["text"] for row in _rows(store) if row["path"].endswith("/beta.jsonl"))
-            scheduler.calls[1][1].fire()
-            assert controller.wait_idle(3)
+        assert controller.status()["pendingPaths"] == ["sessions/main/beta.jsonl"]
+        assert controller.status()["publishedGeneration"] < controller.status()["generation"]
+        assert "Arrived after" not in next(row["text"] for row in _rows(store) if row["path"].endswith("/beta.jsonl"))
+        assert scheduler.calls[-1][0] == (0 if fire_while_active else 30)
+        scheduler.calls[-1][1].fire()
+        assert controller.wait_idle(3)
         assert "Arrived after" in next(row["text"] for row in _rows(store) if row["path"].endswith("/beta.jsonl"))
         assert controller.status()["pending"] is False
     finally:
         release.set()
+        controller.close()
+
+
+def test_new_turn_between_groups_leaves_the_remaining_session_pending(tmp_path, monkeypatch):
+    store, _, catalog, scheduler, controller = _started(tmp_path)
+    publish = store.reindex_sources
+    batches = []
+
+    def publish_group(*args, **kwargs):
+        batches.append(kwargs["paths"])
+        if len(batches) == 1:
+            controller.set_agent_busy(True)
+        return publish(*args, **kwargs)
+
+    monkeypatch.setattr(store, "reindex_sources", publish_group)
+    try:
+        for i in range(9):
+            session = f"group-{i}"
+            catalog.upsert_session(_key(session), {"sessionId": session, "updatedAt": NOW})
+            _append(catalog, session, "Group publication example.", session)
+        scheduler.calls[-1][1].fire()
+        assert controller.wait_idle(3)
+        assert len(batches) == 1 and len(batches[0]) == 8
+        assert controller.status()["pendingPaths"] == ["sessions/main/group-8.jsonl"]
+        scheduler.now += 40
+        controller.set_agent_busy(False)
+        assert scheduler.calls[-1][0] == 30
+        scheduler.calls[-1][1].fire()
+        assert controller.wait_idle(3)
+        assert batches[1] == {"sessions/main/group-8.jsonl"}
+        state = controller.status()
+        assert not state["pending"] and state["generation"] == state["publishedGeneration"]
+    finally:
+        controller.close()
+
+
+def test_retry_publishes_the_original_and_later_commits(tmp_path, monkeypatch):
+    store, _, catalog, scheduler, controller = _started(tmp_path)
+    publish = store.reindex_sources
+
+    def fail(*args, **kwargs):
+        raise OSError("Temporary publication failure")
+
+    try:
+        monkeypatch.setattr(store, "reindex_sources", fail)
+        _append(catalog, "alpha", "Retry the first source.", "retry-alpha")
+        scheduler.calls[-1][1].fire()
+        assert controller.wait_idle(3)
+        assert scheduler.calls[-1][0] == 60
+        scheduler.now += 10
+        _append(catalog, "beta", "Keep the later source.", "retry-beta")
+        monkeypatch.setattr(store, "reindex_sources", publish)
+        scheduler.calls[-1][1].fire()
+        assert controller.wait_idle(3)
+        controller.raise_if_failed()
+        texts = [row["text"] for row in _rows(store, "sessions")]
+        assert any("Retry the first" in text for text in texts)
+        assert any("Keep the later" in text for text in texts)
+    finally:
         controller.close()
 
 
@@ -218,7 +288,8 @@ def test_close_cancels_default_real_timer_without_early_flush_and_restart_recove
     resumed = SessionPublicationController(store, workspace, catalog)
     try:
         resumed.start()
-        assert resumed.wait_idle(3)
+        assert resumed.wait_idle(3) and resumed.status()["pending"]
+        resumed.flush(timeout=3)
         assert "cancelled timer" in next(row["text"] for row in _rows(store) if row["path"].endswith("/alpha.jsonl"))
     finally:
         resumed.close()
@@ -239,7 +310,7 @@ def test_close_joins_admitted_work_and_job_cannot_close_its_own_owner(tmp_path, 
 
     monkeypatch.setattr(store, "reindex_sources", block)
     _append(catalog, "alpha", "Must settle before close returns.", "joined-close")
-    scheduler.calls[0][1].fire()
+    scheduler.calls[-1][1].fire()
     assert entered.wait(3)
     with ThreadPoolExecutor(max_workers=1) as pool:
         future = pool.submit(controller.close)
@@ -258,7 +329,7 @@ def test_controller_never_hides_a_cold_scoped_rebuild_refusal(tmp_path):
     try:
         controller.start()
         assert controller.wait_idle(3)
-        assert controller.status()["state"] == "failed" and store.read_index_meta() is None
+        assert controller.status()["state"] == "pending" and store.read_index_meta() is None
         with pytest.raises(MemoryIndexRequiresFullReindexError):
             controller.flush(timeout=3)
         store.reindex(workspace)
@@ -298,7 +369,7 @@ def test_diagnostics_redact_secrets_and_broken_exception_text_cannot_strand_jobs
     monkeypatch.setattr(store, "reindex_sources", refuse)
     try:
         _append(catalog, "alpha", "Actual diagnostic failure.", "diagnostic-failure")
-        scheduler.calls[0][1].fire()
+        scheduler.calls[-1][1].fire()
         assert controller.wait_idle(3)
         state = controller.status()
         assert state["state"] == "failed" and state["activeJobs"] == 0
@@ -319,7 +390,7 @@ def test_executor_admission_failure_retains_claim_without_phantom_active_job(tmp
     monkeypatch.setattr(controller._executor, "submit", refuse)
     try:
         _append(catalog, "alpha", "Queue survives admission refusal.", "admission-refusal")
-        scheduler.calls[0][1].fire()
+        scheduler.calls[-1][1].fire()
         assert controller.wait_idle(0)
         assert controller.status()["pendingPaths"] == ["sessions/main/alpha.jsonl"]
         assert controller.status()["lastError"]["message"] == "actual executor admission failed"
@@ -354,11 +425,11 @@ def test_foreign_agent_notifications_and_closed_controller_callbacks_cannot_admi
     foreign.upsert_session(key, {"sessionId": "alpha", "updatedAt": NOW})
     foreign.append_message("alpha", {"role": "user", "content": "Foreign namespace"},
         session_key=key, event_id="foreign", now_ms=NOW)
-    assert not scheduler.calls and controller.status()["generation"] == 0
+    assert len(scheduler.calls) == 1 and scheduler.calls[0][0] == 300 and controller.status()["generation"] == 0
     before = store.read_published_index()
     controller.close()
     _append(catalog, "alpha", "After the owner closed.", "after-close")
-    assert not scheduler.calls and controller.status()["generation"] == 0
+    assert len(scheduler.calls) == 1 and scheduler.calls[0][0] == 300 and controller.status()["generation"] == 0
     assert store.read_published_index() == before
 
 
@@ -366,25 +437,14 @@ def test_successor_admitted_during_previous_worker_exit_keeps_physical_custody(t
     store, _workspace, catalog, scheduler, controller = _started(tmp_path)
     old_released, finish_old = threading.Event(), threading.Event()
     successor_entered, finish_successor = threading.Event(), threading.Event()
-    condition, publish = controller._condition, store.reindex_sources
-    gated = False
+    work, publish = controller._work, store.reindex_sources
     publications = 0
 
-    class CompletionGate:
-        """Pause at lock release without replacing a publisher or its result."""
-        def __enter__(self):
-            return condition.__enter__()
-
-        def __exit__(self, *args):
-            nonlocal gated
-            condition.__exit__(*args)
-            if controller.owns_current_job() and not controller._active and not gated:
-                gated = True
-                old_released.set()
-                assert finish_old.wait(3)
-
-        def __getattr__(self, name):
-            return getattr(condition, name)
+    def gated_exit(*args):
+        work(*args)
+        if not old_released.is_set():
+            old_released.set()
+            assert finish_old.wait(3)
 
     def observed_publish(*args, **kwargs):
         nonlocal publications
@@ -394,14 +454,14 @@ def test_successor_admitted_during_previous_worker_exit_keeps_physical_custody(t
             assert finish_successor.wait(3)
         return publish(*args, **kwargs)
 
-    monkeypatch.setattr(controller, "_condition", CompletionGate())
+    monkeypatch.setattr(controller, "_work", gated_exit)
     monkeypatch.setattr(store, "reindex_sources", observed_publish)
     try:
         _append(catalog, "alpha", "First exiting publication.", "exit-first")
-        scheduler.calls[0][1].fire()
+        scheduler.calls[-1][1].fire()
         assert old_released.wait(3)
         _append(catalog, "beta", "Successor keeps its actual source lane.", "exit-successor")
-        scheduler.calls[1][1].fire()
+        scheduler.calls[-1][1].fire()
         finish_old.set()
         assert successor_entered.wait(3)
         assert not controller.wait_idle(0)

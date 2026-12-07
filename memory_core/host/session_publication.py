@@ -9,12 +9,16 @@ from __future__ import annotations
 from collections import deque
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from copy import deepcopy
 from dataclasses import asdict
+from itertools import islice
 from pathlib import Path
 import threading
+import time
 from typing import Any, Protocol
 
+from memory_core.index.identity import INDEX_SOURCES_TABLE
 from memory_core.index.sqlite_store import SQLiteMemoryStore, read_index_source
 from memory_core.session_catalog import MemorySessionCatalog, SessionTranscriptChange, normalize_session_agent_id
 from memory_core.tools.common import format_error_message
@@ -26,7 +30,10 @@ class ScheduledCall(Protocol):
 
 
 Scheduler = Callable[[float, Callable[[], None]], ScheduledCall]
-SESSION_DEBOUNCE_SECONDS = 5.0
+SESSION_QUIET_SECONDS = 30.0
+SESSION_MAX_DEFERRAL_SECONDS = 300.0
+SESSION_BATCH_SIZE = 8
+SESSION_RETRY_DELAYS = (60.0, 300.0, 900.0)
 
 
 def _schedule(delay: float, callback: Callable[[], None]) -> ScheduledCall:
@@ -39,17 +46,14 @@ def _schedule(delay: float, callback: Callable[[], None]) -> ScheduledCall:
 class SessionPublicationController:
     """Own real session-source claims without weakening ``store.reindex``.
 
-    Notifications are process-local append/replace commits. Startup and explicit
-    reconciliation discover authoritative admitted sources, including deletions.
-    Metadata/archive/tombstone changes currently require that reconciliation;
-    unrelated processes are observed on a later discovery, not a cross-process
-    event bus. Failed claims stay pending until an explicit flush or a newly
-    admitted notification. Closing cancels a pending timer and joins admitted
-    jobs; it does not publish the cancelled timer's targets early.
+    Committed changes wait for agent idle time. Periodic discovery also picks
+    up missed events. Explicit flushes bypass the quiet period. Closing cancels
+    the timer and joins admitted jobs without draining pending updates.
     """
 
     def __init__(self, store: SQLiteMemoryStore, workspace: MemoryWorkspace,
-                 catalog: MemorySessionCatalog, *, scheduler: Scheduler | None = None) -> None:
+                 catalog: MemorySessionCatalog, *, scheduler: Scheduler | None = None,
+                 monotonic: Callable[[], float] = time.monotonic) -> None:
         self._store, self._workspace, self._catalog = store, workspace, catalog
         self._root = workspace.root.resolve()
         self._index = store.path.resolve()
@@ -59,11 +63,18 @@ class SessionPublicationController:
         self._index_sources = sources
         self._enabled = "sessions" in (sources if sources is not None else ("memory", "sessions"))
         self._scheduler = scheduler or _schedule
+        self._clock = monotonic
+        self._agent_busy = False
+        self._pending_since: float | None = None
+        self._last_activity = 0.0
+        self._recovery_at = 0.0
+        self._retry_at = 0.0
+        self._retry_attempt = 0
+        self._deadline: float | None = None
         self._condition = threading.Condition(threading.RLock())
         self._local = threading.local()
         self._started = self._startup_complete = self._closing = self._closed = False
-        self._active = self._due = False
-        self._worker_token: object | None = None
+        self._active = False
         self._generation = self._published_generation = 0
         self._pending: dict[str, dict[str, Any]] = {}
         self._reconcile_pending = False
@@ -136,7 +147,8 @@ class SessionPublicationController:
                 self._startup_complete = True
                 return
             self._unsubscribe = self._catalog.subscribe_transcript_changes(self._on_change)
-            self._submit_locked("startup", discover=True)
+            self._recovery_at = self._clock() + SESSION_MAX_DEFERRAL_SECONDS
+            self._submit_locked("startup")
 
     def _on_change(self, change: SessionTranscriptChange) -> None:
         if (change.agent_id != self._agent or Path(change.store_path).resolve() != self._catalog_path):
@@ -153,49 +165,116 @@ class SessionPublicationController:
             prior = self._pending.get(path)
             if prior is None or prior.get("catalog_revision", -1) <= change.catalog_revision:
                 self._pending[path] = observed
-            if self._timer is None:
-                self._timer_token += 1
-                token = self._timer_token
-                try:
-                    self._timer = self._scheduler(SESSION_DEBOUNCE_SECONDS, lambda: self._timer_fired(token))
-                except BaseException as error:
-                    self._record_error_locked(error)
-                    raise
+            self._note_pending_locked()
+            self._schedule_locked()
+
+    def _note_pending_locked(self) -> None:
+        self._last_activity = self._clock()
+        if self._pending_since is None:
+            self._pending_since = self._last_activity
+        if self._retry_at == float("inf"):
+            self._retry_at = self._retry_attempt = 0
+
+    def set_agent_busy(self, busy: bool) -> None:
+        """Report a transition between idle and queued or running host turns."""
+        with self._condition:
+            if busy == self._agent_busy:
+                return
+            self._agent_busy = busy
+            self._last_activity = self._clock()
+            if self._pending_since is not None:
+                self._note_pending_locked()
+            try:
+                self._schedule_locked()
+            except Exception:
+                pass  # The timer failure is retained. Foreground work can proceed.
 
     def _cancel_timer_locked(self) -> None:
         self._timer_token += 1
+        self._deadline = None
         if self._timer is not None:
             self._timer.cancel()
             self._timer = None
+
+    def _schedule_locked(self) -> None:
+        if not self._enabled or not self._started or self._closing or self._closed or self._active:
+            return
+        deadline = self._recovery_at
+        if self._pending_since is not None and not self._agent_busy:
+            due = min(self._last_activity + SESSION_QUIET_SECONDS,
+                      self._pending_since + SESSION_MAX_DEFERRAL_SECONDS)
+            deadline = min(deadline, max(due, self._retry_at))
+        if deadline == self._deadline:
+            return
+        self._cancel_timer_locked()
+        token = self._timer_token
+        self._deadline = deadline
+        try:
+            self._timer = self._scheduler(max(0.0, deadline - self._clock()),
+                                          lambda: self._timer_fired(token))
+        except BaseException as error:
+            self._deadline = None
+            self._record_error_locked(error)
+            raise
 
     def _timer_fired(self, token: int) -> None:
         with self._condition:
             if token != self._timer_token or self._closing or self._closed:
                 return
-            self._timer = None
+            self._timer = self._deadline = None
+            now = self._clock()
+            recovery = now >= self._recovery_at
+            if recovery:
+                self._recovery_at = now + SESSION_MAX_DEFERRAL_SECONDS
             try:
-                self._submit_locked("session-delta")
-            except BaseException:
-                # Admission failure is already retained; a timer cannot turn
-                # it into an unhandled thread exception or retry loop.
-                return
+                if now >= self._retry_at and (recovery or not self._agent_busy):
+                    self._submit_locked("recovery" if recovery else "session-delta")
+                else:
+                    self._schedule_locked()
+            except Exception:
+                pass  # The original scheduling or executor error is available to the host.
 
-    def _submit_locked(self, reason: str, *, discover: bool = False) -> None:
-        if self._active:
-            self._due = True
-            return
-        token = object()
-        self._active, self._worker_token = True, token
+    def _submit_locked(self, reason: str) -> None:
+        # Freeze this claim at admission. Later commits keep their own quiet period.
+        self._cancel_timer_locked()
+        reconcile = self._reconcile_pending
+        if reason == "session-delta" and not reconcile:
+            claim = {path: self._pending[path] for path in islice(self._pending, SESSION_BATCH_SIZE)}
+        else:
+            claim = self._pending.copy()
+        generation = self._generation if len(claim) == len(self._pending) else self._published_generation
+        since = self._pending_since
+        self._active = True
         try:
             if self._executor is None:
                 self._executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix="session-publication")
-            self._executor.submit(self._work, reason, discover, token)
+            self._executor.submit(self._work, reason, claim, reconcile, generation, since)
         except BaseException as error:
-            self._active, self._worker_token = False, None
-            self._reconcile_pending |= discover
+            self._active = False
+            self._reconcile_pending |= reason in {"startup", "recovery"}
+            self._retry_later_locked(since)
             self._record_error_locked(error)
-            self._condition.notify_all()
+            try:
+                self._schedule_locked()
+            finally:
+                self._condition.notify_all()
             raise
+        for path in claim:
+            del self._pending[path]
+        self._reconcile_pending = False
+        if not self._pending:
+            self._pending_since = None
+
+    def _retry_later_locked(self, since: float | None) -> None:
+        now = self._clock()
+        if since is not None:
+            self._pending_since = since
+        elif self._pending_since is None:
+            self._pending_since = now
+        delay = (SESSION_RETRY_DELAYS[self._retry_attempt]
+                 if self._retry_attempt < len(SESSION_RETRY_DELAYS) else float("inf"))
+        self._retry_at = now + delay
+        self._retry_attempt += 1
 
     def _discover(self) -> tuple[dict[str, dict[str, Any]], bool, dict[str, Any]]:
         self.assert_bound()
@@ -205,89 +284,74 @@ class SessionPublicationController:
             entry = read_index_source(file)
             if entry is not None:
                 current[entry.path] = {"hash": entry.hash, "mtime": entry.mtime, "size": entry.size}
-        published = {row["path"]: row for row in self._store.read_published_index()["sources"]
-                     if row["source"] == "sessions"}
+        with closing(self._store.connect()) as db:
+            published = {path: (digest, mtime, size) for path, digest, mtime, size in db.execute(
+                f"SELECT path,hash,mtime,size FROM {INDEX_SOURCES_TABLE} WHERE source='sessions'"
+            )}
         dirty = {path: metadata for path, metadata in current.items()
-                 if path not in published or not published[path]["hash"]
-                 or any(published[path][key] != metadata[key] for key in ("hash", "mtime", "size"))}
+                 if published.get(path) != (metadata["hash"], metadata["mtime"], metadata["size"])}
         stale = sorted(published.keys() - current.keys())
         return dirty, bool(stale), {"catalogRevisionBefore": before,
             "catalogRevisionAfter": self._catalog.snapshot().revision,
             "observed": current, "stalePaths": stale}
 
-    def _work(self, reason: str, discover: bool, token: object) -> None:
+    def _work(self, reason: str, claim: dict[str, dict[str, Any]], reconcile: bool,
+              generation: int, since: float | None) -> None:
         self._local.owned = True
+        with self._condition:
+            self._job_count += 1
+            job: dict[str, Any] = {"id": self._job_count, "reason": reason, "state": "running"}
+            self._jobs.append(job)
+            self._in_flight = {"generation": generation, "paths": sorted(claim), "reconcile": reconcile}
+            job.update(self._in_flight)
         try:
-            while True:
+            self.assert_bound()
+            if reason in {"startup", "recovery"} or not self._startup_complete:
+                dirty, stale, observation = self._discover()
                 with self._condition:
-                    self._job_count += 1
-                    job: dict[str, Any] = {"id": self._job_count, "reason": reason, "state": "running"}
-                    self._jobs.append(job)
-                claim: dict[str, dict[str, Any]] = {}
-                reconcile = False
-                generation = 0
-                try:
-                    self.assert_bound()
-                    if discover:
-                        dirty, stale, observation = self._discover()
-                        with self._condition:
-                            job["discovery"] = observation
-                            if dirty or stale:
+                    job["discovery"] = observation
+                    self._startup_complete = True
+                    if dirty or stale:
+                        if reason == "startup":
+                            self._generation += 1
+                            for path, metadata in dirty.items():
+                                self._pending.setdefault(path, metadata)
+                            self._reconcile_pending |= stale
+                            self._note_pending_locked()
+                        else:
+                            claim.update(dirty)
+                            reconcile |= stale
+                            if not self._pending:
                                 self._generation += 1
-                                for path, metadata in dirty.items():
-                                    self._pending.setdefault(path, {**metadata, "generation_claim": self._generation})
-                                self._reconcile_pending |= stale
-                            self._startup_complete = True
-                    with self._condition:
-                        claim, self._pending = self._pending, {}
-                        reconcile, self._reconcile_pending = self._reconcile_pending, False
-                        generation = self._generation
-                        self._in_flight = {"generation": generation, "paths": sorted(claim), "reconcile": reconcile}
-                        job.update(self._in_flight)
-                    if claim or reconcile:
-                        before = self._store.read_published_index()["revision"]
-                        returned = self._store.reindex_sources(self._workspace, sources={"sessions"},
-                            paths=None if reconcile else frozenset(claim))
-                        after = self._store.read_published_index()["revision"]
-                        with self._condition:
-                            job.update(returned=returned, revisionBefore=before, revisionAfter=after)
-                    with self._condition:
-                        self._published_generation = max(self._published_generation, generation)
-                        self._last_exception = self._last_error = None
-                        job["state"] = "completed"
-                except BaseException as error:
-                    with self._condition:
-                        for path, metadata in claim.items():
-                            self._pending.setdefault(path, metadata)
-                        self._reconcile_pending |= reconcile or discover
-                        self._record_error_locked(error)
-                        job.update(state="failed", error=dict(self._last_error))
+                                generation = self._generation
+            if claim or reconcile:
+                before = self._store.index_revision()
+                returned = self._store.reindex_sources(self._workspace, sources={"sessions"},
+                    paths=None if reconcile else frozenset(claim))
+                after = self._store.index_revision()
                 with self._condition:
-                    self._in_flight = None
-                    if self._due and not self._closing and (self._pending or self._reconcile_pending):
-                        self._due = False
-                        reason, discover = "queued-session-delta", False
-                        continue
-                    self._due = False
-                    self._active, self._worker_token = False, None
-                    self._condition.notify_all()
-                    return
+                    job.update(returned=returned, revisionBefore=before, revisionAfter=after)
+            with self._condition:
+                self._published_generation = max(self._published_generation, generation)
+                self._last_exception = self._last_error = None
+                self._retry_at = self._retry_attempt = 0
+                job["state"] = "completed"
         except BaseException as error:
             with self._condition:
+                for path, metadata in claim.items():
+                    self._pending.setdefault(path, metadata)
+                self._reconcile_pending |= reconcile or reason in {"startup", "recovery"}
+                self._retry_later_locked(since)
                 self._record_error_locked(error)
-                self._reconcile_pending = True
+                job.update(state="failed", error=dict(self._last_error))
         finally:
-            self._local.owned = False
             with self._condition:
-                if self._worker_token is token:
-                    self._active, self._worker_token = False, None
-                    self._in_flight = None
-                    if self._due and not self._closing and (self._pending or self._reconcile_pending):
-                        self._due = False
-                        try:
-                            self._submit_locked("queued-after-settlement")
-                        except BaseException:
-                            pass  # The actual admission failure remains retained.
+                self._in_flight = None
+                self._active = False
+                self._local.owned = False
+                try:
+                    self._schedule_locked()
+                finally:
                     self._condition.notify_all()
 
     def wait_idle(self, timeout: float | None = None) -> bool:
@@ -307,22 +371,28 @@ class SessionPublicationController:
         """Explicitly publish pending claims once; an explicit call may retry failure."""
         if self.owns_current_job():
             raise RuntimeError("A publication job cannot flush its own controller")
+        end = None if timeout is None else time.monotonic() + timeout
+
+        def remaining() -> float | None:
+            return None if end is None else max(0.0, end - time.monotonic())
+
         self.start()
         with self._condition:
+            if not self._condition.wait_for(lambda: not self._active, remaining()):
+                raise TimeoutError("Session publication did not become idle")
             self._ensure_open()
             if not self._enabled:
                 return self.status()
-            self._cancel_timer_locked()
             if reconcile:
                 self._generation += 1
                 self._reconcile_pending = True
             if self._pending or self._reconcile_pending:
-                self._submit_locked("explicit-reconcile" if reconcile else "explicit-flush",
-                                    discover=not self._startup_complete)
-        if not self.wait_idle(timeout):
-            raise TimeoutError("Session publication did not become idle")
-        with self._condition:
-            if self._last_exception is not None:
+                self._submit_locked("explicit-reconcile" if reconcile else "explicit-flush")
+            if not self._condition.wait_for(lambda: not self._active, remaining()):
+                raise TimeoutError("Session publication did not become idle")
+            if self._last_exception is not None and (
+                self._pending or self._reconcile_pending or not self._startup_complete
+            ):
                 raise self._last_exception
         return self.status()
 

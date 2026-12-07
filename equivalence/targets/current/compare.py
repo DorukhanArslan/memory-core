@@ -18,6 +18,11 @@ PIN = json.loads((ROOT / "equivalence/reference.json").read_bytes())
 FIXTURE = HERE / "sessions.json"
 TOOL_FIXTURE = HERE / "tool-replay.json"
 MEMORY_FIXTURE = HERE / "memory.json"
+SESSION_INDEX_FIXTURE = HERE / "session-index.json"
+SESSION_INDEX_OBSERVATIONS = ("sessionIndexPublicationTiming", "sessionIndexAfterQuietPeriod",
+                              "sessionIndexWhileClosed", "sessionIndexAfterReopen",
+                              "sessionIndexBeforeRestartQuietPeriod", "sessionIndexActiveTurn",
+                              "sessionIndexContinuousWrites", "sessionIndexMissedNotification")
 REDACTION_FIXTURE = HERE / "provider-redaction.json"
 EXPECTED_REDACTION_DIFFERENCES = {"redactionOpenAI", "redactionOpenRouter", "redactionAnthropic", "redactionGoogle"}
 REDACTION_ROUTES = tuple(json.loads(REDACTION_FIXTURE.read_bytes())["routes"])
@@ -25,7 +30,7 @@ MEMORY_OBSERVATIONS = ("fileDiscovery", "excerpt", "keywordSearch", "citations",
                        "repair", "promotionRanking", "promotionWrite", "forgetWorkspace")
 OBSERVATIONS = ("history", "overlappingReads", "restart", "restartAdmission", "followup", "followupAdmission", "compaction", "compactionAppend",
                 "compactionAllowedCompleted", "compactionAllowedPending",
-                "compactionRefusedCompleted", "compactionRefusedPending", *MEMORY_OBSERVATIONS, *REDACTION_ROUTES)
+                "compactionRefusedCompleted", "compactionRefusedPending", *MEMORY_OBSERVATIONS, *REDACTION_ROUTES, *SESSION_INDEX_OBSERVATIONS)
 
 
 def verify_package(package, archive):
@@ -56,6 +61,15 @@ def _run_probe(command, cwd, env):
         raise RuntimeError(f"{Path(command[-1]).name} probe failed: {proc.stdout[-1800:]} {proc.stderr[-1200:]}")
 
 
+def _run_native_suite(checkout, node, env, suite_dir, probe):
+    # Vitest discovers specs beside the pinned source. Each run owns its temporary file.
+    with tempfile.NamedTemporaryFile(dir=checkout / suite_dir, prefix="memory-comparison-", suffix=".test.ts") as spec:
+        spec.write((HERE / probe).read_bytes())
+        spec.flush()
+        _run_probe([node, checkout / "node_modules/vitest/vitest.mjs", "run", "--maxWorkers=1", spec.name],
+                   checkout, {**env, "CI": "true", "NO_COLOR": "1"})
+
+
 def _tool_records(messages):
     """Project ordered call/result fields, retaining duplicate rows and synthetic results."""
     records = []
@@ -70,15 +84,9 @@ def _tool_records(messages):
 def observe_tools(directory, checkout, node, env, *, native):
     fixture = json.loads(TOOL_FIXTURE.read_bytes())
     if native:
-        # The pinned Vitest project discovers tests beside its sources. A unique file
-        # lets concurrent runs share a checkout without replacing any tracked file.
-        suite_dir = checkout / "src/agents/embedded-agent-runner"
-        with tempfile.NamedTemporaryFile(dir=suite_dir, prefix="memory-comparison-", suffix=".test.ts") as spec:
-            spec.write((HERE / "compaction-tools.probe.ts").read_bytes())
-            spec.flush()
-            _run_probe([node, checkout / "node_modules/vitest/vitest.mjs", "run", "--maxWorkers=1", spec.name],
-                       checkout, {**env, "CI": "true", "NO_COLOR": "1", "COMPACTION_FIXTURE": str(TOOL_FIXTURE),
-                                  "COMPACTION_RESULTS": str(directory)})
+        _run_native_suite(checkout, node, {**env, "COMPACTION_FIXTURE": str(TOOL_FIXTURE),
+                                          "COMPACTION_RESULTS": str(directory)},
+                          "src/agents/embedded-agent-runner", "compaction-tools.probe.ts")
     else:
         _run_probe([sys.executable, "-m", "equivalence.targets.current.compaction_tools", directory, TOOL_FIXTURE],
                    ROOT, env)
@@ -118,14 +126,10 @@ def observe_memory(directory, checkout, node, env, *, native):
 def observe_provider_redaction(directory, checkout, node, env, *, native):
     phases = ("write", "reopen")
     if native:
-        suite_dir = checkout / "src/agents/sessions"
-        with tempfile.NamedTemporaryFile(dir=suite_dir, prefix="memory-redaction-", suffix=".test.ts") as spec:
-            spec.write((HERE / "provider-redaction.probe.ts").read_bytes())
-            spec.flush()
-            for phase in phases:
-                _run_probe([node, checkout / "node_modules/vitest/vitest.mjs", "run", "--maxWorkers=1", spec.name],
-                           checkout, {**env, "CI": "true", "NO_COLOR": "1", "REDACTION_PHASE": phase,
-                                      "REDACTION_FIXTURE": str(REDACTION_FIXTURE), "REDACTION_RESULTS": str(directory)})
+        for phase in phases:
+            _run_native_suite(checkout, node, {**env, "REDACTION_PHASE": phase, "REDACTION_FIXTURE": str(REDACTION_FIXTURE),
+                                              "REDACTION_RESULTS": str(directory)},
+                              "src/agents/sessions", "provider-redaction.probe.ts")
     else:
         for phase in phases:
             _run_probe([sys.executable, "-m", "equivalence.targets.current.provider_redaction",
@@ -160,6 +164,20 @@ def observation_status(name, native, sdk):
     return "mismatched"
 
 
+def observe_session_index(directory, checkout, node, env, *, native):
+    if native:
+        _run_native_suite(checkout, node, {**env, "INDEX_FIXTURE": str(SESSION_INDEX_FIXTURE),
+                                          "INDEX_RESULTS": str(directory)},
+                          "extensions/memory-core/src/memory", "session-index.probe.ts")
+    else:
+        _run_probe([sys.executable, "-m", "equivalence.targets.current.session_index", directory, SESSION_INDEX_FIXTURE],
+                   ROOT, env)
+    rows = json.loads((directory / "session-index-results.json").read_bytes())
+    if set(rows) != set(SESSION_INDEX_OBSERVATIONS):
+        raise ValueError("Incomplete background session index observations")
+    return rows
+
+
 def observe(directory, checkout, node, package, *, native):
     directory.mkdir()
     env = {
@@ -179,6 +197,7 @@ def observe(directory, checkout, node, package, *, native):
     rows.update(tool_rows)
     rows.update(observe_memory(directory, checkout, node, env, native=native))
     rows.update(observe_provider_redaction(directory, checkout, node, env, native=native))
+    rows.update(observe_session_index(directory, checkout, node, env, native=native))
     if set(rows) != set(OBSERVATIONS):
         raise ValueError("Missing current-target observations")
     return rows, surfaces
@@ -204,10 +223,11 @@ def run(checkout, node, package, archive, report, *, smoke):
               "fixtureSha256": hashlib.sha256(FIXTURE.read_bytes()).hexdigest(),
               "memoryFixtureSha256": hashlib.sha256(MEMORY_FIXTURE.read_bytes()).hexdigest(),
               "toolFixtureSha256": hashlib.sha256(TOOL_FIXTURE.read_bytes()).hexdigest(),
+              "sessionIndexFixtureSha256": hashlib.sha256(SESSION_INDEX_FIXTURE.read_bytes()).hexdigest(),
               "providerRedactionFixtureSha256": hashlib.sha256(REDACTION_FIXTURE.read_bytes()).hexdigest(),
               "providerToolResultsMasked": {"sdk": provider_results_masked(python), "openclaw": provider_results_masked(native)},
               "toolSurfaces": {"openclaw": native_tools, "sdk": sdk_tools},
-              "scope": "session history, restart, compaction, workspace files, keyword search, citations, forget, repair, promotion and provider tool redaction", "fullScopePassed": False,
+              "scope": "session history, restart, compaction, workspace files, keyword search, citations, forget, repair, promotion, provider tool redaction and background session indexing", "fullScopePassed": False,
               "observations": cases}
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_text(json.dumps(output, indent=2, ensure_ascii=True, allow_nan=False) + "\n")

@@ -1,6 +1,6 @@
 # OpenClaw compatibility
 
-OpenClaw `v2026.12.4` is the first and only reference. **29 of 33 observations matched** at SDK revision `9d11622` and OpenClaw revision `ba32dcf`. Four accepted differences protect a registered secret in SDK tool output. The report contains the input hashes and both outputs for each observation. [Reference](../equivalence/reference.json) · [Report](../equivalence/targets/current/evidence.json)
+OpenClaw `v2026.12.4` is the first and only reference. **45 of 49 observations matched** at SDK revision `dd4c2ae` and OpenClaw revision `ba32dcf`. Four accepted differences protect a registered secret in SDK tool output. The report contains the input hashes and both outputs for each observation. [Reference](../equivalence/reference.json) · [Report](../equivalence/targets/current/evidence.json)
 
 | Behavior | Cases | Observed result |
 | --- | ---: | --- |
@@ -9,7 +9,8 @@ OpenClaw `v2026.12.4` is the first and only reference. **29 of 33 observations m
 | Restore and append a compaction checkpoint | 2 | The messages and checkpoint fields matched. |
 | Replay tool calls during compaction | 4 | Both kept completed calls, removed a pending refused call, and rejected a pending allowed call on OpenAI Responses. Neither ran a tool. |
 | Discover files and read an excerpt | 2 | Both found four Markdown files and read the requested line from `MEMORY.md`. |
-| Search and cite results | 2 | Both returned the same two hits, in the same order, with equal scores, excerpts, and line citations. |
+| Search by keyword and cite results | 2 | Both returned the same two hits, in the same order, with equal scores, excerpts, and line citations. |
+| Search by vector or hybrid score | 16 | Both returned the same ordered hits, scores, excerpts and line citations before and after reopen. |
 | Forget content | 2 | Both preserved unrelated text. A preview left the indexed note intact. A commit removed the selected section, one index chunk, and one full-text row. |
 | Repair the recall store | 1 | Both removed one dangling entry. The second repair made no change. |
 | Rank and promote a candidate | 2 | Both assigned the same score and wrote the same entry to `MEMORY.md`. |
@@ -22,7 +23,9 @@ The tool returned the same synthetic secret on OpenAI Responses, OpenRouter Chat
 
 The index tests read committed results from a separate SQLite connection. Writes at 0 and 3 seconds first appeared at 33 seconds. A 40-second turn postponed ordinary indexing until 30 seconds after the turn ended. During five minutes of writes at 20-second intervals, both indexes published at the recovery check. A later check found an unannounced write while the agent was still busy. [OpenClaw scheduling rules](https://github.com/openclaw/openclaw/blob/v2026.12.4/docs/concepts/memory-builtin.md#L188-L203)
 
-The search tests use keyword search. Vector retrieval still needs direct comparison.
+The retrieval tests use six notes, fixed embeddings and a fixed date. Hybrid search put the note containing “puncture repair” first. Vector-only search put the note about patching an inner tube first. At a relevance threshold of 0.65, both systems kept a 30-day-old vector hit and displayed its decayed score of 0.5. Reopening each index reused the stored embeddings.
+
+OpenClaw enables hybrid search by default. The probe marks full-text search unavailable to exercise its vector-only path. The SDK scans the stored vectors and uses sqlite-vec distance precision for indexed search. The tests compare results on SQLite. [Search fixture](../equivalence/targets/current/retrieval.json) · [Reference run](https://github.com/DorukhanArslan/memory-core/actions/runs/47938107413)
 
 ## Reproduce the comparison
 

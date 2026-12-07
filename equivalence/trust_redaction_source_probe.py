@@ -156,7 +156,7 @@ def authenticate_capture(checkout: Path, dependencies: dict, value: dict) -> Non
 
 def run(checkout: Path, cache: Path, node: Path, output: Path) -> dict:
     output.mkdir(parents=True, exist_ok=False)
-    target = json.loads((ROOT / "equivalence/reference.json").read_text())
+    target = json.loads((ROOT / "equivalence/targets/september_2026/reference.json").read_text())
     adapters = ("equivalence/trust-redaction-source.mjs", "equivalence/trust_redaction_source_probe.py")
     def node_identity():
         versions = json.loads(subprocess.run([str(node), "--eval", "process.stdout.write(JSON.stringify({nodeVersion:process.version,icuVersion:process.versions.icu,unicodeVersion:process.versions.unicode}))"],

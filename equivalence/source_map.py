@@ -126,7 +126,7 @@ def main() -> int:
     try:
         inventory = json.loads((ROOT / "equivalence/source-map.json").read_text())
         scope = json.loads((ROOT / "equivalence/scope.json").read_text())
-        target = json.loads((ROOT / "equivalence/reference.json").read_text())
+        target = json.loads((ROOT / "equivalence/targets/september_2026/reference.json").read_text())
         result = validate_source_map(inventory, scope, target, checkout=args.reference.resolve())
     except (OSError, ValueError, RuntimeError):
         print(json.dumps({"kind": "source-inventory-validation", "status": "invalid",

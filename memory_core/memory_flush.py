@@ -53,7 +53,7 @@ from memory_core._memory_flush_constants import (
     UNIT_MULTIPLIERS,
 )
 from memory_core.bootstrap._js import format_js_error_message, js_trim, truncate_utf16_safe, utf16_len
-from memory_core.config import OpenClawVersion, validate_openclaw_version
+from memory_core.config import DECEMBER_VERSIONS, OpenClawVersion, validate_openclaw_version
 from memory_core.current_time import (
     DEFAULT_TIME_FORMAT,
     format_current_time_line,
@@ -293,7 +293,7 @@ def build_memory_flush_plan(
     time_line = format_current_time_line(resolved_now_ms, timezone, time_format)
 
     default_prompt = DEFAULT_MEMORY_FLUSH_PROMPT
-    if openclaw_version == "v2026.12.3":
+    if openclaw_version in DECEMBER_VERSIONS:
         default_prompt = _DECEMBER_MEMORY_FLUSH_PROMPT
         model = None
     prompt_base = ensure_no_reply_hint(ensure_memory_flush_safety_hints(default_prompt))
@@ -361,7 +361,7 @@ def resolve_compaction_threshold(
     context_window = max(1, math.floor(context_window_tokens))
     reserve_tokens = max(0, math.floor(reserve_tokens_floor))
     threshold = context_window - reserve_tokens
-    if openclaw_version == "v2026.12.3":
+    if openclaw_version in DECEMBER_VERSIONS:
         threshold = min(threshold, math.floor(context_window * 0.85))
     return max(0, threshold, math.floor(minimum_threshold_tokens or 0))
 
@@ -392,7 +392,7 @@ def resolve_memory_flush_threshold(
 def session_total_tokens_version(openclaw_version: OpenClawVersion) -> int:
     """Version of the context usage snapshot stored by this release."""
     validate_openclaw_version(openclaw_version)
-    return 2 if openclaw_version == "v2026.12.3" else SESSION_TOTAL_TOKENS_VERSION
+    return 2 if openclaw_version in DECEMBER_VERSIONS else SESSION_TOTAL_TOKENS_VERSION
 
 
 def resolve_fresh_session_total_tokens(
@@ -555,7 +555,7 @@ def _read_flush_transcript_usage(
                 return None, None, []
             if has_nonzero_usage(usage):
                 output = usage.get("output")
-                if (openclaw_version == "v2026.12.3" and isinstance(context, Mapping)
+                if (openclaw_version in DECEMBER_VERSIONS and isinstance(context, Mapping)
                         and context.get("state") == "available"):
                     output = context["totalTokens"] - context["promptTokens"]
                 return (
@@ -623,7 +623,7 @@ def resolve_memory_flush_runtime_accounting(
         [{"role": "user", "content": trimmed_prompt}], identity=identity
     ) if trimmed_prompt else None
     estimate = estimate if estimate is not None and estimate > 0 else None
-    december = openclaw_version == "v2026.12.3"
+    december = openclaw_version in DECEMBER_VERSIONS
     persisted = resolve_fresh_session_total_tokens(copied_entry, openclaw_version=openclaw_version)
     threshold = resolve_memory_flush_threshold(
         context_window_tokens=context_window_tokens,

@@ -23,7 +23,7 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
 
-from memory_core.config import OpenClawVersion
+from memory_core.config import DECEMBER_VERSIONS, OpenClawVersion
 from memory_core.bootstrap._js import js_to_well_formed, js_trim
 from memory_core.bootstrap.budget import (
     DEFAULT_BOOTSTRAP_MAX_CHARS,
@@ -196,7 +196,7 @@ def build_workspace_context(
     status = resolve_bootstrap_status(root, layout)
     setup_completed = is_workspace_setup_completed(root)
     loaded = load_workspace_bootstrap_files(root, layout)
-    if openclaw_version == "v2026.12.3":
+    if openclaw_version in DECEMBER_VERSIONS:
         workspace_path = os.path.abspath(os.path.expanduser(root))
         loaded = [file.with_origin({"kind": "agent-workspace", "rootPath": workspace_path}) for file in loaded]
     filter_warnings: list[str] = []

@@ -215,10 +215,10 @@ live_config = LiveSDKConfig(
 context = LiveTurnContext(
     subject_id="subj_123",
     session_id="session_456",
-    user_utterance="Adresimi değiştirmek istiyorum.",
+    user_utterance="I would like to change my address.",
     transcript_window=[
-        "User: Merhaba.",
-        "Assistant: Size nasil yardimci olabilirim?",
+        "User: Hello.",
+        "Assistant: How can I help you?",
     ],
     host_context={"plan": "premium", "preferred_channel": "sms"},
     workflow_state={
@@ -319,7 +319,7 @@ to observe the `session_summary_*` events at all; they are trace-only.
 `JsonlTraceSink` writes one JSON object per event:
 
 ```json
-{"type":"sentence","text":"Tabii, yardimci olayim.","data":{}}
+{"type":"sentence","text":"Of course, I can help.","data":{}}
 ```
 
 `JsonlTraceSink.for_session(trace_dir, session_id)` builds
@@ -524,7 +524,7 @@ Example streaming payload:
 {
   "sessionId": "session_demo",
   "subjectId": "subject_demo",
-  "message": "Doğum tarihim 12.04.1990"
+  "message": "My date of birth is 12.04.1990"
 }
 ```
 
@@ -539,7 +539,7 @@ writes post-session summaries through `SubjectMemory.record_session_summary`.
 Without a provider key (request or `.env`) the replies are scripted; the state
 payload's `engine` says which one a turn uses. The demo takes a snapshot of its
 verified proof literals for each operation. It masks those literals and their
-numeric proof text with `[kimlik bilgisi gizlendi]`. It composes builtin text
+numeric proof text before recording them. It composes builtin text
 and field masking with scoped request/environment credentials, including URI
 and JSON forms. It applies the policy to trace records, emitted events, state
 and both summary input and output. Accepted summary facts are sanitized before

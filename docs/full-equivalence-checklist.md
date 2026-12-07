@@ -16,7 +16,7 @@ Keep the working SDK, Lab, framework adapter, license and substantive regression
 
 ## 2. Freeze the reference and the contract
 
-- [x] Verify the release tag resolves to commit `bcfc88812a35243893585dbeca87ca41b48272ca`, and retain that exact commit in [reference.json](../equivalence/reference.json).
+- [x] Verify the release tag resolves to commit `bcfc88812a35243893585dbeca87ca41b48272ca`, and retain that exact commit in [reference.json](../equivalence/targets/september_2026/reference.json).
 - [x] Require a real, clean reference checkout at that commit. Reject a missing checkout, another release or modified reference source before comparison.
 - [x] Verify and record the Node runtime. Supported reference range: `>=24.16.0 <25 || >=26.1.0`; Node 25 is excluded.
 - [x] Inventory source modules, runtime dependencies, exported operations and observable effects for the fixed contract. Version any deliberate exclusion.
@@ -611,7 +611,7 @@ python -m equivalence.release_runtime \
   --reference /path/to/openclaw-v2026.9.9 \
   --destination .reference/release-runtime --install
 
-python scripts/check_equivalence.py \
+python scripts/check_equivalence.py --target v2026.9.9 \
   --reference /path/to/openclaw-v2026.9.9 \
   --node /path/to/node \
   --release-runtime .reference/release-runtime \
@@ -622,7 +622,7 @@ python scripts/check_equivalence.py \
 Run the strict full gate:
 
 ```sh
-python scripts/check_equivalence.py \
+python scripts/check_equivalence.py --target v2026.9.9 \
   --reference /path/to/openclaw-v2026.9.9 \
   --node /path/to/node \
   --release-runtime .reference/release-runtime \

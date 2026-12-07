@@ -18,7 +18,7 @@ from typing import Any
 
 from memory_core._icu import lowercase, normalize_nfc
 from memory_core.bootstrap._js import js_trim, locale_sort_key
-from memory_core.config import OpenClawVersion
+from memory_core.config import DECEMBER_VERSIONS, OpenClawVersion
 from memory_core.index.cjk_chars import utf16_length
 from memory_core.index.fts import unicode_word_tokens
 from memory_core.index.hybrid import HYBRID_METADATA_MISSING
@@ -79,7 +79,7 @@ def _word_tokens(raw: str) -> list[str]:
 
 def normalize_search_tokens(raw: str, *, openclaw_version: OpenClawVersion = "v2026.9.9") -> list[str]:
     """``normalizeSearchTokens``: NFC, lower-cased word tokens."""
-    if openclaw_version == "v2026.12.3":
+    if openclaw_version in DECEMBER_VERSIONS:
         return [lowercase(token) for token in unicode_word_tokens(normalize_nfc(raw))]
     return [token.strip().lower() for token in _word_tokens(unicodedata.normalize("NFC", raw)) if token.strip()]
 
@@ -114,13 +114,13 @@ def score_fallback_keyword_result(
     )
     unique_query_overlap = overlap / len(query_matchers)
     density = overlap / max(len(token_set), 1)
-    normalized_path = normalize_nfc(path) if openclaw_version == "v2026.12.3" else unicodedata.normalize("NFC", path)
+    normalized_path = normalize_nfc(path) if openclaw_version in DECEMBER_VERSIONS else unicodedata.normalize("NFC", path)
     path_boost = 0.0
     for _, substring in query_matchers:
         path_boost += 0.18 if substring.search(normalized_path) else 0.0
     text_length_boost = min(utf16_length(text) / 160, 0.18)
     lexical_boost = unique_query_overlap * 0.45 + density * 0.2 + path_boost + text_length_boost
-    if openclaw_version == "v2026.12.3":
+    if openclaw_version in DECEMBER_VERSIONS:
         return (fts_score + lexical_boost) / (1 + lexical_boost)
     return min(1.0, fts_score + lexical_boost)
 

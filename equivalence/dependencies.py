@@ -171,7 +171,7 @@ def _target() -> str:
 
 def _committed_lock(checkout: Path) -> tuple[str, bytes]:
     try:
-        target = json.loads((ROOT / "equivalence/reference.json").read_text())["commit"]
+        target = json.loads((ROOT / "equivalence/targets/september_2026/reference.json").read_text())["commit"]
         actual = subprocess.run(["git", "rev-parse", "HEAD"], cwd=checkout, check=True,
                                 capture_output=True, text=True, timeout=10).stdout.strip()
         committed = subprocess.run(["git", "show", "HEAD:pnpm-lock.yaml"], cwd=checkout,

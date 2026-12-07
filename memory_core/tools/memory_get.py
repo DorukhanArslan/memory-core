@@ -34,7 +34,7 @@ from pathlib import Path
 from typing import Any
 
 from memory_core.bootstrap._js import js_trim, truncate_utf16_safe, utf16_len
-from memory_core.config import MemoryConfig, OpenClawVersion
+from memory_core.config import DECEMBER_VERSIONS, MemoryConfig, OpenClawVersion
 from memory_core.cancellation import CancellationSignal
 from memory_core.supplements import MemoryCorpusSupplement, RegisteredMemoryCorpusSupplement
 from memory_core.tools.common import (
@@ -111,7 +111,7 @@ def memory_get_tool_definition(
     raising ordinary ``MemoryToolError`` with native name ``Error`` and no status.
     """
     description = MEMORY_GET_TOOL_DESCRIPTION
-    if openclaw_version == "v2026.12.3":
+    if openclaw_version in DECEMBER_VERSIONS:
         description = description.replace(MEMORY_TOOL_CORPUS_OUTCOME_GUIDANCE, DECEMBER_CORPUS_OUTCOME_GUIDANCE)
     return {
         "name": MEMORY_GET_TOOL_NAME,

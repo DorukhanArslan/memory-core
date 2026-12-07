@@ -45,7 +45,7 @@ from typing import TYPE_CHECKING, Any
 
 from memory_core.bootstrap._js import js_trim
 from memory_core.cancellation import CancellationSignal, resolve_memory_search_abort_error
-from memory_core.config import MemoryConfig, OpenClawVersion
+from memory_core.config import DECEMBER_VERSIONS, MemoryConfig, OpenClawVersion
 from memory_core.index.identity import lexical_format_upgrade
 from memory_core.index.hybrid import HYBRID_METADATA_MISSING
 from memory_core.index.sqlite_store import SQLiteMemoryStore
@@ -204,7 +204,7 @@ def memory_search_tool_definition(
         sources += ", configured extra paths"
     if index_sessions:
         sources += ", indexed session transcripts"
-    template = (DECEMBER_SEARCH_DESCRIPTION_TEMPLATE if openclaw_version == "v2026.12.3"
+    template = (DECEMBER_SEARCH_DESCRIPTION_TEMPLATE if openclaw_version in DECEMBER_VERSIONS
                 else MEMORY_SEARCH_TOOL_DESCRIPTION_TEMPLATE)
     description = template.format(search=sources)
     return {
@@ -242,7 +242,7 @@ def build_memory_search_unavailable_result(
         if code == MEMORY_SEARCH_SESSION_MIGRATION_CODE:
             warning = (
                 "Memory search is unavailable because the session catalog requires session-key migration."
-                if openclaw_version == "v2026.12.3" else MEMORY_SEARCH_SESSION_MIGRATION_WARNING
+                if openclaw_version in DECEMBER_VERSIONS else MEMORY_SEARCH_SESSION_MIGRATION_WARNING
             )
         elif is_quota_error:
             warning = MEMORY_SEARCH_QUOTA_WARNING
@@ -259,7 +259,7 @@ def build_memory_search_unavailable_result(
             action = MEMORY_SEARCH_QUOTA_ACTION
         elif is_missing_sqlite:
             action = runtime_identity.memory_search_sqlite_unavailable_action
-        elif deadline and openclaw_version == "v2026.12.3":
+        elif deadline and openclaw_version in DECEMBER_VERSIONS:
             action = (
                 runtime_identity.december_memory_search_deadline_action_for_agent.format(agent_id=agent_id)
                 if agent_id else "Retry memory_search. If memory-corpus timeouts persist, inspect "
@@ -654,7 +654,7 @@ def execute_memory_search_tool(
     requested_corpus = "sessions" if recall and recall.get("corpus") == "sessions" else parsed.corpus
     if (requested_corpus == "sessions" and "sessions" not in source_policy["searchSources"]
             and recall is None):
-        december = config.openclaw_version == "v2026.12.3"
+        december = config.openclaw_version in DECEMBER_VERSIONS
         return build_memory_search_unavailable_result(
             "Chat history search is not enabled." if december else MEMORY_SEARCH_SESSIONS_DISABLED_REASON,
             warning="Chat history search is unavailable for this agent." if december else MEMORY_SEARCH_SESSIONS_DISABLED_WARNING,
@@ -1006,7 +1006,7 @@ def _run_memory_search_tool(
             sources = {"sessions"}
         window = max_results
         if sources is None or "sessions" in sources:
-            if config.openclaw_version == "v2026.12.3":
+            if config.openclaw_version in DECEMBER_VERSIONS:
                 window = 200
             else:
                 indexed_count = sum(
@@ -1098,7 +1098,7 @@ def _run_memory_search_tool(
             identity if identity is not None else store.index_identity()
         )
         fts = status.get("fts") or {}
-        if config.openclaw_version == "v2026.12.3":
+        if config.openclaw_version in DECEMBER_VERSIONS:
             lexical_upgrade = paused is not None and lexical_format_upgrade(paused)
         else:
             lexical_upgrade = (paused is not None and paused.get("owner") == "openclaw"

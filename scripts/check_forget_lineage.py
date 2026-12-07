@@ -47,7 +47,7 @@ def main():
     if source["trackedWorkingTreeDirty"]:
         raise ValueError("Commit the diagnostic sources before starting original engines")
     assert source["sourceSha256"] == "a90d994bcf005a26a4e15bf40b2e9b95f47a7a8c31cd864ed2131021d9046990"
-    target = json.loads((ROOT / "equivalence/reference.json").read_text())
+    target = json.loads((ROOT / "equivalence/targets/september_2026/reference.json").read_text())
     reference = _validate_reference(args.reference.resolve(), args.node.resolve(), target)
     runtime = prepare_release_runtime(args.reference.resolve(), args.release_runtime.resolve())
     bindings = prepare_forget_lineage_bindings(args.reference.resolve(), Path(runtime["runtimeRoot"]))

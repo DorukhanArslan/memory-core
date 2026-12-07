@@ -16,7 +16,7 @@ from types import MappingProxyType
 from typing import Any
 
 from memory_core.bootstrap.files import SESSION_KINDS, SessionKind
-from memory_core.config import OpenClawVersion
+from memory_core.config import DECEMBER_VERSIONS, OpenClawVersion
 from memory_core.memory_flush import session_total_tokens_version
 
 # The entry fields the kit reads and the JSON type each has when present and not null.
@@ -172,14 +172,14 @@ def apply_turn_usage(
     completion = usage.completion_tokens if usage is not None else None
     if _is_count(prompt) and prompt > 0:
         total = prompt
-        if openclaw_version == "v2026.12.3" and _is_count(completion):
+        if openclaw_version in DECEMBER_VERSIONS and _is_count(completion):
             total += completion
         entry["totalTokens"] = total
         entry["totalTokensFresh"] = True
         entry["totalTokensVersion"] = session_total_tokens_version(openclaw_version)
     else:
         entry["totalTokensFresh"] = False
-        if openclaw_version == "v2026.12.3":
+        if openclaw_version in DECEMBER_VERSIONS:
             entry.pop("totalTokensVersion", None)
     return replace(
         session, entry=entry, last_output_tokens=completion if _is_count(completion) else None

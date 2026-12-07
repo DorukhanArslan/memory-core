@@ -185,7 +185,7 @@ def test_setup_rejects_packages_and_versions_outside_the_authorized_list(
     else:
         manifest = []
     root = tmp_path / "suite"
-    (root / "equivalence").mkdir(parents=True)
+    (root / "equivalence/targets/september_2026").mkdir(parents=True)
     (root / "equivalence/dependencies.json").write_text(json.dumps(manifest))
     monkeypatch.setattr(deps, "ROOT", root)
     with pytest.raises(deps.DependencyError, match="manifest is invalid"):
@@ -460,8 +460,8 @@ def test_standalone_verification_rejects_wrong_reference_and_modified_lock(tmp_p
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=checkout, check=True,
                             capture_output=True, text=True).stdout.strip()
     root = tmp_path / "suite"
-    (root / "equivalence").mkdir(parents=True)
-    manifest = root / "equivalence/reference.json"
+    (root / "equivalence/targets/september_2026").mkdir(parents=True)
+    manifest = root / "equivalence/targets/september_2026/reference.json"
     manifest.write_text(json.dumps({"commit": commit}))
     monkeypatch.setattr(deps, "ROOT", root)
     assert deps._committed_lock(checkout) == (commit, lock.read_bytes())

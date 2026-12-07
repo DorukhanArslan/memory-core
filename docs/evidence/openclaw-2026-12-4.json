@@ -1,0 +1,660 @@
+{
+  "mode": "smoke",
+  "target": {
+    "tag": "v2026.12.4",
+    "commit": "ba32dcf00fb71074f3e8bac94d14c1cb009430a0",
+    "tree": "dea0ff1f7df9ecf7158edd894dd2484942b0424e",
+    "nodeVersion": "v24.22.1",
+    "packageVersion": "2026.12.4",
+    "packageSha256": "85d1d12d1ab923eba37cabc086a37db8cce070f208867a5f2af2102053cc18f0",
+    "tagObject": "954b84b17c2f0807611c6fce33d3db9679688775"
+  },
+  "npmIntegrity": "sha512-kiLslVY0s4TYONEdWJUfab2sIbHmOQA3QaQNRrQT+lT0EfAXD+SoiZ4w+G6GOInBFd4/VEeQaKAkqmiYypyI7A==",
+  "sdk": {
+    "commit": "fc01f8868d4ec6d493cde1241c8989f30c36444f",
+    "tree": "9b8aaae5515a8239bc9973ce7495d1ef3a82b03d",
+    "comparisonTree": "a8cd49fe0a70baffb050d8179f187f7805fad5f3"
+  },
+  "fixtureSha256": "dc37f427578b25b95410ed0612d23dff2f64a99db16239657e21c0c3c6ab4bb3",
+  "scope": "session history, restart and persisted compaction",
+  "fullScopePassed": false,
+  "observations": {
+    "history": {
+      "status": "matched",
+      "openclaw": {
+        "events": [
+          {
+            "type": "session",
+            "id": "history",
+            "version": 4,
+            "timestamp": "2026-12-07T00:00:00.000Z"
+          },
+          {
+            "timestamp": "2026-12-07T00:00:00.000Z",
+            "id": "main-note",
+            "parentId": null,
+            "type": "message",
+            "message": {
+              "role": "user",
+              "content": "Keep the meeting on Monday.",
+              "timestamp": 1
+            }
+          },
+          {
+            "timestamp": "2026-12-07T00:00:00.000Z",
+            "id": "side-note",
+            "parentId": "main-note",
+            "appendMode": "side",
+            "type": "message",
+            "message": {
+              "role": "user",
+              "content": "Explore a Tuesday alternative.",
+              "timestamp": 2
+            }
+          },
+          {
+            "timestamp": "2026-12-07T00:00:00.000Z",
+            "id": "selected",
+            "parentId": "main-note",
+            "type": "leaf",
+            "targetId": "main-note"
+          }
+        ],
+        "visible": [
+          "main-note"
+        ],
+        "context": {
+          "messages": [
+            {
+              "role": "user",
+              "content": "Keep the meeting on Monday.",
+              "timestamp": 1
+            }
+          ],
+          "thinkingLevel": "off",
+          "model": null
+        }
+      },
+      "sdk": {
+        "events": [
+          {
+            "type": "session",
+            "id": "history",
+            "version": 4,
+            "timestamp": "2026-12-07T00:00:00.000Z"
+          },
+          {
+            "timestamp": "2026-12-07T00:00:00.000Z",
+            "id": "main-note",
+            "parentId": null,
+            "type": "message",
+            "message": {
+              "role": "user",
+              "content": "Keep the meeting on Monday.",
+              "timestamp": 1
+            }
+          },
+          {
+            "timestamp": "2026-12-07T00:00:00.000Z",
+            "id": "side-note",
+            "parentId": "main-note",
+            "appendMode": "side",
+            "type": "message",
+            "message": {
+              "role": "user",
+              "content": "Explore a Tuesday alternative.",
+              "timestamp": 2
+            }
+          },
+          {
+            "timestamp": "2026-12-07T00:00:00.000Z",
+            "id": "selected",
+            "parentId": "main-note",
+            "type": "leaf",
+            "targetId": "main-note"
+          }
+        ],
+        "visible": [
+          "main-note"
+        ],
+        "context": {
+          "messages": [
+            {
+              "role": "user",
+              "content": "Keep the meeting on Monday.",
+              "timestamp": 1
+            }
+          ],
+          "thinkingLevel": "off",
+          "model": null
+        }
+      }
+    },
+    "overlappingReads": {
+      "status": "matched",
+      "openclaw": {
+        "peer": [
+          "history",
+          "main-note",
+          "side-note",
+          "selected"
+        ],
+        "afterClose": [
+          "history",
+          "main-note",
+          "side-note",
+          "selected"
+        ]
+      },
+      "sdk": {
+        "peer": [
+          "history",
+          "main-note",
+          "side-note",
+          "selected"
+        ],
+        "afterClose": [
+          "history",
+          "main-note",
+          "side-note",
+          "selected"
+        ]
+      }
+    },
+    "restart": {
+      "status": "matched",
+      "openclaw": {
+        "events": [
+          {
+            "type": "session",
+            "id": "restart",
+            "version": 4,
+            "timestamp": "2026-12-07T00:00:00.000Z"
+          },
+          {
+            "timestamp": "2026-12-07T00:00:00.000Z",
+            "id": "request",
+            "parentId": null,
+            "type": "message",
+            "message": {
+              "role": "user",
+              "content": "Ask the calendar helper.",
+              "timestamp": 1
+            }
+          },
+          {
+            "timestamp": "2026-12-07T00:00:00.000Z",
+            "id": "settled",
+            "parentId": "request",
+            "type": "message",
+            "message": {
+              "role": "user",
+              "content": "The helper confirmed Monday.",
+              "timestamp": 2,
+              "idempotencyKey": "result-1",
+              "provenance": {
+                "kind": "inter_session",
+                "sourceTool": "subagent_settle"
+              }
+            }
+          }
+        ],
+        "visible": [
+          "request",
+          "settled"
+        ],
+        "context": {
+          "messages": [
+            {
+              "role": "user",
+              "content": "Ask the calendar helper.",
+              "timestamp": 1
+            },
+            {
+              "role": "user",
+              "content": "The helper confirmed Monday.",
+              "timestamp": 2,
+              "idempotencyKey": "result-1",
+              "provenance": {
+                "kind": "inter_session",
+                "sourceTool": "subagent_settle"
+              }
+            }
+          ],
+          "thinkingLevel": "off",
+          "model": null
+        }
+      },
+      "sdk": {
+        "events": [
+          {
+            "type": "session",
+            "id": "restart",
+            "version": 4,
+            "timestamp": "2026-12-07T00:00:00.000Z"
+          },
+          {
+            "timestamp": "2026-12-07T00:00:00.000Z",
+            "id": "request",
+            "parentId": null,
+            "type": "message",
+            "message": {
+              "role": "user",
+              "content": "Ask the calendar helper.",
+              "timestamp": 1
+            }
+          },
+          {
+            "timestamp": "2026-12-07T00:00:00.000Z",
+            "id": "settled",
+            "parentId": "request",
+            "type": "message",
+            "message": {
+              "role": "user",
+              "content": "The helper confirmed Monday.",
+              "timestamp": 2,
+              "idempotencyKey": "result-1",
+              "provenance": {
+                "kind": "inter_session",
+                "sourceTool": "subagent_settle"
+              }
+            }
+          }
+        ],
+        "visible": [
+          "request",
+          "settled"
+        ],
+        "context": {
+          "messages": [
+            {
+              "role": "user",
+              "content": "Ask the calendar helper.",
+              "timestamp": 1
+            },
+            {
+              "role": "user",
+              "content": "The helper confirmed Monday.",
+              "timestamp": 2,
+              "idempotencyKey": "result-1",
+              "provenance": {
+                "kind": "inter_session",
+                "sourceTool": "subagent_settle"
+              }
+            }
+          ],
+          "thinkingLevel": "off",
+          "model": null
+        }
+      }
+    },
+    "restartAdmission": {
+      "status": "mismatched",
+      "openclaw": [
+        "Ask the calendar helper.",
+        "The helper confirmed Monday."
+      ],
+      "sdk": [
+        "Ask the calendar helper."
+      ]
+    },
+    "followup": {
+      "status": "matched",
+      "openclaw": {
+        "events": [
+          {
+            "type": "session",
+            "id": "followup",
+            "version": 4,
+            "timestamp": "2026-12-07T00:00:00.000Z"
+          },
+          {
+            "timestamp": "2026-12-07T00:00:00.000Z",
+            "id": "request",
+            "parentId": null,
+            "type": "message",
+            "message": {
+              "role": "user",
+              "content": "Ask the calendar helper.",
+              "timestamp": 1
+            }
+          },
+          {
+            "timestamp": "2026-12-07T00:00:00.000Z",
+            "id": "settled",
+            "parentId": "request",
+            "type": "message",
+            "message": {
+              "role": "user",
+              "content": "The helper confirmed Monday.",
+              "timestamp": 2,
+              "idempotencyKey": "result-1",
+              "provenance": {
+                "kind": "inter_session",
+                "sourceTool": "subagent_settle"
+              }
+            }
+          }
+        ],
+        "visible": [
+          "request",
+          "settled"
+        ],
+        "context": {
+          "messages": [
+            {
+              "role": "user",
+              "content": "Ask the calendar helper.",
+              "timestamp": 1
+            },
+            {
+              "role": "user",
+              "content": "The helper confirmed Monday.",
+              "timestamp": 2,
+              "idempotencyKey": "result-1",
+              "provenance": {
+                "kind": "inter_session",
+                "sourceTool": "subagent_settle"
+              }
+            }
+          ],
+          "thinkingLevel": "off",
+          "model": null
+        }
+      },
+      "sdk": {
+        "events": [
+          {
+            "type": "session",
+            "id": "followup",
+            "version": 4,
+            "timestamp": "2026-12-07T00:00:00.000Z"
+          },
+          {
+            "timestamp": "2026-12-07T00:00:00.000Z",
+            "id": "request",
+            "parentId": null,
+            "type": "message",
+            "message": {
+              "role": "user",
+              "content": "Ask the calendar helper.",
+              "timestamp": 1
+            }
+          },
+          {
+            "timestamp": "2026-12-07T00:00:00.000Z",
+            "id": "settled",
+            "parentId": "request",
+            "type": "message",
+            "message": {
+              "role": "user",
+              "content": "The helper confirmed Monday.",
+              "timestamp": 2,
+              "idempotencyKey": "result-1",
+              "provenance": {
+                "kind": "inter_session",
+                "sourceTool": "subagent_settle"
+              }
+            }
+          }
+        ],
+        "visible": [
+          "request",
+          "settled"
+        ],
+        "context": {
+          "messages": [
+            {
+              "role": "user",
+              "content": "Ask the calendar helper.",
+              "timestamp": 1
+            },
+            {
+              "role": "user",
+              "content": "The helper confirmed Monday.",
+              "timestamp": 2,
+              "idempotencyKey": "result-1",
+              "provenance": {
+                "kind": "inter_session",
+                "sourceTool": "subagent_settle"
+              }
+            }
+          ],
+          "thinkingLevel": "off",
+          "model": null
+        }
+      }
+    },
+    "followupAdmission": {
+      "status": "matched",
+      "openclaw": [
+        "Ask the calendar helper."
+      ],
+      "sdk": [
+        "Ask the calendar helper."
+      ]
+    },
+    "compaction": {
+      "status": "matched",
+      "openclaw": {
+        "events": [
+          {
+            "type": "session",
+            "id": "compaction",
+            "version": 4,
+            "timestamp": "2026-12-07T00:00:00.000Z"
+          },
+          {
+            "timestamp": "2026-12-07T00:00:00.000Z",
+            "id": "old",
+            "parentId": null,
+            "type": "message",
+            "message": {
+              "role": "user",
+              "content": "An early draft.",
+              "timestamp": 1
+            }
+          },
+          {
+            "timestamp": "2026-12-07T00:00:00.000Z",
+            "id": "kept",
+            "parentId": "old",
+            "type": "message",
+            "message": {
+              "role": "user",
+              "content": "Keep the Monday agenda.",
+              "timestamp": 2
+            }
+          },
+          {
+            "timestamp": "2026-12-07T00:00:00.000Z",
+            "id": "checkpoint",
+            "parentId": "kept",
+            "type": "compaction",
+            "summary": "The draft is complete.",
+            "firstKeptEntryId": "kept",
+            "tokensBefore": 240
+          },
+          {
+            "timestamp": "2026-12-07T00:00:00.000Z",
+            "id": "after",
+            "parentId": "checkpoint",
+            "type": "message",
+            "message": {
+              "role": "user",
+              "content": "Prepare the invitation.",
+              "timestamp": 3
+            }
+          }
+        ],
+        "visible": [
+          "old",
+          "kept",
+          "checkpoint",
+          "after"
+        ],
+        "context": {
+          "messages": [
+            {
+              "role": "compactionSummary",
+              "summary": "The draft is complete.",
+              "tokensBefore": 240,
+              "timestamp": 1796601600000
+            },
+            {
+              "role": "user",
+              "content": "Keep the Monday agenda.",
+              "timestamp": 2
+            },
+            {
+              "role": "user",
+              "content": "Prepare the invitation.",
+              "timestamp": 3
+            }
+          ],
+          "thinkingLevel": "off",
+          "model": null
+        }
+      },
+      "sdk": {
+        "events": [
+          {
+            "type": "session",
+            "id": "compaction",
+            "version": 4,
+            "timestamp": "2026-12-07T00:00:00.000Z"
+          },
+          {
+            "timestamp": "2026-12-07T00:00:00.000Z",
+            "id": "old",
+            "parentId": null,
+            "type": "message",
+            "message": {
+              "role": "user",
+              "content": "An early draft.",
+              "timestamp": 1
+            }
+          },
+          {
+            "timestamp": "2026-12-07T00:00:00.000Z",
+            "id": "kept",
+            "parentId": "old",
+            "type": "message",
+            "message": {
+              "role": "user",
+              "content": "Keep the Monday agenda.",
+              "timestamp": 2
+            }
+          },
+          {
+            "timestamp": "2026-12-07T00:00:00.000Z",
+            "id": "checkpoint",
+            "parentId": "kept",
+            "type": "compaction",
+            "summary": "The draft is complete.",
+            "firstKeptEntryId": "kept",
+            "tokensBefore": 240
+          },
+          {
+            "timestamp": "2026-12-07T00:00:00.000Z",
+            "id": "after",
+            "parentId": "checkpoint",
+            "type": "message",
+            "message": {
+              "role": "user",
+              "content": "Prepare the invitation.",
+              "timestamp": 3
+            }
+          }
+        ],
+        "visible": [
+          "old",
+          "kept",
+          "checkpoint",
+          "after"
+        ],
+        "context": {
+          "messages": [
+            {
+              "role": "compactionSummary",
+              "summary": "The draft is complete.",
+              "tokensBefore": 240,
+              "timestamp": 1796601600000
+            },
+            {
+              "role": "user",
+              "content": "Keep the Monday agenda.",
+              "timestamp": 2
+            },
+            {
+              "role": "user",
+              "content": "Prepare the invitation.",
+              "timestamp": 3
+            }
+          ],
+          "thinkingLevel": "off",
+          "model": null
+        }
+      }
+    },
+    "compactionAppend": {
+      "status": "matched",
+      "openclaw": {
+        "checkpoint": {
+          "type": "compaction",
+          "id": "<new-checkpoint>",
+          "parentId": "after",
+          "timestamp": "2026-12-07T00:00:00.000Z",
+          "summary": "The meeting is on Monday.",
+          "firstKeptEntryId": "after",
+          "tokensBefore": 120
+        },
+        "context": {
+          "messages": [
+            {
+              "role": "compactionSummary",
+              "summary": "The meeting is on Monday.",
+              "tokensBefore": 120,
+              "timestamp": 1796601600000
+            },
+            {
+              "role": "user",
+              "content": "Prepare the invitation.",
+              "timestamp": 3
+            }
+          ],
+          "thinkingLevel": "off",
+          "model": null
+        }
+      },
+      "sdk": {
+        "checkpoint": {
+          "type": "compaction",
+          "id": "<new-checkpoint>",
+          "parentId": "after",
+          "timestamp": "2026-12-07T00:00:00.000Z",
+          "summary": "The meeting is on Monday.",
+          "firstKeptEntryId": "after",
+          "tokensBefore": 120
+        },
+        "context": {
+          "messages": [
+            {
+              "role": "compactionSummary",
+              "summary": "The meeting is on Monday.",
+              "tokensBefore": 120,
+              "timestamp": 1796601600000
+            },
+            {
+              "role": "user",
+              "content": "Prepare the invitation.",
+              "timestamp": 3
+            }
+          ],
+          "thinkingLevel": "off",
+          "model": null
+        }
+      }
+    }
+  }
+}

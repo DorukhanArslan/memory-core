@@ -8,11 +8,12 @@ from typing import Literal
 from memory_core.flags import FeatureFlags
 from memory_core.project_name import STATE_DIRNAME
 
-OpenClawVersion = Literal["v2026.9.9", "v2026.12.3"]
+OpenClawVersion = Literal["v2026.9.9", "v2026.12.3", "v2026.12.4"]
+DECEMBER_VERSIONS = ("v2026.12.3", "v2026.12.4")
 
 
 def validate_openclaw_version(version: OpenClawVersion) -> None:
-    if version not in ("v2026.9.9", "v2026.12.3"):
+    if version not in ("v2026.9.9", *DECEMBER_VERSIONS):
         raise ValueError(f"Unsupported OpenClaw version: {version!r}")
 
 
@@ -67,7 +68,7 @@ class MemoryConfig:
         if self.openclaw_version == "v2026.9.9" and (
             self.embedding_input_format is not None or self.embedding_query_instruction is not None
         ):
-            raise ValueError("Embedding input format options require OpenClaw v2026.12.3")
+            raise ValueError("Embedding input format options require a December OpenClaw profile")
 
     def effective_flags(self) -> FeatureFlags:
         """Resolve feature flags; explicit `flags` wins over legacy booleans."""

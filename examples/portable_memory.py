@@ -10,7 +10,7 @@ from memory_core import FeatureFlags, Memory, MemoryConfig
 
 def open_memory(root: Path) -> Memory:
     config = MemoryConfig(
-        workspace_dir=root, flags=FeatureFlags(vector_search=False), openclaw_version="v2026.12.3"
+        workspace_dir=root, flags=FeatureFlags(vector_search=False), openclaw_version="v2026.12.4"
     )
     return Memory.from_workspace(root, config=config)
 

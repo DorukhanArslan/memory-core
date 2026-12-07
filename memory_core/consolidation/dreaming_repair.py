@@ -3,7 +3,7 @@ from copy import deepcopy
 import json
 from pathlib import Path
 
-from memory_core.config import OpenClawVersion
+from memory_core.config import DECEMBER_VERSIONS, OpenClawVersion
 from memory_core.consolidation._util import iso_ms, write_json_atomic
 from memory_core.consolidation.concepts import _classify_concept_tag_script, derive_concept_tags
 from memory_core.consolidation.light_phase import filter_live_short_term_recall_entries
@@ -75,7 +75,7 @@ def audit_workspace_recall(workspace: Path, now_ms: int, *, openclaw_version: Op
 
 def _prune_phase_signals(workspace: Path, keys: set[str], now_ms: int, version: OpenClawVersion) -> None:
     path = phase_signal_store_path(workspace)
-    if version == "v2026.12.3":
+    if version in DECEMBER_VERSIONS:
         # The released prune deletes just the specified rows, leaving phase metadata untouched.
         signals = _read_raw_store(path, "phase signal")
         if keys.isdisjoint(signals["entries"]):
@@ -108,7 +108,7 @@ def repair_workspace_recall(workspace: Path, now_ms: int, *, openclaw_version: O
                 tags = derive_concept_tags(entry["path"], entry["snippet"])
                 if tags:
                     entry["conceptTags"] = tags
-                if openclaw_version != "v2026.12.3" or not entry["recallDays"]:
+                if openclaw_version not in DECEMBER_VERSIONS or not entry["recallDays"]:
                     day = normalize_iso_day(entry["lastRecalledAt"]) or timestamp[:10]
                     entry["recallDays"] = merge_recent_distinct(entry["recallDays"], day, MAX_RECALL_DAYS)
             live = filter_live_short_term_recall_entries(workspace, list(store["entries"].values()))

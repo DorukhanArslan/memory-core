@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-12-07T00:00:00.000Z",
+  "now": 1796601600000,
+  "sessions": {
+    "history": [
+      {"id": "main-note", "parentId": null, "type": "message", "message": {"role": "user", "content": "Keep the meeting on Monday.", "timestamp": 1}},
+      {"id": "side-note", "parentId": "main-note", "appendMode": "side", "type": "message", "message": {"role": "user", "content": "Explore a Tuesday alternative.", "timestamp": 2}},
+      {"id": "selected", "parentId": "main-note", "type": "leaf", "targetId": "main-note"}
+    ],
+    "restart": [
+      {"id": "request", "parentId": null, "type": "message", "message": {"role": "user", "content": "Ask the calendar helper.", "timestamp": 1}},
+      {"id": "settled", "parentId": "request", "type": "message", "message": {"role": "user", "content": "The helper confirmed Monday.", "timestamp": 2, "idempotencyKey": "result-1", "provenance": {"kind": "inter_session", "sourceTool": "subagent_settle"}}}
+    ],
+    "followup": [
+      {"id": "request", "parentId": null, "type": "message", "message": {"role": "user", "content": "Ask the calendar helper.", "timestamp": 1}},
+      {"id": "settled", "parentId": "request", "type": "message", "message": {"role": "user", "content": "The helper confirmed Monday.", "timestamp": 2, "idempotencyKey": "result-1", "provenance": {"kind": "inter_session", "sourceTool": "subagent_settle"}}}
+    ],
+    "compaction": [
+      {"id": "old", "parentId": null, "type": "message", "message": {"role": "user", "content": "An early draft.", "timestamp": 1}},
+      {"id": "kept", "parentId": "old", "type": "message", "message": {"role": "user", "content": "Keep the Monday agenda.", "timestamp": 2}},
+      {"id": "checkpoint", "parentId": "kept", "type": "compaction", "summary": "The draft is complete.", "firstKeptEntryId": "kept", "tokensBefore": 240},
+      {"id": "after", "parentId": "checkpoint", "type": "message", "message": {"role": "user", "content": "Prepare the invitation.", "timestamp": 3}}
+    ]
+  },
+  "nextCheckpoint": {"summary": "The meeting is on Monday.", "firstKeptEntryId": "after", "tokensBefore": 120},
+  "admissions": {
+    "followup": {"role": "user", "content": "Resume the meeting task.", "timestamp": 4},
+    "restart": {"role": "user", "content": "Resume the meeting task.", "timestamp": 4, "provenance": {"kind": "internal_system", "sourceTool": "restart"}}
+  }
+}

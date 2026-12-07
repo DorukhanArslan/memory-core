@@ -49,5 +49,7 @@ jobs:
           uv run --frozen python scripts/rename_project.py --check
       - name: Run SDK and integration tests
         run: uv run --frozen pytest -q -p no:cacheprovider --ignore=tests/equivalence
+      - name: Check the active parity target and report semantics
+        run: uv run --frozen pytest -q tests/equivalence/test_current_target.py
       - name: Check clean wheel and sdist consumers
         run: uv run --frozen python scripts/check_distribution.py

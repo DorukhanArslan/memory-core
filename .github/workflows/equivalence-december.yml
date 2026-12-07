@@ -1,4 +1,4 @@
-name: December memory equivalence
+name: Current OpenClaw memory comparison
 
 on:
   workflow_dispatch:
@@ -9,7 +9,7 @@ permissions:
 jobs:
   compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -25,24 +25,28 @@ jobs:
           version: "0.9.18"
       - name: Prepare pinned source and official package
         run: |
-          scratch="$RUNNER_TEMP/openclaw-december"
+          scratch="$RUNNER_TEMP/openclaw-current"
           mkdir -p "$scratch/runtime"
-          git clone --depth 1 --branch v2026.12.3 https://github.com/openclaw/openclaw.git "$scratch/upstream"
-          gzip -dc equivalence/targets/december_2026/npm-lock.json.gz > "$scratch/runtime/package-lock.json"
-          echo '{"private":true,"dependencies":{"openclaw":"2026.12.3"}}' > "$scratch/runtime/package.json"
-          npm ci --prefix "$scratch/runtime" --cache "$scratch/npm-cache" --ignore-scripts --no-audit --no-fund
-          npm pack openclaw@2026.12.3 --cache "$scratch/npm-cache" --pack-destination "$scratch" --ignore-scripts
-      - name: Measure the December contract
+          tag=$(jq -r .tag equivalence/reference.json)
+          version=${tag#v}
+          git clone --depth 1 --branch "$tag" https://github.com/openclaw/openclaw.git "$scratch/upstream"
+          (cd "$scratch/upstream" && npx --yes pnpm@12.15.0 install --frozen-lockfile --ignore-scripts)
+          gzip -dc equivalence/targets/current/npm-lock.json.gz > "$scratch/runtime/package-lock.json"
+          jq -n --arg version "$version" '{private:true,dependencies:{openclaw:$version}}' > "$scratch/runtime/package.json"
+          npm ci --prefix "$scratch/runtime" --ignore-scripts --no-audit --no-fund
+          npm pack "openclaw@$version" --pack-destination "$scratch" --ignore-scripts --silent
+      - name: Compare session history, restart and compaction
         run: |
-          scratch="$RUNNER_TEMP/openclaw-december"
-          uv run --frozen python scripts/check_equivalence.py --target v2026.12.3 \
+          scratch="$RUNNER_TEMP/openclaw-current"
+          tag=$(jq -r .tag equivalence/reference.json)
+          uv run --frozen python scripts/check_equivalence.py --smoke \
             --reference "$scratch/upstream" --node "$(command -v node)" \
-            --dependencies "$scratch/npm-cache" --release-runtime "$scratch/runtime/node_modules/openclaw" \
-            --release-archive "$scratch/openclaw-2026.12.3.tgz" --report "$RUNNER_TEMP/december-results/comparison.json"
+            --release-runtime "$scratch/runtime/node_modules/openclaw" \
+            --release-archive "$scratch/openclaw-${tag#v}.tgz" --report "$RUNNER_TEMP/current-results/comparison.json"
       - name: Keep the comparison summary and observations
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: december-memory-comparison
-          path: ${{ runner.temp }}/december-results/
+          name: current-memory-comparison
+          path: ${{ runner.temp }}/current-results/
           if-no-files-found: warn

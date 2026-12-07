@@ -3,7 +3,7 @@ from __future__ import annotations
 import math
 
 from memory_core._icu import character_category, lowercase, normalize_nfc, normalize_nfd, uppercase
-from memory_core.config import OpenClawVersion
+from memory_core.config import DECEMBER_VERSIONS, OpenClawVersion
 from memory_core.index._sqlite_unicode61 import DIACRITIC, MARK
 from memory_core.index.keywords import extract_keywords
 
@@ -74,7 +74,7 @@ def _unicode61_match_clause(term: str) -> str:
 
 
 def build_fts_query(raw: str, *, openclaw_version: OpenClawVersion = "v2026.9.9") -> str | None:
-    if openclaw_version == "v2026.12.3":
+    if openclaw_version in DECEMBER_VERSIONS:
         terms = dict.fromkeys(unicode_word_tokens(raw))
         return " AND ".join(_unicode61_match_clause(term) for term in terms) or None
     tokens = _unicode_word_tokens(raw)

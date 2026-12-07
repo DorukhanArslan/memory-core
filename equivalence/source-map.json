@@ -4220,13 +4220,13 @@
           "path": "memory_core/bootstrap/budget.py",
           "symbol": "analyze_bootstrap_budget",
           "anchor": "def analyze_bootstrap_budget(",
-          "line": 628
+          "line": 632
         },
         {
           "path": "memory_core/bootstrap/budget.py",
           "symbol": "build_bootstrap_prompt_warning",
           "anchor": "def build_bootstrap_prompt_warning(",
-          "line": 824
+          "line": 830
         }
       ],
       "implementation": "present",

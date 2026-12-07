@@ -20,7 +20,7 @@ from typing import Any, TypeVar
 
 from memory_core.cancellation import CancellationSignal
 from memory_core.tools.deadline import MemorySearchDeadlineControl
-from memory_core.config import DEFAULT_MEMORY_WATCH_DEBOUNCE_MS, MemoryConfig, OpenClawVersion
+from memory_core.config import DECEMBER_VERSIONS, DEFAULT_MEMORY_WATCH_DEBOUNCE_MS, MemoryConfig, OpenClawVersion
 from memory_core.project_name import PACKAGE_NAME
 from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
 from memory_core.consolidation.origins import IndexRevisionFence, MemoryIndexRevisionConflictError
@@ -745,7 +745,7 @@ class SQLiteMemoryStore:
     ) -> dict:
         model = provider["model"] if provider is not None else FTS_ONLY_MODEL
         versions = {"chunkingVersion": chunking_version(self.config.openclaw_version)}
-        if self.config.openclaw_version == "v2026.12.3":
+        if self.config.openclaw_version in DECEMBER_VERSIONS:
             versions["embeddingInputFormatVersion"] = embedding_input_format_version(model)
         meta = {
             "model": model,
@@ -1088,12 +1088,12 @@ class SQLiteMemoryStore:
                 entry = candidate
                 prepared_snapshots[key] = candidate
             source_chunks = self._prepare_source_chunks(entry, chunk_tokens, chunk_overlap)
-            if self.config.openclaw_version == "v2026.12.3" and entry.source == "memory":
+            if self.config.openclaw_version in DECEMBER_VERSIONS and entry.source == "memory":
                 source_chunks = attach_memory_headings(source_chunks, entry.text, chunk_tokens)
             if provider is not None:
                 source_chunks = enforce_embedding_max_input_tokens(embedding_provider, source_chunks)
             source_refs = [_chunk_publication_fields(chunk, entry, next_meta["model"]) for chunk in source_chunks]
-            if (self.config.openclaw_version == "v2026.12.3" and not rebuild and source_chunks
+            if (self.config.openclaw_version in DECEMBER_VERSIONS and not rebuild and source_chunks
                     and entry.kind != "multimodal" and previous_counts.get(key)):
                 # The ordinary index owner keeps content and embeddings under the canonical
                 # row ID; provenance/recall still follow the newly prepared source.
@@ -1304,7 +1304,7 @@ class SQLiteMemoryStore:
         _checkpoint(signal)
         prepared_db = self._prepared_search_db()
         identity = self.index_identity(db=prepared_db)
-        pending_format_upgrade = (self.config.openclaw_version == "v2026.12.3"
+        pending_format_upgrade = (self.config.openclaw_version in DECEMBER_VERSIONS
                                   and self.flags.text_search and lexical_format_upgrade(identity))
         if identity["status"] != "valid" and not pending_format_upgrade:
             if prepared_db is not None:
@@ -1690,7 +1690,7 @@ class SQLiteMemoryStore:
                     query_embedding, limit=candidates, sources=sources, signal=signal, db=db,
                 )
                 vector = vector_candidates
-                if self.config.openclaw_version == "v2026.12.3" and keyword:
+                if self.config.openclaw_version in DECEMBER_VERSIONS and keyword:
                     scored_ids = {hit.id for hit in vector_candidates}
                     missing_ids = [hit.id for hit in keyword if hit.id not in scored_ids]
                     if missing_ids:
@@ -1875,7 +1875,7 @@ class SQLiteMemoryStore:
         """``searchKeywordWithFallback``: the full query, then per-keyword probes for a thin pool."""
         full = self._search_keyword(db, query, limit, source_filter)
         _checkpoint(signal)
-        if self.config.openclaw_version == "v2026.12.3":
+        if self.config.openclaw_version in DECEMBER_VERSIONS:
             # A path hit preserves AND precision too. December expands only the body query.
             if full or not self.flags.text_search or limit <= 0:
                 return full
@@ -2022,7 +2022,7 @@ class SQLiteMemoryStore:
             return []
         # December's path worker admits candidates against its own lexical query.
         # The original user query still ranks the merged results in the caller.
-        if self.config.openclaw_version == "v2026.12.3":
+        if self.config.openclaw_version in DECEMBER_VERSIONS:
             exact_path_query = query
         match_exact_path = prepare_exact_path_matcher(exact_path_query)
         db.create_function(

@@ -23,7 +23,7 @@ from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
 from memory_core.bootstrap._js import js_json_stringify, js_trim
-from memory_core.config import OpenClawVersion
+from memory_core.config import DECEMBER_VERSIONS, OpenClawVersion
 from memory_core.embeddings.input_format import embedding_input_format_version
 from memory_core.project_name import PACKAGE_NAME
 
@@ -50,7 +50,7 @@ _JS_NON_DECIMAL_NUMBER = re.compile(r"0(?:[xX][0-9a-fA-F]+|[oO][0-7]+|[bB][01]+)
 
 
 def chunking_version(openclaw_version: OpenClawVersion) -> int:
-    return 7 if openclaw_version == "v2026.12.3" else MEMORY_CHUNKING_VERSION
+    return 7 if openclaw_version in DECEMBER_VERSIONS else MEMORY_CHUNKING_VERSION
 
 
 class _Undefined:
@@ -145,8 +145,8 @@ def resolve_memory_index_provider_identities(
     seen: set[str] = set()
     identities: list[dict[str, str]] = []
     format_version = (embedding_input_format_version(resolved["model"])
-                      if provider is not None and openclaw_version == "v2026.12.3" else 0)
-    include_prefix = (openclaw_version == "v2026.12.3" and provider is not None
+                      if provider is not None and openclaw_version in DECEMBER_VERSIONS else 0)
+    include_prefix = (openclaw_version in DECEMBER_VERSIONS and provider is not None
                       and document_prefix is not None)
     for index, (model, key_data) in enumerate(candidates):
         if format_version or include_prefix:
@@ -320,7 +320,7 @@ def resolve_memory_index_identity_state(
     expected_chunking = chunking_version(openclaw_version)
     stored_format = 0.0
     expected_format = 0
-    if openclaw_version == "v2026.12.3":
+    if openclaw_version in DECEMBER_VERSIONS:
         stored_format = _version(meta, "embeddingInputFormatVersion")
         indexed_model = _get(meta, "model")
         if provider is not None and _strict_equal(_get(meta, "provider"), provider["id"]) and any(

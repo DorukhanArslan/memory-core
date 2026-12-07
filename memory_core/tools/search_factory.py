@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, Any
 
 from memory_core.bootstrap._js import js_json_stringify
 from memory_core.cancellation import CancellationSignal
-from memory_core.config import MemoryConfig, OpenClawVersion
+from memory_core.config import DECEMBER_VERSIONS, MemoryConfig, OpenClawVersion
 from memory_core.index.sqlite_store import SQLiteMemoryStore
 from memory_core.runtime_identity import MEMORY_CORE_RUNTIME_IDENTITY, RuntimeIdentity
 from memory_core.supplements import MemoryCorpusSupplement
@@ -57,7 +57,7 @@ def serialize_search_tool_result(
     payload: Any, *, openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> dict[str, Any]:
     """Serialize the registered tool's result without changing its original details."""
-    indent = None if openclaw_version == "v2026.12.3" else 2
+    indent = None if openclaw_version in DECEMBER_VERSIONS else 2
     return {"content": [{"type": "text", "text": js_json_stringify(payload, indent=indent)}],
             "details": payload}
 
@@ -240,5 +240,5 @@ def create_memory_search_tool(
         tuple(supplements or ()), runtime_identity, _owner(current),
         dreaming_enabled, MemorySearchRecallOwner(current, origins=recall_origins,
                                                   timezone=dreaming_timezone, on_event=on_event),
-        _lazy_binding=_LazyMemorySearchBinding() if current.openclaw_version == "v2026.12.3" else None,
+        _lazy_binding=_LazyMemorySearchBinding() if current.openclaw_version in DECEMBER_VERSIONS else None,
     )

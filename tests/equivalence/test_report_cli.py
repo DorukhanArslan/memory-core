@@ -21,7 +21,7 @@ def test_report_retains_literal_surrogates_and_full_mismatch_without_changing_st
     monkeypatch.setattr(check_equivalence, "run_suite", lambda **kwargs: (report, 1))
     destination = tmp_path / "new" / "report.json"
     monkeypatch.setattr(sys, "argv", [
-        "check_equivalence.py", "--reference", str(tmp_path), "--node", str(tmp_path / "node"),
+        "check_equivalence.py", "--target", "v2026.9.9", "--reference", str(tmp_path), "--node", str(tmp_path / "node"),
         "--report", str(destination),
     ])
 

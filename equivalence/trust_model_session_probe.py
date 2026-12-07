@@ -148,7 +148,7 @@ def _owned_identity() -> dict:
 
 def run(checkout: Path, cache: Path, node: Path, output: Path, selected_case_ids: list[str] | None = None) -> dict:
     output.mkdir(parents=True, exist_ok=False)
-    target = json.loads((ROOT / "equivalence/reference.json").read_text())
+    target = json.loads((ROOT / "equivalence/targets/september_2026/reference.json").read_text())
     reference = _validate_reference(checkout, node, target)
     runtime = prepare_release_runtime(checkout, cache)
     def node_identity():

@@ -43,7 +43,7 @@ from memory_core.bootstrap._js import (
     utf16_len,
     utf16_slice,
 )
-from memory_core.config import MemoryConfig
+from memory_core.config import DECEMBER_VERSIONS, MemoryConfig
 from memory_core.project_name import DISPLAY_NAME
 from memory_core.index.cjk_chars import truncate_utf16_safe
 from memory_core.index._js_exp import exp as _js_exp
@@ -866,7 +866,7 @@ def evaluate_short_term_promotion_candidates(
     phase_signals = read_phase_signal_store(phase_signal_store_path(config.workspace_dir), now_ms)
     phase_entries = phase_signals.get("entries", {})
     # December removed per-request component weights from its ranker.
-    effective_weights = (PROMOTION_COMPONENT_WEIGHTS if config.openclaw_version == "v2026.12.3"
+    effective_weights = (PROMOTION_COMPONENT_WEIGHTS if config.openclaw_version in DECEMBER_VERSIONS
                          else _normalize_promotion_weights(weights))
     evaluations = []
     for raw in store["entries"].values():

@@ -11,15 +11,17 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from equivalence.harness import _command, run_suite  # noqa: E402
+from equivalence.harness import run_suite  # noqa: E402
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--target", choices=("v2026.9.9", "v2026.12.3"),
-                        help="Release to measure. An existing September checkout selects the historical target.")
+    from equivalence.targets.current.compare import PIN, run as run_current
+
+    parser.add_argument("--target", choices=(PIN["tag"], "v2026.9.9", "v2026.12.3"), default=PIN["tag"],
+                        help="Defaults to the active reference. Select older tags explicitly for historical replay.")
     parser.add_argument("--release-archive", type=Path,
-                        help="Original openclaw-2026.12.3.tgz for the December package-byte check.")
+                        help="Original npm tarball for the selected release.")
     parser.add_argument("--reference", type=Path, required=True,
                         help="Unmodified Git checkout at the exact pinned OpenClaw commit.")
     parser.add_argument("--node", type=Path, required=True, help="Supported Node executable.")
@@ -36,13 +38,22 @@ def main() -> int:
     parser.add_argument("--report", type=Path, required=True, help="Retain every mismatch and coverage gap as JSON.")
     args = parser.parse_args()
     target = args.target
-    if target is None:
-        december = json.loads((ROOT / "equivalence/targets/december_2026/reference.json").read_text())
+    if target == PIN["tag"]:
+        if args.heartbeat_scratch_only or args.include_prospective or args.release_archive is None:
+            parser.error("The active comparison requires --release-archive and the current session cases.")
         try:
-            actual = _command(["git", "rev-parse", "HEAD"], cwd=args.reference)
-        except (OSError, RuntimeError):
-            actual = None
-        target = december["tag"] if actual == december["commit"] or args.release_archive else "v2026.9.9"
+            return run_current(args.reference.resolve(), args.node.resolve(), args.release_runtime.resolve(),
+                               args.release_archive.resolve(), args.report.resolve(), smoke=args.smoke)
+        except (OSError, RuntimeError, ValueError, KeyError, subprocess.SubprocessError) as exc:
+            print(f"Current comparison could not run: {exc}", file=sys.stderr)
+            blocked = {"mode": "smoke" if args.smoke else "full", "target": PIN["tag"],
+                       "status": "blocked", "fullScopePassed": False, "error": str(exc)}
+            try:
+                args.report.parent.mkdir(parents=True, exist_ok=True)
+                args.report.write_text(json.dumps(blocked, indent=2) + "\n", encoding="utf-8")
+            except OSError as write_error:
+                print(f"Could not write the comparison report: {write_error}", file=sys.stderr)
+            return 2
     if target == "v2026.12.3":
         from equivalence.targets.december_2026.compare import run
 

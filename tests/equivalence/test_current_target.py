@@ -30,7 +30,7 @@ def test_bounded_comparisons_retain_differences_and_do_not_score_full_parity(tmp
     monkeypatch.setattr(compare, "check_sdk", lambda: {"commit": "sdk"})
 
     def observe(*args, native):
-        return {name: ["child result"] if not different or native else [] for name in compare.OBSERVATIONS}
+        return {name: ["child result"] if not different or native else [] for name in compare.OBSERVATIONS}, {}
 
     monkeypatch.setattr(compare, "observe", observe)
     report = tmp_path / "out.json"
@@ -51,3 +51,33 @@ def test_missing_reference_replaces_stale_report(tmp_path, monkeypatch):
     result = json.loads(report.read_text())
     assert result["status"] == "blocked" and result["fullScopePassed"] is False
     assert result["target"] == compare.PIN["tag"]
+
+
+def test_compaction_report_distinguishes_a_pending_call_a_filtered_call_and_a_rejection(tmp_path, monkeypatch):
+    fixture = json.loads(compare.TOOL_FIXTURE.read_bytes())
+    case = fixture["cases"]["compactionRefusedPending"]
+    messages = [fixture["records"][key] for key in case["history"]]
+    day, room = fixture["records"]["calls"]["content"]
+    only_day = [messages[0], {**messages[1], "content": [day]}, messages[2]]
+    complete = {"outcome": "compacted", "messages": [*messages, fixture["records"]["roomResult"]]}
+    samples = {
+        "compactionAllowedCompleted": complete,
+        "compactionAllowedPending": {"outcome": "rejected", "messages": None, "reason": "invalid_replay_transcript"},
+        "compactionRefusedCompleted": complete,
+        "compactionRefusedPending": {"outcome": "compacted", "messages": only_day},
+    }
+    for name, sample in samples.items():
+        (tmp_path / (name + ".json")).write_text(json.dumps({**sample, "executions": []}))
+    monkeypatch.setattr(compare, "_run_probe", lambda *args: None)
+    rows, _ = compare.observe_tools(tmp_path, tmp_path, tmp_path, {}, native=False)
+    (tmp_path / "compactionRefusedPending.json").write_text(json.dumps({
+        "outcome": "compacted", "messages": messages, "executions": [],
+    }))
+    with_pending, _ = compare.observe_tools(tmp_path, tmp_path, tmp_path, {}, native=False)
+    day_result = rows["compactionRefusedCompleted"]["toolHistory"][2]
+    assert with_pending["compactionRefusedPending"]["toolHistory"] == [day, room, day_result]
+    assert rows["compactionRefusedPending"]["toolHistory"] == [day, day_result]
+    assert rows["compactionRefusedCompleted"]["toolHistory"][-1]["toolCallId"] == room["id"]
+    assert rows["compactionAllowedPending"] == {
+        "outcome": "rejected", "reason": "invalid_replay_transcript", "toolHistory": None, "executions": [],
+    }

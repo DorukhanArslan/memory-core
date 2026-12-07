@@ -225,7 +225,7 @@ def _drop_reasoning(messages):
     return out
 
 
-def _assert_responses_pairs(messages):
+def validate_responses_pairs(messages):
     pending = {}
     for index, message in enumerate(messages):
         role = message.get("role")
@@ -303,7 +303,7 @@ class HistoryReplay:
                   if message.get("role") == "toolResult" and "details" in message else message for message in source]
         source = _usage_snapshots(source)
         if self.is_responses:
-            source = _assert_responses_pairs(sanitize_tool_use_result_pairing_for_model(
+            source = validate_responses_pairs(sanitize_tool_use_result_pairing_for_model(
                 source, True, now_ms=self.now_ms))
         if self.policy.applyGoogleTurnOrdering:
             source = sanitize_google_turn_ordering(source, now_ms=self.now_ms)

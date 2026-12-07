@@ -11,12 +11,97 @@
   },
   "npmIntegrity": "sha512-kiLslVY0s4TYONEdWJUfab2sIbHmOQA3QaQNRrQT+lT0EfAXD+SoiZ4w+G6GOInBFd4/VEeQaKAkqmiYypyI7A==",
   "sdk": {
-    "commit": "4e9bbe5b8fe08a82fa84c855c8c236c30a9361f1",
-    "tree": "b3292530e200dee97e6d40cec5bc6c8f103960be",
-    "comparisonTree": "a8cd49fe0a70baffb050d8179f187f7805fad5f3"
+    "commit": "9b7d34f2c2c34994a29fdb7e578228b4fe1ecc29",
+    "tree": "86887bdd64f1d817ee2e15828e8fec01c896c69a",
+    "comparisonTree": "d1f8351515c14af9ae1498bb5a7ab6f0fe3db1f8"
   },
   "fixtureSha256": "dc37f427578b25b95410ed0612d23dff2f64a99db16239657e21c0c3c6ab4bb3",
-  "scope": "session history, restart and persisted compaction",
+  "toolFixtureSha256": "e042214b3269ec59e37ef3b563ed2b5b0e183b9951740c221f3e6dc1efaffce1",
+  "toolSurfaces": {
+    "openclaw": {
+      "compactionAllowedCompleted": {
+        "definitions": [
+          "lookup_day",
+          "lookup_room"
+        ],
+        "replayAllowlist": [
+          "lookup_day",
+          "lookup_room"
+        ]
+      },
+      "compactionAllowedPending": {
+        "definitions": [
+          "lookup_day",
+          "lookup_room"
+        ],
+        "replayAllowlist": [
+          "lookup_day",
+          "lookup_room"
+        ]
+      },
+      "compactionRefusedCompleted": {
+        "definitions": [
+          "lookup_day",
+          "lookup_room"
+        ],
+        "replayAllowlist": [
+          "lookup_day"
+        ]
+      },
+      "compactionRefusedPending": {
+        "definitions": [
+          "lookup_day",
+          "lookup_room"
+        ],
+        "replayAllowlist": [
+          "lookup_day"
+        ]
+      }
+    },
+    "sdk": {
+      "compactionAllowedCompleted": {
+        "foregroundDefinitions": [
+          "lookup_day",
+          "lookup_room"
+        ],
+        "summaryRequestFields": [
+          "messages",
+          "previous_summary",
+          "split_turn"
+        ]
+      },
+      "compactionAllowedPending": {
+        "foregroundDefinitions": [
+          "lookup_day",
+          "lookup_room"
+        ],
+        "summaryRequestFields": []
+      },
+      "compactionRefusedCompleted": {
+        "foregroundDefinitions": [
+          "lookup_day",
+          "lookup_room"
+        ],
+        "summaryRequestFields": [
+          "messages",
+          "previous_summary",
+          "split_turn"
+        ]
+      },
+      "compactionRefusedPending": {
+        "foregroundDefinitions": [
+          "lookup_day",
+          "lookup_room"
+        ],
+        "summaryRequestFields": [
+          "messages",
+          "previous_summary",
+          "split_turn"
+        ]
+      }
+    }
+  },
+  "scope": "session history, restart, persisted compaction and tool replay",
   "fullScopePassed": false,
   "observations": {
     "history": {
@@ -655,6 +740,266 @@
           "thinkingLevel": "off",
           "model": null
         }
+      }
+    },
+    "compactionAllowedCompleted": {
+      "status": "matched",
+      "openclaw": {
+        "outcome": "compacted",
+        "toolHistory": [
+          {
+            "type": "toolCall",
+            "id": "call_lookup_day",
+            "name": "lookup_day",
+            "arguments": {
+              "day": "Monday"
+            }
+          },
+          {
+            "type": "toolCall",
+            "id": "call_lookup_room",
+            "name": "lookup_room",
+            "arguments": {
+              "day": "Monday"
+            }
+          },
+          {
+            "role": "toolResult",
+            "toolCallId": "call_lookup_day",
+            "toolName": "lookup_day",
+            "isError": false,
+            "content": [
+              {
+                "type": "text",
+                "text": "Monday"
+              }
+            ]
+          },
+          {
+            "role": "toolResult",
+            "toolCallId": "call_lookup_room",
+            "toolName": "lookup_room",
+            "isError": false,
+            "content": [
+              {
+                "type": "text",
+                "text": "Library"
+              }
+            ]
+          }
+        ],
+        "executions": []
+      },
+      "sdk": {
+        "outcome": "compacted",
+        "toolHistory": [
+          {
+            "type": "toolCall",
+            "id": "call_lookup_day",
+            "name": "lookup_day",
+            "arguments": {
+              "day": "Monday"
+            }
+          },
+          {
+            "type": "toolCall",
+            "id": "call_lookup_room",
+            "name": "lookup_room",
+            "arguments": {
+              "day": "Monday"
+            }
+          },
+          {
+            "role": "toolResult",
+            "toolCallId": "call_lookup_day",
+            "toolName": "lookup_day",
+            "isError": false,
+            "content": [
+              {
+                "type": "text",
+                "text": "Monday"
+              }
+            ]
+          },
+          {
+            "role": "toolResult",
+            "toolCallId": "call_lookup_room",
+            "toolName": "lookup_room",
+            "isError": false,
+            "content": [
+              {
+                "type": "text",
+                "text": "Library"
+              }
+            ]
+          }
+        ],
+        "executions": []
+      }
+    },
+    "compactionAllowedPending": {
+      "status": "matched",
+      "openclaw": {
+        "outcome": "rejected",
+        "toolHistory": null,
+        "executions": [],
+        "reason": "invalid_replay_transcript: OpenAI Responses replay contains dangling_tool_call toolCallId=call_lookup_room at message index 1"
+      },
+      "sdk": {
+        "outcome": "rejected",
+        "toolHistory": null,
+        "executions": [],
+        "reason": "invalid_replay_transcript: OpenAI Responses replay contains dangling_tool_call toolCallId=call_lookup_room at message index 1"
+      }
+    },
+    "compactionRefusedCompleted": {
+      "status": "matched",
+      "openclaw": {
+        "outcome": "compacted",
+        "toolHistory": [
+          {
+            "type": "toolCall",
+            "id": "call_lookup_day",
+            "name": "lookup_day",
+            "arguments": {
+              "day": "Monday"
+            }
+          },
+          {
+            "type": "toolCall",
+            "id": "call_lookup_room",
+            "name": "lookup_room",
+            "arguments": {
+              "day": "Monday"
+            }
+          },
+          {
+            "role": "toolResult",
+            "toolCallId": "call_lookup_day",
+            "toolName": "lookup_day",
+            "isError": false,
+            "content": [
+              {
+                "type": "text",
+                "text": "Monday"
+              }
+            ]
+          },
+          {
+            "role": "toolResult",
+            "toolCallId": "call_lookup_room",
+            "toolName": "lookup_room",
+            "isError": false,
+            "content": [
+              {
+                "type": "text",
+                "text": "Library"
+              }
+            ]
+          }
+        ],
+        "executions": []
+      },
+      "sdk": {
+        "outcome": "compacted",
+        "toolHistory": [
+          {
+            "type": "toolCall",
+            "id": "call_lookup_day",
+            "name": "lookup_day",
+            "arguments": {
+              "day": "Monday"
+            }
+          },
+          {
+            "type": "toolCall",
+            "id": "call_lookup_room",
+            "name": "lookup_room",
+            "arguments": {
+              "day": "Monday"
+            }
+          },
+          {
+            "role": "toolResult",
+            "toolCallId": "call_lookup_day",
+            "toolName": "lookup_day",
+            "isError": false,
+            "content": [
+              {
+                "type": "text",
+                "text": "Monday"
+              }
+            ]
+          },
+          {
+            "role": "toolResult",
+            "toolCallId": "call_lookup_room",
+            "toolName": "lookup_room",
+            "isError": false,
+            "content": [
+              {
+                "type": "text",
+                "text": "Library"
+              }
+            ]
+          }
+        ],
+        "executions": []
+      }
+    },
+    "compactionRefusedPending": {
+      "status": "matched",
+      "openclaw": {
+        "outcome": "compacted",
+        "toolHistory": [
+          {
+            "type": "toolCall",
+            "id": "call_lookup_day",
+            "name": "lookup_day",
+            "arguments": {
+              "day": "Monday"
+            }
+          },
+          {
+            "role": "toolResult",
+            "toolCallId": "call_lookup_day",
+            "toolName": "lookup_day",
+            "isError": false,
+            "content": [
+              {
+                "type": "text",
+                "text": "Monday"
+              }
+            ]
+          }
+        ],
+        "executions": []
+      },
+      "sdk": {
+        "outcome": "compacted",
+        "toolHistory": [
+          {
+            "type": "toolCall",
+            "id": "call_lookup_day",
+            "name": "lookup_day",
+            "arguments": {
+              "day": "Monday"
+            }
+          },
+          {
+            "role": "toolResult",
+            "toolCallId": "call_lookup_day",
+            "toolName": "lookup_day",
+            "isError": false,
+            "content": [
+              {
+                "type": "text",
+                "text": "Monday"
+              }
+            ]
+          }
+        ],
+        "executions": []
       }
     }
   }

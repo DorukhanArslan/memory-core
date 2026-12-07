@@ -1,4 +1,4 @@
-"""Compare the current release and the SDK across an actual process restart."""
+"""Compare persisted sessions and compaction replay in the current release and SDK."""
 import base64
 import gzip
 import hashlib
@@ -16,7 +16,10 @@ from equivalence.targets.december_2026.compare import check_sdk
 HERE = Path(__file__).resolve().parent
 PIN = json.loads((ROOT / "equivalence/reference.json").read_bytes())
 FIXTURE = HERE / "sessions.json"
-OBSERVATIONS = ("history", "overlappingReads", "restart", "restartAdmission", "followup", "followupAdmission", "compaction", "compactionAppend")
+TOOL_FIXTURE = HERE / "tool-replay.json"
+OBSERVATIONS = ("history", "overlappingReads", "restart", "restartAdmission", "followup", "followupAdmission", "compaction", "compactionAppend",
+                "compactionAllowedCompleted", "compactionAllowedPending",
+                "compactionRefusedCompleted", "compactionRefusedPending")
 
 
 def verify_package(package, archive):
@@ -41,6 +44,53 @@ def verify_package(package, archive):
                         raise ValueError(f"Installed module differs from release: {relative}")
 
 
+def _run_probe(command, cwd, env):
+    proc = subprocess.run(command, cwd=cwd, env=env, capture_output=True, text=True, timeout=240)
+    if proc.returncode:
+        raise RuntimeError(f"{Path(command[-1]).name} probe failed: {proc.stdout[-1800:]} {proc.stderr[-1200:]}")
+
+
+def _tool_records(messages):
+    """Project ordered call/result fields, retaining duplicate rows and synthetic results."""
+    records = []
+    for message in messages:
+        if message["role"] == "assistant":
+            records.extend(block for block in message["content"] if block["type"] == "toolCall")
+        elif message["role"] == "toolResult":
+            records.append({key: message[key] for key in ("role", "toolCallId", "toolName", "isError", "content")})
+    return records
+
+
+def observe_tools(directory, checkout, node, env, *, native):
+    fixture = json.loads(TOOL_FIXTURE.read_bytes())
+    if native:
+        # The pinned Vitest project discovers tests beside its sources. A unique file
+        # lets concurrent runs share a checkout without replacing any tracked file.
+        suite_dir = checkout / "src/agents/embedded-agent-runner"
+        with tempfile.NamedTemporaryFile(dir=suite_dir, prefix="memory-comparison-", suffix=".test.ts") as spec:
+            spec.write((HERE / "compaction-tools.probe.ts").read_bytes())
+            spec.flush()
+            _run_probe([node, checkout / "node_modules/vitest/vitest.mjs", "run", "--maxWorkers=1", spec.name],
+                       checkout, {**env, "CI": "true", "NO_COLOR": "1", "COMPACTION_FIXTURE": str(TOOL_FIXTURE),
+                                  "COMPACTION_RESULTS": str(directory)})
+    else:
+        _run_probe([sys.executable, "-m", "equivalence.targets.current.compaction_tools", directory, TOOL_FIXTURE],
+                   ROOT, env)
+    observations, surfaces = {}, {}
+    for case in fixture["cases"]:
+        result = json.loads((directory / (case + ".json")).read_bytes())
+        messages = result.pop("messages")
+        outcome = result.pop("outcome")
+        if outcome not in {"compacted", "rejected"} or (outcome == "compacted") != isinstance(messages, list):
+            raise ValueError("Expected either compaction input or an explicit replay rejection")
+        observations[case] = {"outcome": outcome, "toolHistory": _tool_records(messages) if messages is not None else None,
+                              "executions": result.pop("executions")}
+        if outcome == "rejected":
+            observations[case]["reason"] = result.pop("reason")
+        surfaces[case] = result
+    return observations, surfaces
+
+
 def observe(directory, checkout, node, package, *, native):
     directory.mkdir()
     env = {
@@ -54,14 +104,13 @@ def observe(directory, checkout, node, package, *, native):
             command = [node, "--import=tsx", HERE / "session_probe.mjs", phase, directory, package, FIXTURE]
         else:
             command = [sys.executable, "-m", "equivalence.targets.current.session_probe", phase, directory, FIXTURE]
-        proc = subprocess.run(command, cwd=checkout if native else ROOT, env=env,
-                              capture_output=True, text=True, timeout=180)
-        if proc.returncode:
-            raise RuntimeError(f"{'OpenClaw' if native else 'SDK'} {phase} failed: {proc.stderr[-2200:]}")
+        _run_probe(command, checkout if native else ROOT, env)
     rows = json.loads((directory / "observe.json").read_bytes())
+    tool_rows, surfaces = observe_tools(directory, checkout, node, env, native=native)
+    rows.update(tool_rows)
     if set(rows) != set(OBSERVATIONS):
         raise ValueError("The session comparison did not return every observation")
-    return rows
+    return rows, surfaces
 
 
 def run(checkout, node, package, archive, report, *, smoke):
@@ -74,13 +123,15 @@ def run(checkout, node, package, archive, report, *, smoke):
     verify_package(package, archive)
     sdk = check_sdk()
     with tempfile.TemporaryDirectory(prefix="memory-current-") as tmp:
-        native = observe(Path(tmp) / "upstream", checkout, node, package, native=True)
-        python = observe(Path(tmp) / "sdk", checkout, node, package, native=False)
+        native, native_tools = observe(Path(tmp) / "upstream", checkout, node, package, native=True)
+        python, sdk_tools = observe(Path(tmp) / "sdk", checkout, node, package, native=False)
     cases = {name: {"status": "matched" if _same_json(native[name], python[name]) else "mismatched",
                     "openclaw": native[name], "sdk": python[name]} for name in OBSERVATIONS}
     output = {"mode": "smoke" if smoke else "full", "target": reference, "npmIntegrity": PIN["npmIntegrity"], "sdk": sdk,
               "fixtureSha256": hashlib.sha256(FIXTURE.read_bytes()).hexdigest(),
-              "scope": "session history, restart and persisted compaction", "fullScopePassed": False,
+              "toolFixtureSha256": hashlib.sha256(TOOL_FIXTURE.read_bytes()).hexdigest(),
+              "toolSurfaces": {"openclaw": native_tools, "sdk": sdk_tools},
+              "scope": "session history, restart, persisted compaction and tool replay", "fullScopePassed": False,
               "observations": cases}
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_text(json.dumps(output, indent=2, ensure_ascii=True, allow_nan=False) + "\n")

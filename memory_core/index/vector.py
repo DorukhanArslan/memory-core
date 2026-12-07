@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+from array import array
+from collections.abc import Callable, Sequence
+from ctypes import c_float
 import json
 import math
 import struct
-from collections.abc import Sequence
 
 
 def cosine_similarity(a: Sequence[float], b: Sequence[float]) -> float:
@@ -26,6 +28,34 @@ def cosine_similarity(a: Sequence[float], b: Sequence[float]) -> float:
     if norm_a == 0 or norm_b == 0:
         return 0.0
     return dot / (math.sqrt(norm_a) * math.sqrt(norm_b))
+
+
+def sqlite_vec_scorer(query: Sequence[float]) -> Callable[[Sequence[float]], float]:
+    """Score an indexed vector with sqlite-vec 0.1.9 cosine-distance precision.
+
+    The extension stores coordinates, dot products, sums of squares and the
+    final distance as float32. OpenClaw subtracts that distance from 1 in
+    binary64. Prepare the query once for the entire scan.
+    """
+    coordinates = array("f", (float(value) if value is not None else 0.0 for value in query))
+    squared = 0.0
+    for value in coordinates:
+        squared = c_float(squared + c_float(value * value).value).value
+    query_norm = math.sqrt(squared)
+
+    def score(document: Sequence[float]) -> float:
+        if len(document) != len(coordinates):
+            return cosine_similarity(query, document)
+        dot = norm = 0.0
+        for a, b in zip(coordinates, array("f", document)):
+            dot = c_float(dot + c_float(a * b).value).value
+            norm = c_float(norm + c_float(b * b).value).value
+        if not norm or not query_norm:
+            return 0.0
+        distance = c_float(1.0 - dot / (query_norm * math.sqrt(norm))).value
+        return 1.0 - distance
+
+    return score
 
 
 def decode_memory_embedding(raw: str | bytes | bytearray | memoryview) -> list[float]:

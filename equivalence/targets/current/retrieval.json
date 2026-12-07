@@ -1,0 +1,20 @@
+{
+  "nowMs": 1769817600000,
+  "documents": [
+    {"path":"memory/cycling.md","text":"I patched the bicycle inner tube.\nThe wheel held air overnight.","vector":[1,0,0,0]},
+    {"path":"memory/tools.md","text":"The puncture repair kit is in the shed.","vector":[4,3,0,0]},
+    {"path":"memory/seedlings.md","text":"The seedlings need morning sunlight.","vector":[0,1,0,0]},
+    {"path":"memory/greenhouse.md","text":"Spring bulbs grow near the gate each year.","vector":[0,1,0,0]},
+    {"path":"memory/bulbs.md","text":"Spring bulbs grow near the gate.","vector":[0,1,0,0]},
+    {"path":"memory/2026-01-01.md","text":"The blueprints are stored upstairs.","vector":[0,0,1,0]}
+  ],
+  "queries": {
+    "Semantic": {"text":"flat tyre","vector":[1,0,0,0],"minScore":0.35,"maxResults":2},
+    "Mixed": {"text":"puncture repair","vector":[1,0,0,0],"minScore":0.35,"maxResults":2},
+    "Tie": {"text":"botany","vector":[0,1,0,0],"minScore":0.65,"maxResults":2},
+    "Dated": {"text":"architecture","vector":[0,0,1,0],"minScore":0.65,"maxResults":2},
+    "Threshold": {"text":"inflation","vector":[1,0,0,0],"minScore":0.8,"maxResults":2},
+    "Oblique": {"text":"commuting","vector":[0.83,0.27,0.19,0.06],"minScore":0.35,"maxResults":2},
+    "Empty": {"text":"astronomy","vector":[0,0,0,1],"minScore":0.35,"maxResults":2}
+  }
+}

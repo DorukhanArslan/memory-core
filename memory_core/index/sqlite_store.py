@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import dataclasses
 from copy import deepcopy
+from functools import partial
 import errno
 import hashlib
 import json
@@ -109,7 +110,7 @@ from memory_core.index.temporal_decay import (
     TemporalDecayConfig,
     apply_temporal_decay_to_hybrid_results,
 )
-from memory_core.index.vector import cosine_similarity, decode_memory_embedding
+from memory_core.index.vector import cosine_similarity, decode_memory_embedding, sqlite_vec_scorer
 from memory_core.session_visibility import normalize_session_agent_id
 from memory_core.workspace import MemoryFile, MemoryWorkspace, workspace_index_lock
 
@@ -1485,14 +1486,15 @@ class SQLiteMemoryStore:
                 provider_model_aliases = [identity["model"] for identity in identities[1:]]
         aliases = provider_model_aliases or ()
         models = list(dict.fromkeys([provider_model, *(alias for alias in aliases if alias)]))
+        score_embedding = partial(cosine_similarity, query_vec)
         try:
             if db is not None:
                 return self._search_vector_candidates(
-                    db, query_vec, limit, models, sources, snippet_max_chars, signal, candidate_ids
+                    db, score_embedding, limit, models, sources, snippet_max_chars, signal, candidate_ids
                 )
             with self._search_connection(signal) as connection:
                 return self._search_vector_candidates(
-                    connection, query_vec, limit, models, sources, snippet_max_chars, signal, candidate_ids
+                    connection, score_embedding, limit, models, sources, snippet_max_chars, signal, candidate_ids
                 )
         except sqlite3.OperationalError:
             # A signal may interrupt SQLite before the next bounded-scan checkpoint.
@@ -1502,7 +1504,7 @@ class SQLiteMemoryStore:
     @staticmethod
     def _search_vector_candidates(
         db: sqlite3.Connection,
-        query_vec: Sequence[float],
+        score_embedding: Callable[[Sequence[float]], float],
         limit: int,
         models: list[str],
         sources: set[str] | None,
@@ -1551,7 +1553,7 @@ class SQLiteMemoryStore:
                 for rowid, embedding in cursor:
                     batch_size += 1
                     last_rowid = rowid
-                    score = cosine_similarity(query_vec, decode_memory_embedding(embedding))
+                    score = score_embedding(decode_memory_embedding(embedding))
                     if not math.isfinite(score) or (
                         len(top) >= limit and score <= top[-1].vector_score
                     ):
@@ -1680,9 +1682,10 @@ class SQLiteMemoryStore:
                     keyword = self.attach_recall_metadata(keyword, db=metadata_db, signal=signal)
             vector: list[HybridVectorResult] = []
             vector_candidates: list[HybridVectorResult] = []
-            if vector_ready and any(value != 0 for value in query_embedding):
-                vector_candidates = self.search_vector_candidates(
-                    query_embedding, limit=candidates, sources=sources, signal=signal, db=db,
+            if provider_identity and any(value != 0 for value in query_embedding):
+                models = list(dict.fromkeys(identity["model"] for identity in provider_identity))
+                vector_candidates = self._search_vector_candidates(
+                    db, sqlite_vec_scorer(query_embedding), candidates, models, sources, SNIPPET_MAX_CHARS, signal,
                 )
                 vector = vector_candidates
                 if keyword:
@@ -1712,39 +1715,40 @@ class SQLiteMemoryStore:
         session_mtimes = self._source_mtimes("sessions", [*keyword, *vector])
         memory_mtimes = self._source_mtimes("memory", [*keyword, *vector])
         if not self.flags.text_search:
-            # Vector-only mode mirrors OpenClaw's non-hybrid path: raw vector scores, decay,
-            # a strict min-score filter, no keyword relaxation.
+            # Apply the relevance threshold before recency changes the displayed score.
+            hits = [
+                HybridResult(
+                    path=item.path,
+                    start_line=item.start_line,
+                    end_line=item.end_line,
+                    score=item.vector_score,
+                    vector_score=item.vector_score,
+                    text_score=0.0,
+                    snippet=item.snippet,
+                    source=item.source,
+                    importance=item.importance,
+                    triggers=item.triggers,
+                    project_key=item.project_key,
+                    provenance=item.provenance,
+                    source_mtime=item.source_mtime,
+                    _vector_id=item.id,
+                    _retrieval_mode="vector",
+                )
+                for item in vector
+            ]
+            ranked = apply_project_ranking(
+                apply_importance_multiplier(hits),
+                list(active_project_keys) if active_project_keys is not None else None,
+            )
             decayed = apply_temporal_decay_to_hybrid_results(
-                [
-                    HybridResult(
-                        path=item.path,
-                        start_line=item.start_line,
-                        end_line=item.end_line,
-                        score=item.vector_score,
-                        vector_score=item.vector_score,
-                        text_score=0.0,
-                        snippet=item.snippet,
-                        source=item.source,
-                        importance=item.importance,
-                        triggers=item.triggers,
-                        project_key=item.project_key,
-                        provenance=item.provenance,
-                        source_mtime=item.source_mtime,
-                        _vector_id=item.id,
-                        _retrieval_mode="vector",
-                    )
-                    for item in vector
-                ],
+                [item for item in ranked if item.score >= min_score],
                 temporal_decay=decay,
                 workspace_dir=workspace_dir,
                 session_source_mtimes=session_mtimes,
                 memory_source_mtimes=memory_mtimes,
             )
             return sorted(
-                (item for item in apply_project_ranking(
-                    apply_importance_multiplier(decayed),
-                    list(active_project_keys) if active_project_keys is not None else None,
-                ) if item.score >= min_score),
+                decayed,
                 key=lambda item: (
                     -item.score,
                     locale_sort_key(item.path),

@@ -18,6 +18,9 @@ PIN = json.loads((ROOT / "equivalence/reference.json").read_bytes())
 FIXTURE = HERE / "sessions.json"
 TOOL_FIXTURE = HERE / "tool-replay.json"
 MEMORY_FIXTURE = HERE / "memory.json"
+RETRIEVAL_FIXTURE = HERE / "retrieval.json"
+RETRIEVAL_OBSERVATIONS = tuple(mode + case for mode in ("vector", "hybrid")
+                               for case in ("Semantic", "Mixed", "Tie", "Dated", "Threshold", "Oblique", "Empty", "Reopen"))
 SESSION_INDEX_FIXTURE = HERE / "session-index.json"
 SESSION_INDEX_OBSERVATIONS = ("sessionIndexPublicationTiming", "sessionIndexAfterQuietPeriod",
                               "sessionIndexWhileClosed", "sessionIndexAfterReopen",
@@ -30,7 +33,7 @@ MEMORY_OBSERVATIONS = ("fileDiscovery", "excerpt", "keywordSearch", "citations",
                        "repair", "promotionRanking", "promotionWrite", "forgetWorkspace")
 OBSERVATIONS = ("history", "overlappingReads", "restart", "restartAdmission", "followup", "followupAdmission", "compaction", "compactionAppend",
                 "compactionAllowedCompleted", "compactionAllowedPending",
-                "compactionRefusedCompleted", "compactionRefusedPending", *MEMORY_OBSERVATIONS, *REDACTION_ROUTES, *SESSION_INDEX_OBSERVATIONS)
+                "compactionRefusedCompleted", "compactionRefusedPending", *MEMORY_OBSERVATIONS, *RETRIEVAL_OBSERVATIONS, *REDACTION_ROUTES, *SESSION_INDEX_OBSERVATIONS)
 
 
 def verify_package(package, archive):
@@ -164,6 +167,20 @@ def observation_status(name, native, sdk):
     return "mismatched"
 
 
+def observe_retrieval(directory, checkout, node, env, *, native):
+    if native:
+        _run_native_suite(checkout, node, {**env, "RETRIEVAL_FIXTURE": str(RETRIEVAL_FIXTURE),
+                                          "RETRIEVAL_RESULTS": str(directory)},
+                          "extensions/memory-core/src/memory", "retrieval.probe.ts")
+    else:
+        _run_probe([sys.executable, "-m", "equivalence.targets.current.retrieval_probe", directory,
+                    RETRIEVAL_FIXTURE], ROOT, env)
+    rows = json.loads((directory / "retrieval-results.json").read_bytes())
+    if set(rows) != set(RETRIEVAL_OBSERVATIONS):
+        raise ValueError("Incomplete vector or hybrid search observations")
+    return rows
+
+
 def observe_session_index(directory, checkout, node, env, *, native):
     if native:
         _run_native_suite(checkout, node, {**env, "INDEX_FIXTURE": str(SESSION_INDEX_FIXTURE),
@@ -197,6 +214,7 @@ def observe(directory, checkout, node, package, *, native):
     rows.update(tool_rows)
     rows.update(observe_memory(directory, checkout, node, env, native=native))
     rows.update(observe_provider_redaction(directory, checkout, node, env, native=native))
+    rows.update(observe_retrieval(directory, checkout, node, env, native=native))
     rows.update(observe_session_index(directory, checkout, node, env, native=native))
     if set(rows) != set(OBSERVATIONS):
         raise ValueError("Missing current-target observations")
@@ -222,12 +240,13 @@ def run(checkout, node, package, archive, report, *, smoke):
     output = {"mode": "smoke" if smoke else "full", "target": reference, "npmIntegrity": PIN["npmIntegrity"], "sdk": sdk,
               "fixtureSha256": hashlib.sha256(FIXTURE.read_bytes()).hexdigest(),
               "memoryFixtureSha256": hashlib.sha256(MEMORY_FIXTURE.read_bytes()).hexdigest(),
+              "retrievalFixtureSha256": hashlib.sha256(RETRIEVAL_FIXTURE.read_bytes()).hexdigest(),
               "toolFixtureSha256": hashlib.sha256(TOOL_FIXTURE.read_bytes()).hexdigest(),
               "sessionIndexFixtureSha256": hashlib.sha256(SESSION_INDEX_FIXTURE.read_bytes()).hexdigest(),
               "providerRedactionFixtureSha256": hashlib.sha256(REDACTION_FIXTURE.read_bytes()).hexdigest(),
               "providerToolResultsMasked": {"sdk": provider_results_masked(python), "openclaw": provider_results_masked(native)},
               "toolSurfaces": {"openclaw": native_tools, "sdk": sdk_tools},
-              "scope": "session history, restart, compaction, workspace files, keyword search, citations, forget, repair, promotion, provider tool redaction and background session indexing", "fullScopePassed": False,
+              "scope": "session history, restart, compaction, workspace files, keyword, vector and hybrid search, citations, forget, repair, promotion, provider tool redaction and background session indexing", "fullScopePassed": False,
               "observations": cases}
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_text(json.dumps(output, indent=2, ensure_ascii=True, allow_nan=False) + "\n")

@@ -35,7 +35,7 @@ jobs:
           jq -n --arg version "$version" '{private:true,dependencies:{openclaw:$version}}' > "$scratch/runtime/package.json"
           npm ci --prefix "$scratch/runtime" --ignore-scripts --no-audit --no-fund
           npm pack "openclaw@$version" --pack-destination "$scratch" --ignore-scripts --silent
-      - name: Compare session history, restart and compaction
+      - name: Compare session history, restart and compaction replay
         run: |
           scratch="$RUNNER_TEMP/openclaw-current"
           tag=$(jq -r .tag equivalence/reference.json)

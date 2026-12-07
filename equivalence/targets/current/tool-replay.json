@@ -1,0 +1,123 @@
+{
+  "model": {
+    "provider": "openai",
+    "api": "openai-responses",
+    "id": "fake-model"
+  },
+  "parameters": {
+    "type": "object",
+    "properties": {
+      "day": {
+        "type": "string"
+      }
+    }
+  },
+  "tools": [
+    "lookup_day",
+    "lookup_room"
+  ],
+  "foreground": {
+    "role": "user",
+    "content": "Summarize the meeting.",
+    "timestamp": 7
+  },
+  "records": {
+    "question": {
+      "role": "user",
+      "content": "Look up the meeting details.",
+      "timestamp": 1
+    },
+    "calls": {
+      "role": "assistant",
+      "provider": "openai",
+      "api": "openai-responses",
+      "model": "fake-model",
+      "stopReason": "toolUse",
+      "timestamp": 2,
+      "content": [
+        {
+          "type": "toolCall",
+          "id": "call_lookup_day",
+          "name": "lookup_day",
+          "arguments": {
+            "day": "Monday"
+          }
+        },
+        {
+          "type": "toolCall",
+          "id": "call_lookup_room",
+          "name": "lookup_room",
+          "arguments": {
+            "day": "Monday"
+          }
+        }
+      ]
+    },
+    "dayResult": {
+      "role": "toolResult",
+      "toolCallId": "call_lookup_day",
+      "toolName": "lookup_day",
+      "isError": false,
+      "timestamp": 3,
+      "content": [
+        {
+          "type": "text",
+          "text": "Monday"
+        }
+      ]
+    },
+    "roomResult": {
+      "role": "toolResult",
+      "toolCallId": "call_lookup_room",
+      "toolName": "lookup_room",
+      "isError": false,
+      "timestamp": 4,
+      "content": [
+        {
+          "type": "text",
+          "text": "Library"
+        }
+      ]
+    }
+  },
+  "cases": {
+    "compactionAllowedCompleted": {
+      "refused": [],
+      "history": [
+        "question",
+        "calls",
+        "dayResult",
+        "roomResult"
+      ]
+    },
+    "compactionAllowedPending": {
+      "refused": [],
+      "history": [
+        "question",
+        "calls",
+        "dayResult"
+      ]
+    },
+    "compactionRefusedCompleted": {
+      "refused": [
+        "lookup_room"
+      ],
+      "history": [
+        "question",
+        "calls",
+        "dayResult",
+        "roomResult"
+      ]
+    },
+    "compactionRefusedPending": {
+      "refused": [
+        "lookup_room"
+      ],
+      "history": [
+        "question",
+        "calls",
+        "dayResult"
+      ]
+    }
+  }
+}

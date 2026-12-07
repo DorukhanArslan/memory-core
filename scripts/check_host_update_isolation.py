@@ -51,7 +51,7 @@ def main():
                       adapterHashes={str(p.relative_to(ROOT)): digest(p) for p in sorted((ROOT / "equivalence").iterdir())
                                      if p.suffix in {".py", ".mjs"}},
                       collectorSha256=digest(Path(__file__)))
-        literals = ROOT / "docs/host_update_isolation_literals.json"
+        literals = ROOT / "equivalence/fixtures/historical/host_update_isolation_literals.json"
         report["literalManifestSha256"] = digest(literals)
         for case in build_cases():
             if args.case and case["id"] not in args.case:

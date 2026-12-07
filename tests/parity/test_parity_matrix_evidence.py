@@ -2,7 +2,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[2]
-MATRIX_PATH = ROOT / "docs" / "parity_matrix.md"
+MATRIX_PATH = ROOT / "equivalence/fixtures/historical/parity_matrix.md"
 ORACLE_TEST_PATH = ROOT / "tests" / "integration" / "test_openclaw_ts_oracle.py"
 
 

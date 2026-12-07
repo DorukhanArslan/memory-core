@@ -11,7 +11,7 @@ from pathlib import Path
 
 OPERATION = "query-sync-boundary-development-runtime"
 REQUIREMENT = "indexing.query-sync"
-MANIFEST = Path(__file__).resolve().parents[1] / "docs/query_sync_cold_retry_development_literals.json"
+MANIFEST = Path(__file__).resolve().parents[1] / "equivalence/fixtures/historical/query_sync_cold_retry_development_literals.json"
 MANIFEST_SHA256 = "1a374d6f1f54a3b59d033bf56014b21e6d8c0bde268277f64d030104b6a3fa1f"
 CASE_HASHES = {
     "query-sync-boundary-development-cold-clean-control":

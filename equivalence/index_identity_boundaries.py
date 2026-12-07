@@ -29,7 +29,7 @@ CASE_HASHES = {'index-identity-boundaries-matching': '05498bb4b7f614baaa8c26aa6e
  'index-identity-boundaries-chunk-overlap-only': '5a31baccf4c598658ae03a41330344ea394aeb8121dc82f1b7d1abd193baa788',
  'index-identity-boundaries-tokenizer-only': '399f8c4d532bbae72982c9ac982af7bbfe41be1fca256e34781a9c94f161a3a2',
  'index-identity-boundaries-older-chunker-scope-incompatible': 'b92cf95556dcd40a9f49382690dcdd5904527dffa6b272cba22fcfec436d701a'}
-MANIFEST = Path(__file__).resolve().parents[1] / "docs/index_identity_boundaries_literals.json"
+MANIFEST = Path(__file__).resolve().parents[1] / "equivalence/fixtures/historical/index_identity_boundaries_literals.json"
 
 
 def case_wire(case):

@@ -321,7 +321,7 @@ async def _run_host(request):
 
     from equivalence.host_turn_barrier import CASE_HASHES, build_cases, case_wire
     case = next(case for case in build_cases() if case["input"] == value)
-    contract = ROOT / "docs/next_turn_notice_observation_contract.json"
+    contract = ROOT / "equivalence/fixtures/historical/next_turn_notice_observation_contract.json"
     observer = _NoticeObservations(owner.store, stamp, lambda: dict(context), header={
         "contractSha256": hashlib.sha256(contract.read_bytes()).hexdigest(),
         "caseWireSha256": hashlib.sha256(case_wire(case)).hexdigest(),

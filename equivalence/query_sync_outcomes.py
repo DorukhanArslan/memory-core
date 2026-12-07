@@ -19,7 +19,7 @@ CASE_HASHES = {'query-sync-outcomes-cold-existing-no-index': '2cfbdbda1abf050d61
  'query-sync-outcomes-warm-delete': 'c28686e39f9739b397a0b3ae3e9879d2a624ef12123c81a6d0b7b5d0b79da7b9',
  'query-sync-outcomes-warm-rename': 'df6bd13ac9792f7f5f4aef86d78833a9909e3a36fbdaa412ba57c5301e41cc5e',
  'query-sync-outcomes-warm-touch-same-bytes': '05fd6486cc377ac469b1c08616be55612b9c1330e79d7117f8e625b01ce143de'}
-MANIFEST = Path(__file__).resolve().parents[1] / "docs/query_sync_outcomes_literals.json"
+MANIFEST = Path(__file__).resolve().parents[1] / "equivalence/fixtures/historical/query_sync_outcomes_literals.json"
 
 
 def case_wire(case):

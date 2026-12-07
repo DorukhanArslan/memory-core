@@ -24,7 +24,7 @@ def validate_case(case):
 
 
 def build_cases():
-    path = Path(__file__).resolve().parents[1] / "docs/host_restart_session_literals.json"
+    path = Path(__file__).resolve().parents[1] / "equivalence/fixtures/historical/host_restart_session_literals.json"
     manifest = json.loads(path.read_text(encoding="utf8"))
     if (set(manifest) != {"kind", "acceptancePointsAwarded", "cases"}
             or manifest["kind"] != "host-restart-session-acceptance-literals"

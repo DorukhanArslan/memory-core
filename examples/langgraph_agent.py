@@ -8,8 +8,7 @@ append-only ``write`` tool. ``/new`` and ``/reset`` save the ending session thro
 and start the next one in the same thread. The session's memory state lives in the graph
 state, so the checkpointer keeps it across turns; one thread is one session key. The adapter
 helpers (``memory_core.adapters.langgraph``) convert messages and answer tool calls; they
-import no framework. docs/integrations/langgraph.md is the guide, its Findings section what
-the kit lacked.
+import no framework. See docs/integrations/langgraph.md for setup.
 
 ``main`` is a terminal chat against any OpenAI-compatible endpoint (``pip install
 "memory-core[langgraph]" langchain-openai``): set ``OPENAI_API_KEY`` and ``OPENAI_MODEL``, and

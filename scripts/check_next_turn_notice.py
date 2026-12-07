@@ -63,7 +63,7 @@ def main():
         report.update(node=authority, reference=runtime["reference"], initialOwnerBindings=bindings,
             implementationIdentity=implementation, adapterHashes=adapters, collectorSha256=digest(Path(__file__)),
             literalManifestSha256=digest(MANIFEST),
-            noticeContractSha256=digest(ROOT / "docs/next_turn_notice_observation_contract.json"))
+            noticeContractSha256=digest(ROOT / "equivalence/fixtures/historical/next_turn_notice_observation_contract.json"))
         for case in build_cases():
             if args.case and case["id"] not in args.case:
                 continue
@@ -94,7 +94,7 @@ def main():
         if _implementation_identity() != implementation or _adapter_identity() != adapters:
             raise ValueError("The SDK or protected adapters changed during execution")
         if (digest(Path(__file__)) != report["collectorSha256"] or digest(MANIFEST) != report["literalManifestSha256"]
-                or digest(ROOT / "docs/next_turn_notice_observation_contract.json") != report["noticeContractSha256"]):
+                or digest(ROOT / "equivalence/fixtures/historical/next_turn_notice_observation_contract.json") != report["noticeContractSha256"]):
             raise ValueError("The collector or frozen literal manifest changed during execution")
         report["finalAuthenticationPassed"] = True
     except Exception as error:

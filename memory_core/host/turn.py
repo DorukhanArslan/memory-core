@@ -1,4 +1,4 @@
-"""The turn in flight as JSON, for hosts whose steps run apart (docs/host_kit.md, F2, F3).
+"""The turn in flight as JSON, for hosts whose steps run apart.
 
 A :class:`~memory_core.host.kit.TurnContext` holds the ``WorkspaceContext`` it was built from and
 does not serialize, while a host with durable steps (a LangGraph graph, a queue worker) runs the

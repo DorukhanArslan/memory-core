@@ -25,7 +25,7 @@ def validate_case(case):
     return deepcopy(case)
 
 
-MANIFEST = Path(__file__).resolve().parents[1] / "docs/host_update_isolation_literals.json"
+MANIFEST = Path(__file__).resolve().parents[1] / "equivalence/fixtures/historical/host_update_isolation_literals.json"
 
 
 def build_cases(path=MANIFEST):

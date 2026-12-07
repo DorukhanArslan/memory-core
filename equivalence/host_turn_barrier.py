@@ -17,7 +17,7 @@ CASE_HASHES = {
     "host-turn-barrier-cold-unicode": "76f267e1c678d0ec7ffac28e309bea3360bd31f75230ebf59c6f8a6bdec06a65",
     "host-turn-barrier-warm-unicode": "cf7ce1144290e45d8bffa4fc230bbb5fcd26569787bccf149282a66455468750",
 }
-MANIFEST = Path(__file__).resolve().parents[1] / "docs/host_turn_barrier_outcomes_literals.json"
+MANIFEST = Path(__file__).resolve().parents[1] / "equivalence/fixtures/historical/host_turn_barrier_outcomes_literals.json"
 
 
 def case_wire(case):

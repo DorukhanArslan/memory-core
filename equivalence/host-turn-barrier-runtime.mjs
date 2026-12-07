@@ -292,7 +292,7 @@ export async function runHostTurnBarrierRuntime(input,runtimeConfig){
   const memoryRuntime=await imp('dist/extensions/memory-core/manager-runtime.js');closeManagers=memoryRuntime.closeAllMemoryIndexManagers;
   raw.noticeObservations={observerFailures:[]};
   try{
-   const actorPath=fileURLToPath(import.meta.url),contractPath=path.resolve(path.dirname(actorPath),'../docs/next_turn_notice_observation_contract.json');
+   const actorPath=fileURLToPath(import.meta.url),contractPath=path.resolve(path.dirname(actorPath),'../equivalence/fixtures/historical/next_turn_notice_observation_contract.json');
    const contractBytes=fsSync.readFileSync(contractPath),contract=JSON.parse(contractBytes);
    const executionContext=JSON.parse(fsSync.readFileSync(process.env.MEMORY_EQ_RELEASE_CONTEXT,'utf8'));
    const header={version:1,contractSha256:hash(contractBytes),caseWireSha256:executionContext.hostTurnBarrierProfile.caseWireSha256,

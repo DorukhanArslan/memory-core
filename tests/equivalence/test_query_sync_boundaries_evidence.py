@@ -106,7 +106,7 @@ def _case(scenario):
 
 
 def test_boundary_manifest_is_the_independently_sealed_eight_case_family():
-    path = SOURCE_ROOT / "docs/query_sync_boundaries_literals.json"
+    path = SOURCE_ROOT / "equivalence/fixtures/historical/query_sync_boundaries_literals.json"
     assert hashlib.sha256(path.read_bytes()).hexdigest() == MANIFEST_SHA256
     assert len(CASES) == 8 and _read(path)["acceptancePointsAwarded"] == 0
     assert all(case["covers"] == ["indexing.query-sync.boundaries"] for case in CASES)

@@ -106,7 +106,7 @@ def _reject_observation(capture, native):
 
 
 def test_observation_contract_keeps_original_four_inputs_and_zero_credit():
-    path = SOURCE_ROOT / "docs/next_turn_notice_observation_contract.json"
+    path = SOURCE_ROOT / "equivalence/fixtures/historical/next_turn_notice_observation_contract.json"
     assert hashlib.sha256(path.read_bytes()).hexdigest() == CONTRACT_SHA
     contract = _read(path)
     assert [row["id"] for row in contract["inputs"]["cases"]] == [case["id"] for case in CASES]

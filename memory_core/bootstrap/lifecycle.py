@@ -10,7 +10,7 @@ complete; TOOLS.md and HEARTBEAT.md are no longer seeded, 669db2968fc #113966, 3
 #112967), plus ``stripFrontMatter`` and the legacy-state gate of
 ``src/agents/workspace-legacy-state.ts`` (#109147).
 
-Deviations (also listed in docs/parity_matrix.md › Workspace bootstrap files):
+Deviations (also listed in equivalence/fixtures/historical/parity_matrix.md › Workspace bootstrap files):
 
 - Setup state. Upstream keeps setup state and attestations in its shared SQLite state DB
   (``src/agents/workspace-state-store.ts``); memory-core keeps ``{version, bootstrapSeededAt,

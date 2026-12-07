@@ -1,4 +1,4 @@
-"""One heartbeat run a host's scheduler started (docs/host_kit.md, entry point 6).
+"""One heartbeat run a host's scheduler started.
 
 ``HostKit.heartbeat_prompt`` returns a :class:`HeartbeatRun`: the turn (or its skip reason),
 the due jobs whose tasks it carries, the other due jobs (the host's to run) and the context of

@@ -23,7 +23,7 @@ by default (:data:`DEFAULT_DEEP_DREAMING_ENABLED`); an explicitly disabled
 consolidation option is off by default and requires a host-supplied model. The
 module knows no web framework, UI or LLM client; the opt-in LLM consolidation step
 (:mod:`~memory_core.consolidation.llm_consolidation`) takes a host-injected model callable. Evidence per behaviour lives in
-docs/parity_matrix.md.
+equivalence/fixtures/historical/parity_matrix.md.
 """
 
 from memory_core.consolidation.session_repair import audit_dreaming_artifacts, repair_dreaming_artifacts

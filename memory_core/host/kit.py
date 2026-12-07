@@ -3,8 +3,8 @@
 ``HostKit`` composes the core functions a host would otherwise call in order (workspace
 seeding, the memory tools, the injected context, the memory flush, the session-memory hook,
 the heartbeat turn). It never calls a model and keeps no per-session state: the host stores a
-:class:`~memory_core.host.session.SessionState` per session and gets new copies back. The
-specification, the upstream anchors and the parity labels are in docs/host_kit.md.
+:class:`~memory_core.host.session.SessionState` per session and gets new copies back. See
+docs/host_kit.md for the integration steps.
 """
 
 from __future__ import annotations
@@ -213,7 +213,7 @@ class NewSession:
 
 
 class HostKit:
-    """The host kit for one workspace root (docs/host_kit.md, "Object model").
+    """The host kit for one workspace root.
 
     ``memory`` is the workspace's :class:`~memory_core.client.Memory` (config, flags, store).
     The options are inputs of the core functions the kit composes. ``seed_bootstrap=None``
@@ -408,7 +408,7 @@ class HostKit:
         """Run one tool call of the model and return the payload to send back verbatim.
 
         ``arguments`` is a mapping, its JSON text or ``None``. Every model-caused error is an
-        ``{"status": "error", "tool", "error"}`` payload (docs/host_kit.md, entry point 2):
+        ``{"status": "error", "tool", "error"}`` payload:
         invalid JSON, a non-object, a tool :meth:`tools` does not offer, bad params and refused
         curated writes (``MemoryToolInputError``), and any other ``Exception`` a tool raises.
         A dispatched curated publication error also retains the production
@@ -442,7 +442,7 @@ class HostKit:
 
         One tool-answering helper then serves a turn and its flush run. The returned function
         looks :meth:`dispatch` up at each call and adds nothing to it; ``TypeError`` at once for
-        a ``session`` that is not a :class:`SessionState` (docs/host_kit.md, F24).
+        a ``session`` that is not a :class:`SessionState`.
         An optional ``write_provenance`` binds the owning turn's live write observer.
         """
         if not isinstance(session, SessionState):
@@ -498,7 +498,7 @@ class HostKit:
         ensure: bool = True,
         dated_daily_notes: bool = False,
     ) -> TurnContext:
-        """The system prompt, runtime block and tools of one turn (docs/host_kit.md, entry 3).
+        """The system prompt, runtime block and tools of one turn.
 
         Runs :meth:`ensure` first unless ``ensure=False`` (an inspector, or a host that already
         ran it for this turn), then ``build_workspace_context`` for the session and the Memory
@@ -571,7 +571,7 @@ class HostKit:
         history (upstream repairs the replayed history the same way at the start of each
         attempt, replay-history.ts:793,819) and keep the stored transcript as it is. Unchanged
         rows come back as the host's objects; a missing result becomes a synthetic error row
-        with upstream's text (docs/host_kit.md, F26). Reads no file and writes nothing.
+        with upstream's text. Reads no file and writes nothing.
         """
         return repair_tool_calls(messages, allowed_tool_names=allowed_tool_names)
 
@@ -591,7 +591,7 @@ class HostKit:
         memory_flush_writable: bool = True,
         is_cli: bool = False,
     ) -> TurnRecord:
-        """Record a completed turn and decide the memory flush (docs/host_kit.md, entry 4).
+        """Record a completed turn and decide the memory flush.
 
         Upstream v2026.9.6 decides the flush after a delivered reply, in session maintenance
         (src/auto-reply/reply/agent-runner-result-complete.ts:288, agent-runner-maintenance.ts),

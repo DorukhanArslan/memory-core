@@ -22,7 +22,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from memory_core.bootstrap._js import js_i_pattern, js_trim
-from memory_core.config import MemoryConfig
+from memory_core.config import DECEMBER_VERSIONS, MemoryConfig
 from memory_core.consolidation._util import (
     clamp_score,
     hash_query,
@@ -626,7 +626,7 @@ def is_contaminated_dreaming_snippet(
     if _DREAMING_TRANSCRIPT_PROMPT_LINE_RE.search(snippet):
         return True
     summary_header = (
-        _DECEMBER_CONVERSATION_SUMMARY_RE if openclaw_version == "v2026.12.3" else _RAW_CONVERSATION_SUMMARY_RE
+        _DECEMBER_CONVERSATION_SUMMARY_RE if openclaw_version in DECEMBER_VERSIONS else _RAW_CONVERSATION_SUMMARY_RE
     )
     if (
         _RAW_SESSION_METADATA_RE.search(snippet)

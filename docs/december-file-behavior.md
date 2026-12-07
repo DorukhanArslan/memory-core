@@ -1,6 +1,6 @@
-# Reading memory files with the December profile
+# Reading memory files with the v2026.12.3 profile
 
-Select `v2026.12.3` when opening a workspace to use the December OpenClaw behavior. Existing configurations default to `v2026.9.9`.
+The measurements on this page used `v2026.12.3`. The active comparison targets [v2026.12.4](openclaw-2026-12-4.md). Existing configurations default to `v2026.9.9`.
 
 ```python
 from pathlib import Path

@@ -1,6 +1,6 @@
 # OpenClaw bellek uyumluluğu
 
-Güncel hedef **OpenClaw v2026.12.3**. Uygulama bu sürümü `MemoryConfig(openclaw_version="v2026.12.3", ...)` ile seçer. Varsayılan sürüm v2026.9.9’dur. Aşağıdaki liste SDK kullanan bir uygulamanın neye güvenebileceğini ve Aralık sürümüyle bilinen farkları gösterir.
+Tek aktif karşılaştırma hedefi **OpenClaw v2026.12.4**. Uygulama bu sürümü `MemoryConfig(openclaw_version="v2026.12.4", ...)` ile seçer. Varsayılan sürüm v2026.9.9’dur. Oturum geçmişi, yeniden başlatma ve sıkıştırma için bu hedefle alınan sonuçlar ayrı kaydedilir. Aşağıdaki önceki SDK ve v2026.12.3 ölçümleri kendi sürümlerine aittir. [v2026.12.4 ölçümü](openclaw-2026-12-4.md)
 
 | Davranış | Durum | Nasıl kontrol edilir? |
 | --- | --- | --- |

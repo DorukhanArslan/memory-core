@@ -5,12 +5,14 @@ current package. They do not publish it or change its runtime defaults.
 
 ## Full-equivalence claims
 
-An ordinary package build or offline test run does not establish OpenClaw equivalence.
-For a full-equivalence claim, follow [the current checklist](full-equivalence-checklist.md)
-and run the default `scripts/check_equivalence.py` command against the exact v2026.9.9
-reference commit. A smoke/subset report is insufficient. The full gate must pass without
-missing acceptance points, mismatches, reference errors, or runner failures. The gate is
-expected to fail until the documented contract is implemented and exercised.
+The active upstream target is OpenClaw **v2026.12.4**. Run the current differential
+comparison against the [pinned release](../equivalence/reference.json) and record the
+SDK commit, observations and open gaps. The current suite covers session history,
+restart and persisted compaction. Full equivalence remains open.
+[Current results and reproduction](openclaw-2026-12-4.md)
+
+Historical replays require an explicit `--target v2026.9.9` or `--target v2026.12.3`.
+Their coverage counts belong to the corresponding releases.
 
 ## Local checks
 

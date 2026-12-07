@@ -14,7 +14,7 @@ def mapping():
     return {
         "inventory": json.loads((ROOT / "equivalence/source-map.json").read_text()),
         "scope": json.loads((ROOT / "equivalence/scope.json").read_text()),
-        "target": json.loads((ROOT / "equivalence/reference.json").read_text()),
+        "target": json.loads((ROOT / "equivalence/targets/september_2026/reference.json").read_text()),
     }
 
 

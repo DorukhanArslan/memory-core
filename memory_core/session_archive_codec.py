@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 import sys
 
-from memory_core.config import OpenClawVersion
+from memory_core.config import DECEMBER_VERSIONS, OpenClawVersion
 
 
 def read_session_transcript_bytes(
@@ -35,7 +35,7 @@ def decode_session_transcript_bytes(
 
         new_decoder = zstandard.ZstdDecompressor().decompressobj
     decoder = new_decoder()
-    if openclaw_version != "v2026.12.3":
+    if openclaw_version not in DECEMBER_VERSIONS:
         return decoder.decompress(data)
 
     # December reads all frames to a clean end of stream before publishing any text.

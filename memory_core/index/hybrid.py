@@ -15,7 +15,7 @@ from enum import Enum
 import math
 from typing import Any, TypeVar
 
-from memory_core.config import OpenClawVersion
+from memory_core.config import DECEMBER_VERSIONS, OpenClawVersion
 from memory_core.bootstrap._js import js_trim, js_truthy, locale_sort_key
 from memory_core.index.mmr import apply_mmr_to_hybrid_results
 from memory_core.index.temporal_decay import (
@@ -321,7 +321,7 @@ def merge_hybrid_results(
 
     decay = temporal_decay or TemporalDecayConfig()
     merged: list[_Ranked] = []
-    december = openclaw_version == "v2026.12.3"
+    december = openclaw_version in DECEMBER_VERSIONS
     candidates = list(by_id.values())
     best_vector = strongest_relevance = 0.0
     if december:
@@ -495,7 +495,7 @@ def select_hybrid_search_results(
     openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> list[HybridResult]:
     """Select the score window, then use spare slots for eligible lexical matches."""
-    december = openclaw_version == "v2026.12.3"
+    december = openclaw_version in DECEMBER_VERSIONS
 
     def eligibility(entry: HybridResult) -> float:
         if not december:

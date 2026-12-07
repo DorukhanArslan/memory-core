@@ -81,7 +81,7 @@ jobs:
       - name: Compare the full historical contract
         if: always()
         run: >-
-          uv run --frozen python scripts/check_equivalence.py
+          uv run --frozen python scripts/check_equivalence.py --target v2026.9.9
           --reference .reference/openclaw --node "$(command -v node)"
           --release-runtime .reference/release-runtime
           --report .equivalence-results/full.json

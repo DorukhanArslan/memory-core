@@ -131,5 +131,5 @@ global measurement therefore stayed at 118/128. [Corrected measurement](https://
 
 After preparing the pinned reference, Node, release runtime and scheduled-task
 dependency as in the [comparison workflow](../.github/workflows/equivalence.yml),
-run the focused comparison with `scripts/check_equivalence.py --heartbeat-scratch-only`
+run the focused comparison with `scripts/check_equivalence.py --target v2026.9.9 --heartbeat-scratch-only`
 and the same `--reference`, `--node`, `--release-runtime` and `--report` arguments.

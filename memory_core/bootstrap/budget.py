@@ -65,7 +65,7 @@ from memory_core.bootstrap._js import (
     utf16_len,
 )
 from memory_core.bootstrap.files import WorkspaceBootstrapFile
-from memory_core.config import OpenClawVersion
+from memory_core.config import DECEMBER_VERSIONS, OpenClawVersion
 from memory_core.runtime_identity import MEMORY_CORE_RUNTIME_IDENTITY, RuntimeIdentity
 
 __all__ = [
@@ -470,7 +470,7 @@ def build_bootstrap_context_files(
         if not within_budget:
             continue
         truncated = trimmed.truncated or utf16_len(within_budget) < utf16_len(trimmed.content)
-        if truncated and (openclaw_version != "v2026.12.3" or _first_truncation(path_value, file.content or "", file_max_chars)):
+        if truncated and (openclaw_version not in DECEMBER_VERSIONS or _first_truncation(path_value, file.content or "", file_max_chars)):
             warnings.append(
                 f"workspace bootstrap file {file.name} is {trimmed.original_length} chars "
                 f"(limit {trimmed.max_chars}); truncating in injected context"
@@ -556,6 +556,10 @@ class _DecemberBudgetAnalysis(BootstrapBudgetAnalysis):
     openclaw_version: ClassVar[OpenClawVersion] = "v2026.12.3"
 
 
+class _December4BudgetAnalysis(BootstrapBudgetAnalysis):
+    openclaw_version: ClassVar[OpenClawVersion] = "v2026.12.4"
+
+
 @dataclass(frozen=True)
 class BootstrapPromptWarning:
     signature: str | None
@@ -606,7 +610,7 @@ def build_bootstrap_injection_stats(
             truncated=(not file.missing) and injected_chars < raw_chars,
         )
         origin = getattr(file, "origin", None)
-        if openclaw_version == "v2026.12.3" and origin is not None:
+        if openclaw_version in DECEMBER_VERSIONS and origin is not None:
             stat = _SourcedInjectionStat(**vars(stat), origin=origin)
         stats.append(stat)
     return tuple(stats)
@@ -643,7 +647,7 @@ def analyze_bootstrap_budget(
     total_max = _normalize_positive_limit(bootstrap_total_max_chars)
     ratio = (
         near_limit_ratio
-        if openclaw_version != "v2026.12.3" and isinstance(near_limit_ratio, int | float)
+        if openclaw_version not in DECEMBER_VERSIONS and isinstance(near_limit_ratio, int | float)
         and math.isfinite(near_limit_ratio)
         and 0 < near_limit_ratio < 1
         else DEFAULT_BOOTSTRAP_NEAR_LIMIT_RATIO
@@ -681,7 +685,9 @@ def analyze_bootstrap_budget(
             )
         )
     truncated_files = tuple(file for file in analyzed if file.truncated)
-    analysis_type = _DecemberBudgetAnalysis if openclaw_version == "v2026.12.3" else BootstrapBudgetAnalysis
+    analysis_type = {"v2026.12.3": _DecemberBudgetAnalysis, "v2026.12.4": _December4BudgetAnalysis}.get(
+        openclaw_version, BootstrapBudgetAnalysis
+    )
     return analysis_type(
         files=tuple(analyzed),
         truncated_files=truncated_files,
@@ -752,7 +758,7 @@ def format_bootstrap_truncation_warning_lines(
     """
     if not analysis.has_truncation:
         return ()
-    if (openclaw_version or analysis.openclaw_version) == "v2026.12.3":
+    if (openclaw_version or analysis.openclaw_version) in DECEMBER_VERSIONS:
         return ("\n".join(BOOTSTRAP_TRUNCATION_NOTICE_LINES),)
     limit = (
         math.floor(max_files)
@@ -840,7 +846,7 @@ def build_bootstrap_prompt_warning(
     seen = _normalize_seen_signatures(seen_signatures)
     if previous_signature and previous_signature not in seen:
         seen = _append_seen_signature(seen, previous_signature)
-    if (openclaw_version or analysis.openclaw_version) == "v2026.12.3":
+    if (openclaw_version or analysis.openclaw_version) in DECEMBER_VERSIONS:
         return BootstrapPromptWarning(
             signature=signature, warning_shown=bool(signature),
             lines=("\n".join(BOOTSTRAP_TRUNCATION_NOTICE_LINES),) if signature else (),

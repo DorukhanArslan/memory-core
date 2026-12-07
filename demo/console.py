@@ -37,7 +37,7 @@ from memory_core.live import LiveIdentityStore, LiveTurnContext, SubjectMemory
 from memory_core.session_catalog import MemorySessionCatalog
 from memory_core.session_visibility import SessionVisibilityContext, SessionVisibilityPolicy
 
-VERSION = "v2026.12.3"
+VERSION = "v2026.12.4"
 ZONE = "Europe/Istanbul"
 SESSION_KEY = "agent:main:dm:console"
 TEMPLATES = {

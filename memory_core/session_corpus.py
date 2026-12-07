@@ -10,7 +10,7 @@ import re
 import stat
 from typing import Any
 
-from memory_core.config import OpenClawVersion
+from memory_core.config import DECEMBER_VERSIONS, OpenClawVersion
 from memory_core.bootstrap._js import JS_SPACE_CLASS, js_trim, js_truthy
 from memory_core.heartbeat import (
     HEARTBEAT_PROMPT,
@@ -428,7 +428,7 @@ class MemoryCoreSessionCorpus:
         except Exception as error:
             if cached and isinstance(error, OSError):
                 session_archive_cache.discard_archive(self.catalog.path, self.catalog.agent_id, file.abs_path)
-            if self.openclaw_version == "v2026.12.3":
+            if self.openclaw_version in DECEMBER_VERSIONS:
                 # Decoder/open failures are nullable; consumer and projection failures propagate.
                 raise
             return None

@@ -1375,7 +1375,7 @@ def _retain_failed_host_turn_barrier_capture(report: dict, case: dict, directory
 
 
 def run_suite(*, checkout: Path, node: Path, smoke: bool = False,
-              reference_path: Path = ROOT / "equivalence/reference.json",
+              reference_path: Path = ROOT / "equivalence/targets/september_2026/reference.json",
               scope_path: Path = ROOT / "equivalence/scope.json",
               oracle_path: Path = ROOT / "equivalence/oracle.mjs",
               cases: list[dict] | None = None,
@@ -1455,7 +1455,7 @@ def run_suite(*, checkout: Path, node: Path, smoke: bool = False,
         ordinary_source_cases = [case for case in source_cases if case["operation"] != "redaction-policy-source"]
         report["manifestSha256"] = {"reference": _digest(reference_path), "scope": _digest(scope_path)}
         source_map = ROOT / "equivalence/source-map.json"
-        if (reference_path.resolve() == ROOT / "equivalence/reference.json"
+        if (reference_path.resolve() == ROOT / "equivalence/targets/september_2026/reference.json"
                 and scope_path.resolve() == ROOT / "equivalence/scope.json" and source_map.is_file()):
             # Inventory identity is traceability metadata, never case coverage.
             report["manifestSha256"]["sourceMap"] = _digest(source_map)

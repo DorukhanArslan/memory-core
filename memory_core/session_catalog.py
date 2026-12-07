@@ -25,7 +25,7 @@ from uuid import uuid4
 from weakref import WeakValueDictionary
 
 from memory_core.bootstrap._js import js_json_stringify, js_trim, js_truthy, js_utf8_encode
-from memory_core.config import OpenClawVersion, validate_openclaw_version
+from memory_core.config import DECEMBER_VERSIONS, OpenClawVersion, validate_openclaw_version
 from memory_core.project_name import DIST_NAME
 from memory_core.redact import LoggingConfig
 from memory_core.session_entry import resolve_session_reset_recall_cutoff
@@ -269,7 +269,7 @@ def _clear_rotated_session_generation_fields(
                   "pendingProjectGitUrl", "pendingWorktree", "sessionDiffBaselineCapture",
                   "transcriptByteCompactionLatch", "restartRecoveryRuns"):
         replacement.pop(field, None)
-    if openclaw_version == "v2026.12.3":
+    if openclaw_version in DECEMBER_VERSIONS:
         # The December store clears these owner-private fields on rotation. It
         # preserves the caller's public abortedLastRun value, including absence.
         for field in ("localWorkspaceHandoff", "lifecycleRestartScope", "resumeAfterRestart",
@@ -828,7 +828,7 @@ class MemorySessionCatalog:
             if previous is not None:
                 _clear_rotated_session_generation_fields(previous_entry, data, self.openclaw_version)
             if self._memory_uri is not None and is_incognito_session_key(session_key):
-                if self.openclaw_version == "v2026.12.3":
+                if self.openclaw_version in DECEMBER_VERSIONS:
                     data["incognito"] = True
                 if "createdAt" not in data:
                     previous_updated = previous_entry.get("updatedAt")

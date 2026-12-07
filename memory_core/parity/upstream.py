@@ -1,7 +1,7 @@
 UPSTREAM_REPOSITORY = "https://github.com/openclaw/openclaw"
 # Commit the original Python source port was derived from.
 UPSTREAM_COMMIT = "7f6798094ce9486a8f463772f4535484aca73fe2"
-# Current oracle target: OpenClaw release tag v2026.9.6 (tag commit dated 2026-09-22), adopted
+# Historical TypeScript oracle target: OpenClaw release tag v2026.9.6 (tag commit dated 2026-09-22), adopted
 # on 2026-09-27. Oracle fixtures in tests/integration run against a checkout at this commit.
 # The tag sits on a release branch and is not an ancestor of upstream main.
 LATEST_INSPECTED_COMMIT = "eb377ac59e6c9fd6c7705028034812becf00271b"

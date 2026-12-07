@@ -5,13 +5,13 @@ from dataclasses import dataclass
 from typing import Any
 
 from memory_core.bootstrap._js import js_trim, js_trim_end
-from memory_core.config import OpenClawVersion
+from memory_core.config import DECEMBER_VERSIONS, OpenClawVersion
 from memory_core.index.preparation import strip_memory_annotation_carriers
 
 
 def resolve_memory_citations_mode(mode: object, *, openclaw_version: OpenClawVersion = "v2026.9.9") -> object:
     """Resolve the configured ``memory.citations`` value, defaulting to auto."""
-    if openclaw_version == "v2026.12.3":
+    if openclaw_version in DECEMBER_VERSIONS:
         return "auto" if mode is None else mode
     return mode if isinstance(mode, str) and mode in ("on", "off", "auto") else "auto"
 

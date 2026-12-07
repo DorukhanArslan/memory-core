@@ -404,7 +404,7 @@ current limitations and retained first failures.
 python -m equivalence.source_map --reference /path/to/openclaw-v2026.9.9
 ```
 
-This checks the exact clean reference commit, tracked module hashes, literal source anchors, Python locations and complete inventory coverage. It does not execute those behaviors. Actual differential cases still run through `scripts/check_equivalence.py`; the full acceptance gate remains incomplete until every required point is tested.
+This checks the exact clean reference commit, tracked module hashes, literal source anchors, Python locations and complete inventory coverage. It does not execute those behaviors. Actual differential cases still run through `scripts/check_equivalence.py --target v2026.9.9`; the full acceptance gate remains incomplete until every required point is tested.
 
 The module dependency inventory is a source-level index of literal specifiers, including type-only imports and declarations. Variable plugin imports and runtime callback wiring remain explicit host/integration work.
 

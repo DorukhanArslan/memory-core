@@ -1,7 +1,12 @@
 {
-  "tag": "v2026.9.9",
-  "commit": "bcfc88812a35243893585dbeca87ca41b48272ca",
   "repository": "https://github.com/openclaw/openclaw.git",
+  "tagObject": "954b84b17c2f0807611c6fce33d3db9679688775",
+  "tag": "v2026.12.4",
+  "commit": "ba32dcf00fb71074f3e8bac94d14c1cb009430a0",
+  "tree": "dea0ff1f7df9ecf7158edd894dd2484942b0424e",
   "nodeMin": "24.16.0",
-  "nodeRanges": ">=24.16.0 <25 || >=26.1.0"
+  "nodeRanges": ">=24.16.0 <25 || >=26.1.0",
+  "releaseNode": "24.22.1",
+  "npmIntegrity": "sha512-kiLslVY0s4TYONEdWJUfab2sIbHmOQA3QaQNRrQT+lT0EfAXD+SoiZ4w+G6GOInBFd4/VEeQaKAkqmiYypyI7A==",
+  "lockSha256": "4a06aacea098a53234497c810814f8321ba44b872cdacb0cd4af7ede19fa1bad"
 }

@@ -8,7 +8,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import TypeVar
 
-from memory_core.config import OpenClawVersion
+from memory_core.config import DECEMBER_VERSIONS, OpenClawVersion
 from memory_core.index._js_exp import exp as _js_exp
 from memory_core.memory_paths import parse_dated_memory_path
 
@@ -32,7 +32,7 @@ def _to_decay_lambda(half_life_days: float) -> float:
 def calculate_temporal_decay_multiplier(
     *, age_in_days: float, half_life_days: float, openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> float:
-    if openclaw_version == "v2026.12.3":
+    if openclaw_version in DECEMBER_VERSIONS:
         if math.isnan(age_in_days) or age_in_days == math.inf:
             return 1.0
         # JavaScript division preserves the sign of zero, including infinities and NaN at age zero.

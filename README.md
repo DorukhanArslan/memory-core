@@ -20,7 +20,7 @@ OpenClaw is the technical reference. You keep your model, tools, and agent loop;
 ### Why a Python port when OpenClaw already has memory?
 
 OpenClaw already has a TypeScript memory system.
-At the reference release, its [memory plugin](https://github.com/openclaw/openclaw/blob/v2026.9.9/extensions/memory-core/index.ts) registers tools through OpenClaw's plugin API and uses runtime services.
+At the reference release, its [memory plugin](https://github.com/openclaw/openclaw/blob/v2026.12.4/extensions/memory-core/index.ts) registers tools through OpenClaw's plugin API and uses runtime services.
 A Python application can use that code through a bridge or a separate service.
 This SDK offers direct Python memory APIs inside the application you already run.
 You keep your existing model calls, workflow, session store, and deployment.
@@ -242,10 +242,10 @@ Open [localhost:3000](http://127.0.0.1:3000). Send `/remember Our project review
 ## OpenClaw reference
 
 This project is an unofficial, standalone Python port of selected OpenClaw memory behavior.
-The active reference is **OpenClaw `v2026.12.3`**. September results are available in the historical tracker.
+The active reference is **OpenClaw `v2026.12.4`**. The [current comparison](docs/openclaw-2026-12-4.md) exercises session history, restart and compaction.
 The Python API, host adapters, and dedicated curation tools are this project's own design.
 
-The [oracle runner](scripts/openclaw_oracle_runner.ts) calls real functions from the pinned TypeScript implementation.
+The historical September [oracle runner](scripts/openclaw_oracle_runner.ts) calls real functions from the pinned TypeScript implementation.
 [Comparison tests](tests/integration/test_openclaw_ts_oracle.py) give both implementations equivalent inputs and compare observable results.
 These tests cover selected operations, not full compatibility or model quality.
 
@@ -255,7 +255,7 @@ Host adapters and demo behavior are identified separately from upstream parity.
 
 ### Current compatibility target
 
-Select OpenClaw **v2026.12.3** with `openclaw_version="v2026.12.3"` on `MemoryConfig`. The default is v2026.9.9. The SDK keeps masking secrets in model-bound tool text and stored transcripts where the December release exposed the synthetic examples. The living checklist records supported behavior, intentional differences and gaps as upstream evolves. [Compatibility checklist (Turkish)](docs/parity-completion-checklist.md) · [December comparison and replay](docs/openclaw-2026-12-3-equivalence.md) · [December file behavior](docs/december-file-behavior.md)
+Select OpenClaw **v2026.12.4** with `openclaw_version="v2026.12.4"` on `MemoryConfig`. The default is v2026.9.9. The SDK keeps masking secrets in model-bound tool text and stored transcripts where v2026.12.3 exposed the synthetic examples. The living checklist records supported behavior, intentional differences and gaps as upstream evolves. [Compatibility checklist (Turkish)](docs/parity-completion-checklist.md) · [December comparison and replay](docs/openclaw-2026-12-3-equivalence.md) · [December file behavior](docs/december-file-behavior.md)
 
 ## Documentation
 

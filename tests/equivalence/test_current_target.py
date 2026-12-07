@@ -28,7 +28,11 @@ def test_bounded_comparisons_retain_differences_and_do_not_score_full_parity(tmp
     monkeypatch.setattr(compare, "check_sdk", lambda: {"commit": "sdk"})
 
     def observe(*args, native):
-        return {name: ["child result"] if not different or native else [] for name in compare.OBSERVATIONS}, {}
+        rows = {name: ["child result"] if not different or native else [] for name in compare.OBSERVATIONS}
+        masked = {"rawValuePresent": False, "content": [[{"type": "text", "text":
+                  json.loads(compare.REDACTION_FIXTURE.read_bytes())["expectedText"]}]]}
+        rows.update({name: dict.fromkeys(("live", "history", "replay"), masked) for name in compare.REDACTION_ROUTES})
+        return rows, {}
 
     monkeypatch.setattr(compare, "observe", observe)
     report = tmp_path / "out.json"
@@ -97,3 +101,11 @@ def test_memory_fixture_exercises_indexed_forget_repair_and_promotion(tmp_path):
     assert initial["removedDanglingEntries"] == 1 and repeat["changed"] is False
     assert len(rows["promotionRanking"]) == rows["promotionWrite"]["appended"] == 1
     assert rows["promotionWrite"]["applied"] == [rows["promotionRanking"][0]["key"]]
+
+
+def test_provider_results_masked_in_live_requests_storage_and_replay(tmp_path):
+    rows = compare.observe_provider_redaction(tmp_path, tmp_path, None, {"HOME": str(tmp_path), "TZ": "UTC"}, native=False)
+    assert set(rows) == {"redactionOpenAI", "redactionOpenRouter", "redactionAnthropic", "redactionGoogle"}
+    assert compare.provider_results_masked(rows)
+    rows["redactionAnthropic"]["live"]["rawValuePresent"] = True
+    assert not compare.provider_results_masked(rows)

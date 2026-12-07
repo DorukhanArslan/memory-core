@@ -32,9 +32,11 @@ def test_model_tool_json_renders_integer_limits_and_nonfinite_values():
     )
 
 
-def _runner(tmp_path, *, tools=(), timezone="UTC", time_format="24", source_policy=None):
-    catalog = MemorySessionCatalog(tmp_path / "catalog.sqlite", clock_ms=lambda: NOW)
-    config = MemoryConfig(workspace_dir=tmp_path / "workspace",
+def _runner(tmp_path, *, tools=(), timezone="UTC", time_format="24", source_policy=None,
+            openclaw_version="v2026.9.9"):
+    catalog = MemorySessionCatalog(tmp_path / "catalog.sqlite", clock_ms=lambda: NOW,
+                                   openclaw_version=openclaw_version)
+    config = MemoryConfig(workspace_dir=tmp_path / "workspace", openclaw_version=openclaw_version,
         flags=FeatureFlags(vector_search=False, temporal_decay=False))
     return HostSessionRunner.open(config.workspace_dir, catalog=catalog,
         session=SessionState.new(session_key=KEY, session_id=SESSION), config=config,
@@ -355,6 +357,51 @@ def test_real_memory_get_loop_keeps_business_return_and_source_owned_model_json(
                    for event in runner.catalog.read_transcript(SESSION).events)
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(("version", "prior_tool", "incoming", "keep"), [
+    ("v2026.12.4", "subagent_settle", {"kind": "internal_system", "sourceTool": "restart"}, True),
+    ("v2026.12.4", "subagent_settle", None, False),
+    ("v2026.12.4", "subagent_settle", {"kind": "inter_session", "sourceTool": "restart"}, False),
+    ("v2026.12.4", "subagent_announce", {"kind": "internal_system", "sourceTool": "restart"}, False),
+    ("v2026.12.3", "subagent_settle", {"kind": "internal_system", "sourceTool": "restart"}, False),
+])
+def test_restart_replays_settled_child_result_once(tmp_path, version, prior_tool, incoming, keep):
+    runner = _runner(tmp_path, openclaw_version=version)
+    catalog = runner.catalog
+    catalog.upsert_session(KEY, {"sessionId": SESSION})
+    result_text = "The calendar helper confirmed Monday."
+    catalog.append_message(SESSION, {
+        "role": "user", "content": result_text, "idempotencyKey": "child-result",
+        "provenance": {"kind": "inter_session", "sourceTool": prior_tool},
+    }, session_key=KEY, event_id="settled", now_ms=NOW)
+    catalog.append_events(SESSION, [
+        {"type": "label", "id": "child-label", "targetId": "settled", "parentId": "settled", "label": "Calendar"},
+    ], session_key=KEY)
+    runner = _runner(tmp_path, openclaw_version=version)
+    current = {"role": "user", "content": "Resume the meeting task."}
+    if incoming:
+        current["provenance"] = incoming
+    requests = []
+
+    async def model(turn):
+        requests.append(turn.model_request()["messages"])
+        return _reply(turn)
+
+    replay = HistoryReplayContext(ReplayModel("openai", "openai-completions", "offline-model"))
+    outcome = asyncio.run(runner.run_turn(current, request_id="resume", execute=model,
+                                         prompt_context=RuntimePromptInput(history_replay=replay)))
+    assert not outcome.failures
+    [messages] = requests
+    assert _text(messages[:-1]).count(result_text) == int(keep)
+    assert result_text not in _text(messages[-1:])
+    visible = catalog.read_continuation(SESSION, session_key=KEY)["visibleEvents"]
+    by_id = {event["id"]: event for event in visible}
+    assert ("settled" in by_id) == keep
+    assert by_id["resume:user"]["message"]["content"] == current["content"]
+    if keep:
+        assert by_id["resume:user"]["parentId"] == "child-label"
+        assert by_id["child-label"]["parentId"] == "settled"
 
 
 @pytest.mark.parametrize("api", ["openai-completions", "openai-responses"])

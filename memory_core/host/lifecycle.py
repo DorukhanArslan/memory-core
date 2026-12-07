@@ -22,7 +22,7 @@ from uuid import uuid4
 
 from memory_core.bootstrap._js import js_trim
 from memory_core.compaction_replay import CompactionTracker, build_openai_responses_reasoning_replay_metadata
-from memory_core.config import MemoryConfig
+from memory_core.config import MemoryConfig, OpenClawVersion
 from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
 from memory_core.consolidation.file_lock import pid_definitely_dead, process_start_time
 from memory_core.curation import APPEND_DAILY_NOTE, CURATION_OPERATIONS
@@ -1359,13 +1359,16 @@ class HostSessionRunner:
                         queued_append["expected_mutation_at"] = continuation["version"]["updatedAt"]
                         queued_history = continuation["visibleEvents"]
                         previous = queued[0]["message"]
-                        prompt_owner.session_prompt = merge_queued_user_text(prompt_owner.session_prompt, previous)
-                        prompt_owner.model_prompt = merge_queued_user_text(prompt_owner.model_prompt, previous)
                         origin = user.get("provenance")
-                        if not (isinstance(origin, Mapping) and origin.get("kind") == "internal_system" and
-                                str(origin.get("sourceTool", "")).lower() == "main_session_restart_recovery"):
-                            queued_append["detach_queued_user"] = queued[0]["id"]
-                            queued_history = queued_history[:-(1 + len(queued[1]))]
+                        if not _restart_resumes_child_result(
+                            origin, previous.get("provenance"), self.kit.memory.config.openclaw_version,
+                        ):
+                            prompt_owner.session_prompt = merge_queued_user_text(prompt_owner.session_prompt, previous)
+                            prompt_owner.model_prompt = merge_queued_user_text(prompt_owner.model_prompt, previous)
+                            if not (isinstance(origin, Mapping) and origin.get("kind") == "internal_system" and
+                                    str(origin.get("sourceTool", "")).lower() == "main_session_restart_recovery"):
+                                queued_append["detach_queued_user"] = queued[0]["id"]
+                                queued_history = queued_history[:-(1 + len(queued[1]))]
                 user = {**user, "content": prompt_owner.session_prompt}
             skip = prompt_owner is not None and prompt_owner.skip_submission
             suppress = prompt_context is not None and prompt_context.suppress_next_user_message_persistence
@@ -1487,6 +1490,18 @@ class HostSessionRunner:
             payloads=tuple(deepcopy(result.payloads)),
             memory_publication=_memory_publication(receipts, flush_outcome,
                                                    inherited=capture.memory_publication))
+
+
+def _restart_resumes_child_result(incoming: object, previous: object, version: OpenClawVersion) -> bool:
+    """A v2026.12.4 system restart replays a committed child result from its original entry."""
+    if version != "v2026.12.4" or not isinstance(incoming, Mapping) or not isinstance(previous, Mapping):
+        return False
+    tool = previous.get("sourceTool")
+    return (
+        incoming.get("kind") == "internal_system" and incoming.get("sourceTool") == "restart"
+        and previous.get("kind") == "inter_session" and isinstance(tool, str)
+        and js_trim(tool) == "subagent_settle"
+    )
 
 
 def _memory_wrote(receipts, flush_outcome: FlushOutcome | None) -> bool:

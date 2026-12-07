@@ -4,7 +4,7 @@
 
 ## Results for the active target
 
-**All eight observations matched** for branched session history, overlapping reads, reopening sessions, and compaction checkpoints. On a system restart, both implementations keep the child agent’s previously committed result on the visible branch. On an ordinary follow-up, both remove it from that branch. [Results and reproduction steps](openclaw-2026-12-4.md)
+**Ten of twelve observations matched.** All eight session history, restart, and checkpoint observations matched. Both implementations also retained completed tool calls and their results during compaction, including calls to a tool subsequently refused. Two OpenAI Responses cases remain open. OpenClaw drops an unanswered call to a refused tool and rejects a transcript with an unanswered call to an allowed tool. The SDK passes the unanswered call to its summarizer in both cases. [Results and reproduction steps](openclaw-2026-12-4.md)
 
 ## Earlier SDK and v2026.12.3 checks
 

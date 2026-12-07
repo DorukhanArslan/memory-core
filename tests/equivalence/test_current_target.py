@@ -31,7 +31,8 @@ def test_bounded_comparisons_retain_differences_and_do_not_score_full_parity(tmp
         rows = {name: ["child result"] if not different or native else [] for name in compare.OBSERVATIONS}
         masked = {"rawValuePresent": False, "content": [[{"type": "text", "text":
                   json.loads(compare.REDACTION_FIXTURE.read_bytes())["expectedText"]}]]}
-        rows.update({name: dict.fromkeys(("live", "history", "replay"), masked) for name in compare.REDACTION_ROUTES})
+        sample = compare.redaction_sample(raw=True) if native else dict.fromkeys(("live", "history", "replay"), masked)
+        rows.update(dict.fromkeys(compare.REDACTION_ROUTES, sample))
         return rows, {}
 
     monkeypatch.setattr(compare, "observe", observe)
@@ -39,6 +40,7 @@ def test_bounded_comparisons_retain_differences_and_do_not_score_full_parity(tmp
     assert compare.run(tmp_path, tmp_path, tmp_path, tmp_path, report, smoke=smoke) == code
     result = json.loads(report.read_text())
     assert result["fullScopePassed"] is False
+    assert all(result["observations"][name]["status"] == "expectedDeviation" for name in compare.REDACTION_ROUTES)
     sample = result["observations"]["restartAdmission"]
     assert sample["openclaw"] == ["child result"]
     assert sample["status"] == ("mismatched" if different else "matched")
@@ -109,3 +111,14 @@ def test_provider_results_masked_in_live_requests_storage_and_replay(tmp_path):
     assert compare.provider_results_masked(rows)
     rows["redactionAnthropic"]["live"]["rawValuePresent"] = True
     assert not compare.provider_results_masked(rows)
+
+
+@pytest.mark.parametrize("boundary", ["live", "history", "replay"])
+def test_expected_redaction_difference_requires_both_exact_outputs(boundary):
+    raw = compare.redaction_sample(raw=True)
+    masked = compare.redaction_sample(raw=False)
+    assert compare.observation_status("unlistedRoute", raw, masked) == "mismatched"
+    assert compare.observation_status("redactionOpenAI", {**raw, boundary: masked[boundary]}, masked) == "mismatched"
+    assert compare.observation_status("redactionOpenAI", raw, {**masked, boundary: raw[boundary]}) == "mismatched"
+    assert compare.observation_status("redactionOpenAI", masked, masked) == "matched"
+    assert not compare.provider_results_masked(dict.fromkeys(compare.REDACTION_ROUTES, raw))

@@ -1,6 +1,6 @@
 # OpenClaw compatibility
 
-OpenClaw `v2026.12.4` is the first and only reference. **21 of 25 observations matched** at SDK revision `b8e841a` and OpenClaw revision `ba32dcf`. The four differences concern the handling of a registered secret in tool output. The report contains the input hashes and both outputs for each observation. [Reference](../equivalence/reference.json) · [Report](../equivalence/targets/current/evidence.json)
+OpenClaw `v2026.12.4` is the first and only reference. **21 of 25 observations matched** at SDK revision `b8e841a` and OpenClaw revision `ba32dcf`. Four accepted differences protect a registered secret in SDK tool output. The report contains the input hashes and both outputs for each observation. [Reference](../equivalence/reference.json) · [Report](../equivalence/targets/current/evidence.json)
 
 | Behavior | Cases | Observed result |
 | --- | ---: | --- |
@@ -23,7 +23,7 @@ The search test uses SQLite keyword search and a fixed clock. Vector retrieval a
 
 Run **Current OpenClaw memory comparison** in GitHub Actions. It installs the pinned checkout, npm archive, and Node 24.22.1. For a local run, use the setup and command in the [workflow](../.github/workflows/equivalence-december.yml).
 
-With `--smoke`, exit 0 means all registered cases matched and the SDK masked the test secret at each point. Exit 1 records a difference or a failed SDK masking check. Exit 2 records a setup or measurement error. The full check also returns 1 while coverage is incomplete.
+With `--smoke`, exit 0 permits exact matches and the four documented masking differences. Each expected difference requires the exact SDK mask and the original OpenClaw text at all three points. Exit 1 records an unexpected difference or an SDK masking failure. Exit 2 records a setup or measurement error. The full check also returns 1 while coverage is incomplete.
 
 ## Live SDK check
 

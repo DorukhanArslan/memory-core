@@ -19,6 +19,7 @@ FIXTURE = HERE / "sessions.json"
 TOOL_FIXTURE = HERE / "tool-replay.json"
 MEMORY_FIXTURE = HERE / "memory.json"
 REDACTION_FIXTURE = HERE / "provider-redaction.json"
+EXPECTED_REDACTION_DIFFERENCES = {"redactionOpenAI", "redactionOpenRouter", "redactionAnthropic", "redactionGoogle"}
 REDACTION_ROUTES = tuple(json.loads(REDACTION_FIXTURE.read_bytes())["routes"])
 MEMORY_OBSERVATIONS = ("fileDiscovery", "excerpt", "keywordSearch", "citations", "forgetContent",
                        "repair", "promotionRanking", "promotionWrite", "forgetWorkspace")
@@ -138,11 +139,25 @@ def observe_provider_redaction(directory, checkout, node, env, *, native):
     return {name: {**written[name], **reopened[name]} for name in REDACTION_ROUTES}
 
 
+def redaction_sample(*, raw):
+    fixture = json.loads(REDACTION_FIXTURE.read_bytes())
+    text = fixture["text" if raw else "expectedText"]
+    result = {"content": [[{"type": "text", "text": text}]], "rawValuePresent": raw}
+    return dict.fromkeys(("live", "history", "replay"), result)
+
+
 def provider_results_masked(observations):
-    text = json.loads(REDACTION_FIXTURE.read_bytes())["expectedText"]
-    expected = {"content": [[{"type": "text", "text": text}]], "rawValuePresent": False}
-    return all(_same_json(observations[name], dict.fromkeys(("live", "history", "replay"), expected))
-               for name in REDACTION_ROUTES)
+    masked = redaction_sample(raw=False)
+    return all(_same_json(observations[name], masked) for name in REDACTION_ROUTES)
+
+
+def observation_status(name, native, sdk):
+    if _same_json(native, sdk):
+        return "matched"
+    if (name in EXPECTED_REDACTION_DIFFERENCES and _same_json(native, redaction_sample(raw=True))
+            and _same_json(sdk, redaction_sample(raw=False))):
+        return "expectedDeviation"
+    return "mismatched"
 
 
 def observe(directory, checkout, node, package, *, native):
@@ -183,7 +198,7 @@ def run(checkout, node, package, archive, report, *, smoke):
         python, sdk_tools = observe(Path(tmp) / "sdk", checkout, node, package, native=False)
     if check_sdk() != sdk:
         raise ValueError("The SDK or comparison code changed during measurement")
-    cases = {name: {"status": "matched" if _same_json(native[name], python[name]) else "mismatched",
+    cases = {name: {"status": observation_status(name, native[name], python[name]),
                     "openclaw": native[name], "sdk": python[name]} for name in OBSERVATIONS}
     output = {"mode": "smoke" if smoke else "full", "target": reference, "npmIntegrity": PIN["npmIntegrity"], "sdk": sdk,
               "fixtureSha256": hashlib.sha256(FIXTURE.read_bytes()).hexdigest(),
@@ -197,4 +212,4 @@ def run(checkout, node, package, archive, report, *, smoke):
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_text(json.dumps(output, indent=2, ensure_ascii=True, allow_nan=False) + "\n")
     print(json.dumps({key: value["status"] for key, value in cases.items()}))
-    return 0 if smoke and output["providerToolResultsMasked"]["sdk"] and all(row["status"] == "matched" for row in cases.values()) else 1
+    return 0 if smoke and output["providerToolResultsMasked"]["sdk"] and all(row["status"] in {"matched", "expectedDeviation"} for row in cases.values()) else 1

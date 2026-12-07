@@ -1382,7 +1382,8 @@ class HostSessionRunner:
                 if prompt_owner is None:
                     prompt_owner = self._prepare_model_prompt(user["content"], RuntimePromptInput(), context, turn_id)
                 preflight, checkpoints = await execute.prepare_admission(
-                    self, state, turn_id, user["content"], prompt_owner.system_prompt, queued_history=queued_history
+                    self, state, turn_id, user["content"], prompt_owner.system_prompt, queued_history=queued_history,
+                    offered_tools=prompt_owner.tools,
                 )
                 if preflight.skip_prompt_submission:
                     prior = self.catalog.read_continuation(state.session_id, session_key=state.session_key)

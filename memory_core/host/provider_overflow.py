@@ -16,6 +16,8 @@ from memory_core.attempt_preflight import (
     resolve_compaction_session_replay,
 )
 from memory_core.compaction_replay import ReplayModel
+from memory_core.history_replay import validate_responses_pairs
+from memory_core.replay_repair import iter_repaired_tool_inputs
 from memory_core.host.lifecycle import HostModelResult, HostTurn
 from memory_core.host.session import TurnUsage
 from memory_core.overflow_recovery import decide_provider_overflow_recovery, resolve_context_overflow_error
@@ -239,9 +241,12 @@ class ProviderTurnExecutor:
         self._emit("preflight", {"route": route, "admitted": not state.skip_prompt_submission})
         return state
 
-    async def prepare_admission(self, runner, session, turn_id, prompt, system_prompt, *, queued_history=None):
+    async def prepare_admission(self, runner, session, turn_id, prompt, system_prompt, *, queued_history=None, offered_tools=None):
         branch = (_QueuedAdmissionRecovery(turn_id, list(queued_history)) if queued_history is not None
                   else _RecoverySession(runner, session, turn_id))
+        if offered_tools is None:
+            offered_tools = runner.kit.tools() + [t.definition for t in runner.extra_tools if t.definition]
+        allowed = self._replay_tool_names(runner, offered_tools)
         staged = branch.checkpoints if isinstance(branch, _QueuedAdmissionRecovery) else []
         attempts = 0
         while True:
@@ -268,16 +273,26 @@ class ProviderTurnExecutor:
             attempts = decision.next_overflow_compaction_attempts
             self._emit("compaction-attempt", {"attempt": attempts})
             ok, _reason = await self._compact(
-                branch, foreground=prompt, mid_turn=False, before_admission=True, system_prompt=system_prompt
+                branch, foreground=prompt, mid_turn=False, before_admission=True, system_prompt=system_prompt, allowed_tools=allowed
             )
             if not ok:
                 return preflight, staged
 
-    async def _compact(self, session, *, foreground, mid_turn, before_admission=False, system_prompt=""):
+    @staticmethod
+    def _replay_tool_names(runner, offered_tools):
+        denied = {tool.name for tool in runner.extra_tools if not tool.execution_allowed}
+        return [tool["name"] for tool in offered_tools if tool["name"] not in denied]
+
+    async def _compact(self, session, *, foreground, mid_turn, allowed_tools, before_admission=False, system_prompt=""):
         snapshot = session.read()
         manager = TranscriptSessionManager.from_active_branch(snapshot["visibleEvents"])
         branch = session_context_entries(manager.get_branch())
         messages = [e for e in branch if isinstance(e.get("message"), dict)]
+        source = [entry["message"] for entry in messages]
+        messages = [{**messages[index], "message": repaired}
+                    for index, repaired in iter_repaired_tool_inputs(source, allowed_tools)]
+        if self.model.api in {"openai-responses", "openai-chatgpt-responses", "azure-openai-responses"}:
+            validate_responses_pairs([entry["message"] for entry in messages])
         reserve = resolve_effective_compaction_reserve_tokens(self.context_window_tokens, self.reserve_tokens)
         maximum = self.context_window_tokens - reserve
         if mid_turn:
@@ -469,7 +484,10 @@ class ProviderTurnExecutor:
             if decision.should_compact:
                 attempts = decision.next_overflow_compaction_attempts
                 self._emit("compaction-attempt", {"attempt": attempts})
-                ok, reason = await self._compact(branch, foreground=foreground, mid_turn=source == "mid-turn")
+                ok, reason = await self._compact(
+                    branch, foreground=foreground, mid_turn=source == "mid-turn",
+                    allowed_tools=self._replay_tool_names(turn._runner, request["tools"]),
+                )
                 args.update(
                     overflow_compaction_attempts=attempts,
                     compaction_attempted=True,

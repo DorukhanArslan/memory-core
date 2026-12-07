@@ -11,14 +11,14 @@
   },
   "npmIntegrity": "sha512-kiLslVY0s4TYONEdWJUfab2sIbHmOQA3QaQNRrQT+lT0EfAXD+SoiZ4w+G6GOInBFd4/VEeQaKAkqmiYypyI7A==",
   "sdk": {
-    "commit": "bc4a13f5a2c7e016e08d117d207aa6a504f8a0ae",
-    "tree": "286576d1499381f1c53b794374705faa98dc6d57",
-    "comparisonTree": "4a4b48af4524ff06a0299ac89d4b0441621807ff"
+    "commit": "9d116227407318026a898a0593c22e38c52b2eae",
+    "tree": "c9447616ec11de9c3ca7e1ee0f139a52f3fa8ef3",
+    "comparisonTree": "b55c7db0ebcdde805ea536c16a5917796e1cfda1"
   },
   "fixtureSha256": "dc37f427578b25b95410ed0612d23dff2f64a99db16239657e21c0c3c6ab4bb3",
   "memoryFixtureSha256": "2ca640835258a0487ce2cc2a818a5c7568750c03926b0e69d669ead6b4cd5321",
   "toolFixtureSha256": "e042214b3269ec59e37ef3b563ed2b5b0e183b9951740c221f3e6dc1efaffce1",
-  "sessionIndexFixtureSha256": "4870958cd0f4dd97a474fb2010d411a5baf2fb89722d5c9b5a289f7c9ed03f83",
+  "sessionIndexFixtureSha256": "977845d5832a8404cd51db7e7b97a4b76e70a674b11f253170105e96d3c8a66f",
   "providerRedactionFixtureSha256": "e28aed104b9aefff0328b6d0f8ddecef9da6d65326850d011277eae1b8fb5aef",
   "providerToolResultsMasked": {
     "sdk": true,
@@ -1645,7 +1645,7 @@
       }
     },
     "sessionIndexPublicationTiming": {
-      "status": "mismatched",
+      "status": "matched",
       "openclaw": [
         {
           "atMs": 3000,
@@ -1706,30 +1706,18 @@
         {
           "atMs": 5000,
           "hits": {
-            "cobalt": [
-              "sessions/main/iris.jsonl"
-            ],
-            "saffron": [
-              "sessions/main/maple.jsonl"
-            ],
-            "juniper": [
-              "sessions/main/iris.jsonl"
-            ],
+            "cobalt": [],
+            "saffron": [],
+            "juniper": [],
             "amber": []
           }
         },
         {
           "atMs": 32999,
           "hits": {
-            "cobalt": [
-              "sessions/main/iris.jsonl"
-            ],
-            "saffron": [
-              "sessions/main/maple.jsonl"
-            ],
-            "juniper": [
-              "sessions/main/iris.jsonl"
-            ],
+            "cobalt": [],
+            "saffron": [],
+            "juniper": [],
             "amber": []
           }
         }
@@ -1819,6 +1807,58 @@
           "sessions/main/iris.jsonl"
         ]
       }
+    },
+    "sessionIndexBeforeRestartQuietPeriod": {
+      "status": "matched",
+      "openclaw": [],
+      "sdk": []
+    },
+    "sessionIndexActiveTurn": {
+      "status": "matched",
+      "openclaw": [
+        [],
+        [],
+        [
+          "sessions/main/iris.jsonl"
+        ]
+      ],
+      "sdk": [
+        [],
+        [],
+        [
+          "sessions/main/iris.jsonl"
+        ]
+      ]
+    },
+    "sessionIndexContinuousWrites": {
+      "status": "matched",
+      "openclaw": [
+        [],
+        [
+          "sessions/main/maple.jsonl"
+        ]
+      ],
+      "sdk": [
+        [],
+        [
+          "sessions/main/maple.jsonl"
+        ]
+      ]
+    },
+    "sessionIndexMissedNotification": {
+      "status": "matched",
+      "openclaw": [
+        [],
+        [
+          "sessions/main/iris.jsonl"
+        ]
+      ],
+      "sdk": [
+        [],
+        [
+          "sessions/main/iris.jsonl"
+        ]
+      ]
     }
   }
 }

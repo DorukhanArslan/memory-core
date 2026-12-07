@@ -6,6 +6,8 @@ import threading
 
 import pytest
 
+from tests.unit.test_session_publication import ManualScheduler
+
 from memory_core.config import MemoryConfig
 from memory_core.flags import FeatureFlags
 from memory_core.host.managed_index import ManagedSQLiteMemoryStore
@@ -32,7 +34,8 @@ def _owner(tmp_path, *, scheduler=None):
     store.reindex(workspace)
     with store.connect() as db:
         assert db.execute("PRAGMA journal_mode=WAL").fetchone()[0] == "wal"
-    controller = SessionPublicationController(store, workspace, catalog, scheduler=scheduler)
+    options = {} if scheduler is None else {"scheduler": scheduler, "monotonic": lambda: scheduler.now}
+    controller = SessionPublicationController(store, workspace, catalog, **options)
     return store, workspace, catalog, controller
 
 
@@ -44,7 +47,8 @@ def _append_fresh(catalog):
 
 
 def test_startup_publication_finishes_while_query_keeps_real_admitted_generation(tmp_path, monkeypatch):
-    store, _, catalog, controller = _owner(tmp_path)
+    scheduler = ManualScheduler()
+    store, _, catalog, controller = _owner(tmp_path, scheduler=scheduler)
     previous = store.search("drink preference", sources={"memory"})
     previous_revision = store.index_revision()
     _append_fresh(catalog)
@@ -58,7 +62,9 @@ def test_startup_publication_finishes_while_query_keeps_real_admitted_generation
         # in for the database's actual reader snapshot.
         assert controller.wait_idle(timeout=5)
         assert store.index_revision() == previous_revision
-        controller.flush(timeout=5)
+        assert scheduler.calls[-1][0] == 30
+        scheduler.calls[-1][1].fire()
+        assert controller.wait_idle(timeout=5)
         assert store.index_revision() > previous_revision
 
     monkeypatch.setattr(store, "_on_search_snapshot", publish_inside_read_lease)
@@ -126,7 +132,6 @@ def test_binding_is_inert_and_rejects_other_physical_owners(tmp_path):
 
 
 def test_close_joins_admitted_controller_job_before_it_enters_store_lane(tmp_path, monkeypatch):
-    from tests.unit.test_session_publication import ManualScheduler
     scheduler = ManualScheduler()
     store, _, catalog, controller = _owner(tmp_path, scheduler=scheduler)
     _append_fresh(catalog)

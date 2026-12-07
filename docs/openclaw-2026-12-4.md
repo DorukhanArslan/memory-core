@@ -1,6 +1,6 @@
 # OpenClaw compatibility
 
-OpenClaw `v2026.12.4` is the first and only reference. **24 of 29 observations matched** at SDK revision `bc4a13f` and OpenClaw revision `ba32dcf`. Four accepted differences protect a registered secret in SDK tool output. One open difference affects when session text becomes searchable. The report contains the input hashes and both outputs for each observation. [Reference](../equivalence/reference.json) · [Report](../equivalence/targets/current/evidence.json)
+OpenClaw `v2026.12.4` is the first and only reference. **29 of 33 observations matched** at SDK revision `9d11622` and OpenClaw revision `ba32dcf`. Four accepted differences protect a registered secret in SDK tool output. The report contains the input hashes and both outputs for each observation. [Reference](../equivalence/reference.json) · [Report](../equivalence/targets/current/evidence.json)
 
 | Behavior | Cases | Observed result |
 | --- | ---: | --- |
@@ -14,12 +14,13 @@ OpenClaw `v2026.12.4` is the first and only reference. **24 of 29 observations m
 | Repair the recall store | 1 | Both removed one dangling entry. The second repair made no change. |
 | Rank and promote a candidate | 2 | Both assigned the same score and wrote the same entry to `MEMORY.md`. |
 | Mask tool output across providers | 4 | The SDK masked the registered value on all four routes. OpenClaw preserved the original text. |
-| Publish session text in the background | 1 | After a burst of updates, the SDK published at 5 seconds. OpenClaw published at 33 seconds. |
-| Read the index after publication, while closed, and after restart | 3 | Both returned the same session paths. Both picked up a message written while the indexer was closed. |
+| Publish a burst of session writes | 2 | Both returned all three messages 30 seconds after the last write. |
+| Close and reopen the index | 3 | The previous results stayed available. Both added the offline message after the next quiet period. |
+| Index during agent activity | 3 | Both waited for the turn to finish. The five-minute check picked up continuous writes and a missed notification. |
 
 The tool returned the same synthetic secret on OpenAI Responses, OpenRouter Chat Completions, Anthropic Messages, and Google Gemini. Each test captured the request after tool execution. A fresh process reopened the session without registering the secret. It read the stored tool message and captured the next provider request. The SDK kept the surrounding text and masked the value at all three points. The provider callbacks ran locally.
 
-The session index test wrote one message at 0 seconds and two more at 3 seconds across two sessions. A separate SQLite reader queried the published full-text index. The SDK timer ran 5 seconds after the first notification. OpenClaw waited 30 seconds after the last notification. The test advanced the scheduling clocks and waited for each background write to finish.
+The index tests read committed results from a separate SQLite connection. Writes at 0 and 3 seconds first appeared at 33 seconds. A 40-second turn postponed ordinary indexing until 30 seconds after the turn ended. During five minutes of writes at 20-second intervals, both indexes published at the recovery check. A later check found an unannounced write while the agent was still busy. [OpenClaw scheduling rules](https://github.com/openclaw/openclaw/blob/v2026.12.4/docs/concepts/memory-builtin.md#L188-L203)
 
 The search tests use keyword search. Vector retrieval still needs direct comparison.
 

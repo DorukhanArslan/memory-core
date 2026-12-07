@@ -15,4 +15,6 @@ Replace `call_my_llm` in the [host loop](../examples/quickstart.py) with your pr
 
 Use `HostSessionRunner` with a persistent `MemorySessionCatalog` to reopen a transcript. Use `ManagedHostSession` when the SDK should manage the catalog and index together. Record sender identity and tool permissions from trusted host data.
 
+Managed search reads the last published index. New session messages normally appear after 30 seconds without writes or active turns. A five-minute background check also finds missed updates.
+
 For graph-based applications, use the [LangGraph guide](integrations/langgraph.md). For streaming applications, the [live example](../examples/live_streaming.py) shows where the host supplies partial output and records durable facts.

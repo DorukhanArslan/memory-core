@@ -2,6 +2,12 @@
 
 Tek aktif karşılaştırma hedefi **OpenClaw v2026.12.4**. Uygulama bu sürümü `MemoryConfig(openclaw_version="v2026.12.4", ...)` ile seçer. Varsayılan sürüm v2026.9.9’dur. Oturum geçmişi, yeniden başlatma ve sıkıştırma için bu hedefle alınan sonuçlar ayrı kaydedilir. Aşağıdaki önceki SDK ve v2026.12.3 ölçümleri kendi sürümlerine aittir. [v2026.12.4 ölçümü](openclaw-2026-12-4.md)
 
+## Aktif hedefte ölçülen davranışlar
+
+**v2026.12.4 ile 8 gözlemin 7’si eşleşti.** Dallanmış geçmiş, örtüşen okumalar, yeniden açılış ve sıkıştırma kayıtları karşılaştırıldı. Sistem kaynaklı restart mesajıyla başlayan turda OpenClaw alt ajanın önceki sonucunu görünür tutuyor. SDK bu sonucu o turun bağlamından çıkarıyor. Sıradan takip mesajında iki taraf eşleşiyor. [Ölçüm ve tekrar çalıştırma](openclaw-2026-12-4.md)
+
+## Önceki SDK ve v2026.12.3 kontrolleri
+
 | Davranış | Durum | Nasıl kontrol edilir? |
 | --- | --- | --- |
 | Bir tercihi kaydet, uygulamayı kapat, tekrar bul | SDK’da doğrulandı | Temiz Python kurulumunda ikinci süreç gerçek SQLite araması yapar. Dönen dosyanın belirtilen satırlarında tercih yer alır. |

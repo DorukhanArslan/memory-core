@@ -31,7 +31,6 @@ ROOT_HOST_CLASSES = {
     "ToolCallRepair",
 }
 
-# CHANGELOG.md lists the root handles; docs/host_session_lifecycle.md adds prompt context.
 ROOT_API = ROOT_HOST_CLASSES | {
     "__version__",
     "Memory",

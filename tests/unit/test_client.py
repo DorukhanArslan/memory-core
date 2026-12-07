@@ -128,9 +128,6 @@ def test_reindex_skips_a_file_that_vanished_after_discovery(tmp_path: Path, monk
 
 
 def test_blank_queries_raise_through_the_facade(tmp_path: Path):
-    # Pinned on purpose (docs/memory_search_tool.md, "Blank queries"): the facade
-    # keeps upstream's `query required` ToolInputError instead of the old
-    # disabled payload; changing it is an open decision.
     (tmp_path / "MEMORY.md").write_text("- Cobalt router lives in the rack.\n", encoding="utf-8")
     memory = Memory.from_workspace(tmp_path, embedding_provider=FakeEmbeddingProvider())
 

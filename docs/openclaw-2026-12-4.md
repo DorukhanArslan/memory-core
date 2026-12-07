@@ -1,26 +1,27 @@
 # OpenClaw compatibility
 
-The SDK has one reference and no runtime version selector. The first supported reference is OpenClaw `v2026.12.4`, source commit `ba32dcf00fb71074f3e8bac94d14c1cb009430a0`. **All 12 registered session and compaction observations matched** at SDK commit `9b7d34f2c2c34994a29fdb7e578228b4fe1ecc29`. Other memory functions need separate measurements. [Reference](../equivalence/reference.json) · [Inputs and both outputs](../equivalence/targets/current/evidence.json)
+OpenClaw `v2026.12.4` is the first and only reference. The SDK uses one runtime. **All 21 registered observations matched** at SDK revision `ad93699` and OpenClaw revision `ba32dcf`. The report contains the input hashes and both outputs for each observation. [Reference](../equivalence/reference.json) · [Report](../equivalence/targets/current/evidence.json)
 
-| Behavior | Cases | Result |
+| Behavior | Cases | Observed result |
 | --- | ---: | --- |
-| Reopen the selected branch and read it with overlapping readers | 2 | Both stores returned the same selected history. |
-| Reopen and admit a restart or ordinary follow-up | 4 | Only the system restart retained the child agent’s result on admission. |
-| Reopen and append a compaction checkpoint | 2 | Both stores restored the same retained messages and checkpoint fields. |
-| Replay completed calls to allowed or refused tools | 2 | Both preserved the original calls and results. |
-| Replay an unanswered call to a refused tool | 1 | Both removed the call and compacted the completed pair. |
-| Replay an unanswered call to an allowed tool | 1 | Both rejected the OpenAI Responses transcript before summarization. |
+| Read session history | 2 | Overlapping readers saw the same selected history after reopen. |
+| Resume a session | 4 | A system restart retained the settled child reply. An ordinary follow-up omitted it. |
+| Restore and append a compaction checkpoint | 2 | The messages and checkpoint fields matched. |
+| Replay tool calls during compaction | 4 | Both kept completed calls, removed a pending refused call, and rejected a pending allowed call on OpenAI Responses. Neither ran a tool. |
+| Discover files and read an excerpt | 2 | Both found four Markdown files and read the requested line from `MEMORY.md`. |
+| Search and cite results | 2 | Both returned the same two hits, in the same order, with equal scores, excerpts, and line citations. |
+| Forget content | 2 | Both preserved unrelated text. A preview left the indexed note intact. A commit removed the selected section, one index chunk, and one full-text row. |
+| Repair the recall store | 1 | Both removed one dangling entry. The second repair made no change. |
+| Rank and promote a candidate | 2 | Both assigned the same score and wrote the same entry to `MEMORY.md`. |
 
-The tool comparison used a scripted provider. Neither implementation executed a tool. [Original measurements](https://github.com/DorukhanArslan/memory-core/pull/61)
+The search test uses SQLite keyword search and a fixed clock. The report covers the examples in the table. Vector retrieval, background session ingestion, and redaction across providers still need direct comparison. The SDK masks sensitive tool output.
 
-## Reproduce the result
+## Reproduce the comparison
 
-Run **Current OpenClaw memory comparison** in GitHub Actions. The workflow installs the pinned source, the published npm archive, and Node 24.22.1. It uploads the outputs from both implementations. For a local run, use the [same setup and command](../.github/workflows/equivalence-december.yml).
+Run **Current OpenClaw memory comparison** in GitHub Actions. It installs the pinned checkout, npm archive, and Node 24.22.1. For a local run, use the setup and command in the [workflow](../.github/workflows/equivalence-december.yml).
 
 With `--smoke`, exit 0 means all registered cases matched. Exit 1 records a difference. Exit 2 records a setup or measurement error. The full check also returns 1 while coverage is incomplete.
 
-## Other checks
+## Live SDK check
 
-A live SDK test used `openai/gpt-4.1-mini` through OpenRouter on December 7, 2026. A second process found the saved codename and its source lines. [Tested revision](https://github.com/DorukhanArslan/memory-core/blob/d4512ac7c9ba5d2adee0f6af32d4ac495f8f0ac3/tests/integration/test_langgraph_agent_live.py)
-
-The SDK masks sensitive tool output. Record any difference observed in the current upstream release as an intentional difference. Full parity across the memory subsystem remains open.
+On December 7, 2026, a live test used `openai/gpt-4.1-mini` through OpenRouter. A second process found the saved codename and its source lines. [Tested revision](https://github.com/DorukhanArslan/memory-core/blob/d4512ac7c9ba5d2adee0f6af32d4ac495f8f0ac3/tests/integration/test_langgraph_agent_live.py)

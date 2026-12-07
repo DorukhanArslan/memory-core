@@ -8,7 +8,7 @@ from memory_core.index.identity import MEMORY_CHUNKING_VERSION
 from scripts import check_equivalence
 
 
-def test_current_target_does_not_fall_back_to_september(tmp_path, monkeypatch):
+def test_cli_runs_the_pinned_reference(tmp_path, monkeypatch):
     called = []
     monkeypatch.setattr(compare, "run", lambda *args, **kwargs: called.append((args, kwargs)) or 1)
     monkeypatch.setattr(sys, "argv", ["check_equivalence", "--reference", str(tmp_path), "--node", "node",

@@ -1136,9 +1136,6 @@ def test_session_summary_skip_reasons_are_a_closed_literal():
 
 
 def test_stream_live_turn_yields_failure_for_a_blank_utterance(tmp_path: Path):
-    # docs/integrations/live.md: the memory_search contract raises `query required` for a
-    # blank utterance (docs/memory_search_tool.md, "Blank queries"); like any other failure
-    # after live_turn_started, the stream yields live_turn_failed and then re-raises it.
     def unused_llm(messages):
         raise AssertionError("the LLM must not run for a blank utterance")
 

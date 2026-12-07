@@ -1,6 +1,6 @@
 # OpenClaw compatibility
 
-OpenClaw `v2026.12.4` is the first and only reference. The SDK uses one runtime. **All 21 registered observations matched** at SDK revision `ad93699` and OpenClaw revision `ba32dcf`. The report contains the input hashes and both outputs for each observation. [Reference](../equivalence/reference.json) · [Report](../equivalence/targets/current/evidence.json)
+OpenClaw `v2026.12.4` is the first and only reference. **21 of 25 observations matched** at SDK revision `b8e841a` and OpenClaw revision `ba32dcf`. The four differences concern the handling of a registered secret in tool output. The report contains the input hashes and both outputs for each observation. [Reference](../equivalence/reference.json) · [Report](../equivalence/targets/current/evidence.json)
 
 | Behavior | Cases | Observed result |
 | --- | ---: | --- |
@@ -13,14 +13,17 @@ OpenClaw `v2026.12.4` is the first and only reference. The SDK uses one runtime.
 | Forget content | 2 | Both preserved unrelated text. A preview left the indexed note intact. A commit removed the selected section, one index chunk, and one full-text row. |
 | Repair the recall store | 1 | Both removed one dangling entry. The second repair made no change. |
 | Rank and promote a candidate | 2 | Both assigned the same score and wrote the same entry to `MEMORY.md`. |
+| Mask tool output across providers | 4 | The SDK masked the registered value on all four routes. OpenClaw preserved the original text. |
 
-The search test uses SQLite keyword search and a fixed clock. The report covers the examples in the table. Vector retrieval, background session ingestion, and redaction across providers still need direct comparison. The SDK masks sensitive tool output.
+The tool returned the same synthetic secret on OpenAI Responses, OpenRouter Chat Completions, Anthropic Messages, and Google Gemini. Each test captured the request after tool execution. A fresh process reopened the session without registering the secret. It read the stored tool message and captured the next provider request. The SDK kept the surrounding text and masked the value at all three points. The provider callbacks ran locally.
+
+The search test uses SQLite keyword search and a fixed clock. Vector retrieval and background session ingestion still need direct comparison.
 
 ## Reproduce the comparison
 
 Run **Current OpenClaw memory comparison** in GitHub Actions. It installs the pinned checkout, npm archive, and Node 24.22.1. For a local run, use the setup and command in the [workflow](../.github/workflows/equivalence-december.yml).
 
-With `--smoke`, exit 0 means all registered cases matched. Exit 1 records a difference. Exit 2 records a setup or measurement error. The full check also returns 1 while coverage is incomplete.
+With `--smoke`, exit 0 means all registered cases matched and the SDK masked the test secret at each point. Exit 1 records a difference or a failed SDK masking check. Exit 2 records a setup or measurement error. The full check also returns 1 while coverage is incomplete.
 
 ## Live SDK check
 

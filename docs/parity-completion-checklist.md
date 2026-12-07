@@ -9,11 +9,13 @@ Güncel hedef **OpenClaw v2026.12.3**. Uygulama bu sürümü `MemoryConfig(openc
 | Bir tercihi unut | SDK’da doğrulandı | Yeni süreç silinen tercihi hem dosyada hem aramada kontrol eder. Ayrı olarak kaydedilen hobi okunabilir kalır. Bu kontrol tek bir kalıcı not girdisini kapsar. |
 | İki kullanıcının notlarını ayır | SDK’da doğrulandı | Uygulama iki kullanıcıya ayrı çalışma alanı verir. İki kullanıcı da kendi kayıtlarını bulur. Diğerinin ayırt edici sözcükleri sonuç vermez. |
 | Arama yolları, satır aralıkları ve indeks yayını | Belirtilen örneklerde OpenClaw ile karşılaştırıldı | Aralık ölçümünde belirli satırları okuyan 70 örneğin cevabı aynıydı. Tam dosya adı araması ve yarıda kesilen indeks yayını da karşılaştırıldı. |
-| GPT yeni sohbette bellek aracını kullanır | Canlı doğrulama bekliyor | Benzersiz bir bilgi ilk sohbette kaydedilir. Yeni ajan doğru dosyadan gelen araç cevabını kullanarak yanıt vermelidir. |
+| GPT yeni sohbette bellek aracını kullanır | Canlı testte doğrulandı | İlk ajan proje kod adını günlük nota yazdı. Boş sohbet geçmişiyle başlayan ikinci ajan, bellek aracıyla aynı nottan kod adını buldu ve doğru yanıtı verdi. |
 | Şifrelerin model ve sohbet kaydında görünürlüğü | Bilinçli fark | Yapay şifre OpenClaw’ın Aralık sürümünde araç cevabından modele ve kayda geçti. SDK’nın maskeleme davranışı korunur. |
 | İki sohbetin aynı anda kapanması | Kısmen karşılaştırıldı | İki not ve kaynakları saklandı. Hata sonrası toparlanmanın tamamı açık. |
 | Paylaşılan profilde bakım ve sohbeti onarma | Bilinen fark | OpenClaw’ın onarımı birden çok kullanıcıya ulaşabiliyor. Hasarlı sohbetlerde modele giden mesajlar da farklı olabiliyor. |
 | İlk açılış, büyük model istekleri ve indeks ayarları | Bilinen fark | Başlangıç şablonları, çok uzun bir konuşmada istek sayısı ve eksik model adı olan indekslerin açılması farklı davranabiliyor. |
+
+7 Aralık 2026’da OpenRouter üzerinden `openai/gpt-4.1-mini` ile yapılan canlı testin sonucu `1 passed in 7.62s` oldu. Test, araç yanıtında hem `memory/2026-12-07.md` dosya yolunu hem de o çalıştırmada üretilen `orchid-560215` kod adını doğruladı. [Test edilen commit `d4512ac` ve test kodu](https://github.com/DorukhanArslan/memory-core/blob/d4512ac7c9ba5d2adee0f6af32d4ac495f8f0ac3/tests/integration/test_langgraph_agent_live.py#L37)
 
 SDK kontrolleri yerel kelime araması kullanır. Kaynak satırları, yeniden başlatma ve kullanıcı ayrımı aynı çalıştırılabilir örnekte sınanır. Eski karşılaştırmada açık kalan her koşul Aralık raporunda izlenebilir. [Kurulabilir örnek](../examples/portable_memory.py) · [Canlı GPT kontrolü](../tests/integration/test_langgraph_agent_live.py) · [Aralık sürümünün karşılaştırmaları ve tüm açık koşullar](openclaw-2026-12-3-equivalence.md)
 

@@ -70,7 +70,8 @@ def test_changed_same_size_same_time_and_sibling_path_retain_full_source_identit
     assert {row["id"] for row in root}.isdisjoint(row["id"] for row in sibling)
     assert len({row["id"] for row in root} & {row["id"] for row in before["chunks"]}) == 1
     assert {row["hash"] for row in root} == {row["hash"] for row in sibling}
-    assert all(row["updatedAt"] == 1800000001000 for row in after["chunks"])
+    original_times = {row["id"]: row["updatedAt"] for row in before["chunks"]}
+    assert all(row["updatedAt"] == original_times.get(row["id"], 1800000001000) for row in after["chunks"])
     assert len(after["chunks"]) == len(after["fts"]) == len(after["details"]) == len(after["provenance"]) == len(after["recall"]) == 4
     assert after["sources"][0]["hash"] != before["sources"][0]["hash"]
     with store.connect() as db:
@@ -113,7 +114,7 @@ def test_december_reuses_published_vector_and_refreshes_annotations_on_retry(tmp
             return [[len(self.requests), 1] for _ in texts]
 
     provider = Provider()
-    config = MemoryConfig(workspace_dir=tmp_path, openclaw_version="v2026.12.3")
+    config = MemoryConfig(workspace_dir=tmp_path)
     workspace = MemoryWorkspace(tmp_path)
     store = SQLiteMemoryStore(config, provider, embedding_cache_enabled=False)
     note = tmp_path / "MEMORY.md"
@@ -150,8 +151,7 @@ def test_december_reuses_published_vector_and_refreshes_annotations_on_retry(tmp
 
 
 def test_december_refresh_repairs_chunk_details_missing_from_an_older_store(tmp_path, monkeypatch):
-    config = MemoryConfig(workspace_dir=tmp_path, openclaw_version="v2026.12.3",
-                          flags=FeatureFlags(vector_search=False))
+    config = MemoryConfig(workspace_dir=tmp_path, flags=FeatureFlags(vector_search=False))
     workspace = MemoryWorkspace(tmp_path)
     _write(tmp_path / "MEMORY.md", "- Existing entry.")
     store = SQLiteMemoryStore(config, None)

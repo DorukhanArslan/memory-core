@@ -20,7 +20,7 @@ pin 4c42815348):
   upstream's ``ingestDreamingPhaseSignals``; daily-only evidence uses its source days for
   phase freshness, not the ingestion timestamp.
 
-The v2026.9.9 light sweep accepts resolved light options. It ingests evidence, checks
+The light sweep accepts resolved light options. It ingests evidence, checks
 source files, stages fresh groups under the workspace lock and publishes a phase report.
 Other manual sweep profiles use the lightweight ranking described above. REM narrative
 and evidence extraction are outside that ranking. Timestamp handling targets persisted
@@ -223,7 +223,7 @@ def run_dreaming_sweep(
     ``memory.promotion.applied`` event; the light and REM sweeps pass it to the ``memory.recall.*``
     events of their ingestion too). ``ingestion`` (default ``None``: none) makes a light or REM sweep
     ingest the daily notes and the session transcripts first, like upstream's phases
-    (:class:`DreamingIngestion`). Supply ``light_options`` to run the v2026.9.9 light
+    (:class:`DreamingIngestion`). Supply ``light_options`` to run the light
     selection and publication pipeline with live source, staged-key freshness and diary
     coverage checks. It ingests daily notes before publishing even without an explicit
     ingestion source. It returns staged groups in ``light_entries`` with their contributing

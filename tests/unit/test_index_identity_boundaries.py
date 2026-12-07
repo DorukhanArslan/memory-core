@@ -47,7 +47,7 @@ def test_json_version_coercion_preserves_native_diagnostics(field, value, code, 
 
 def test_newer_version_still_takes_precedence_over_an_older_dimension():
     arguments = _matching_params()
-    arguments["params"]["meta"].update(provenanceVersion="0x0", chunkingVersion="0b110")
+    arguments["params"]["meta"].update(provenanceVersion="0x0", chunkingVersion="0b1000")
     result = run_index_identity(arguments)
     assert result["code"] == "chunking_version"
     assert result["versionOrder"] == "newer"

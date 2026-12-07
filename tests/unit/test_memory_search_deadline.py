@@ -108,16 +108,14 @@ def test_unavailable_result_shape_and_reason_defaults():
 
 def test_december_deadline_guidance_without_an_agent_keeps_failure_provenance():
     result = build_memory_search_unavailable_result(
-        "the backend stalled", deadline=True, openclaw_version="v2026.12.3",
-        runtime_identity=OPENCLAW_COMPAT_RUNTIME_IDENTITY,
+        "the backend stalled", deadline=True, runtime_identity=OPENCLAW_COMPAT_RUNTIME_IDENTITY,
     )
     assert result["action"] == result["debug"]["action"] == (
         "Retry memory_search. If memory-corpus timeouts persist, inspect this agent's memory index before rebuilding it."
     )
     assert result["timedOut"] is True
     assert "timedOut" not in build_memory_search_unavailable_result(
-        "the backend stalled", openclaw_version="v2026.12.3",
-    )
+        "the backend stalled")
 
 
 def test_unavailable_result_classifies_quota_and_sqlite_reasons():

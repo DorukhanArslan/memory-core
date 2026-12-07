@@ -16,8 +16,7 @@ from types import MappingProxyType
 from typing import Any
 
 from memory_core.bootstrap.files import SESSION_KINDS, SessionKind
-from memory_core.config import DECEMBER_VERSIONS, OpenClawVersion
-from memory_core.memory_flush import session_total_tokens_version
+from memory_core.memory_flush import SESSION_TOTAL_TOKENS_VERSION
 
 # The entry fields the kit reads and the JSON type each has when present and not null.
 _ENTRY_FIELD_TYPES: dict[str, tuple[type, str]] = {
@@ -83,8 +82,7 @@ class SessionState:
         )
 
     def after_compaction(
-        self, *, tokens_after: int | float | None = None, openclaw_version: OpenClawVersion = "v2026.9.9",
-    ) -> SessionState:
+        self, *, tokens_after: int | float | None = None) -> SessionState:
         """The state after the host compacted the session's history (next compaction cycle).
 
         Port of the token part of upstream ``incrementCompactionCount``
@@ -103,7 +101,7 @@ class SessionState:
         ):
             entry["totalTokens"] = math.floor(tokens_after)
             entry["totalTokensFresh"] = True
-            entry["totalTokensVersion"] = session_total_tokens_version(openclaw_version)
+            entry["totalTokensVersion"] = SESSION_TOTAL_TOKENS_VERSION
         else:
             entry["totalTokensFresh"] = False
             entry.pop("totalTokensVersion", None)
@@ -159,8 +157,7 @@ class SessionState:
 
 
 def apply_turn_usage(
-    session: SessionState, usage: TurnUsage | None, *, openclaw_version: OpenClawVersion = "v2026.9.9",
-) -> SessionState:
+    session: SessionState, usage: TurnUsage | None) -> SessionState:
     """The session after a completed turn: its token snapshot from the provider's usage.
 
     The September format stores the last prompt. December includes its completion tokens.
@@ -172,15 +169,14 @@ def apply_turn_usage(
     completion = usage.completion_tokens if usage is not None else None
     if _is_count(prompt) and prompt > 0:
         total = prompt
-        if openclaw_version in DECEMBER_VERSIONS and _is_count(completion):
+        if _is_count(completion):
             total += completion
         entry["totalTokens"] = total
         entry["totalTokensFresh"] = True
-        entry["totalTokensVersion"] = session_total_tokens_version(openclaw_version)
+        entry["totalTokensVersion"] = SESSION_TOTAL_TOKENS_VERSION
     else:
         entry["totalTokensFresh"] = False
-        if openclaw_version in DECEMBER_VERSIONS:
-            entry.pop("totalTokensVersion", None)
+        entry.pop("totalTokensVersion", None)
     return replace(
         session, entry=entry, last_output_tokens=completion if _is_count(completion) else None
     )

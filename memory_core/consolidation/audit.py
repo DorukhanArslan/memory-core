@@ -92,7 +92,7 @@ def audit_short_term_promotion_artifacts(
     """
     if identity == OPENCLAW_COMPAT_RUNTIME_IDENTITY:
         from memory_core.consolidation.dreaming_repair import audit_workspace_recall
-        return audit_workspace_recall(config.workspace_dir, now_ms, openclaw_version=config.openclaw_version)
+        return audit_workspace_recall(config.workspace_dir, now_ms)
     del now_ms
     store_path = recall_store_path(config.workspace_dir)
     if not store_path.exists():
@@ -175,7 +175,7 @@ def repair_short_term_promotion_artifacts(
     """
     if identity == OPENCLAW_COMPAT_RUNTIME_IDENTITY:
         from memory_core.consolidation.dreaming_repair import repair_workspace_recall
-        return repair_workspace_recall(config.workspace_dir, now_ms, openclaw_version=config.openclaw_version)
+        return repair_workspace_recall(config.workspace_dir, now_ms)
     store_path = recall_store_path(config.workspace_dir)
     lock_path = promotion_lock_path(config.workspace_dir)
     removed_invalid_entries = 0

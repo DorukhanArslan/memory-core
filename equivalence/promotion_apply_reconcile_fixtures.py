@@ -1,4 +1,3 @@
-"""Proposed fixed #43 literals. No expected result or coverage is supplied."""
 from copy import deepcopy
 
 

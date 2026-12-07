@@ -1,9 +1,18 @@
-"""Managed dreaming definitions, operator-owned rows and historical repairs."""
 NOW = 1767225600000
+
+
 KEY = "memory-core:memory-dreaming-promotion"
+
+
 TAG = "[managed-by=memory-core.short-term-promotion]"
+
+
 LIGHT_TAG = "[managed-by=memory-core.dreaming.light]"
+
+
 REM_TAG = "[managed-by=memory-core.dreaming.rem]"
+
+
 TOKEN = "__openclaw_memory_core_short_term_promotion_dream__"
 
 

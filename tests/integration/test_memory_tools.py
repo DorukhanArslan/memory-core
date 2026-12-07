@@ -463,8 +463,8 @@ def test_memory_search_corpus_all_balances_memory_and_supplements(tmp_path: Path
         "w1.md",
         "w2.md",
         "w3.md",
+        "w4.md",
     ]
-    # MEMORY.md is two chunks (heading and entry), so the wiki share is 3.
     assert len(paths_by_corpus) == 5
 
 
@@ -561,10 +561,9 @@ def test_mmr_config_is_applied_to_store_search(tmp_path: Path, monkeypatch):
 
     real_mmr = apply_mmr_to_hybrid_results
 
-    def spy_mmr(items, *, enabled, lambda_, openclaw_version):
-        assert openclaw_version == cfg.openclaw_version
+    def spy_mmr(items, *, enabled, lambda_):
         calls.append((enabled, lambda_))
-        return real_mmr(items, enabled=enabled, lambda_=lambda_, openclaw_version=openclaw_version)
+        return real_mmr(items, enabled=enabled, lambda_=lambda_)
 
     monkeypatch.setattr("memory_core.index.hybrid.apply_mmr_to_hybrid_results", spy_mmr)
 

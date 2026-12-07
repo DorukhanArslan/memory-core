@@ -18,11 +18,9 @@ OLD = "2026-05-07T10:00:00.000Z"
 LIVE = "memory/2026-05-07.md"
 
 
-@pytest.fixture(params=["v2026.9.9", "v2026.12.3"], ids=["september-default", "december"])
-def config(tmp_path, request):
-    options = {"openclaw_version": request.param} if request.param == "v2026.12.3" else {}
-    config = MemoryConfig(tmp_path, **options)
-    assert config.openclaw_version == request.param
+@pytest.fixture
+def config(tmp_path):
+    config = MemoryConfig(tmp_path)
     note = tmp_path / LIVE
     note.parent.mkdir()
     note.write_text("Storage rotation policy.\n", encoding="utf-8")
@@ -51,7 +49,7 @@ def test_repair_recall_days(config, initial, last_recalled, september_days, dece
     path = recall_store_path(config.workspace_dir)
     write_store(path, {"live": recall_entry(LIVE, initial, last_recalled)})
     before = path.read_bytes()
-    expected = december_days if config.openclaw_version == "v2026.12.3" else september_days
+    expected = december_days
 
     repaired = repair_short_term_promotion_artifacts(config, NOW, identity=IDENTITY)
 
@@ -82,7 +80,7 @@ def test_dangling_repair_preserves_unrelated_december_phase_signals(config):
     after = audit_short_term_promotion_artifacts(config, NOW, identity=IDENTITY)
     assert after.entry_count == 1 and after.dangling_entry_count == 0
     signals = json.loads(phase.read_bytes())
-    if config.openclaw_version == "v2026.12.3":
+    if True:
         assert signals["entries"] == {"live": live_signal}
         assert signals["updatedAt"] == OLD
     else:

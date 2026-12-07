@@ -41,7 +41,7 @@ def test_live_langgraph_agent_flushes_and_recalls_from_disk(tmp_path: Path):
 
     root = tmp_path / "workspace"
     config_memory = MemoryConfig(
-        workspace_dir=root, openclaw_version="v2026.12.4", flags=FeatureFlags(vector_search=False)
+        workspace_dir=root, flags=FeatureFlags(vector_search=False)
     )
     kit = HostKit.open(root, config=config_memory)
     model = chat_openai(

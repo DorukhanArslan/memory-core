@@ -243,7 +243,7 @@ def test_non_unicode_ignore_case_does_not_fold_non_ascii() -> None:
     assert is_contaminated_dreaming_snippet("Session Key abc Session ID def")
     assert is_contaminated_dreaming_snippet("SESSION KEY abc session id def")
     assert not is_contaminated_dreaming_snippet("ſession Key abc Session ID def")
-    assert is_contaminated_dreaming_snippet("Conversation Summary: x")
+    assert not is_contaminated_dreaming_snippet("Conversation Summary: x")
     assert not is_contaminated_dreaming_snippet("Converſation Summary: x")
     # \b and \d are ASCII-only like JavaScript's: Arabic-Indic digits are not digits.
     snippet = (

@@ -68,18 +68,18 @@ def test_continuation_and_active_instance_share_current_projection_without_copyi
     catalog.upsert_session(KEY, {"sessionId": "new", "previousSessionId": "old", "updatedAt": 2000})
     catalog.append_message("new", {"role": "user", "content": "New context"}, session_key=KEY, event_id="new-user")
     current = catalog.get_session_entry(KEY)
-    assert current["participantCount"] == 1 and current["abortedLastRun"] is False
+    assert current["participantCount"] == 1 and "abortedLastRun" not in current
     assert catalog.read_continuation("new", session_key=KEY)["entry"] == current
     assert catalog.read_continuation("old", session_key=KEY)["entry"] == current
     instances = {entry["sessionId"]: entry for entry in catalog.list_transcript_instances()}
     assert instances["new"]["entry"]["participants"] == current["participants"]
-    assert instances["new"]["entry"]["abortedLastRun"] is False
+    assert "abortedLastRun" not in instances["new"]["entry"]
     assert "participants" not in instances["old"]["entry"]
     assert "participantCount" not in instances["old"]["entry"]
     assert "abortedLastRun" not in instances["old"]["entry"]
 
 
-def test_rotation_clear_is_persisted_and_same_generation_replacement_has_no_aborted_default(tmp_path):
+def test_rotation_preserves_explicit_abort_and_same_generation_replacement_has_no_aborted_default(tmp_path):
     catalog = _catalog(tmp_path)
     assert "abortedLastRun" not in catalog.get_session_entry(KEY)
     catalog.upsert_session(KEY, {"sessionId": "old", "abortedLastRun": True})
@@ -88,22 +88,22 @@ def test_rotation_clear_is_persisted_and_same_generation_replacement_has_no_abor
                                 "restartRecoveryRuns": [{"runId": "stale"}],
                                 "restartRecoveryDeliveryRunId": "delivery-adoption"})
     current = catalog.get_session_entry(KEY)
-    assert current["abortedLastRun"] is False
+    assert current["abortedLastRun"] is True
     assert "restartRecoveryRuns" not in current
     assert current["restartRecoveryDeliveryRunId"] == "delivery-adoption"
-    assert MemorySessionCatalog(catalog.path).get_session_entry(KEY)["abortedLastRun"] is False
+    assert MemorySessionCatalog(catalog.path).get_session_entry(KEY)["abortedLastRun"] is True
     catalog.upsert_session(KEY, {"sessionId": "new", "label": "same-generation replacement"})
     assert "abortedLastRun" not in catalog.get_session_entry(KEY)
 
 
-def test_lifecycle_revision_rotation_uses_the_same_actual_recovery_clear(tmp_path):
+def test_lifecycle_revision_preserves_explicit_abort(tmp_path):
     catalog = _catalog(tmp_path)
     catalog.upsert_session(KEY, {"sessionId": "old", "lifecycleRevision": "one", "abortedLastRun": True})
-    assert catalog.get_session_entry(KEY)["abortedLastRun"] is False
+    assert catalog.get_session_entry(KEY)["abortedLastRun"] is True
     catalog.upsert_session(KEY, {"sessionId": "old", "lifecycleRevision": "one", "abortedLastRun": True})
     assert catalog.get_session_entry(KEY)["abortedLastRun"] is True
     catalog.upsert_session(KEY, {"sessionId": "old", "lifecycleRevision": "two", "abortedLastRun": True})
-    assert catalog.get_session_entry(KEY)["abortedLastRun"] is False
+    assert catalog.get_session_entry(KEY)["abortedLastRun"] is True
 
 
 def test_public_participant_projection_preserves_agent_and_process_only_catalog_boundaries(tmp_path):

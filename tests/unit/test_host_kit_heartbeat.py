@@ -263,7 +263,7 @@ def test_complete_records_usage_without_a_flush(tmp_path):
 
     outcome = run.complete("Two builds are red.", usage=TurnUsage(199_000, 40))
 
-    assert outcome.session.entry["totalTokens"] == 199_000
+    assert outcome.session.entry["totalTokens"] == 199_040
     assert outcome.session.last_output_tokens == 40
     assert "memoryFlush" not in outcome.session.entry
     assert not (tmp_path / "memory").exists()

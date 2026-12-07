@@ -1,14 +1,6 @@
 """Upstream bootstrap budget constants and policy-digest keywords.
 
-Extracted by scripts/extract_upstream_constants.py.
-Generated from OpenClaw eb377ac59e6c9fd6c7705028034812becf00271b:
-src/agents/embedded-agent-helpers/bootstrap.ts,
-src/agents/bootstrap-budget.ts,
-src/agents/bootstrap-budget-warning.ts.
-Do not edit by hand: re-run the script; tests/integration/test_extracted_upstream_constants.py
-checks these values against the source.
-The *_UNBOUNDED_KEYWORDS match without word boundaries (the second alternation
-group of the upstream /\b(?:...)\b|(?:...)/iu patterns).
+Source identifiers and public strings used by the SDK.
 """
 
 from __future__ import annotations

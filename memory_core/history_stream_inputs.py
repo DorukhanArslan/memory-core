@@ -1,7 +1,7 @@
 """Model-callback tool-input repair for unowned completion/Responses replay.
 
 Ports the unsigned branch of ``sanitizeReplayToolCallInputs`` and its name
-resolver from OpenClaw v2026.9.9's ``attempt-tool-call-replay-sanitization.ts``
+resolver from OpenClaw's ``attempt-tool-call-replay-sanitization.ts``
 and ``attempt-tool-call-name-resolution.ts``. This callback owner deliberately
 differs from the persisted-history input sanitizer: it resolves offered tool
 aliases and structured names, and does not interpret ``partialJson``.

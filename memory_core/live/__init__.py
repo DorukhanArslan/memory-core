@@ -25,7 +25,7 @@ from memory_core.bootstrap import (
 from memory_core.bootstrap.files import BootstrapMode
 from memory_core.bootstrap.tools_md import ToolsMdMigrationFinding
 from memory_core.client import Memory
-from memory_core.config import MemoryConfig, OpenClawVersion
+from memory_core.config import MemoryConfig
 from memory_core.current_time import DEFAULT_TIME_FORMAT
 from memory_core.embeddings.base import EmbeddingProvider
 from memory_core.flags import FeatureFlags
@@ -136,7 +136,6 @@ class LiveIdentity:
         has_bootstrap_file_access: bool = False,
         is_canonical_workspace: bool = True,
         path_style: str = "absolute",
-        openclaw_version: OpenClawVersion = "v2026.9.9",
     ) -> "LiveIdentity":
         """Load a workspace's bootstrap files for live prompts.
 
@@ -174,8 +173,7 @@ class LiveIdentity:
             max_chars=max_chars_per_file,
             total_max_chars=total_max_chars,
             path_style=path_style,
-            openclaw_version=openclaw_version,
-        )
+            )
         return cls(
             sections=tuple((file.path, file.content) for file in context.files),
             bootstrap_text=context.bootstrap_text,
@@ -241,7 +239,6 @@ class LiveIdentityStore:
         has_bootstrap_file_access: bool = False,
         is_canonical_workspace: bool = True,
         path_style: str = "absolute",
-        openclaw_version: OpenClawVersion = "v2026.9.9",
     ):
         self.identity_dir = Path(identity_dir)
         self.required_files = tuple(required_files)
@@ -254,7 +251,6 @@ class LiveIdentityStore:
         self.has_bootstrap_file_access = has_bootstrap_file_access
         self.is_canonical_workspace = is_canonical_workspace
         self.path_style = path_style
-        self.openclaw_version = openclaw_version
         self._cached = None
 
     def load(self) -> LiveIdentity:
@@ -275,8 +271,7 @@ class LiveIdentityStore:
             has_bootstrap_file_access=self.has_bootstrap_file_access,
             is_canonical_workspace=self.is_canonical_workspace,
             path_style=self.path_style,
-            openclaw_version=self.openclaw_version,
-        )
+            )
         return self._cached
 
 
@@ -704,7 +699,6 @@ class SubjectMemory:
         redacted_transcript = redactor(transcript) if redactor is not None else transcript
         plan = build_memory_flush_plan(
             workspace_dir=self.memory.workspace.root,
-            openclaw_version=self.memory.config.openclaw_version,
             now_ms=now_ms,
             timezone=timezone,
             time_format=time_format,

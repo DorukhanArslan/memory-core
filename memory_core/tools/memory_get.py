@@ -34,7 +34,7 @@ from pathlib import Path
 from typing import Any
 
 from memory_core.bootstrap._js import js_trim, truncate_utf16_safe, utf16_len
-from memory_core.config import DECEMBER_VERSIONS, MemoryConfig, OpenClawVersion
+from memory_core.config import MemoryConfig
 from memory_core.cancellation import CancellationSignal
 from memory_core.supplements import MemoryCorpusSupplement, RegisteredMemoryCorpusSupplement
 from memory_core.tools.common import (
@@ -64,10 +64,6 @@ MEMORY_GET_CORPORA = ("memory", "wiki", "all")
 # memory-core has no extra paths), and the outcome guidance shared by both tools.
 MEMORY_TOOL_FILES_DESCRIPTION = "MEMORY.md, USER.md, Markdown files recursively under memory/"
 MEMORY_TOOL_CORPUS_OUTCOME_GUIDANCE = (
-    "Corpus outcomes cover each requested corpus; a corpus warning means results are partial "
-    "and must be surfaced to the user."
-)
-DECEMBER_CORPUS_OUTCOME_GUIDANCE = (
     "Corpus outcomes cover each requested corpus; only a top-level corpus warning means results "
     "are partial and must be surfaced to the user. An optional corpus outcome of not-registered "
     "in a multi-corpus result is informational."
@@ -101,7 +97,6 @@ MEMORY_GET_TOOL_PARAMETERS: dict[str, Any] = {
 
 def memory_get_tool_definition(
     *, extra_paths: Sequence[str | Path | Mapping[str, str]] = (),
-    openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> dict[str, Any]:
     """``{"name", "description", "parameters"}`` of the upstream ``memory_get`` tool.
 
@@ -110,12 +105,9 @@ def memory_get_tool_definition(
     :func:`execute_memory_get_tool` also rejects an unknown corpus independently,
     raising ordinary ``MemoryToolError`` with native name ``Error`` and no status.
     """
-    description = MEMORY_GET_TOOL_DESCRIPTION
-    if openclaw_version in DECEMBER_VERSIONS:
-        description = description.replace(MEMORY_TOOL_CORPUS_OUTCOME_GUIDANCE, DECEMBER_CORPUS_OUTCOME_GUIDANCE)
     return {
         "name": MEMORY_GET_TOOL_NAME,
-        "description": description.replace(
+        "description": MEMORY_GET_TOOL_DESCRIPTION.replace(
             MEMORY_TOOL_FILES_DESCRIPTION,
             MEMORY_TOOL_FILES_DESCRIPTION + (", configured extra paths" if extra_paths else ""),
             1,

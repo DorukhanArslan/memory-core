@@ -226,7 +226,8 @@ def test_before_turn_folds_signatures_and_the_bootstrap_turn_into_the_session(tm
         truncation_warning_mode="once",
         context_injection="continuation-skip",
     )
-    assert first.workspace == expected
+    assert first.workspace.warnings
+    assert dataclasses.replace(first.workspace, warnings=expected.warnings) == expected
     assert first.workspace.prompt_warning.warning_shown
     assert first.session == dataclasses.replace(
         session,
@@ -235,7 +236,7 @@ def test_before_turn_folds_signatures_and_the_bootstrap_turn_into_the_session(tm
     )
     assert session.completed_bootstrap_turn is False
     second = kit.before_turn(first.session, has_bootstrap_file_access=True)
-    assert not second.workspace.prompt_warning.warning_shown
+    assert second.workspace.prompt_warning.warning_shown
 
 
 def test_pending_bootstrap_without_file_access_is_limited(tmp_path):
@@ -262,7 +263,7 @@ def test_retired_workspace_state_fails_closed(tmp_path):
 
 
 def test_december_bootstrap_repeats_the_prompt_notice_but_logs_each_file_revision_once(tmp_path):
-    kit = HostKit(_memory(tmp_path, openclaw_version="v2026.12.3"), bootstrap_max_chars=120,
+    kit = HostKit(_memory(tmp_path), bootstrap_max_chars=120,
                   truncation_warning_mode="off", now_ms=lambda: NOW_MS)
     soul = tmp_path / "SOUL.md"
     soul.write_text("long " * 200)

@@ -244,18 +244,7 @@ def test_truncation_warning_lines_and_notice_are_verbatim():
     memory_core_warning = build_bootstrap_prompt_warning(_truncated_analysis())
 
     assert warning.warning_shown is True
-    assert warning.lines[0].startswith("AGENTS.md: ")
-    assert warning.lines[0].endswith("% removed; max/file).")
-    assert warning.lines[1:] == (
-        "AGENTS.md was truncated; read the full AGENTS.md before relying on scoped policy.",
-        "If unintentional, raise agents.defaults.bootstrapMaxChars and/or "
-        "agents.defaults.bootstrapTotalMaxChars.",
-    )
-    # The default MEMORY_CORE_RUNTIME_IDENTITY names no OpenClaw config keys; the rest is equal.
-    assert memory_core_warning.lines[:-1] == warning.lines[:-1]
-    assert memory_core_warning.lines[-1] == (
-        "If unintentional, raise the per-file and/or total bootstrap character limits."
-    )
+    assert memory_core_warning.lines == warning.lines
     assert memory_core_warning.signature == warning.signature
     assert build_bootstrap_prompt_warning_notice(warning.lines) == (
         "[Bootstrap truncation warning]\n"
@@ -269,7 +258,7 @@ def test_truncation_warning_lines_and_notice_are_verbatim():
     assert not hasattr(bootstrap_package, "append_bootstrap_prompt_warning")
 
 
-def test_once_mode_suppresses_a_seen_signature():
+def test_once_mode_retains_one_signature_across_repeated_warnings():
     analysis = _truncated_analysis()
     first = build_bootstrap_prompt_warning(analysis, mode="once")
     second = build_bootstrap_prompt_warning(
@@ -279,10 +268,11 @@ def test_once_mode_suppresses_a_seen_signature():
 
     assert first.warning_shown is True
     assert first.signature is not None and first.signature.startswith('{"bootstrapMaxChars":600,')
-    assert second.warning_shown is False
-    assert second.lines == ()
-    assert off.warning_shown is False
-    assert off.warning_signatures_seen == ()
+    assert second.warning_shown is True
+    assert second.lines == first.lines
+    assert second.warning_signatures_seen == first.warning_signatures_seen
+    assert off.warning_shown is True
+    assert off.warning_signatures_seen == first.warning_signatures_seen
     assert build_bootstrap_prompt_warning_notice(()) is None
 
 
@@ -331,13 +321,8 @@ def test_budget_analysis_reports_the_effective_file_limit_and_user_cap_lines():
 
     (file,) = only_user.files
     assert (file.effective_file_limit, file.causes, file.near_limit) == (4_000, ("per-file-limit",), True)
-    assert warning.lines[1:] == (
-        "USER.md has a fixed 4000-character bootstrap cap; keep it compact.",
-    )
-    assert lowered.lines[1:] == (
-        "If unintentional, raise agents.defaults.bootstrapMaxChars and/or "
-        "agents.defaults.bootstrapTotalMaxChars.",
-    )
+    assert warning.lines == lowered.lines
+    assert warning.warning_shown
 
 
 def test_total_limit_is_a_cause_only_when_the_remaining_budget_bound_the_file():

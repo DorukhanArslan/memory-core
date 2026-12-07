@@ -61,6 +61,7 @@ def test_reindex_writes_upstream_shaped_meta_for_fts_only(tmp_path):
         "chunkTokens": 400,
         "chunkOverlap": 80,
         "chunkingVersion": MEMORY_CHUNKING_VERSION,
+        "embeddingInputFormatVersion": 0,
         "ftsTokenizer": "unicode61",
         "provenanceVersion": MEMORY_INDEX_PROVENANCE_VERSION,
     }
@@ -251,12 +252,19 @@ def test_december_model_format_upgrade_reembeds_unchanged_text_before_reusing_ca
 
     model = Capture()
     workspace = _workspace(tmp_path)
-    old = SQLiteMemoryStore(_config(tmp_path), model)
+    config = _config(tmp_path)
+    # Seed an actual index with raw document embeddings and persist its older format.
+    old = SQLiteMemoryStore(replace(config, embedding_input_format=EmbeddingInputFormat(query="", document="")), model)
     old.reindex(workspace)
     old_text, = model.documents
-    old_key = old.read_index_meta()["providerKey"]
+    meta = old.read_index_meta()
+    old_key = "original-raw-embedding-space"
+    with old.connect() as db:
+        db.execute("UPDATE memory_index_meta SET value=? WHERE key=?", (json.dumps({
+            **meta, "providerKey": old_key, "embeddingInputFormatVersion": 0,
+        }), MEMORY_INDEX_META_KEY))
+        db.execute("UPDATE memory_embedding_cache SET provider_key=?", (old_key,))
 
-    config = replace(old.config, openclaw_version="v2026.12.3")
     store = SQLiteMemoryStore(config, model)
     assert store.index_identity()["versionOrder"] == "older"
     assert store.search("glacier")[0].path == "MEMORY.md"
@@ -292,7 +300,7 @@ def test_december_identity_keeps_only_compatible_lexical_rows_during_format_upgr
 
     model = FakeEmbeddingProvider()
     model.model = "nvidia/nemotron-3.5-embed-large"
-    store = SQLiteMemoryStore(replace(_config(tmp_path), openclaw_version="v2026.12.3"), model)
+    store = SQLiteMemoryStore(replace(_config(tmp_path)), model)
     store.reindex(_workspace(tmp_path))
     stored = store.read_index_meta()
     assert stored["embeddingInputFormatVersion"] == 1

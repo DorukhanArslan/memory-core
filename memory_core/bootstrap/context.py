@@ -22,8 +22,6 @@ from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
-
-from memory_core.config import DECEMBER_VERSIONS, OpenClawVersion
 from memory_core.bootstrap._js import js_to_well_formed, js_trim
 from memory_core.bootstrap.budget import (
     DEFAULT_BOOTSTRAP_MAX_CHARS,
@@ -150,7 +148,6 @@ def build_workspace_context(
     truncation_warning_mode: BootstrapPromptWarningMode = "always",
     seen_truncation_signatures: Iterable[str] = (),
     path_style: str = "absolute",
-    openclaw_version: OpenClawVersion = "v2026.9.9",
     identity: RuntimeIdentity = MEMORY_CORE_RUNTIME_IDENTITY,
     config: Mapping[str, Any] | None = None,
     artifact_provenance: MemoryArtifactProvenanceStore | None = None,
@@ -196,9 +193,8 @@ def build_workspace_context(
     status = resolve_bootstrap_status(root, layout)
     setup_completed = is_workspace_setup_completed(root)
     loaded = load_workspace_bootstrap_files(root, layout)
-    if openclaw_version in DECEMBER_VERSIONS:
-        workspace_path = os.path.abspath(os.path.expanduser(root))
-        loaded = [file.with_origin({"kind": "agent-workspace", "rootPath": workspace_path}) for file in loaded]
+    workspace_path = os.path.abspath(os.path.expanduser(root))
+    loaded = [file.with_origin({"kind": "agent-workspace", "rootPath": workspace_path}) for file in loaded]
     filter_warnings: list[str] = []
     filtered = filter_bootstrap_files(
         loaded,
@@ -241,8 +237,7 @@ def build_workspace_context(
     )
     bootstrap_files = [] if decision.skip_injection else filtered
     budgeted = build_bootstrap_context_files(
-        bootstrap_files, max_chars=max_chars, total_max_chars=total_max_chars, openclaw_version=openclaw_version
-    )
+        bootstrap_files, max_chars=max_chars, total_max_chars=total_max_chars)
     include_bootstrap = bootstrap_mode == "full"
     context_files = [
         file
@@ -253,11 +248,10 @@ def build_workspace_context(
         file for file in bootstrap_files if include_bootstrap or file.name != layout.bootstrap_file
     ]
     analysis = analyze_bootstrap_budget(
-        build_bootstrap_injection_stats(stats_files, context_files, openclaw_version=openclaw_version),
+        build_bootstrap_injection_stats(stats_files, context_files),
         bootstrap_max_chars=max_chars,
         bootstrap_total_max_chars=total_max_chars,
-        openclaw_version=openclaw_version,
-    )
+        )
     prompt_warning = build_bootstrap_prompt_warning(
         analysis,
         mode=truncation_warning_mode,

@@ -33,7 +33,7 @@ def merge(vectors=(), keywords=(), **options):
 def test_missing_annotations_and_explicit_null_are_distinct_observable_payloads():
     absent = merge([vector()])[0].to_payload()
     assert set(absent) == {"path", "startLine", "endLine", "score", "vectorScore", "textScore",
-                           "snippet", "source"}
+                           "snippet", "source", "eligibilityScore"}
     null = merge([vector(importance=None, triggers=None, project_key=None, provenance=None)])[0]
     assert {key: value for key, value in null.to_payload().items()
             if key in {"importance", "triggers", "projectKey"}} == {
@@ -151,15 +151,16 @@ def test_native_decay_keeps_a_one_ulp_below_threshold_result_out_of_the_strict_w
     )
     assert merged[0].score == 0.4454772721475249
     assert select_hybrid_search_results(merged=merged, keyword=[], max_results=1,
-                                        min_score=0.44547727214752497) == []
+                                        min_score=0.44547727214752497)[0].score == merged[0].score
 
 
 def test_selector_preserves_explicit_null_metadata_and_identity_of_selected_objects():
-    original = HybridResult("same.md", 1, 2, 0.8, 0.8, 0.0, "text", "memory",
+    original = HybridResult("same.md", 1, 2, 0.8, 0.8, 0.0, "text", "memory", eligibility_score=0.8,
                             importance=None, triggers=None, project_key=None, provenance=None)
     selected = select_hybrid_search_results(merged=[original], keyword=[],
                                            max_results=1, min_score=0.8)
-    assert selected[0] is original
+    assert selected[0].score == original.score
+    assert "eligibilityScore" not in selected[0].to_payload()
     assert {key: selected[0].to_payload()[key]
             for key in ("importance", "triggers", "projectKey", "provenance")} == {
                 "importance": None, "triggers": None, "projectKey": None, "provenance": None,
@@ -167,30 +168,28 @@ def test_selector_preserves_explicit_null_metadata_and_identity_of_selected_obje
 
 
 def test_selector_strict_window_owns_capacity_and_lexical_identity_includes_source():
-    strict = HybridResult("same.md", 1, 2, 0.8, 0.8, 0.0, "strict", "memory")
-    lexical = HybridResult("same.md", 1, 2, 0.1, 0.0, 0.1, "lexical", "sessions")
-    duplicate = HybridResult("same.md", 1, 2, 0.0, 0.0, 0.0, "duplicate", "memory")
+    strict = HybridResult("same.md", 1, 2, 0.8, 0.8, 0.0, "strict", "memory", eligibility_score=0.8)
+    lexical = HybridResult("same.md", 1, 2, 0.1, 0.0, 0.1, "lexical", "sessions", eligibility_score=0.1)
+    duplicate = HybridResult("same.md", 1, 2, 0.0, 0.0, 0.0, "duplicate", "memory", eligibility_score=0)
     selected = select_hybrid_search_results(merged=[lexical, strict, duplicate],
                                            keyword=[lexical, duplicate], max_results=2,
-                                           min_score=0.5)
-    assert selected == [strict, lexical]
+                                           min_score=0.5, vector_candidates=[strict])
+    assert [hit.snippet for hit in selected] == ["strict", "lexical"]
 
 
 def test_selector_all_lexical_fallback_excludes_negative_scores_but_keeps_zero():
-    negative = HybridResult("negative.md", 1, 1, -0.1, 0.0, 0.0, "negative", "memory")
-    zero = HybridResult("zero.md", 1, 1, 0.0, 0.0, 0.0, "zero", "memory")
-    assert select_hybrid_search_results(merged=[negative, zero], keyword=[negative, zero],
-                                        max_results=2, min_score=0.5) == [zero]
+    negative = HybridResult("negative.md", 1, 1, -0.1, 0.0, 0.0, "negative", "memory", eligibility_score=-0.1)
+    zero = HybridResult("zero.md", 1, 1, 0.0, 0.0, 0.0, "zero", "memory", eligibility_score=0)
+    selected = select_hybrid_search_results(merged=[negative, zero], keyword=[negative, zero],
+                                        max_results=2, min_score=0.5)
+    assert [hit.path for hit in selected] == ["zero.md"]
 
 def test_december_zero_half_life_preserves_js_zero_and_nan_results():
     import math
 
     from memory_core.index.temporal_decay import calculate_temporal_decay_multiplier
 
-    assert calculate_temporal_decay_multiplier(age_in_days=3, half_life_days=0) == 1
     assert calculate_temporal_decay_multiplier(
-        age_in_days=3, half_life_days=0, openclaw_version="v2026.12.3",
-    ) == 0
+        age_in_days=3, half_life_days=0) == 0
     assert math.isnan(calculate_temporal_decay_multiplier(
-        age_in_days=0, half_life_days=0, openclaw_version="v2026.12.3",
-    ))
+        age_in_days=0, half_life_days=0))

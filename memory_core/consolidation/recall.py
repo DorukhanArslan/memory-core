@@ -22,7 +22,7 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from memory_core.bootstrap._js import js_i_pattern, js_trim
-from memory_core.config import DECEMBER_VERSIONS, MemoryConfig
+from memory_core.config import MemoryConfig
 from memory_core.consolidation._util import (
     clamp_score,
     hash_query,
@@ -318,8 +318,7 @@ def record_short_term_recalls(
             ):
                 continue
             if is_contaminated_dreaming_snippet(
-                raw_snippet, openclaw_version=config.openclaw_version,
-                allow_transcript_turn_snippet=signal_type != "grounded"
+                raw_snippet, allow_transcript_turn_snippet=signal_type != "grounded"
                 and is_short_term_session_corpus_path(normalized_path),
             ):
                 continue
@@ -608,8 +607,7 @@ def undecorate_search_results(results: Iterable[Mapping[str, Any]]) -> list[dict
 
 
 def is_contaminated_dreaming_snippet(
-    raw: str, *, allow_transcript_turn_snippet: bool = False, openclaw_version: str = "v2026.9.9"
-) -> bool:
+    raw: str, *, allow_transcript_turn_snippet: bool = False) -> bool:
     """True for snippets that are pipeline scaffolding rather than memory content.
 
     Port of ``isContaminatedDreamingSnippet``: promotion markers and score
@@ -625,9 +623,7 @@ def is_contaminated_dreaming_snippet(
         return True
     if _DREAMING_TRANSCRIPT_PROMPT_LINE_RE.search(snippet):
         return True
-    summary_header = (
-        _DECEMBER_CONVERSATION_SUMMARY_RE if openclaw_version in DECEMBER_VERSIONS else _RAW_CONVERSATION_SUMMARY_RE
-    )
+    summary_header = _DECEMBER_CONVERSATION_SUMMARY_RE
     if (
         _RAW_SESSION_METADATA_RE.search(snippet)
         or summary_header.match(snippet)

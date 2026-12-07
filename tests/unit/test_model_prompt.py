@@ -32,12 +32,10 @@ def test_model_tool_json_renders_integer_limits_and_nonfinite_values():
     )
 
 
-def _runner(tmp_path, *, tools=(), timezone="UTC", time_format="24", source_policy=None,
-            openclaw_version="v2026.9.9"):
+def _runner(tmp_path, *, tools=(), timezone="UTC", time_format="24", source_policy=None):
     catalog = MemorySessionCatalog(tmp_path / "catalog.sqlite", clock_ms=lambda: NOW,
-                                   openclaw_version=openclaw_version)
-    config = MemoryConfig(workspace_dir=tmp_path / "workspace", openclaw_version=openclaw_version,
-        flags=FeatureFlags(vector_search=False, temporal_decay=False))
+                                   )
+    config = MemoryConfig(workspace_dir=tmp_path / "workspace", flags=FeatureFlags(vector_search=False, temporal_decay=False))
     return HostSessionRunner.open(config.workspace_dir, catalog=catalog,
         session=SessionState.new(session_key=KEY, session_id=SESSION), config=config,
         extra_tools=tools, identity=IDENTITY, seed_bootstrap=False, now_ms=lambda: NOW,
@@ -359,15 +357,14 @@ def test_real_memory_get_loop_keeps_business_return_and_source_owned_model_json(
     asyncio.run(scenario())
 
 
-@pytest.mark.parametrize(("version", "prior_tool", "incoming", "keep"), [
-    ("v2026.12.4", "subagent_settle", {"kind": "internal_system", "sourceTool": "restart"}, True),
-    ("v2026.12.4", "subagent_settle", None, False),
-    ("v2026.12.4", "subagent_settle", {"kind": "inter_session", "sourceTool": "restart"}, False),
-    ("v2026.12.4", "subagent_announce", {"kind": "internal_system", "sourceTool": "restart"}, False),
-    ("v2026.12.3", "subagent_settle", {"kind": "internal_system", "sourceTool": "restart"}, False),
+@pytest.mark.parametrize(("prior_tool", "incoming", "keep"), [
+    ("subagent_settle", {"kind": "internal_system", "sourceTool": "restart"}, True),
+    ("subagent_settle", None, False),
+    ("subagent_settle", {"kind": "inter_session", "sourceTool": "restart"}, False),
+    ("subagent_announce", {"kind": "internal_system", "sourceTool": "restart"}, False),
 ])
-def test_restart_replays_settled_child_result_once(tmp_path, version, prior_tool, incoming, keep):
-    runner = _runner(tmp_path, openclaw_version=version)
+def test_restart_replays_settled_child_result_once(tmp_path, prior_tool, incoming, keep):
+    runner = _runner(tmp_path)
     catalog = runner.catalog
     catalog.upsert_session(KEY, {"sessionId": SESSION})
     result_text = "The calendar helper confirmed Monday."
@@ -378,7 +375,7 @@ def test_restart_replays_settled_child_result_once(tmp_path, version, prior_tool
     catalog.append_events(SESSION, [
         {"type": "label", "id": "child-label", "targetId": "settled", "parentId": "settled", "label": "Calendar"},
     ], session_key=KEY)
-    runner = _runner(tmp_path, openclaw_version=version)
+    runner = _runner(tmp_path)
     current = {"role": "user", "content": "Resume the meeting task."}
     if incoming:
         current["provenance"] = incoming

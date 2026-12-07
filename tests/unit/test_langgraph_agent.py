@@ -256,7 +256,7 @@ def test_due_flush_runs_after_the_reply_and_writes_the_daily_file(tmp_path: Path
     assert _session(state).entry["memoryFlush"] == {"kind": "succeeded", "compactionCount": 0}
     assert state["memory_maintenance"] == {
         "flush": "token_threshold",
-        "tokenCount": 110_000,
+        "tokenCount": 110_020,
         "threshold": THRESHOLD,
         "window": WINDOW,
         "target": DAILY,
@@ -771,7 +771,7 @@ def test_failed_model_call_commits_no_session_state(tmp_path: Path):
     resumed = graph.invoke(None, THREAD)
     assert resumed["messages"][-1].content == "reply 2"
     assert resumed["memory_turn"] is None
-    assert _session(resumed).entry["totalTokens"] == 1_000
+    assert _session(resumed).entry["totalTokens"] == 1_020
     assert [call.messages[-1].content for call in _chat_calls(model)][-2] == "Are you there?"
 
 
@@ -1040,9 +1040,9 @@ def test_stream_usage_decides_whether_a_custom_endpoint_reports_usage(
         )
 
     assert outcomes == {
-        "messages, default": (True, None, "missing_tokens", None),
-        "messages, stream_usage": (True, {"include_usage": True}, "under_threshold", 1_234),
-        "updates, default": (False, None, "under_threshold", 1_234),
+        "messages, default": (True, None, "under_threshold", 2),
+        "messages, stream_usage": (True, {"include_usage": True}, "under_threshold", 1_239),
+        "updates, default": (False, None, "under_threshold", 1_239),
     }
 
 
@@ -1109,7 +1109,7 @@ def test_example_main_chats_against_an_openai_compatible_endpoint(
         "[memory] my-agent-app/, FTS-only search; context window 2000 (--context-window)"
     )
     assert re.fullmatch(
-        r"\[memory\] flush \(token_threshold, 1234 of 750 tokens\): 0 entries appended to"
+        r"\[memory\] flush \(token_threshold, 1239 of 750 tokens\): 0 entries appended to"
         r" memory/\d{4}-\d{2}-\d{2}\.md",
         maintenance,
     )

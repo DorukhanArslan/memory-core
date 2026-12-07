@@ -1,6 +1,3 @@
-"""Common offline provider events and reopened session inputs for context assembly."""
-
-
 def inputs():
     template = {
         "kind": "compaction-context-assembly",

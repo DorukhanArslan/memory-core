@@ -110,8 +110,7 @@ class Console:
     def __init__(self, folder: Path):
         self.root = folder.resolve()
         config = MemoryConfig(
-            self.root, flags=FeatureFlags(vector_search=False), openclaw_version=VERSION
-        )
+            self.root, flags=FeatureFlags(vector_search=False))
         self.catalog = MemorySessionCatalog(
             config.resolved_store_path().with_name("sessions.sqlite")
         )

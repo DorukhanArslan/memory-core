@@ -68,12 +68,11 @@ def test_limiter_reserves_non_exact_capacity_beside_exact_filename_headroom():
     assert selected[-1].id == "ordinary"
 
 
-def make_store(tmp_path, openclaw_version="v2026.9.9"):
+def make_store(tmp_path):
     root = tmp_path / "workspace"
     root.mkdir()
     return SQLiteMemoryStore(MemoryConfig(
-        workspace_dir=root, store_path=tmp_path / "index.sqlite", openclaw_version=openclaw_version,
-        flags=FeatureFlags(vector_search=False, temporal_decay=False, mmr=False),
+        workspace_dir=root, store_path=tmp_path / "index.sqlite", flags=FeatureFlags(vector_search=False, temporal_decay=False, mmr=False),
     ), None)
 
 
@@ -129,14 +128,13 @@ def test_ascii_exact_candidates_use_the_original_lexical_plan_before_path_patter
     assert store.search_path_candidates("unrelated", exact_path_query="target.md", limit=2) == []
 
 
-@pytest.mark.parametrize(("version", "specificity"), [("v2026.9.9", 0), ("v2026.12.3", 1)])
-def test_worker_query_controls_exact_candidate_in_december(tmp_path, version, specificity):
-    store = make_store(tmp_path, version)
+def test_worker_query_controls_exact_candidate_in_december(tmp_path):
+    store = make_store(tmp_path)
     with store.connect() as db:
         path_row(db, "memory/target.md")
         seed(db, "target", "memory/target.md")
     [candidate] = store.search_path_candidates("target", exact_path_query="different", limit=2)
-    assert (candidate.id, candidate.exact_path_specificity) == ("target", specificity)
+    assert (candidate.id, candidate.exact_path_specificity) == ("target", 1)
 
 
 def test_like_metacharacters_in_exact_names_are_literals(tmp_path):

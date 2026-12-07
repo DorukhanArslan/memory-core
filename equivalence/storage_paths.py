@@ -1,17 +1,21 @@
-"""Filesystem fixtures for the read surface of storage.path-safety.
-
-Only fixture construction and transport live here. Admission and excerpt results
-come from the installed engine, paired with readMemoryFile in the real reference.
-Configured extra roots and concurrent path replacement are not covered here.
-"""
-
 from __future__ import annotations
 
+
 import hashlib
+
+
 import os
+
+
 from pathlib import Path
+
+
 import stat
+
+
 import tempfile
+
+
 from typing import Any
 
 

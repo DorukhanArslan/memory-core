@@ -78,7 +78,7 @@ def test_flush_constants_come_from_the_extracted_upstream_module():
     assert MEMORY_FLUSH_READ_ONLY_HINT == extracted.MEMORY_FLUSH_READ_ONLY_HINT
     assert SILENT_REPLY_TOKEN == extracted.SILENT_REPLY_TOKEN == "NO_REPLY"
     assert DEFAULT_AGENT_COMPACTION_RESERVE_TOKENS_FLOOR == 20_000
-    assert SESSION_TOTAL_TOKENS_VERSION == 1
+    assert SESSION_TOTAL_TOKENS_VERSION == 2
 
 
 def test_build_memory_flush_plan_ports_openclaw_defaults(tmp_path: Path):
@@ -260,15 +260,14 @@ def test_build_memory_flush_plan_from_config_ignores_removed_keys():
     assert plan.reserve_tokens_floor == 20_000
     assert plan.soft_threshold_tokens == 456
     assert plan.force_flush_transcript_bytes == 3 * 1024 * 1024
-    assert plan.model == "flush-model"
+    assert plan.model is None
     assert "Custom" not in plan.prompt and "Custom" not in plan.system_prompt
     assert plan.system_prompt == DEFAULT_MEMORY_FLUSH_SYSTEM_PROMPT.replace("YYYY-MM-DD", "2026-05-03")
 
 
 def test_december_flush_uses_the_standard_daily_filename_and_default_model():
     plan = build_memory_flush_plan_from_config(
-        workspace_dir=None, now_ms=NOW_MS, openclaw_version="v2026.12.3",
-        cfg={"agents": {"defaults": {"compaction": {"memoryFlush": {"model": "old-override"}}}}},
+        workspace_dir=None, now_ms=NOW_MS, cfg={"agents": {"defaults": {"compaction": {"memoryFlush": {"model": "old-override"}}}}},
     )
     assert plan is not None
     assert plan.model is None
@@ -315,7 +314,7 @@ def test_resolve_effective_compaction_reserve_tokens(budget, reserve, expected):
 
 
 def test_resolve_compaction_threshold_matches_memory_flush_ts():
-    assert resolve_compaction_threshold(context_window_tokens=100, reserve_tokens_floor=10) == 90
+    assert resolve_compaction_threshold(context_window_tokens=100, reserve_tokens_floor=10) == 85
     assert resolve_compaction_threshold(context_window_tokens=100, reserve_tokens_floor=200) == 0
     assert (
         resolve_compaction_threshold(
@@ -323,7 +322,7 @@ def test_resolve_compaction_threshold_matches_memory_flush_ts():
         )
         == 50
     )
-    assert resolve_compaction_threshold(context_window_tokens=0, reserve_tokens_floor=0) == 1
+    assert resolve_compaction_threshold(context_window_tokens=0, reserve_tokens_floor=0) == 0
 
 
 def test_resolve_memory_flush_threshold_subtracts_the_soft_margin():
@@ -345,12 +344,12 @@ def test_resolve_memory_flush_threshold_subtracts_the_soft_margin():
 # --- fresh totals and the gate ----------------------------------------------------------------
 
 
-def test_resolve_fresh_session_total_tokens_needs_fresh_v1_snapshots():
+def test_resolve_fresh_session_total_tokens_needs_fresh_current_snapshots():
     assert resolve_fresh_session_total_tokens(fresh(85)) == 85
     assert resolve_fresh_session_total_tokens(fresh(0)) == 0
     assert resolve_fresh_session_total_tokens({"totalTokens": 85}) is None
     assert resolve_fresh_session_total_tokens({"totalTokens": 85, "totalTokensFresh": True}) is None
-    assert resolve_fresh_session_total_tokens(fresh(85, totalTokensVersion=2)) is None
+    assert resolve_fresh_session_total_tokens(fresh(85, totalTokensVersion=1)) is None
     assert resolve_fresh_session_total_tokens(fresh(85, totalTokensVersion=True)) is None
     assert resolve_fresh_session_total_tokens(fresh(-1)) is None
     assert resolve_fresh_session_total_tokens(None) is None

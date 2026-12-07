@@ -1,7 +1,6 @@
 """Workspace layouts: which bootstrap files exist, in which order they load and render.
 
-The presets follow the OpenClaw workspace map of the parity pin, release tag
-v2026.9.9 (``memory_core.parity.upstream.LATEST_INSPECTED_COMMIT``):
+The presets use the OpenClaw workspace file layout.
 
 - ``OPENCLAW_COMPAT_LAYOUT``: upstream's file set and nothing else.
   ``WORKSPACE_BOOTSTRAP_FILENAMES`` (``src/agents/workspace-bootstrap-policy.ts``: AGENTS,

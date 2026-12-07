@@ -126,7 +126,7 @@ def test_real_host_index_sources_and_ordinary_query_sources_stay_distinct(tmp_pa
     _assert_fixed_elapsed(actual)
     disabled = runner.kit.dispatch("memory_search", {"query": "drink preference", "corpus": "sessions", "minScore": 0}, session=runner.session)
     assert disabled["unavailable"] is True
-    assert disabled["error"] == "Session transcript search is not enabled."
+    assert disabled["error"] == "Chat history search is not enabled."
 
 
 def test_host_clock_context_preserves_authoritative_session_visibility(tmp_path):

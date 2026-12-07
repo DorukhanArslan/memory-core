@@ -244,7 +244,7 @@ def test_disabled_session_search_does_not_admit_a_deadline_or_backend(tmp_path):
     config, backend, context, clock = setup(tmp_path, lambda **options: [])
     result = call(config, backend, context, corpus="sessions")
     assert result["unavailable"] is True
-    assert result["error"] == "Session transcript search is not enabled."
+    assert result["error"] == "Chat history search is not enabled."
     assert backend.calls == [] and clock.timers == []
 
 

@@ -1,7 +1,7 @@
 """Opt-in, unowned-provider history preparation for actual host model requests.
 
 The supported transports are OpenAI completions and Responses. Policy is derived
-from model facts using OpenClaw v2026.9.9 ``transcript-policy.ts``; callers cannot
+from model facts using OpenClaw ``transcript-policy.ts``; callers cannot
 provide policy flags or a model-switch cutoff. This owner runs the history and
 stream stages, without invoking a downstream provider converter.
 """

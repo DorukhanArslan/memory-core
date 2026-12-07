@@ -9,8 +9,6 @@ from pathlib import Path
 import re
 import stat
 from typing import Any
-
-from memory_core.config import DECEMBER_VERSIONS, OpenClawVersion
 from memory_core.bootstrap._js import JS_SPACE_CLASS, js_trim, js_truthy
 from memory_core.heartbeat import (
     HEARTBEAT_PROMPT,
@@ -18,8 +16,7 @@ from memory_core.heartbeat import (
     is_heartbeat_user_message,
     is_silent_reply_payload_text,
 )
-from memory_core.runtime_identity import MEMORY_CORE_RUNTIME_IDENTITY, OPENCLAW_COMPAT_RUNTIME_IDENTITY, RuntimeIdentity
-from memory_core import session_archive_cache
+from memory_core.runtime_identity import MEMORY_CORE_RUNTIME_IDENTITY, RuntimeIdentity
 from memory_core.redact import capture_sensitive_text_redaction_snapshot, create_sensitive_text_redactor
 from memory_core.secret_registry import get_secret_redaction_registry_revision
 from memory_core.session_artifacts import (
@@ -90,8 +87,6 @@ class MemoryCoreSessionCorpus:
         redact_text: Callable[[str], str] | None = None,
         is_forgotten: Callable[[str], bool] | None = None,
         catalog: MemorySessionCatalog | None = None,
-        cache_compressed_archives: bool | None = None,
-        openclaw_version: OpenClawVersion = "v2026.9.9",
         archive_origins_path: Path | None = None,
     ):
         # A forgotten session (a tombstone in the origins ledger) is never indexed again:
@@ -104,12 +99,7 @@ class MemoryCoreSessionCorpus:
         # dropped; transcripts written by an OpenClaw runtime need
         # OPENCLAW_COMPAT_RUNTIME_IDENTITY.
         self.runtime_identity = runtime_identity
-        self.openclaw_version = openclaw_version
         self.archive_origins_path = archive_origins_path
-        self.cache_compressed_archives = openclaw_version == "v2026.9.9" and (
-            runtime_identity == OPENCLAW_COMPAT_RUNTIME_IDENTITY
-            if cache_compressed_archives is None else cache_compressed_archives
-        )
         # Host redaction of every indexed text (upstream: redactSensitiveText, mode tools).
         self.redact_text = redact_text
         if catalog is not None and catalog.agent_id != normalize_session_agent_id(agent_id):
@@ -406,41 +396,22 @@ class MemoryCoreSessionCorpus:
                   and file.abs_path.name.endswith(".zst")
                   and file.artifact_kind == "archive-artifact" and bool(file.session_id)
                   and not is_incognito_session_key(file.session_key or ""))
-        cached = archive and self.cache_compressed_archives and (self.is_forgotten is None or self.archive_origins_path is not None)
         try:
             if archive and self._forgotten_archive(file.session_id):
-                session_archive_cache.discard_archive(self.catalog.path, self.catalog.agent_id, file.abs_path)
                 return None
-            source = self._read_file_source(file, cached=cached)
-            if source is None:
-                if archive:
-                    session_archive_cache.discard_archive(self.catalog.path, self.catalog.agent_id, file.abs_path)
-                return None
-        except OSError:
-            if cached:
-                session_archive_cache.discard_archive(self.catalog.path, self.catalog.agent_id, file.abs_path)
-            return None
+            source = self._read_file_source(file)
         except Exception:
             return None
-
-        try:
-            entry = self._render_file_entry(file, *source, on_transcript_message=on_transcript_message)
-        except Exception as error:
-            if cached and isinstance(error, OSError):
-                session_archive_cache.discard_archive(self.catalog.path, self.catalog.agent_id, file.abs_path)
-            if self.openclaw_version in DECEMBER_VERSIONS:
-                # Decoder/open failures are nullable; consumer and projection failures propagate.
-                raise
+        if source is None:
             return None
-        # A forget may have raced the read or a consumer callback. Recheck before publication.
-        try:
-            if archive and self._forgotten_archive(file.session_id):
-                session_archive_cache.discard_archive(self.catalog.path, self.catalog.agent_id, file.abs_path)
+        entry = self._render_file_entry(file, *source, on_transcript_message=on_transcript_message)
+        # A forget request can arrive while a consumer processes the file.
+        if archive:
+            try:
+                if self._forgotten_archive(file.session_id):
+                    return None
+            except Exception:
                 return None
-        except Exception as error:
-            if cached and isinstance(error, OSError):
-                session_archive_cache.discard_archive(self.catalog.path, self.catalog.agent_id, file.abs_path)
-            return None
         return entry
 
     def _forgotten_archive(self, session_id: str) -> bool:
@@ -456,7 +427,7 @@ class MemoryCoreSessionCorpus:
         return False
 
     def _read_file_source(
-        self, file: SessionCorpusFile, *, cached: bool,
+        self, file: SessionCorpusFile,
     ) -> tuple[bytes, float, int] | None:
         info = file.abs_path.lstat()
         if not stat.S_ISREG(info.st_mode):
@@ -470,18 +441,11 @@ class MemoryCoreSessionCorpus:
             if (not stat.S_ISREG(opened.st_mode)
                     or (opened.st_dev, opened.st_ino) != (info.st_dev, info.st_ino)):
                 return None
-            if cached:
-                raw = session_archive_cache.read_archive(stream, self.catalog.path, self.archive_origins_path,
-                                                         self.catalog.agent_id, self.agent_id, file.session_id,
-                                                         file.abs_path, opened, mtime_ms, self._forgotten_archive)
-                if raw is None:
-                    return None
-            else:
-                raw = stream.read()
-        if not cached and file.abs_path.name.endswith(".zst"):
+            raw = stream.read()
+        if file.abs_path.name.endswith(".zst"):
             from memory_core.session_archive_codec import decode_session_transcript_bytes
 
-            raw = decode_session_transcript_bytes(raw, compressed=True, openclaw_version=self.openclaw_version)
+            raw = decode_session_transcript_bytes(raw, compressed=True)
         return raw, mtime_ms, file_size
 
     def _render_file_entry(

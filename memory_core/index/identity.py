@@ -23,7 +23,6 @@ from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
 from memory_core.bootstrap._js import js_json_stringify, js_trim
-from memory_core.config import DECEMBER_VERSIONS, OpenClawVersion
 from memory_core.embeddings.input_format import embedding_input_format_version
 from memory_core.project_name import PACKAGE_NAME
 
@@ -39,9 +38,9 @@ NO_PROVIDER_ID = "none"
 
 MEMORY_SOURCES = ("memory", "sessions")
 # manager-reindex-state.ts MEMORY_INDEX_PROVENANCE_VERSION and
-# packages/memory-host-sdk/src/host/markdown-chunks.ts MEMORY_CHUNKING_VERSION at v2026.9.9.
+# packages/memory-host-sdk/src/host/markdown-chunks.ts MEMORY_CHUNKING_VERSION.
 MEMORY_INDEX_PROVENANCE_VERSION = 1
-MEMORY_CHUNKING_VERSION = 5
+MEMORY_CHUNKING_VERSION = 7
 
 _JS_DECIMAL_NUMBER = re.compile(
     r"[+-]?(?:Infinity|(?:[0-9]+\.?[0-9]*|\.[0-9]+)(?:[eE][+-]?[0-9]+)?)"
@@ -49,8 +48,6 @@ _JS_DECIMAL_NUMBER = re.compile(
 _JS_NON_DECIMAL_NUMBER = re.compile(r"0(?:[xX][0-9a-fA-F]+|[oO][0-7]+|[bB][01]+)")
 
 
-def chunking_version(openclaw_version: OpenClawVersion) -> int:
-    return 7 if openclaw_version in DECEMBER_VERSIONS else MEMORY_CHUNKING_VERSION
 
 
 class _Undefined:
@@ -123,7 +120,6 @@ def resolve_memory_index_provider_identities(
     cache_key_data: Mapping[str, Any] | None = None,
     aliases: Sequence[Mapping[str, Any]] = (),
     document_prefix: str | None = None,
-    openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> list[dict[str, str]]:
     """``resolveMemoryIndexProviderIdentities``: the primary identity first, then aliases.
 
@@ -145,8 +141,8 @@ def resolve_memory_index_provider_identities(
     seen: set[str] = set()
     identities: list[dict[str, str]] = []
     format_version = (embedding_input_format_version(resolved["model"])
-                      if provider is not None and openclaw_version in DECEMBER_VERSIONS else 0)
-    include_prefix = (openclaw_version in DECEMBER_VERSIONS and provider is not None
+                      if (provider is not None) else 0)
+    include_prefix = ((provider is not None)
                       and document_prefix is not None)
     for index, (model, key_data) in enumerate(candidates):
         if format_version or include_prefix:
@@ -295,7 +291,6 @@ def resolve_memory_index_identity_state(
     vector_ready: bool,
     has_indexed_chunks: bool | None = None,
     fts_tokenizer: str,
-    openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> dict[str, Any]:
     """``resolveMemoryIndexIdentityState``: ``{"status": "valid"}`` or a diagnostic.
 
@@ -317,19 +312,18 @@ def resolve_memory_index_identity_state(
         }
     provenance = _version(meta, "provenanceVersion")
     chunking = _version(meta, "chunkingVersion")
-    expected_chunking = chunking_version(openclaw_version)
+    expected_chunking = MEMORY_CHUNKING_VERSION
     stored_format = 0.0
     expected_format = 0
-    if openclaw_version in DECEMBER_VERSIONS:
-        stored_format = _version(meta, "embeddingInputFormatVersion")
-        indexed_model = _get(meta, "model")
-        if provider is not None and _strict_equal(_get(meta, "provider"), provider["id"]) and any(
-            _strict_equal(_get(alias, "model"), indexed_model) for alias in provider_aliases
-        ):
-            if provider.get("model") is not None:
-                indexed_model = provider["model"]
-        if isinstance(indexed_model, str):
-            expected_format = embedding_input_format_version(indexed_model)
+    stored_format = _version(meta, "embeddingInputFormatVersion")
+    indexed_model = _get(meta, "model")
+    if provider is not None and _strict_equal(_get(meta, "provider"), provider["id"]) and any(
+        _strict_equal(_get(alias, "model"), indexed_model) for alias in provider_aliases
+    ):
+        if provider.get("model") is not None:
+            indexed_model = provider["model"]
+    if isinstance(indexed_model, str):
+        expected_format = embedding_input_format_version(indexed_model)
 
     # A newer dimension wins over any older one.
     for stored, expected, code in (

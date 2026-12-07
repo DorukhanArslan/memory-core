@@ -710,7 +710,7 @@ def test_due_flush_preparation_does_not_mutate_when_intent_save_fails(tmp_path, 
         outcome = await runner.run_turn("A large completed model turn", execute=model, execute_flush=flush)
         assert not target.exists() and not flush_called
         assert outcome.memory_publication == "none" and not outcome.memory_writes_committed
-        assert outcome.session.entry["totalTokens"] == 176_000
+        assert outcome.session.entry["totalTokens"] == 176_010
         assert any("flush intent save refused" in failure.message for failure in outcome.failures)
 
     asyncio.run(scenario())

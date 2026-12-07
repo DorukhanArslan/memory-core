@@ -1,16 +1,6 @@
 """Upstream TOOLS.md migration constants.
 
-Extracted by scripts/extract_upstream_constants.py.
-Generated from OpenClaw eb377ac59e6c9fd6c7705028034812becf00271b:
-src/commands/doctor-tools-md-migration-content.ts,
-src/commands/doctor-tools-md-migration-guidance.ts,
-src/commands/doctor-tools-md-migration.ts,
-src/commands/doctor-tools-md-migration-budget.ts.
-Do not edit by hand: re-run the script; tests/integration/test_extracted_upstream_constants.py
-checks these values against the source.
-The legacy templates are upstream's retired TOOLS.md stock texts, used only to
-recognise an untouched file; memory-core never seeds them. The finding texts are
-str.format templates; their fields stand for upstream template expressions.
+Source identifiers and public strings used by the SDK.
 """
 
 from __future__ import annotations

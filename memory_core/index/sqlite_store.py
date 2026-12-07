@@ -20,7 +20,7 @@ from typing import Any, TypeVar
 
 from memory_core.cancellation import CancellationSignal
 from memory_core.tools.deadline import MemorySearchDeadlineControl
-from memory_core.config import DECEMBER_VERSIONS, DEFAULT_MEMORY_WATCH_DEBOUNCE_MS, MemoryConfig, OpenClawVersion
+from memory_core.config import DEFAULT_MEMORY_WATCH_DEBOUNCE_MS, MemoryConfig
 from memory_core.project_name import PACKAGE_NAME
 from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
 from memory_core.consolidation.origins import IndexRevisionFence, MemoryIndexRevisionConflictError
@@ -75,7 +75,7 @@ from memory_core.index.identity import (
     FTS_ONLY_MODEL,
     INDEX_SOURCES_TABLE,
     INDEX_SYNC_TABLE,
-    chunking_version,
+    MEMORY_CHUNKING_VERSION,
     MEMORY_INDEX_META_KEY,
     MEMORY_INDEX_PROVENANCE_VERSION,
     MEMORY_INDEX_META_TABLE,
@@ -87,7 +87,6 @@ from memory_core.index.identity import (
     resolve_memory_index_identity_state,
     resolve_memory_index_provider_identities,
 )
-from memory_core.index.keywords import extract_keywords
 from memory_core.index.publication import (
     CHUNK_DETAILS_TABLE,
     CHUNK_PROVENANCE_TABLE,
@@ -682,8 +681,7 @@ class SQLiteMemoryStore:
             aliases=aliases if provider is not None else (),
             document_prefix=(self.config.embedding_input_format.document
                              if self.config.embedding_input_format is not None else None),
-            openclaw_version=self.config.openclaw_version,
-        )
+            )
 
     def _provider_key(self) -> str:
         return self._provider_identities()[0]["providerKey"]
@@ -737,16 +735,14 @@ class SQLiteMemoryStore:
             vector_ready=self._index_provider() is not None,
             has_indexed_chunks=db.execute("SELECT 1 FROM chunks LIMIT 1").fetchone() is not None,
             fts_tokenizer=DEFAULT_FTS_TOKENIZER,
-            openclaw_version=self.config.openclaw_version,
-        )
+            )
 
     def _build_index_meta(
         self, vector_dims: int | None, *, provider: dict[str, str] | None, provider_key: str,
     ) -> dict:
         model = provider["model"] if provider is not None else FTS_ONLY_MODEL
-        versions = {"chunkingVersion": chunking_version(self.config.openclaw_version)}
-        if self.config.openclaw_version in DECEMBER_VERSIONS:
-            versions["embeddingInputFormatVersion"] = embedding_input_format_version(model)
+        versions = {"chunkingVersion": MEMORY_CHUNKING_VERSION}
+        versions["embeddingInputFormatVersion"] = embedding_input_format_version(model)
         meta = {
             "model": model,
             "provider": provider["id"] if provider is not None else NO_PROVIDER_ID,
@@ -1088,12 +1084,12 @@ class SQLiteMemoryStore:
                 entry = candidate
                 prepared_snapshots[key] = candidate
             source_chunks = self._prepare_source_chunks(entry, chunk_tokens, chunk_overlap)
-            if self.config.openclaw_version in DECEMBER_VERSIONS and entry.source == "memory":
+            if (entry.source == "memory"):
                 source_chunks = attach_memory_headings(source_chunks, entry.text, chunk_tokens)
             if provider is not None:
                 source_chunks = enforce_embedding_max_input_tokens(embedding_provider, source_chunks)
             source_refs = [_chunk_publication_fields(chunk, entry, next_meta["model"]) for chunk in source_chunks]
-            if (self.config.openclaw_version in DECEMBER_VERSIONS and not rebuild and source_chunks
+            if (not rebuild and source_chunks
                     and entry.kind != "multimodal" and previous_counts.get(key)):
                 # The ordinary index owner keeps content and embeddings under the canonical
                 # row ID; provenance/recall still follow the newly prepared source.
@@ -1304,8 +1300,7 @@ class SQLiteMemoryStore:
         _checkpoint(signal)
         prepared_db = self._prepared_search_db()
         identity = self.index_identity(db=prepared_db)
-        pending_format_upgrade = (self.config.openclaw_version in DECEMBER_VERSIONS
-                                  and self.flags.text_search and lexical_format_upgrade(identity))
+        pending_format_upgrade = (self.flags.text_search and lexical_format_upgrade(identity))
         if identity["status"] != "valid" and not pending_format_upgrade:
             if prepared_db is not None:
                 # No probes will use this generation. A partial-result callback
@@ -1690,7 +1685,7 @@ class SQLiteMemoryStore:
                     query_embedding, limit=candidates, sources=sources, signal=signal, db=db,
                 )
                 vector = vector_candidates
-                if self.config.openclaw_version in DECEMBER_VERSIONS and keyword:
+                if keyword:
                     scored_ids = {hit.id for hit in vector_candidates}
                     missing_ids = [hit.id for hit in keyword if hit.id not in scored_ids]
                     if missing_ids:
@@ -1741,7 +1736,6 @@ class SQLiteMemoryStore:
                     for item in vector
                 ],
                 temporal_decay=decay,
-                openclaw_version=self.config.openclaw_version,
                 workspace_dir=workspace_dir,
                 session_source_mtimes=session_mtimes,
                 memory_source_mtimes=memory_mtimes,
@@ -1787,15 +1781,13 @@ class SQLiteMemoryStore:
             temporal_decay=decay,
             mmr_enabled=self.flags.mmr,
             mmr_lambda=self.config.mmr_lambda,
-            openclaw_version=self.config.openclaw_version,
             session_source_mtimes=session_mtimes,
             memory_source_mtimes=memory_mtimes,
             active_project_keys=list(active_project_keys) if active_project_keys is not None else None,
         )
         return select_hybrid_search_results(
             merged=merged, keyword=keyword, max_results=max_results, min_score=min_score,
-            vector_candidates=vector_candidates, openclaw_version=self.config.openclaw_version,
-        )
+            vector_candidates=vector_candidates)
 
     def _finalize_keyword_only(
         self, hits: list[KeywordHit], max_results: int, min_score: float, *,
@@ -1818,7 +1810,6 @@ class SQLiteMemoryStore:
             ]
         decayed = apply_temporal_decay_to_hybrid_results(
             inputs,
-            openclaw_version=self.config.openclaw_version,
             temporal_decay=TemporalDecayConfig(
                 enabled=applies_decay,
                 half_life_days=self.config.temporal_decay_half_life_days,
@@ -1875,36 +1866,11 @@ class SQLiteMemoryStore:
         """``searchKeywordWithFallback``: the full query, then per-keyword probes for a thin pool."""
         full = self._search_keyword(db, query, limit, source_filter)
         _checkpoint(signal)
-        if self.config.openclaw_version in DECEMBER_VERSIONS:
-            # A path hit preserves AND precision too. December expands only the body query.
-            if full or not self.flags.text_search or limit <= 0:
-                return full
-            body = self._query_body_hits(db, query, limit, source_filter, query, match_any=True)
-            return limit_keyword_search_hits(merge_keyword_search_hits([body], query), limit)
-        if len([hit for hit in full if hit.exact_path_specificity == 0]) >= limit:
+        # A path hit preserves AND precision too. December expands only the body query.
+        if full or not self.flags.text_search or limit <= 0:
             return full
-        # Supplement a thin candidate pool for conversational queries, with the probes capped
-        # so a long prompt cannot fan out into unbounded sqlite work.
-        normalized_query = js_trim(query).lower()
-        fallback_terms = [t for t in extract_keywords(query) if t != normalized_query][
-            :KEYWORD_FALLBACK_SEARCH_TERM_LIMIT
-        ]
-        if not fallback_terms:
-            return full
-        strict_query = (build_fts_query(query, openclaw_version=self.config.openclaw_version) or "").lower()
-        keyword_query = (build_fts_query(" ".join(fallback_terms), openclaw_version=self.config.openclaw_version) or "").lower()
-        if full and strict_query == keyword_query:
-            # The expansion did not normalize an already-matching keyword query.
-            return full
-        result_sets = [full]
-        for term in fallback_terms:
-            _checkpoint(signal)
-            result_sets.append(
-                self._search_keyword(
-                    db, term, limit, source_filter, exact_path_query=query, ranking_query=query
-                )
-            )
-        return limit_keyword_search_hits(merge_keyword_search_hits(result_sets, query), limit)
+        body = self._query_body_hits(db, query, limit, source_filter, query, match_any=True)
+        return limit_keyword_search_hits(merge_keyword_search_hits([body], query), limit)
 
     def _search_keyword(
         self,
@@ -1934,11 +1900,10 @@ class SQLiteMemoryStore:
         match_any: bool = False,
     ) -> list[KeywordHit]:
         fts_query = build_fallback_fts_query(query) if match_any else build_fts_query(
-            query, openclaw_version=self.config.openclaw_version,
-        )
+            query)
         if not fts_query:
             return []
-        matchers = prepare_query_matchers(ranking_query, openclaw_version=self.config.openclaw_version)
+        matchers = prepare_query_matchers(ranking_query)
         hits: list[KeywordHit] = []
         for row in db.execute(
             """
@@ -1965,8 +1930,7 @@ class SQLiteMemoryStore:
                     snippet=truncate_utf16_safe(row[5], SNIPPET_MAX_CHARS),
                     score=score_fallback_keyword_result(
                         query_matchers=matchers, path=row[1], text=row[5], fts_score=text_score,
-                        openclaw_version=self.config.openclaw_version,
-                    ),
+                        ),
                     text_score=text_score,
                 )
             )
@@ -2020,10 +1984,7 @@ class SQLiteMemoryStore:
         """``searchPathKeyword`` with bounded, live paths and coherent first chunks."""
         if limit <= 0:
             return []
-        # December's path worker admits candidates against its own lexical query.
-        # The original user query still ranks the merged results in the caller.
-        if self.config.openclaw_version in DECEMBER_VERSIONS:
-            exact_path_query = query
+        exact_path_query = query
         match_exact_path = prepare_exact_path_matcher(exact_path_query)
         db.create_function(
             "memory_exact_path_specificity", 1,
@@ -2034,7 +1995,7 @@ class SQLiteMemoryStore:
         explicit_headroom = exact_path_limit is not None
         exact_limit = max(0, math.floor(limit if exact_path_limit is None else exact_path_limit))
         patterns = build_exact_path_candidate_patterns(exact_path_query)
-        plans = _path_plans(query, openclaw_version=self.config.openclaw_version)
+        plans = _path_plans(query)
         match_query, initial_terms, _ = plans[0] if plans else (None, [], query)
         path_filter = source_filter.and_sql.replace("c.source", "paths_fts.source")
         bounded_snippet = type(snippet_max_chars) is int and 0 < snippet_max_chars <= 2**53 - 1
@@ -2215,14 +2176,14 @@ def _normalized_contains(value: object, term: object) -> int:
     return normalized_literal_contains(value, term)
 
 
-def _path_plans(query: str, *, openclaw_version: OpenClawVersion = "v2026.9.9") -> list[tuple[str | None, list[str], str]]:
+def _path_plans(query: str) -> list[tuple[str | None, list[str], str]]:
     """``planPathKeywordSearch`` for the unicode61 tokenizer.
 
     The first plan is the FTS match of the query; for each canonical form a further plan
     matches the ASCII tokens and requires the non-ASCII ones as substrings (unicode61 matches
     whole tokens only).
     """
-    first_match = build_fts_query(query, openclaw_version=openclaw_version)
+    first_match = build_fts_query(query)
     plans: list[tuple[str | None, list[str], str]] = [(first_match, [], query)]
     seen = {json.dumps([plans[0][0], []])}
     for form in dict.fromkeys(

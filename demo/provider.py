@@ -273,11 +273,9 @@ def hybrid_search(root: Path, query: str):
         base_url=base,
         model=os.environ.get("OPENAI_EMBEDDING_MODEL", "text-embedding-3-small"),
     )
-    from demo.console import VERSION
 
     config = MemoryConfig(
-        root, store_path=root / STATE_DIRNAME / "hybrid.sqlite", openclaw_version=VERSION
-    )
+        root, store_path=root / STATE_DIRNAME / "hybrid.sqlite")
     try:
         return Memory.from_workspace(root, config=config, embedding_provider=provider).search(
             query, corpus="memory"

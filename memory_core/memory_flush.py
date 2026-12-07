@@ -53,7 +53,6 @@ from memory_core._memory_flush_constants import (
     UNIT_MULTIPLIERS,
 )
 from memory_core.bootstrap._js import format_js_error_message, js_trim, truncate_utf16_safe, utf16_len
-from memory_core.config import DECEMBER_VERSIONS, OpenClawVersion, validate_openclaw_version
 from memory_core.current_time import (
     DEFAULT_TIME_FORMAT,
     format_current_time_line,
@@ -65,11 +64,6 @@ from memory_core.current_time import (
 from memory_core.memory_paths import UnsafeMemoryPathError, is_daily_memory_path, validate_daily_memory_path
 from memory_core.runtime_identity import MEMORY_CORE_RUNTIME_IDENTITY, OPENCLAW_COMPAT_RUNTIME_IDENTITY, RuntimeIdentity
 from memory_core.workspace import check_writable_memory_file, has_multiple_memory_file_links, workspace_file_lock
-
-# OpenClaw v2026.12.3, extensions/memory-core/src/flush-plan.ts.
-_DECEMBER_MEMORY_FLUSH_PROMPT = DEFAULT_MEMORY_FLUSH_PROMPT.replace(
-    "the canonical YYYY-MM-DD.md filename", "the standard YYYY-MM-DD.md filename"
-)
 
 __all__ = [
     "DEFAULT_AGENT_COMPACTION_RESERVE_TOKENS_FLOOR",
@@ -106,7 +100,6 @@ __all__ = [
     "resolve_compaction_threshold",
     "resolve_effective_compaction_reserve_tokens",
     "resolve_fresh_session_total_tokens",
-    "session_total_tokens_version",
     "resolve_memory_flush_threshold",
     "resolve_memory_flush_runtime_accounting",
     "resolve_memory_flush_runtime_skip",
@@ -246,16 +239,13 @@ def build_memory_flush_plan(
     timezone: str = "UTC",
     soft_threshold_tokens: Any = DEFAULT_MEMORY_FLUSH_SOFT_TOKENS,
     force_flush_transcript_bytes: Any = DEFAULT_MEMORY_FLUSH_FORCE_TRANSCRIPT_BYTES,
-    model: str | None = None,
     context_window_tokens: Any = None,
     time_format: str = DEFAULT_TIME_FORMAT,
-    openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> MemoryFlushPlan:
     """Port of ``buildMemoryFlushPlan`` (extensions/memory-core/src/flush-plan.ts, v2026.9.6).
 
     ``soft_threshold_tokens`` and ``force_flush_transcript_bytes`` correspond to
-    ``agents.defaults.compaction.memoryFlush`` config keys. Version 2026.9.9 also accepts a
-    flush-specific model. Version 2026.12.3 uses the ordinary model selection. With a
+    ``agents.defaults.compaction.memoryFlush`` config keys. The host uses its ordinary model selection. With a
     positive ``context_window_tokens`` (the model's window, supplied by the host) the reserve
     floor becomes ``min(20000, floor(window * 0.25))`` and the soft threshold
     ``min(soft, floor((window - reserve) / 2))`` (6b6f1969c11 #130072); without one they stay
@@ -292,11 +282,7 @@ def build_memory_flush_plan(
     relative_path = f"memory/{date_stamp}.md"
     time_line = format_current_time_line(resolved_now_ms, timezone, time_format)
 
-    default_prompt = DEFAULT_MEMORY_FLUSH_PROMPT
-    if openclaw_version in DECEMBER_VERSIONS:
-        default_prompt = _DECEMBER_MEMORY_FLUSH_PROMPT
-        model = None
-    prompt_base = ensure_no_reply_hint(ensure_memory_flush_safety_hints(default_prompt))
+    prompt_base = ensure_no_reply_hint(ensure_memory_flush_safety_hints(DEFAULT_MEMORY_FLUSH_PROMPT))
     system_prompt = ensure_no_reply_hint(
         ensure_memory_flush_safety_hints(DEFAULT_MEMORY_FLUSH_SYSTEM_PROMPT)
     )
@@ -308,7 +294,7 @@ def build_memory_flush_plan(
         prompt=append_current_time_line(prompt_base.replace("YYYY-MM-DD", date_stamp), time_line),
         system_prompt=system_prompt.replace("YYYY-MM-DD", date_stamp),
         relative_path=relative_path,
-        model=_optional_text(model),
+        model=None,
     )
 
 
@@ -319,7 +305,6 @@ def build_memory_flush_plan_from_config(
     now_ms: int | None = None,
     context_window_tokens: Any = None,
     time_format: str = DEFAULT_TIME_FORMAT,
-    openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> MemoryFlushPlan | None:
     """``buildMemoryFlushPlan({cfg, nowMs, contextWindowTokens})`` over an OpenClaw config dict.
 
@@ -340,11 +325,9 @@ def build_memory_flush_plan_from_config(
         timezone=_optional_text(defaults.get("userTimezone")) or "UTC",
         soft_threshold_tokens=memory_flush.get("softThresholdTokens"),
         force_flush_transcript_bytes=memory_flush.get("forceFlushTranscriptBytes"),
-        model=_optional_text(memory_flush.get("model")),
         context_window_tokens=context_window_tokens,
         time_format=time_format,
-        openclaw_version=openclaw_version,
-    )
+        )
 
 
 # --- gate (memory-flush.ts) -----------------------------------------------------------------
@@ -355,14 +338,12 @@ def resolve_compaction_threshold(
     context_window_tokens: int | float,
     reserve_tokens_floor: int | float,
     minimum_threshold_tokens: int | float | None = None,
-    openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> int:
     """Port of ``resolveCompactionThreshold`` (src/auto-reply/reply/memory-flush.ts)."""
     context_window = max(1, math.floor(context_window_tokens))
     reserve_tokens = max(0, math.floor(reserve_tokens_floor))
     threshold = context_window - reserve_tokens
-    if openclaw_version in DECEMBER_VERSIONS:
-        threshold = min(threshold, math.floor(context_window * 0.85))
+    threshold = min(threshold, math.floor(context_window * 0.85))
     return max(0, threshold, math.floor(minimum_threshold_tokens or 0))
 
 
@@ -371,7 +352,6 @@ def resolve_memory_flush_threshold(
     context_window_tokens: int | float,
     reserve_tokens_floor: int | float,
     soft_threshold_tokens: int | float,
-    openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> int:
     """The early-flush threshold of ``runMemoryFlushIfNeeded``.
 
@@ -383,21 +363,15 @@ def resolve_memory_flush_threshold(
         resolve_compaction_threshold(
             context_window_tokens=context_window_tokens,
             reserve_tokens_floor=reserve_tokens_floor,
-            openclaw_version=openclaw_version,
-        )
+            )
         - max(0, math.floor(soft_threshold_tokens)),
     )
 
 
-def session_total_tokens_version(openclaw_version: OpenClawVersion) -> int:
-    """Version of the context usage snapshot stored by this release."""
-    validate_openclaw_version(openclaw_version)
-    return 2 if openclaw_version in DECEMBER_VERSIONS else SESSION_TOTAL_TOKENS_VERSION
 
 
 def resolve_fresh_session_total_tokens(
-    entry: Mapping[str, Any] | None, *, openclaw_version: OpenClawVersion = "v2026.9.9",
-) -> int | float | None:
+    entry: Mapping[str, Any] | None) -> int | float | None:
     """Port of ``resolveFreshSessionTotalTokens`` (src/config/sessions/types.ts:863-877).
 
     ``totalTokens`` counts only when ``totalTokensFresh`` is ``True`` and
@@ -410,7 +384,7 @@ def resolve_fresh_session_total_tokens(
         return None
     version = entry.get("totalTokensVersion")
     if entry.get("totalTokensFresh") is not True or not (
-        _is_number(version) and version == session_total_tokens_version(openclaw_version)
+        _is_number(version) and version == SESSION_TOTAL_TOKENS_VERSION
     ):
         return None
     return total
@@ -421,7 +395,6 @@ def should_run_memory_flush(
     entry: dict[str, Any] | None,
     threshold: int | float,
     token_count: int | float | None = None,
-    openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> bool:
     """Port of ``shouldRunMemoryFlush`` (memory-flush.ts, v2026.9.6).
 
@@ -430,7 +403,7 @@ def should_run_memory_flush(
     # ``params.entry`` is truthy for any object in JS, so an empty dict still counts here.
     if entry is None:
         return False
-    total = _resolve_gate_total_tokens(entry, token_count, openclaw_version)
+    total = _resolve_gate_total_tokens(entry, token_count)
     return bool(
         _token_threshold_reached(total, threshold)
         and not has_already_flushed_for_current_compaction(entry)
@@ -518,8 +491,7 @@ def _derive_flush_context_prompt_tokens(usage: Mapping[str, Any]) -> int | float
 
 
 def _read_flush_transcript_usage(
-    events: Sequence[Any], *, openclaw_version: OpenClawVersion = "v2026.9.9",
-) -> tuple[int | float | None, int | float | None, list[dict[str, Any]]]:
+    events: Sequence[Any]) -> tuple[int | float | None, int | float | None, list[dict[str, Any]]]:
     """Read the latest usable usage anchor, respecting native reset/barrier rules."""
     from memory_core.transcript_tree import (  # noqa: PLC0415
         select_session_transcript_leaf_controlled_path,
@@ -555,7 +527,7 @@ def _read_flush_transcript_usage(
                 return None, None, []
             if has_nonzero_usage(usage):
                 output = usage.get("output")
-                if (openclaw_version in DECEMBER_VERSIONS and isinstance(context, Mapping)
+                if (isinstance(context, Mapping)
                         and context.get("state") == "available"):
                     output = context["totalTokens"] - context["promptTokens"]
                 return (
@@ -597,12 +569,10 @@ def resolve_memory_flush_runtime_accounting(
     is_heartbeat: bool = False,
     is_cli: bool = False,
     identity: RuntimeIdentity = MEMORY_CORE_RUNTIME_IDENTITY,
-    openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> MemoryFlushRuntimeAccounting:
     """Read one host-supplied snapshot of active transcript events and their byte size.
 
-    The September profile may refresh the stored prompt-token count from the transcript.
-    The December profile uses the complete last context, including completion tokens.
+    Use the complete last context, including completion tokens.
     It consults the active transcript for an estimate only when a current count is absent.
     The caller's entry and transcript are never mutated.
     """
@@ -623,20 +593,9 @@ def resolve_memory_flush_runtime_accounting(
         [{"role": "user", "content": trimmed_prompt}], identity=identity
     ) if trimmed_prompt else None
     estimate = estimate if estimate is not None and estimate > 0 else None
-    december = openclaw_version in DECEMBER_VERSIONS
-    persisted = resolve_fresh_session_total_tokens(copied_entry, openclaw_version=openclaw_version)
-    threshold = resolve_memory_flush_threshold(
-        context_window_tokens=context_window_tokens,
-        reserve_tokens_floor=plan.reserve_tokens_floor,
-        soft_threshold_tokens=plan.soft_threshold_tokens,
-        openclaw_version=openclaw_version,
-    )
-    read_usage = copied_entry is not None and (
-        persisted is None
-        or (not december and estimate is not None and threshold > 0
-            and persisted + estimate >= threshold - _TRANSCRIPT_OUTPUT_READ_BUFFER_TOKENS)
-    )
-    if december and copied_entry is not None and read_usage and session_key:
+    persisted = resolve_fresh_session_total_tokens(copied_entry)
+    read_usage = copied_entry is not None and (persisted is None)
+    if (copied_entry is not None) and read_usage and session_key:
         fork = copied_entry.get("forkSource")
         via = copied_entry.get("createdVia")
         chat_fork = via == "operator" or via == "channel" and re.match(r"^agent:[^:]+:fork:", session_key)
@@ -647,7 +606,7 @@ def resolve_memory_flush_runtime_accounting(
         and _is_finite_number(plan.force_flush_transcript_bytes) and plan.force_flush_transcript_bytes > 0
     )
     transcript_prompt, transcript_output, trailing = (
-        _read_flush_transcript_usage(transcript_events, openclaw_version=openclaw_version)
+        _read_flush_transcript_usage(transcript_events)
         if read_usage else (None, None, [])
     )
     derived_prompt: int | None = None
@@ -655,41 +614,31 @@ def resolve_memory_flush_runtime_accounting(
         derived_prompt = math.ceil(transcript_prompt) + _estimate_flush_context_messages(
             trailing, context_window_tokens, identity,
         )
-        if not december and copied_entry is not None and (persisted is None or derived_prompt > persisted):
-            copied_entry.update({
-                "totalTokens": derived_prompt, "totalTokensFresh": True,
-                "totalTokensVersion": SESSION_TOTAL_TOKENS_VERSION,
-            })
-    if december:
-        # v2 already includes the last response. Transcript estimates are for
-        # this decision only; only an actual usage report may replace the stored total.
-        if read_usage and derived_prompt is None:
-            from memory_core.session_context import iterate_session_context_messages
-            from memory_core.transcript_tree import select_visible_transcript_events
+    # v2 already includes the last response. Transcript estimates are for
+    # this decision only; only an actual usage report may replace the stored total.
+    if read_usage and derived_prompt is None:
+        from memory_core.session_context import iterate_session_context_messages
+        from memory_core.transcript_tree import select_visible_transcript_events
 
-            active = select_visible_transcript_events(list(transcript_events))
-            try:
-                entries = [e for e in active if isinstance(e, Mapping)]
-                messages = list(iterate_session_context_messages(entries))
-                derived_prompt = _estimate_flush_context_messages(messages, context_window_tokens, identity)
-            except (KeyError, ValueError, TypeError):
-                # The native preflight treats an unreadable context as an unknown estimate.
-                derived_prompt = None
-        context = persisted if persisted and persisted > 0 else None
-        if context is None and derived_prompt is not None:
-            context = derived_prompt
-            if transcript_prompt and transcript_prompt > 0:
-                context += transcript_output or 0
-        projected_count = context + (estimate or 0) if context is not None else None
-    else:
-        base = max(persisted if persisted is not None else 0, derived_prompt or 0)
-        projected_count = base + (transcript_output or 0) + (estimate or 0) if base > 0 else None
+        active = select_visible_transcript_events(list(transcript_events))
+        try:
+            entries = [e for e in active if isinstance(e, Mapping)]
+            messages = list(iterate_session_context_messages(entries))
+            derived_prompt = _estimate_flush_context_messages(messages, context_window_tokens, identity)
+        except (KeyError, ValueError, TypeError):
+            # The native preflight treats an unreadable context as an unknown estimate.
+            derived_prompt = None
+    context = persisted if persisted and persisted > 0 else None
+    if context is None and derived_prompt is not None:
+        context = derived_prompt
+        if transcript_prompt and transcript_prompt > 0:
+            context += transcript_output or 0
+    projected_count = context + (estimate or 0) if context is not None else None
     decision = explain_memory_flush_trigger(
         entry=copied_entry, plan=plan, context_window_tokens=context_window_tokens,
         token_count=projected_count,
         transcript_byte_size=transcript_byte_size if check_size else None,
-        openclaw_version=openclaw_version,
-    )
+        )
     return MemoryFlushRuntimeAccounting(
         copied_entry, decision, read_usage, check_size, estimate, derived_prompt, transcript_output,
     )
@@ -705,7 +654,6 @@ def explain_memory_flush_trigger(
     memory_flush_writable: bool = True,
     is_heartbeat: bool = False,
     is_cli: bool = False,
-    openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> MemoryFlushTriggerDecision:
     """The flush decision of ``runMemoryFlushIfNeeded`` (agent-runner-memory.ts:1188-1398).
 
@@ -730,9 +678,8 @@ def explain_memory_flush_trigger(
         context_window_tokens=context_window_tokens,
         reserve_tokens_floor=plan.reserve_tokens_floor,
         soft_threshold_tokens=plan.soft_threshold_tokens,
-        openclaw_version=openclaw_version,
-    )
-    total_tokens = _resolve_gate_total_tokens(entry, token_count, openclaw_version)
+        )
+    total_tokens = _resolve_gate_total_tokens(entry, token_count)
     token_gate = _token_threshold_reached(total_tokens, threshold)
     transcript_size_gate = should_force_memory_flush_by_transcript_size(
         transcript_byte_size=transcript_byte_size,
@@ -781,7 +728,6 @@ def should_run_memory_flush_trigger(
     memory_flush_writable: bool = True,
     is_heartbeat: bool = False,
     is_cli: bool = False,
-    openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> bool:
     return explain_memory_flush_trigger(
         entry=entry,
@@ -792,8 +738,7 @@ def should_run_memory_flush_trigger(
         memory_flush_writable=memory_flush_writable,
         is_heartbeat=is_heartbeat,
         is_cli=is_cli,
-        openclaw_version=openclaw_version,
-    ).should_flush
+        ).should_flush
 
 
 # --- session-entry state (agent-runner-memory.ts) -----------------------------------------
@@ -961,12 +906,10 @@ def _normalize_provider_id(value: Any) -> str:
 
 
 def _resolve_gate_total_tokens(
-    entry: Mapping[str, Any] | None, token_count: Any, openclaw_version: OpenClawVersion,
-) -> int | float | None:
+    entry: Mapping[str, Any] | None, token_count: Any) -> int | float | None:
     positive = _resolve_positive_token_count(token_count)
     return positive if positive is not None else resolve_fresh_session_total_tokens(
-        entry, openclaw_version=openclaw_version
-    )
+        entry)
 
 
 def _resolve_positive_token_count(value: Any) -> int | None:

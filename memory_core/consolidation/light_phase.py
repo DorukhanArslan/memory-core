@@ -1,4 +1,4 @@
-"""Light dreaming selection, publication, and staged signals at OpenClaw v2026.9.9."""
+"""Light dreaming selection, publication, and staged signals in OpenClaw."""
 
 from __future__ import annotations
 

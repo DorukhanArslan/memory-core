@@ -41,8 +41,7 @@ def overlap_readers(catalog, name, key):
 async def observe_restart(catalog, workspace, session_id, key, fixture):
     runner = HostSessionRunner.open(
         workspace, catalog=catalog, session=SessionState.new(session_key=key, session_id=session_id),
-        config=MemoryConfig(workspace_dir=workspace, openclaw_version="v2026.12.4",
-                            flags=FeatureFlags(vector_search=False)),
+        config=MemoryConfig(workspace_dir=workspace, flags=FeatureFlags(vector_search=False)),
         now_ms=lambda: fixture["now"],
     )
     prior_ids = {row["id"] for row in fixture["sessions"][session_id]}
@@ -68,8 +67,7 @@ def main():
     phase, directory, fixture_file = sys.argv[1:]
     root = Path(directory)
     fixture = json.loads(Path(fixture_file).read_text())
-    catalog = MemorySessionCatalog(root / "catalog.sqlite", openclaw_version="v2026.12.4",
-                                   clock_ms=lambda: fixture["now"])
+    catalog = MemorySessionCatalog(root / "catalog.sqlite", clock_ms=lambda: fixture["now"])
     results = {}
     for name, rows in fixture["sessions"].items():
         key = "agent:main:" + name

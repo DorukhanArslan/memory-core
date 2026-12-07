@@ -11,7 +11,7 @@ import tarfile
 import tempfile
 
 from equivalence.harness import ROOT, _command, _same_json, _validate_reference
-from equivalence.targets.december_2026.compare import check_sdk
+from equivalence.harness import check_sdk
 
 HERE = Path(__file__).resolve().parent
 PIN = json.loads((ROOT / "equivalence/reference.json").read_bytes())

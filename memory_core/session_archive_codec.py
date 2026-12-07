@@ -4,25 +4,19 @@ from __future__ import annotations
 from pathlib import Path
 import sys
 
-from memory_core.config import DECEMBER_VERSIONS, OpenClawVersion
 
-
-def read_session_transcript_bytes(
-    path: Path, *, openclaw_version: OpenClawVersion = "v2026.9.9",
-) -> bytes:
+def read_session_transcript_bytes(path: Path) -> bytes:
     """Read plain JSONL or a Zstandard archive using native frame semantics.
 
     A registered archive keeps its source identity and filesystem metadata;
     decoding does not publish a second materialized transcript or index it.
     """
     return decode_session_transcript_bytes(
-        path.read_bytes(), compressed=path.name.endswith(".zst"), openclaw_version=openclaw_version,
-    )
+        path.read_bytes(), compressed=path.name.endswith(".zst"))
 
 
 def decode_session_transcript_bytes(
-    data: bytes, *, compressed: bool, openclaw_version: OpenClawVersion = "v2026.9.9",
-) -> bytes:
+    data: bytes, *, compressed: bool) -> bytes:
     """Decode an already admitted file without reopening its path."""
     if not compressed:
         return data
@@ -35,10 +29,8 @@ def decode_session_transcript_bytes(
 
         new_decoder = zstandard.ZstdDecompressor().decompressobj
     decoder = new_decoder()
-    if openclaw_version not in DECEMBER_VERSIONS:
-        return decoder.decompress(data)
 
-    # December reads all frames to a clean end of stream before publishing any text.
+    # Publish text only after the last compressed frame ends cleanly.
     decoded = bytearray()
     for offset in range(0, len(data), 65536):
         chunk = data[offset:offset + 65536]

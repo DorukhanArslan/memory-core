@@ -255,7 +255,7 @@ Host adapters and demo behavior are identified separately from upstream parity.
 
 ### Current compatibility target
 
-Select OpenClaw **v2026.12.4** with `openclaw_version="v2026.12.4"` on `MemoryConfig`. The default is v2026.9.9. The SDK keeps masking secrets in model-bound tool text and stored transcripts where v2026.12.3 exposed the synthetic examples. The living checklist records supported behavior, intentional differences and gaps as upstream evolves. [Compatibility checklist (Turkish)](docs/parity-completion-checklist.md) · [December comparison and replay](docs/openclaw-2026-12-3-equivalence.md) · [December file behavior](docs/december-file-behavior.md)
+Select OpenClaw **v2026.12.4** with `openclaw_version="v2026.12.4"` on `MemoryConfig`. The default is v2026.9.9. The SDK keeps masking secrets in model-bound tool text and stored transcripts where v2026.12.3 exposed the synthetic examples. The living checklist records supported behavior, intentional differences and gaps as upstream evolves. [Compatibility checklist](docs/parity-completion-checklist.md) · [December comparison and replay](docs/openclaw-2026-12-3-equivalence.md) · [December file behavior](docs/december-file-behavior.md)
 
 ## Documentation
 
@@ -271,13 +271,15 @@ Select OpenClaw **v2026.12.4** with `openclaw_version="v2026.12.4"` on `MemoryCo
 | [SDK console](docs/lab.md) | Browser example, storage and SDK calls |
 | [Parity Matrix](docs/parity_matrix.md) | Upstream evidence and compatibility limits |
 | [Full Equivalence Checklist](docs/full-equivalence-checklist.md) | Historical fixed acceptance conditions and evidence |
-| [Parity Completion Tracker](docs/parity-completion-checklist.md) | Living list of SDK behaviors, OpenClaw differences and release changes (Turkish) |
+| [Parity Completion Tracker](docs/parity-completion-checklist.md) | Living list of SDK behaviors, OpenClaw differences and release changes |
 | [Equivalence Source Map](docs/equivalence-source-map.md) | Pinned upstream/Python entry points, source hashes, and implementation gaps |
 | [Release Checklist](docs/release.md) | Clean installs and consumer type checks |
 
 See [CHANGELOG](CHANGELOG.md) for version history.
 
 ## Development
+
+Write documentation, checklists, test reports, commit messages, and pull request descriptions in English. Preserve exact inputs and outputs when recording test evidence.
 
 From the repository root:
 

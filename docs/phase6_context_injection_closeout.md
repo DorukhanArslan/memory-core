@@ -1,4 +1,4 @@
-# Faz 6 Closeout: Transcript And Runtime Context
+# Phase 6 closeout for transcripts and runtime context
 
 This phase ports isolated OpenClaw transcript/context helpers into the Python package and wires the demo to use the replay-cleanup subset before sending live transcript context.
 
@@ -34,18 +34,18 @@ Covered with executable OpenClaw TS oracle fixtures:
 Input transcript:
 
 ```text
-User: Bana Doruk de.
+User: Call me Doruk.
 Custom hidden runtime context: WhatsApp DM, sender id 123
-Assistant: Tamam Doruk.
-User: Nasıl hitap edeceksin?
+Assistant: Okay, Doruk.
+User: What will you call me?
 ```
 
 Context engine / memory-facing transcript:
 
 ```text
-User: Bana Doruk de.
-Assistant: Tamam Doruk.
-User: Nasıl hitap edeceksin?
+User: Call me Doruk.
+Assistant: Okay, Doruk.
+User: What will you call me?
 ```
 
 The hidden runtime context is useful for routing and prompt construction, but it is not user-authored conversation and must not be stored as memory evidence.
@@ -71,6 +71,6 @@ These are left as runtime-adapter work, not memory-core MVP work:
 
 ## Status
 
-Faz 6 is complete for the plug-and-play Python memory-core MVP boundary.
+Phase 6 is complete for the plug-and-play Python memory-core MVP boundary.
 
 Full OpenClaw runtime parity remains partial by design, and the parity matrix keeps those runtime-adapter gaps visible.

@@ -52,6 +52,7 @@ class ManualCall:
 class ManualScheduler:
     def __init__(self):
         self.calls = []
+        self.now = 0.0
 
     def __call__(self, delay, callback):
         call = ManualCall(callback)
@@ -70,7 +71,7 @@ def _owner(tmp_path, *, source_policy=None):
         if source_policy is None else source_policy)
     scheduler = ManualScheduler()
     owner = ManagedHostSession.open(root, catalog=catalog, config=config,
-        source_policy=policy, scheduler=scheduler,
+        source_policy=policy, scheduler=scheduler, monotonic=lambda: scheduler.now,
         identity=OPENCLAW_COMPAT_RUNTIME_IDENTITY, now_ms=lambda: NOW)
     return owner, scheduler
 
@@ -298,6 +299,51 @@ def test_warm_turn_publishes_memory_scope_and_preserves_unpublished_session_delt
             assert continued.transcript_committed and continued.index_status == "pending"
             assert not continued.failures and _session_rows(owner) == before
         finally:
+            await owner.aclose()
+
+    asyncio.run(scenario())
+
+
+def test_queued_host_turns_give_the_index_one_quiet_period_after_both_finish(tmp_path):
+    async def scenario():
+        owner, scheduler = _owner(tmp_path)
+        first_entered, release_first = asyncio.Event(), asyncio.Event()
+        second_entered, release_second = asyncio.Event(), asyncio.Event()
+
+        async def first(turn):
+            first_entered.set()
+            await release_first.wait()
+            return _answer(turn)
+
+        async def second(turn):
+            second_entered.set()
+            await release_second.wait()
+            return _answer(turn)
+
+        try:
+            owner.reindex()
+            before = _session_rows(owner)
+            task = asyncio.create_task(owner.runner(STATE).run_turn("First message", execute=first))
+            await first_entered.wait()
+            queued = asyncio.create_task(owner.runner(STATE).run_turn("Second message", execute=second))
+            await asyncio.sleep(0)
+            assert owner.publication_status()["activeTurns"] == 2
+            scheduler.now = 40
+            release_first.set()
+            await task
+            await second_entered.wait()
+            assert _session_rows(owner) == before
+            assert scheduler.calls[-1][0] == 300
+            release_second.set()
+            await queued
+            assert scheduler.calls[-1][0] == 30
+            scheduler.now += 30
+            scheduler.calls[-1][1].callback()
+            assert owner.controller.wait_idle(3)
+            assert "Second message" in _session_rows(owner)[0]["text"]
+        finally:
+            release_first.set()
+            release_second.set()
             await owner.aclose()
 
     asyncio.run(scenario())

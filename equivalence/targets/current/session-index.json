@@ -24,5 +24,11 @@
   "whileClosed": "The amber itinerary arrived while the indexer was closed.",
   "settleAtMs": 33000,
   "restartWindowMs": 30000,
-  "memoryNote": "The compass is ready."
+  "memoryNote": "The compass is ready.",
+  "turnWord": "teal",
+  "burstWord": "indigo",
+  "recoveryWord": "violet",
+  "turnDurationMs": 40000,
+  "updateIntervalMs": 20000,
+  "recoveryIntervalMs": 300000
 }

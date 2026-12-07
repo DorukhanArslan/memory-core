@@ -20,7 +20,9 @@ TOOL_FIXTURE = HERE / "tool-replay.json"
 MEMORY_FIXTURE = HERE / "memory.json"
 SESSION_INDEX_FIXTURE = HERE / "session-index.json"
 SESSION_INDEX_OBSERVATIONS = ("sessionIndexPublicationTiming", "sessionIndexAfterQuietPeriod",
-                              "sessionIndexWhileClosed", "sessionIndexAfterReopen")
+                              "sessionIndexWhileClosed", "sessionIndexAfterReopen",
+                              "sessionIndexBeforeRestartQuietPeriod", "sessionIndexActiveTurn",
+                              "sessionIndexContinuousWrites", "sessionIndexMissedNotification")
 REDACTION_FIXTURE = HERE / "provider-redaction.json"
 EXPECTED_REDACTION_DIFFERENCES = {"redactionOpenAI", "redactionOpenRouter", "redactionAnthropic", "redactionGoogle"}
 REDACTION_ROUTES = tuple(json.loads(REDACTION_FIXTURE.read_bytes())["routes"])

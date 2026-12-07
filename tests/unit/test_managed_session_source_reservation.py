@@ -106,6 +106,8 @@ def test_startup_reserves_actual_catalog_source_until_publication_and_defers_lat
         future = None
         try:
             owner.controller.start()
+            assert owner.controller.wait_idle(5)
+            scheduler.calls[-1][1].callback()
             assert entered.wait(5)
             guard = workspace_index_lock(owner.kit.memory.workspace.root)
             unexpectedly_acquired = guard.acquire(blocking=False)
@@ -145,7 +147,7 @@ def test_startup_reserves_actual_catalog_source_until_publication_and_defers_lat
             assert owner.store.read_published_index() == published
             assert owner.controller.status()["pendingPaths"] == [PATH]
             assert not owner.controller.status()["timerPending"]
-            assert len(scheduler.calls) == 1 and scheduler.calls[0][1].cancelled
+            assert scheduler.calls[-1][1].cancelled
         finally:
             release.set()
             if future is not None:

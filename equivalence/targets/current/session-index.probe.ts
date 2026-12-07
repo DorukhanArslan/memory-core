@@ -8,9 +8,10 @@ import {
   publishSessionTranscriptUpdateByIdentity,
 } from "openclaw/plugin-sdk/session-transcript-runtime";
 import { expect, it, vi } from "vitest";
-import { MemoryIndexManager } from "./manager.js";
+const { activity } = await vi.hoisted(() => import("./agent-activity.test-support.js"));
+const { MemoryIndexManager } = await import("./manager.js");
 import { createManagerIndexFixture } from "./manager-index.test-support.js";
-import { closeAllMemorySearchManagers, getMemorySearchManager } from "./index.js";
+const { closeAllMemorySearchManagers, getMemorySearchManager } = await import("./index.js");
 
 const fixture = JSON.parse(readFileSync(process.env.INDEX_FIXTURE!, "utf8"));
 const host = createManagerIndexFixture({ getMemorySearchManager, closeAllMemorySearchManagers });
@@ -43,13 +44,13 @@ it("observes published session keyword hits without issuing a search or forcing 
   await Promise.all(startup.mock.results.map((call) => call.value));
   await manager.sync({ force: true, reason: "fixture-bootstrap" });
   const dbPath = resolveOpenClawAgentSqlitePath({ agentId: "main" });
-  function observe() {
+  function observe(queries: string[] = fixture.queries) {
     using db = new DatabaseSync(dbPath, { readOnly: true });
     const hits = db.prepare(
       "SELECT path FROM memory_index_chunks_fts WHERE memory_index_chunks_fts MATCH ? AND source = 'sessions' ORDER BY path",
     );
     return Object.fromEntries(
-      fixture.queries.map((q: string) => [q, hits.all(q).map((row) => row.path)]),
+      queries.map((q: string) => [q, hits.all(q).map((row) => row.path)]),
     );
   }
   {
@@ -72,14 +73,14 @@ it("observes published session keyword hits without issuing a search or forcing 
     now = at;
     await Promise.all(batches.mock.results.map((call) => call.value));
   }
-  async function append(id: string, text: string) {
+  async function append(id: string, text: string, notify = true) {
     const saved = await appendSessionTranscriptMessageByIdentity({
       ...target(id),
       message: { role: "user", content: text, timestamp: Date.now() },
     });
     expect(saved).toBeTruthy();
     // The transcript owner exposes append and index notification as separate operations.
-    await publishSessionTranscriptUpdateByIdentity(target(id));
+    if (notify) await publishSessionTranscriptUpdateByIdentity(target(id));
   }
   const timing = [];
   await append(fixture.first.id, fixture.first.text);
@@ -98,8 +99,41 @@ it("observes published session keyword hits without issuing a search or forcing 
   const closed = observe();
   await host.getFreshManager(cfg);
   await Promise.all(startup.mock.results.map((call) => call.value));
-  await advance(now + fixture.restartWindowMs);
+  const restart = now;
+  const quiet = fixture.restartWindowMs;
+  async function sample(at: number, word: string) {
+    await advance(at);
+    return observe([word])[word];
+  }
+  const beforeReopen = await sample(restart + quiet - 1, "amber");
+  await advance(restart + quiet);
   const reopened = observe();
+
+  let word = fixture.turnWord;
+  expect(activity.listener).toBeTypeOf("function");
+  activity.listener!(true);
+  await append(fixture.first.id, word);
+  const busy = await sample(now + fixture.turnDurationMs, word);
+  activity.listener!(false);
+  const idleAt = now;
+  const turn = [busy, await sample(idleAt + quiet - 1, word), await sample(idleAt + quiet, word)];
+
+  word = fixture.burstWord;
+  let deadline = restart + fixture.recoveryIntervalMs;
+  await advance(deadline);
+  deadline += fixture.recoveryIntervalMs;
+  for (let at = now; at < deadline; at += fixture.updateIntervalMs) {
+    await advance(at);
+    await append(fixture.second.id, word);
+  }
+  const continuous = [await sample(deadline - 1, word), await sample(deadline, word)];
+
+  word = fixture.recoveryWord;
+  activity.listener!(true);
+  await append(fixture.first.id, word, false);
+  deadline += fixture.recoveryIntervalMs;
+  const recovery = [await sample(deadline - 1, word), await sample(deadline, word)];
+  activity.listener!(false);
   vi.useRealTimers();
   writeFileSync(
     join(process.env.INDEX_RESULTS!, "session-index-results.json"),
@@ -108,6 +142,10 @@ it("observes published session keyword hits without issuing a search or forcing 
       sessionIndexAfterQuietPeriod: settled,
       sessionIndexWhileClosed: closed,
       sessionIndexAfterReopen: reopened,
+      sessionIndexBeforeRestartQuietPeriod: beforeReopen,
+      sessionIndexActiveTurn: turn,
+      sessionIndexContinuousWrites: continuous,
+      sessionIndexMissedNotification: recovery,
     }),
   );
 }, 120_000);

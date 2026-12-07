@@ -2,6 +2,7 @@
 
 from contextlib import closing
 import json
+import multiprocessing
 from pathlib import Path
 import sched
 import sqlite3
@@ -28,6 +29,11 @@ class Clock:
         self.queue.run(blocking=False)
 
 
+def append_offline(catalog_path, identifier, key, word):
+    catalog = MemorySessionCatalog(catalog_path)
+    catalog.append_message(identifier, {"role": "user", "content": word}, session_key=key)
+
+
 def observe(directory, fixture):
     root = directory / "background-workspace"
     root.mkdir()
@@ -45,7 +51,7 @@ def observe(directory, fixture):
 
     def open_owner():
         return ManagedHostSession.open(
-            root, catalog=catalog, config=config, scheduler=clock.schedule
+            root, catalog=catalog, config=config, scheduler=clock.schedule, monotonic=lambda: clock.ms / 1000
         )
 
     owner = open_owner()
@@ -60,7 +66,7 @@ def observe(directory, fixture):
             raise TimeoutError("The admitted background session index job did not finish")
         owner.controller.raise_if_failed()
 
-    def snapshot():
+    def snapshot(queries=fixture["queries"]):
         # An independent reader cannot trigger search-time index repairs.
         with closing(sqlite3.connect(index.as_uri() + "?mode=ro", uri=True)) as db:
             return {
@@ -72,7 +78,7 @@ def observe(directory, fixture):
                         (query,),
                     )
                 ]
-                for query in fixture["queries"]
+                for query in queries
             }
 
     try:
@@ -107,9 +113,49 @@ def observe(directory, fixture):
     try:
         owner.controller.start()
         idle()
-        clock.advance(clock.ms + fixture["restartWindowMs"])
+        restart = clock.ms
+        quiet = fixture["restartWindowMs"]
+
+        def sample(at, word):
+            clock.advance(at)
+            idle()
+            return snapshot([word])[word]
+
+        before_reopen = sample(restart + quiet - 1, "amber")
+        clock.advance(restart + quiet)
         idle()
         reopened = snapshot()
+
+        word = fixture["turnWord"]
+        owner.controller.set_agent_busy(True)
+        append(first["id"], word)
+        busy = sample(clock.ms + fixture["turnDurationMs"], word)
+        owner.controller.set_agent_busy(False)
+        idle_at = clock.ms
+        turn = [busy, sample(idle_at + quiet - 1, word), sample(idle_at + quiet, word)]
+
+        word = fixture["burstWord"]
+        deadline = restart + fixture["recoveryIntervalMs"]
+        clock.advance(deadline)
+        idle()
+        deadline += fixture["recoveryIntervalMs"]
+        for at in range(clock.ms, deadline, fixture["updateIntervalMs"]):
+            clock.advance(at)
+            append(second["id"], word)
+        continuous = [sample(deadline - 1, word), sample(deadline, word)]
+
+        # A separate process commits a transcript without notifying this owner.
+        owner.controller.set_agent_busy(True)
+        word = fixture["recoveryWord"]
+        writer = multiprocessing.get_context("spawn").Process(
+            target=append_offline, args=(catalog.path, first["id"], key(first["id"]), word))
+        writer.start()
+        writer.join()
+        if writer.exitcode != 0:
+            raise RuntimeError("The independent transcript writer failed")
+        deadline += fixture["recoveryIntervalMs"]
+        recovery = [sample(deadline - 1, word), sample(deadline, word)]
+        owner.controller.set_agent_busy(False)
     finally:
         owner.close()
     return {
@@ -117,6 +163,10 @@ def observe(directory, fixture):
         "sessionIndexAfterQuietPeriod": settled,
         "sessionIndexWhileClosed": closed,
         "sessionIndexAfterReopen": reopened,
+        "sessionIndexBeforeRestartQuietPeriod": before_reopen,
+        "sessionIndexActiveTurn": turn,
+        "sessionIndexContinuousWrites": continuous,
+        "sessionIndexMissedNotification": recovery,
     }
 
 

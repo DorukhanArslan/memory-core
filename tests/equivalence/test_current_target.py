@@ -130,6 +130,10 @@ def test_session_index_reads_committed_search_rows_through_batch_and_restart(tmp
     iris = ["sessions/main/iris.jsonl"]
     published = {**empty, "cobalt": iris, "saffron": ["sessions/main/maple.jsonl"], "juniper": iris}
     assert rows["sessionIndexPublicationTiming"] == [
-        {"atMs": at, "hits": empty if at < 5000 else published} for at in (3000, 4999, 5000, 32999)]
+        {"atMs": at, "hits": empty} for at in (3000, 4999, 5000, 32999)]
     assert rows["sessionIndexAfterQuietPeriod"] == rows["sessionIndexWhileClosed"] == published
     assert rows["sessionIndexAfterReopen"] == {**published, "amber": iris}
+    assert rows["sessionIndexBeforeRestartQuietPeriod"] == []
+    assert rows["sessionIndexActiveTurn"] == [[], [], iris]
+    assert rows["sessionIndexContinuousWrites"] == [[], ["sessions/main/maple.jsonl"]]
+    assert rows["sessionIndexMissedNotification"] == [[], iris]

@@ -269,7 +269,7 @@ def test_dispatch_records_recalls_only_with_dreaming_enabled(tmp_path):
         results=undecorate_search_results(
             [hit for hit in twin_result["results"] if hit.get("corpus") == "memory"]
         ),
-        now_ms=NOW_MS,
+        now_ms=NOW_MS, timezone="UTC",
     )
 
     assert result["results"]

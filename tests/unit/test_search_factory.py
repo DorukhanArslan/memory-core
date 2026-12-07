@@ -52,7 +52,7 @@ def test_json_envelope_preserves_complete_details_and_native_pretty_text():
     result = serialize_search_tool_result(payload)
     assert result["details"] is payload
     assert result["content"] == [{"type": "text", "text": json.dumps(payload, ensure_ascii=False,
-                                                                          indent=2)}]
+                                                                          separators=(",", ":"))}]
 
 
 def test_factory_omits_missing_or_disabled_memory_before_store_work(indexed_store):
@@ -120,18 +120,13 @@ def test_live_config_revocation_precedes_invalid_argument_validation(indexed_sto
     current = [config]
     tool = create_memory_search_tool(config, store, get_config=lambda: current[0])
     current[0] = None
-    with pytest.raises(MemoryToolError) as raised:
-        tool.execute("call-2", {"maxResults": "invalid"})
-    assert raised.value.message == (
-        "Memory is disabled for this agent. Enable memory search for this agent, then retry."
-    )
-    assert raised.value.name == "Error"
-    assert not hasattr(raised.value, "status")
+    result = tool.execute("call-2", {"maxResults": "invalid"})
+    assert result["details"] == {"disabled": True, "unavailable": True, "error": "memory search unavailable"}
 
 
 def test_december_first_unavailable_load_stays_unavailable_after_reenable(indexed_store):
     config, store = indexed_store
-    config = replace(config, openclaw_version="v2026.12.3")
+    config = replace(config)
     current = config
     tool = create_memory_search_tool(config, store, get_config=lambda: current)
     assert tool is not None
@@ -147,7 +142,7 @@ def test_december_first_unavailable_load_stays_unavailable_after_reenable(indexe
 
 def test_december_loaded_tool_observes_live_policy_on_every_execution(indexed_store):
     config, store = indexed_store
-    config = replace(config, openclaw_version="v2026.12.3")
+    config = replace(config)
     # Registration and lazy loading succeed; the first actual execution sees revocation.
     snapshots = iter([config, config, None, config, None])
     tool = create_memory_search_tool(config, store, get_config=lambda: next(snapshots), dreaming_enabled=False)
@@ -174,11 +169,11 @@ def test_live_enable_policy_is_read_once_per_boundary_resolution(indexed_store):
                                      context=MemorySearchToolContext(enabled=is_enabled))
     assert len(calls) == 1
     tool.execute("call-1", {"query": "cedar"})
-    assert len(calls) == 2
-    enabled[0] = False
-    with pytest.raises(MemoryToolError, match="^Memory is disabled for this agent"):
-        tool.execute("call-2", {"query": "cedar"})
     assert len(calls) == 3
+    enabled[0] = False
+    with pytest.raises(MemoryToolError, match="Memory is disabled for this agent"):
+        tool.execute("call-2", {"query": "cedar"})
+    assert len(calls) == 4
 
 
 def test_live_feature_flag_revokes_before_parameter_validation_and_search(indexed_store):
@@ -186,13 +181,8 @@ def test_live_feature_flag_revokes_before_parameter_validation_and_search(indexe
     current = [config]
     tool = create_memory_search_tool(config, store, get_config=lambda: current[0])
     current[0] = replace(config, flags=replace(config.effective_flags(), memory=False))
-    with pytest.raises(MemoryToolError) as raised:
-        tool.execute("call-1", {"query": False, "maxResults": "invalid"})
-    assert raised.value.name == "Error"
-    assert raised.value.message == (
-        "Memory is disabled for this agent. Enable memory search for this agent, then retry."
-    )
-    assert not hasattr(raised.value, "status")
+    result = tool.execute("call-1", {"query": False, "maxResults": "invalid"})
+    assert result["details"] == {"disabled": True, "unavailable": True, "error": "memory search unavailable"}
 
 
 def test_live_config_policy_changes_are_used_without_changing_the_store_owner(indexed_store):

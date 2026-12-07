@@ -1,6 +1,6 @@
 # OpenClaw compatibility
 
-The reference is OpenClaw `v2026.12.4`, source commit `ba32dcf00fb71074f3e8bac94d14c1cb009430a0`. **All 12 registered session and compaction observations matched** at SDK commit `9b7d34f2c2c34994a29fdb7e578228b4fe1ecc29`. Other memory functions need separate measurements. [Reference](../equivalence/reference.json) · [Inputs and both outputs](../equivalence/targets/current/evidence.json)
+The SDK has one reference and no runtime version selector. The first supported reference is OpenClaw `v2026.12.4`, source commit `ba32dcf00fb71074f3e8bac94d14c1cb009430a0`. **All 12 registered session and compaction observations matched** at SDK commit `9b7d34f2c2c34994a29fdb7e578228b4fe1ecc29`. Other memory functions need separate measurements. [Reference](../equivalence/reference.json) · [Inputs and both outputs](../equivalence/targets/current/evidence.json)
 
 | Behavior | Cases | Result |
 | --- | ---: | --- |

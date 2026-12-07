@@ -86,7 +86,7 @@ def test_real_index_filters_before_small_result_limit_and_reports_withheld_hits(
     assert [row["path"] for row in result["results"]] == ["sessions/main/bob.jsonl"]
     assert result["debug"]["candidateHits"] == 6
     assert result["debug"]["withheldHits"] == 5
-    assert result["debug"]["searchWindow"] == 6
+    assert result["debug"]["searchWindow"] == 200
     assert result["debug"]["hits"] == 1
     assert result["results"][0]["provenance"]["originClass"] == "untrusted"
 

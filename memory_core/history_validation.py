@@ -1,6 +1,6 @@
 """Provider turn validation at the model callback boundary.
 
-Ports OpenClaw v2026.9.9 ``embedded-agent-helpers/turns.ts``,
+Ports OpenClaw ``embedded-agent-helpers/turns.ts``,
 ``shared/google-turn-ordering.ts``, and the result/prefill guards in
 ``embedded-agent-runner/run/attempt-tool-call-replay-sanitization.ts``.
 These transforms retain complete message metadata and never persist their output.

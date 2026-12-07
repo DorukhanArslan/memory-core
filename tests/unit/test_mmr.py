@@ -47,7 +47,7 @@ def test_python_only_whitespace_and_zero_width_space_do_not_collapse_distinct_sn
 
     ranked = apply_mmr_to_hybrid_results(original, enabled=True, lambda_=0)
 
-    assert ranked == original
+    assert ranked == [original[0], original[2], original[1]]
 
 
 def test_equal_score_ties_keep_first_seen_order_after_choosing_diverse_snippet():
@@ -71,13 +71,10 @@ def test_december_tokenizer_preserves_word_marks_and_cjk_boundaries():
     from memory_core.index.mmr import tokenize
 
     text = "\u0301Cafe\u0301 我A你 Привет"
-    assert tokenize(text, openclaw_version="v2026.12.3") == {"café", "我", "a", "你", "привет"}
-    assert tokenize(text) == {"cafe", "我", "a", "你"}
+    assert tokenize(text) == {"café", "我", "a", "你", "привет"}
 
 
 def test_december_mmr_recognizes_same_cyrillic_word_despite_punctuation():
     rows = hits("!Привет!", "привет", "Пока")
-    assert apply_mmr_to_hybrid_results(rows, enabled=True, lambda_=0) == rows
     assert apply_mmr_to_hybrid_results(
-        rows, enabled=True, lambda_=0, openclaw_version="v2026.12.3",
-    ) == [rows[0], rows[2], rows[1]]
+        rows, enabled=True, lambda_=0) == [rows[0], rows[2], rows[1]]

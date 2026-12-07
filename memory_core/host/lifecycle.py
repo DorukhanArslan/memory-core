@@ -22,7 +22,7 @@ from uuid import uuid4
 
 from memory_core.bootstrap._js import js_trim
 from memory_core.compaction_replay import CompactionTracker, build_openai_responses_reasoning_replay_metadata
-from memory_core.config import MemoryConfig, OpenClawVersion
+from memory_core.config import MemoryConfig
 from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
 from memory_core.consolidation.file_lock import pid_definitely_dead, process_start_time
 from memory_core.curation import APPEND_DAILY_NOTE, CURATION_OPERATIONS
@@ -1145,8 +1145,7 @@ class HostSessionRunner:
             # interrupted. Retain its actual usage even though no flush
             # target or request may be created by this stale owner.
             state = state if usage_applied else apply_turn_usage(
-                state, result.usage, openclaw_version=self.kit.memory.config.openclaw_version,
-            )
+                state, result.usage)
             capture.state = state
             raise
         state = record.session
@@ -1361,8 +1360,7 @@ class HostSessionRunner:
                         previous = queued[0]["message"]
                         origin = user.get("provenance")
                         if not _restart_resumes_child_result(
-                            origin, previous.get("provenance"), self.kit.memory.config.openclaw_version,
-                        ):
+                            origin, previous.get("provenance")):
                             prompt_owner.session_prompt = merge_queued_user_text(prompt_owner.session_prompt, previous)
                             prompt_owner.model_prompt = merge_queued_user_text(prompt_owner.model_prompt, previous)
                             if not (isinstance(origin, Mapping) and origin.get("kind") == "internal_system" and
@@ -1452,8 +1450,7 @@ class HostSessionRunner:
             continuation = self.catalog.read_continuation(state.session_id, session_key=state.session_key)
             if _memory_publication(receipts, None) == "uncertain":
                 state = apply_turn_usage(
-                    state, result.usage, openclaw_version=self.kit.memory.config.openclaw_version,
-                )
+                    state, result.usage)
                 capture.state = state
                 # Optional maintenance must not add writes to an unresolved
                 # publication. Settlement below records the real receipt first.
@@ -1493,9 +1490,9 @@ class HostSessionRunner:
                                                    inherited=capture.memory_publication))
 
 
-def _restart_resumes_child_result(incoming: object, previous: object, version: OpenClawVersion) -> bool:
+def _restart_resumes_child_result(incoming: object, previous: object) -> bool:
     """A v2026.12.4 system restart replays a committed child result from its original entry."""
-    if version != "v2026.12.4" or not isinstance(incoming, Mapping) or not isinstance(previous, Mapping):
+    if not isinstance(incoming, Mapping) or not isinstance(previous, Mapping):
         return False
     tool = previous.get("sourceTool")
     return (

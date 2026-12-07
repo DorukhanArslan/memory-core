@@ -10,7 +10,7 @@ compact truncation notice) and ``src/agents/bootstrap-budget-warning.ts`` (promp
 and signatures). All lengths are UTF-16 code units. Head and tail slices are surrogate-safe
 (``sliceUtf16Safe``), like the final clamp. The numbers and keyword sets come from
 ``memory_core/bootstrap/_bootstrap_constants.py``, generated from the tag by
-``scripts/extract_upstream_constants.py``.
+the upstream TypeScript source.
 
 ``appendBootstrapPromptWarning`` is gone upstream (0b450013ea0, #130325: the truncation notice
 goes into the system prompt as ``## Bootstrap Context Notice``), and so is its port.
@@ -28,7 +28,7 @@ from functools import cmp_to_key
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from threading import Lock
-from typing import Any, ClassVar, Literal
+from typing import Any, Literal
 
 from memory_core.bootstrap._bootstrap_constants import (
     AGENTS_POLICY_DIGEST_MAX_LINE_CHARS,
@@ -65,7 +65,6 @@ from memory_core.bootstrap._js import (
     utf16_len,
 )
 from memory_core.bootstrap.files import WorkspaceBootstrapFile
-from memory_core.config import DECEMBER_VERSIONS, OpenClawVersion
 from memory_core.runtime_identity import MEMORY_CORE_RUNTIME_IDENTITY, RuntimeIdentity
 
 __all__ = [
@@ -413,7 +412,6 @@ def build_bootstrap_context_files(
     *,
     max_chars: int = DEFAULT_BOOTSTRAP_MAX_CHARS,
     total_max_chars: int | None = None,
-    openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> BootstrapContextFilesResult:
     """Port of ``buildBootstrapContextFiles`` (bootstrap.ts).
 
@@ -470,7 +468,7 @@ def build_bootstrap_context_files(
         if not within_budget:
             continue
         truncated = trimmed.truncated or utf16_len(within_budget) < utf16_len(trimmed.content)
-        if truncated and (openclaw_version not in DECEMBER_VERSIONS or _first_truncation(path_value, file.content or "", file_max_chars)):
+        if truncated and _first_truncation(path_value, file.content or "", file_max_chars):
             warnings.append(
                 f"workspace bootstrap file {file.name} is {trimmed.original_length} chars "
                 f"(limit {trimmed.max_chars}); truncating in injected context"
@@ -535,7 +533,6 @@ class BootstrapBudgetAnalysis:
     bootstrap_max_chars: int
     bootstrap_total_max_chars: int
     near_limit_ratio: float
-    openclaw_version: ClassVar[OpenClawVersion] = "v2026.9.9"
 
     def to_openclaw_report(self) -> dict[str, Any]:
         """Return the selected release's public budget diagnosis, including its exact totals."""
@@ -546,18 +543,7 @@ class BootstrapBudgetAnalysis:
             "nearLimitFiles": [file.to_openclaw_report() for file in self.near_limit_files],
             "totalNearLimit": self.total_near_limit, "hasTruncation": self.has_truncation, "totals": totals,
         }
-        if self.openclaw_version == "v2026.9.9":
-            report["files"] = [file.to_openclaw_report() for file in self.files]
-            totals.update(truncatedChars=self.truncated_chars, nearLimitRatio=self.near_limit_ratio)
         return report
-
-
-class _DecemberBudgetAnalysis(BootstrapBudgetAnalysis):
-    openclaw_version: ClassVar[OpenClawVersion] = "v2026.12.3"
-
-
-class _December4BudgetAnalysis(BootstrapBudgetAnalysis):
-    openclaw_version: ClassVar[OpenClawVersion] = "v2026.12.4"
 
 
 @dataclass(frozen=True)
@@ -576,8 +562,6 @@ def _posix_basename(value: str) -> str:
 def build_bootstrap_injection_stats(
     bootstrap_files: Sequence[WorkspaceBootstrapFile],
     injected_files: Sequence[ContextFile],
-    *,
-    openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> tuple[BootstrapInjectionStat, ...]:
     """Port of ``buildBootstrapInjectionStats`` (bootstrap-budget.ts).
 
@@ -610,7 +594,7 @@ def build_bootstrap_injection_stats(
             truncated=(not file.missing) and injected_chars < raw_chars,
         )
         origin = getattr(file, "origin", None)
-        if openclaw_version in DECEMBER_VERSIONS and origin is not None:
+        if (origin is not None):
             stat = _SourcedInjectionStat(**vars(stat), origin=origin)
         stats.append(stat)
     return tuple(stats)
@@ -635,7 +619,6 @@ def analyze_bootstrap_budget(
     bootstrap_max_chars: int,
     bootstrap_total_max_chars: int,
     near_limit_ratio: float | None = None,
-    openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> BootstrapBudgetAnalysis:
     """Port of ``analyzeBootstrapBudget`` (bootstrap-budget.ts).
 
@@ -645,13 +628,7 @@ def analyze_bootstrap_budget(
     """
     max_chars = _normalize_positive_limit(bootstrap_max_chars)
     total_max = _normalize_positive_limit(bootstrap_total_max_chars)
-    ratio = (
-        near_limit_ratio
-        if openclaw_version not in DECEMBER_VERSIONS and isinstance(near_limit_ratio, int | float)
-        and math.isfinite(near_limit_ratio)
-        and 0 < near_limit_ratio < 1
-        else DEFAULT_BOOTSTRAP_NEAR_LIMIT_RATIO
-    )
+    ratio = DEFAULT_BOOTSTRAP_NEAR_LIMIT_RATIO
     raw_chars = 0
     injected_chars = 0
     remaining_total = total_max
@@ -685,10 +662,7 @@ def analyze_bootstrap_budget(
             )
         )
     truncated_files = tuple(file for file in analyzed if file.truncated)
-    analysis_type = {"v2026.12.3": _DecemberBudgetAnalysis, "v2026.12.4": _December4BudgetAnalysis}.get(
-        openclaw_version, BootstrapBudgetAnalysis
-    )
-    return analysis_type(
+    return BootstrapBudgetAnalysis(
         files=tuple(analyzed),
         truncated_files=truncated_files,
         near_limit_files=tuple(file for file in analyzed if file.near_limit),
@@ -745,7 +719,6 @@ def format_bootstrap_truncation_warning_lines(
     *,
     max_files: int | None = None,
     identity: RuntimeIdentity = MEMORY_CORE_RUNTIME_IDENTITY,
-    openclaw_version: OpenClawVersion | None = None,
 ) -> tuple[str, ...]:
     """Port of ``formatBootstrapTruncationWarningLines`` (bootstrap-budget-warning.ts).
 
@@ -758,57 +731,7 @@ def format_bootstrap_truncation_warning_lines(
     """
     if not analysis.has_truncation:
         return ()
-    if (openclaw_version or analysis.openclaw_version) in DECEMBER_VERSIONS:
-        return ("\n".join(BOOTSTRAP_TRUNCATION_NOTICE_LINES),)
-    limit = (
-        math.floor(max_files)
-        if isinstance(max_files, int | float) and math.isfinite(max_files) and max_files > 0
-        else DEFAULT_BOOTSTRAP_PROMPT_WARNING_MAX_FILES
-    )
-    duplicate_counts: dict[str, int] = {}
-    for file in analysis.truncated_files:
-        duplicate_counts[file.name] = duplicate_counts.get(file.name, 0) + 1
-    top_files = analysis.truncated_files[:limit]
-    lines: list[str] = []
-    for file in top_files:
-        pct = (
-            _js_round(((file.raw_chars - file.injected_chars) / file.raw_chars) * 100)
-            if file.raw_chars > 0
-            else 0
-        )
-        cause_text = ", ".join(
-            "max/file" if cause == "per-file-limit" else "max/total" for cause in file.causes
-        )
-        name_label = (
-            f"{file.name} ({file.path})"
-            if duplicate_counts.get(file.name, 0) > 1 and js_trim(file.path)
-            else file.name
-        )
-        lines.append(
-            f"{name_label}: {file.raw_chars} raw -> {file.injected_chars} injected "
-            f"(~{max(0, pct)}% removed{f'; {cause_text}' if cause_text else ''})."
-        )
-    if len(analysis.truncated_files) > len(top_files):
-        lines.append(f"+{len(analysis.truncated_files) - len(top_files)} more truncated file(s).")
-    if any(file.name.lower() == "agents.md" for file in analysis.truncated_files):
-        lines.append(
-            "AGENTS.md was truncated; read the full AGENTS.md before relying on scoped policy."
-        )
-    if any(
-        file.name.lower() == "user.md"
-        and file.effective_file_limit == USER_BOOTSTRAP_MAX_CHARS
-        and "per-file-limit" in file.causes
-        for file in analysis.truncated_files
-    ):
-        lines.append(USER_BOOTSTRAP_FIXED_CAP_LINE)
-    if any(
-        file.name.lower() != "user.md"
-        or file.effective_file_limit < USER_BOOTSTRAP_MAX_CHARS
-        or "total-limit" in file.causes
-        for file in analysis.truncated_files
-    ):
-        lines.append(identity.bootstrap_truncation_limits_line)
-    return tuple(lines)
+    return ("\n".join(BOOTSTRAP_TRUNCATION_NOTICE_LINES),)
 
 
 def _normalize_seen_signatures(signatures: Iterable[str] | None) -> list[str]:
@@ -835,7 +758,6 @@ def build_bootstrap_prompt_warning(
     seen_signatures: Iterable[str] | None = None,
     max_files: int | None = None,
     identity: RuntimeIdentity = MEMORY_CORE_RUNTIME_IDENTITY,
-    openclaw_version: OpenClawVersion | None = None,
 ) -> BootstrapPromptWarning:
     """Port of ``buildBootstrapPromptWarning`` (bootstrap-budget-warning.ts).
 
@@ -846,26 +768,10 @@ def build_bootstrap_prompt_warning(
     seen = _normalize_seen_signatures(seen_signatures)
     if previous_signature and previous_signature not in seen:
         seen = _append_seen_signature(seen, previous_signature)
-    if (openclaw_version or analysis.openclaw_version) in DECEMBER_VERSIONS:
-        return BootstrapPromptWarning(
-            signature=signature, warning_shown=bool(signature),
-            lines=("\n".join(BOOTSTRAP_TRUNCATION_NOTICE_LINES),) if signature else (),
-            warning_signatures_seen=tuple(_append_seen_signature(seen, signature) if signature else seen),
-        )
-    has_seen = bool(signature and signature in seen)
-    shown = mode != "off" and bool(signature) and (mode == "always" or not has_seen)
-    signatures_seen = (
-        _append_seen_signature(seen, signature) if signature and mode != "off" else seen
-    )
     return BootstrapPromptWarning(
-        signature=signature,
-        warning_shown=shown,
-        lines=format_bootstrap_truncation_warning_lines(
-            analysis, max_files=max_files, identity=identity, openclaw_version=openclaw_version
-        )
-        if shown
-        else (),
-        warning_signatures_seen=tuple(signatures_seen),
+        signature=signature, warning_shown=bool(signature),
+        lines=("\n".join(BOOTSTRAP_TRUNCATION_NOTICE_LINES),) if signature else (),
+        warning_signatures_seen=tuple(_append_seen_signature(seen, signature) if signature else seen),
     )
 
 

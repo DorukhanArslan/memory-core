@@ -35,6 +35,13 @@ jobs:
           jq -n --arg version "$version" '{private:true,dependencies:{openclaw:$version}}' > "$scratch/runtime/package.json"
           npm ci --prefix "$scratch/runtime" --ignore-scripts --no-audit --no-fund
           npm pack "openclaw@$version" --pack-destination "$scratch" --ignore-scripts --silent
+      - name: Test interrupted writes, workspace isolation and redaction
+        env:
+          OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
+        run: |
+          mkdir -p "$RUNNER_TEMP/current-results"
+          uv run --frozen pytest -q tests/integration/test_memory_safeguards.py \
+            --junitxml="$RUNNER_TEMP/current-results/safeguards.xml"
       - name: Compare session history, restart and compaction replay
         run: |
           scratch="$RUNNER_TEMP/openclaw-current"

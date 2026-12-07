@@ -74,10 +74,10 @@ def test_corpus_trims_but_does_not_fold_or_widen_invalid_values():
 
 @pytest.mark.parametrize(
     ("configured", "expected"),
-    [("on", "on"), ("off", "off"), ("auto", "auto"), ("ON", "auto"),
-     (" on ", "auto"), (None, "auto"), (True, "auto"), ({}, "auto")],
+    [("on", "on"), ("off", "off"), ("auto", "auto"), ("ON", "ON"),
+     (" on ", " on "), (None, "auto"), (True, True), ({}, {})],
 )
-def test_citations_mode_accepts_only_the_configured_literal(configured, expected):
+def test_citations_mode_defaults_only_for_missing_values(configured, expected):
     assert resolve_memory_citations_mode(configured) == expected
 
 

@@ -1,5 +1,0 @@
-{
-  "id": "fixture-embedding-cache",
-  "contracts": { "embeddingProviders": ["ollama", "fixture-cache-a", "fixture-cache-b"] },
-  "configSchema": { "type": "object", "properties": {}, "additionalProperties": false }
-}

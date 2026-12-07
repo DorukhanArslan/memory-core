@@ -3,18 +3,9 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Literal
 
 from memory_core.flags import FeatureFlags
 from memory_core.project_name import STATE_DIRNAME
-
-OpenClawVersion = Literal["v2026.9.9", "v2026.12.3", "v2026.12.4"]
-DECEMBER_VERSIONS = ("v2026.12.3", "v2026.12.4")
-
-
-def validate_openclaw_version(version: OpenClawVersion) -> None:
-    if version not in ("v2026.9.9", *DECEMBER_VERSIONS):
-        raise ValueError(f"Unsupported OpenClaw version: {version!r}")
 
 
 # The watcher debounce in OpenClaw src/agents/memory-search.ts.
@@ -59,16 +50,11 @@ class MemoryConfig:
     # Convenience clients may still pass their own explicit limits.
     search_max_results: int = 6
     search_min_score: float = 0.35
-    openclaw_version: OpenClawVersion = "v2026.9.9"
     embedding_input_format: EmbeddingInputFormat | None = None
     embedding_query_instruction: str | None = None
 
     def __post_init__(self) -> None:
-        validate_openclaw_version(self.openclaw_version)
-        if self.openclaw_version == "v2026.9.9" and (
-            self.embedding_input_format is not None or self.embedding_query_instruction is not None
-        ):
-            raise ValueError("Embedding input format options require a December OpenClaw profile")
+        pass
 
     def effective_flags(self) -> FeatureFlags:
         """Resolve feature flags; explicit `flags` wins over legacy booleans."""

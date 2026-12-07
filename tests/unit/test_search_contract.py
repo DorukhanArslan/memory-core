@@ -60,9 +60,8 @@ def test_raw_tool_resolves_query_defaults_and_explicit_values(tmp_path, monkeypa
     ]
 
 
-@pytest.mark.parametrize(("version", "session_window"), [("v2026.9.9", 1), ("v2026.12.3", 200)])
-def test_session_candidate_window_reaches_the_manager(tmp_path, monkeypatch, version, session_window):
-    config, store = indexed_store(tmp_path, openclaw_version=version)
+def test_session_candidate_window_reaches_the_manager(tmp_path, monkeypatch):
+    config, store = indexed_store(tmp_path)
     config = replace(config, session_search=True)
     search = store.search
     windows = []
@@ -72,7 +71,7 @@ def test_session_candidate_window_reaches_the_manager(tmp_path, monkeypatch, ver
         return search(query, **options)
 
     monkeypatch.setattr(store, "search", observe)
-    for corpus, expected in (("all", session_window), ("memory", 3)):
+    for corpus, expected in (("all", 200), ("memory", 3)):
         result = execute_memory_search_tool(
             config, store, {"query": "cobalt", "maxResults": 3, "minScore": 0, "corpus": corpus},
         )
@@ -124,14 +123,14 @@ def test_citation_policy_runs_on_whole_tool(tmp_path, mode, session_key, include
     hit = result["results"][0]
     assert ("citation" in hit) is included
     assert ("\n\nSource: " in hit["snippet"]) is included
-    assert result["citations"] == ("auto" if mode == "invalid-host-mode" else mode)
+    assert result["citations"] == mode
 
 
 @pytest.mark.parametrize("session_key,included", [
     ("agent:main:main", True), ("agent:main:discord:channel:7", False),
 ])
 def test_december_reports_literal_unknown_citation_mode_and_uses_session_policy(tmp_path, session_key, included):
-    config, store = indexed_store(tmp_path, openclaw_version="v2026.12.3", citation_mode="invalid-host-mode")
+    config, store = indexed_store(tmp_path, citation_mode="invalid-host-mode")
     result = execute_memory_search_tool(config, store, {"query": "cobalt", "minScore": 0}, agent_session_key=session_key)
     hit = result["results"][0]
     assert result["citations"] == "invalid-host-mode"
@@ -274,11 +273,11 @@ def test_canonical_session_failure_code_reaches_whole_tool_warning(tmp_path, mon
     assert result == {
         "results": [], "disabled": True, "unavailable": True,
         "error": "429 canonical session keys required",
-        "warning": "Memory search is unavailable because the session catalog requires canonical-key migration.",
+        "warning": "Memory search is unavailable because the session catalog requires session-key migration.",
         "action": "Stop the Gateway and run openclaw doctor --fix, then restart the Gateway and retry memory_search.",
         "debug": {
             "error": "429 canonical session keys required",
-            "warning": "Memory search is unavailable because the session catalog requires canonical-key migration.",
+            "warning": "Memory search is unavailable because the session catalog requires session-key migration.",
             "action": "Stop the Gateway and run openclaw doctor --fix, then restart the Gateway and retry memory_search.",
         },
     }

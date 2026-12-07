@@ -32,7 +32,7 @@ forced by the package's host-injected design: the host supplies the session fact
 (``instances`` and ``archives`` for the selectors, ``corpus_entries`` for the transcripts to
 inspect: ``curatedWrites``, the excluded sessions); the state upstream keeps in SQLite plugin state is
 the JSON files of this package; the index is the package's :class:`SQLiteMemoryStore` (chunks, a path
-table, FTS, private source state and the persistent embedding cache). Native v2026.9.9 clears the
+table, FTS, private source state and the persistent embedding cache). The reference implementation clears the
 whole embedding cache for a selected session forget because cached vectors carry no source lineage;
 the same policy applies here, including cache-only rows from an uncompleted index publication.
 There is no separate vector table, so ``vectorRows`` remains 0, and chunk provenance cannot select

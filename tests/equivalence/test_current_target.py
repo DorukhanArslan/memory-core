@@ -4,8 +4,7 @@ import sys
 import pytest
 
 from equivalence.targets.current import compare
-from memory_core.config import MemoryConfig
-from memory_core.index.identity import chunking_version
+from memory_core.index.identity import MEMORY_CHUNKING_VERSION
 from scripts import check_equivalence
 
 
@@ -16,8 +15,7 @@ def test_current_target_does_not_fall_back_to_september(tmp_path, monkeypatch):
                                      "--release-archive", "openclaw.tgz", "--report", "result.json"])
     assert check_equivalence.main() == 1
     assert called[0][0][0] == tmp_path and called[0][1] == {"smoke": False}
-    config = MemoryConfig(workspace_dir=tmp_path, openclaw_version=compare.PIN["tag"])
-    assert chunking_version(config.openclaw_version) == 7
+    assert MEMORY_CHUNKING_VERSION == 7
 
 
 @pytest.mark.parametrize(("smoke", "different", "code"), [(False, False, 1), (True, True, 1), (True, False, 0)])

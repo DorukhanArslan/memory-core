@@ -57,7 +57,7 @@ def test_session_state_round_trips_json():
             "compactionCount": 2,
             "totalTokens": 5000,
             "totalTokensFresh": True,
-            "totalTokensVersion": 1,
+            "totalTokensVersion": 2,
             "memoryFlush": {"kind": "failed", "compactionCount": 1, "failureCount": 2},
         },
         last_output_tokens=120,
@@ -135,7 +135,7 @@ def test_after_compaction_starts_the_next_cycle():
             "compactionCount": 0,
             "totalTokens": 5000,
             "totalTokensFresh": True,
-            "totalTokensVersion": 1,
+            "totalTokensVersion": 2,
             "memoryFlush": {"kind": "succeeded", "compactionCount": 0},
         },
         last_output_tokens=40,
@@ -156,7 +156,7 @@ def test_after_compaction_starts_the_next_cycle():
     assert fresh.entry["compactionCount"] == 1
     assert fresh.entry["totalTokens"] == 1200
     assert fresh.entry["totalTokensFresh"] is True
-    assert fresh.entry["totalTokensVersion"] == 1
+    assert fresh.entry["totalTokensVersion"] == 2
     assert SessionState.new(session_key="k", session_id="s").after_compaction().entry[
         "compactionCount"
     ] == 1

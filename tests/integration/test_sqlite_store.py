@@ -64,15 +64,14 @@ def test_keyword_fallback_dedupes_chunks_hit_by_multiple_terms(tmp_path: Path):
     assert [item.path for item in results] == ["MEMORY.md"]
 
 
-def test_keyword_fallback_caps_probes_at_six_terms(tmp_path: Path):
+def test_keyword_fallback_finds_a_late_term(tmp_path: Path):
     (tmp_path / "MEMORY.md").write_text(
         "# Long-Term Memory\n\n- Zephyr rollout is paused.\n",
         encoding="utf-8",
     )
     store = _text_only_store(tmp_path)
 
-    # Seven keywords; only the seventh ("zephyr") appears in the note, but the
-    # fallback only probes the first six terms.
+    # Only the seventh keyword occurs in the file.
     results = store.search("kappa lambda sigma theta omega gamma zephyr", min_score=0)
 
-    assert results == []
+    assert [row.path for row in results] == ["MEMORY.md"]

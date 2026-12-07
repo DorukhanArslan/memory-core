@@ -2,7 +2,7 @@
 
 Ports ``normalizeOpenAIResponsesToolCallIds``,
 ``downgradeOpenAIFunctionCallReasoningPairs`` and ``dropStaleOpenAIReasoning``
-from OpenClaw v2026.9.9 ``src/agents/embedded-agent-helpers/openai.ts`` and the
+from OpenClaw ``src/agents/embedded-agent-helpers/openai.ts`` and the
 pure ID owner ``packages/ai/src/transports/openai-responses-tool-call-id-shape.ts``.
 The input list itself is returned when nothing changes; durable transcripts are
 never written. String timestamps use the existing ISO timestamp owner, whose

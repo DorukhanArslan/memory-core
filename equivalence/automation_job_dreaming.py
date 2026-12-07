@@ -1,32 +1,31 @@
-"""Portable observations of live managed dreaming and offline Doctor repairs."""
 import json
-import os
+
+
 import re
+
+
 from pathlib import Path
+
+
 import sqlite3
-import subprocess
-import tempfile
+
 
 from equivalence.automation_job_dreaming_inputs import KEY, dreaming_input
-from equivalence.automation_job_outcomes_native import _collect_traces, portable_jobs
-from equivalence.automation_job_state import wire
-from equivalence.automation_job_state_native import PRELOAD, _digest
-from equivalence.heartbeat_dependency import prepare_heartbeat_dependency
-from equivalence.heartbeat_runtime_bindings import REFERENCE_COMMIT
-from equivalence.model_runtime_authority import prepare_model_node_authority
-from equivalence.release_runtime import prepare_release_runtime
-from memory_core.automation import AutomationJob, FileAutomationStore
-from memory_core.consolidation.dreaming_automation import reconcile_dreaming_jobs, repair_dreaming_jobs
 
-DRIVER = Path(__file__).with_name("automation_job_dreaming_native.mjs")
-SOURCE = ("extensions/memory-core/src/dreaming-cron.ts", "extensions/memory-core/src/dreaming.ts",
-          "extensions/memory-core/src/migration/doctor-dreaming-cron.ts", "extensions/memory-core/src/migration/dreaming-cron-classifier.ts",
-          "src/memory-host-sdk/dreaming.ts", "src/plugins/services.ts", "src/plugins/service-cron.ts",
-          "src/cron/store/doctor.ts", "src/commands/doctor-sqlite-maintenance-lock.ts")
-MAIN = {"dist/extensions/memory-core/index.js", "dist/extensions/memory-core/doctor-contract-api.js",
-        "dist/services-Bej96uol.mjs", "dist/service-u8zoxec7.mjs", "dist/doctor-Dbs5zYHU.mjs",
-        "dist/doctor-sqlite-maintenance-lock-CjN2a1si.mjs", "dist/openclaw-agent-db-DRy3ui_B.mjs",
-        "dist/plugin-lifecycle-lease-Bv0VNQKi.mjs"}
+
+from equivalence.automation_job_outcomes_native import portable_jobs
+
+
+from equivalence.automation_job_state import wire
+
+
+from equivalence.automation_job_state_native import _digest
+
+
+from memory_core.automation import AutomationJob, FileAutomationStore
+
+
+from memory_core.consolidation.dreaming_automation import reconcile_dreaming_jobs, repair_dreaming_jobs
 
 
 def _check(case):
@@ -148,79 +147,6 @@ def run_sdk(case, directory):
     validate_raw(case, raw, actual, original=False)
     (directory / "python-raw.json").write_bytes(wire([raw]))
     return actual
-
-
-def run_native(case, *, checkout, runtime_root, node, evidence_directory, runtime=None, croner_archive=None):
-    _check(case)
-    root, node = runtime_root.resolve(strict=True), node.resolve(strict=True)
-    cache = root.parents[1]
-    runtime = runtime or prepare_release_runtime(checkout, cache)
-    if runtime["runtimeRoot"] != str(root) or runtime["buildAttestation"]["commit"] != REFERENCE_COMMIT:
-        raise ValueError("Expected the pinned managed dreaming release")
-    authority = prepare_model_node_authority(node)
-    source = []
-    for owner in SOURCE:
-        data = subprocess.run(["git", "show", f"{REFERENCE_COMMIT}:{owner}"], cwd=checkout, capture_output=True,
-                              check=True, timeout=10).stdout
-        if data != (checkout / owner).read_bytes():
-            raise ValueError("The original dreaming source changed")
-        source.append({"path": owner, "sha256": _digest(data)})
-    archive = croner_archive or Path(os.environ.get("MEMORY_EQ_CRONER_ARCHIVE", cache.parent /
-                                                   "heartbeat-dependencies/archives/croner-10.0.1.tgz"))
-    directory = Path(evidence_directory).resolve() / "managed-dreaming"
-    directory.mkdir(parents=True, exist_ok=False, mode=0o700)
-    loads, observations, trace, raw = set(), [], [], []
-    with tempfile.TemporaryDirectory(prefix="dreaming-croner-") as temp:
-        private = Path(temp)
-        extra = prepare_heartbeat_dependency(checkout, private, archive, install=True)
-        files = [(str(Path(pkg["directory"]) / f["path"]), f["sha256"], pkg["location"], f["path"])
-                 for pkg in [*runtime["packages"], extra] for f in pkg["files"]]
-        files.append((str(DRIVER), _digest(DRIVER.read_bytes()), "driver", "driver"))
-        for spec in case["input"]["scenarios"]:
-            stage = directory / spec["name"]
-            stage.mkdir()
-            for name in ("state", "cache", "tmp", "workspace"):
-                (stage / name).mkdir(mode=0o700)
-            context = {"files": [row[:2] for row in files], "scheduler": str(root / "dist/schedule-DpJ8jCLT.mjs"),
-                       "croner": str(Path(extra["directory"]) / "dist/croner.js"), "trace": str(stage / "load")}
-            context_path = private / "context.json"
-            context_path.write_bytes(wire(context))
-            request = stage / "request.json"
-            request.write_bytes(wire({"scenario": spec, "nowMs": case["input"]["nowMs"]}))
-            result = stage / "result.json"
-            env = {"PATH": str(node.parent) + os.pathsep + os.defpath, "LANG": "C.UTF-8", "TZ": "UTC",
-                   "OPENCLAW_LOG_LEVEL": "silent", "OPENCLAW_HOME": str(stage), "OPENCLAW_STATE_DIR": str(stage / "state"),
-                   "XDG_CACHE_HOME": str(stage / "cache"), "TMPDIR": str(stage / "tmp"),
-                   "NODE_OPTIONS": "--import=" + PRELOAD.as_uri(), "MEMORY_EQ_JOB_STATE_CONTEXT": str(context_path)}
-            with (stage / "stdout.log").open("xb") as out, (stage / "stderr.log").open("xb") as err:
-                with subprocess.Popen([str(node), str(DRIVER), str(request), str(root), str(stage), str(result)],
-                                      cwd=stage, env=env, stdin=subprocess.DEVNULL, stdout=out, stderr=err) as child:
-                    try:
-                        code = child.wait(timeout=60)
-                    except subprocess.TimeoutExpired:
-                        child.kill()
-                        raise
-            if code:
-                raise ValueError(f"Original dreaming exited {code}: {stage / 'stderr.log'}")
-            actors = _collect_traces(stage, files, node, child.pid, root, "dreaming", _digest(context_path.read_bytes()),
-                                     loads, driver=DRIVER, main_owners=MAIN)
-            data = json.loads(result.read_bytes())
-            store_path = stage / "state/cron/jobs.json"
-            observations.append(_observe(spec, data, store_path, True))
-            raw.append({"store": str(store_path), "data": data, "backupSha256": _backup_digests(data, store_path, True)})
-            trace.append({"directory": str(stage), "actors": actors, "resultSha256": _digest(result.read_bytes()),
-                          "requestSha256": _digest(request.read_bytes()), "stderrSha256": _digest((stage / "stderr.log").read_bytes()),
-                          "stdoutSha256": _digest((stage / "stdout.log").read_bytes())})
-        table = {i: {"package": files[i][2], "path": files[i][3], "sha256": files[i][1]} for i in sorted(loads)}
-        (directory / "modules.json").write_bytes(wire(table))
-    result = {"actual": {"scenarios": observations}, "raw": {"scenarios": raw, "node": authority, "sourceBindings": source,
-            "caseSha256": _digest(wire(case)), "driverSha256": _digest(DRIVER.read_bytes()), "preloadSha256": _digest(PRELOAD.read_bytes()),
-            "release": {k: runtime[k] for k in ("buildAttestation", "lockfileSha256", "manifestSha256")},
-            "dependency": {k: extra[k] for k in ("name", "version", "integrity", "archiveSha256", "filesSha256")}},
-            "releaseSources": [r for r in table.values() if r["package"] not in {"driver", "node_modules/croner"}],
-            "releaseTrace": {"traces": trace, "moduleTableSha256": _digest(wire(table))}}
-    validate_raw(case, result["raw"], result["actual"], original=True)
-    return result
 
 
 def validate_observation(case, output):

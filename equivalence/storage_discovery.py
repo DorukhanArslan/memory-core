@@ -1,20 +1,33 @@
-"""Paired default-root filesystem fixtures for the real discovery entry points.
-
-The adapters arrange isolated filesystem inputs, inject named OS failures, and
-serialize paths/error codes. They do not enumerate eligible files themselves.
-Extra-root options control filesystem discovery only; embeddings are not exercised.
-"""
 from __future__ import annotations
 
+
 from contextlib import ExitStack
+
+
 from copy import deepcopy
+
+
 import errno
+
+
 import os
+
+
 from pathlib import Path
+
+
 import shutil
+
+
 import tempfile
+
+
 import traceback
+
+
 from unittest.mock import patch
+
+
 from typing import Any
 
 
@@ -96,6 +109,8 @@ _VERIFIED_DISCOVERY_IDS = frozenset({
     'discovery-symlink-root-user',
     'discovery-user-stat-operational-error',
 })
+
+
 _VERIFIED_DISCOVERY_BOUNDARY_IDS = frozenset({
     'discovery-extra-missing-and-nonregular-roots',
     'discovery-extra-real-intermediate-symlink-loop',

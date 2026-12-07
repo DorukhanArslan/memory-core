@@ -1,13 +1,9 @@
-"""Model-free inputs and translations for the native index identity kernel.
-
-These calls compare identity decisions, not query synchronization or admission
-through the complete upstream manager. The separate query-sync contract remains
-responsible for proving how the host consumes those decisions.
-"""
-
 from __future__ import annotations
 
+
 from copy import deepcopy
+
+
 from typing import Any
 
 
@@ -28,7 +24,7 @@ def build_index_identity_cases() -> list[dict[str, Any]]:
     meta = {
         "model": "embedding-a", "provider": "provider-a", "providerKey": "key-a",
         "sources": ["memory", "sessions"], "scopeHash": "scope-a",
-        "chunkTokens": 400, "chunkOverlap": 80, "chunkingVersion": 5,
+        "chunkTokens": 400, "chunkOverlap": 80, "embeddingInputFormatVersion": 0, "chunkingVersion": 7,
         "provenanceVersion": 1, "ftsTokenizer": "unicode61", "vectorDims": 16,
     }
     params = {
@@ -70,11 +66,11 @@ def build_index_identity_cases() -> list[dict[str, Any]]:
         ("old-provenance", {"provenanceVersion": 0}),
         ("old-chunker", {"chunkingVersion": 4}),
         ("new-provenance", {"provenanceVersion": 2}),
-        ("new-chunker", {"chunkingVersion": 6}),
+        ("new-chunker", {"chunkingVersion": 8}),
         ("new-provenance-old-chunker", {"provenanceVersion": 2, "chunkingVersion": 4}),
-        ("old-provenance-new-chunker", {"provenanceVersion": 0, "chunkingVersion": 6}),
+        ("old-provenance-new-chunker", {"provenanceVersion": 0, "chunkingVersion": 8}),
         ("old-chunker-with-scope-change", {"chunkingVersion": 4, "scopeHash": "other"}),
-        ("version-numeric-strings", {"provenanceVersion": "1", "chunkingVersion": "5"}),
+        ("version-numeric-strings", {"provenanceVersion": "1", "chunkingVersion": "7"}),
         ("version-null", {"provenanceVersion": None}),
         ("version-hex-zero", {"provenanceVersion": "0x0"}),
         ("version-binary-newer", {"provenanceVersion": "0b10"}),

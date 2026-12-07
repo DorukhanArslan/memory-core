@@ -29,7 +29,5 @@ def embedding_input_format_version(model: str) -> int:
 
 def embedding_input_prefixes(config: MemoryConfig, model: str) -> EmbeddingInputFormat:
     """Resolve prefixes once per provider call. An explicit empty prefix disables its template."""
-    if config.openclaw_version == "v2026.9.9":
-        return _UNFORMATTED
     prefixes = config.embedding_input_format or _model_format(model) or _UNFORMATTED
     return EmbeddingInputFormat(config.embedding_query_instruction or prefixes.query, prefixes.document)

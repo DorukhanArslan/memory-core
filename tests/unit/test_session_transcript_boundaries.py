@@ -126,7 +126,8 @@ def test_projection_callback_errors_are_nullable_for_file_but_operational_for_sq
 
     _, file = _source(tmp_path, json.dumps(_message('stored')).encode())
     file_corpus = MemoryCoreSessionCorpus(tmp_path, redact_text=fail)
-    assert file_corpus.read_index_entry(file) is None
+    with pytest.raises(RuntimeError, match="declared projection failure"):
+        file_corpus.read_index_entry(file)
     catalog = MemorySessionCatalog(tmp_path / 'catalog.sqlite', clock_ms=lambda: 1000)
     catalog.upsert_session('agent:main:main', {'sessionId': 's1'})
     catalog.append_events('s1', [_message('stored')])
@@ -197,8 +198,9 @@ def test_observer_failure_preserves_file_absence_vs_sqlite_error_boundary(tmp_pa
         raise RuntimeError('declared observer failure')
 
     corpus, file = _source(tmp_path, json.dumps(_message('stored')).encode())
-    assert corpus.read_index_entry(file, on_transcript_message=fail) is None
-    december = MemoryCoreSessionCorpus(tmp_path, openclaw_version="v2026.12.3")
+    with pytest.raises(RuntimeError, match="declared observer failure"):
+        corpus.read_index_entry(file, on_transcript_message=fail)
+    december = MemoryCoreSessionCorpus(tmp_path)
     with pytest.raises(RuntimeError, match='declared observer failure'):
         december.read_index_entry(file, on_transcript_message=fail)
     file.abs_path.unlink()
@@ -235,8 +237,8 @@ def test_complete_first_frame_semantics_reach_the_archive_projection(tmp_path):
     corpus, file = _source(tmp_path, b'', compressed=True)
     file.abs_path.write_bytes(_compress(first) + _compress(second))
     entry = corpus.read_index_entry(file)
-    assert entry.content == 'User: first frame'
-    assert entry.line_map == [1]
+    assert entry.content == 'User: first frame\nUser: second frame'
+    assert entry.line_map == [1, 2]
 
 
 def test_fresh_source_replacement_never_serves_old_plaintext(tmp_path):

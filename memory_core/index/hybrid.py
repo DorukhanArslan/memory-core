@@ -1,4 +1,4 @@
-"""Hybrid merge and selection (OpenClaw ``extensions/memory-core/src/memory/hybrid.ts`` at v2026.9.9).
+"""Hybrid merge and selection (OpenClaw ``extensions/memory-core/src/memory/hybrid.ts``).
 
 ``merge_hybrid_results`` combines vector and keyword candidates by chunk id, weights them, applies
 temporal decay and MMR, and keeps exact path matches (a query that names a file) in tiers above
@@ -14,8 +14,6 @@ from dataclasses import InitVar, dataclass, field, replace
 from enum import Enum
 import math
 from typing import Any, TypeVar
-
-from memory_core.config import DECEMBER_VERSIONS, OpenClawVersion
 from memory_core.bootstrap._js import js_trim, js_truthy, locale_sort_key
 from memory_core.index.mmr import apply_mmr_to_hybrid_results
 from memory_core.index.temporal_decay import (
@@ -253,7 +251,6 @@ def merge_hybrid_results(
     temporal_decay: TemporalDecayConfig | None = None,
     mmr_enabled: bool = False,
     mmr_lambda: float = 0.7,
-    openclaw_version: OpenClawVersion = "v2026.9.9",
     now_ms: int | None = None,
     is_non_text_media_path: Callable[[str], bool] | None = None,
     session_source_mtimes: Mapping[str, float | None] | None = None,
@@ -321,19 +318,17 @@ def merge_hybrid_results(
 
     decay = temporal_decay or TemporalDecayConfig()
     merged: list[_Ranked] = []
-    december = openclaw_version in DECEMBER_VERSIONS
     candidates = list(by_id.values())
     best_vector = strongest_relevance = 0.0
-    if december:
-        candidates = [entry for entry in candidates
-                      if INVALID_PROJECT_ANNOTATION_KEY not in _project_keys(entry.project_key)]
-        if vector_weight > 0:
-            best_vector = max((entry.vector_score for entry in candidates), default=0.0)
-        if best_vector > 0:
-            keyword_scores = (entry.keyword_score for entry in candidates)
-            strongest_relevance = max(
-                (score / (1 - score) for score in keyword_scores if 0 < score < 1), default=0.0,
-            )
+    candidates = [entry for entry in candidates
+                  if INVALID_PROJECT_ANNOTATION_KEY not in _project_keys(entry.project_key)]
+    if vector_weight > 0:
+        best_vector = max((entry.vector_score for entry in candidates), default=0.0)
+    if best_vector > 0:
+        keyword_scores = (entry.keyword_score for entry in candidates)
+        strongest_relevance = max(
+            (score / (1 - score) for score in keyword_scores if 0 < score < 1), default=0.0,
+        )
     for entry in candidates:
         keyword_score = entry.keyword_score
         if best_vector > 0 and keyword_score > 0:
@@ -388,24 +383,20 @@ def merge_hybrid_results(
     # Component scores stay raw retrieval diagnostics; decay and MMR adjust the combined score
     # but cannot cross the exact-identifier tier.
     active_projects = set(active_project_keys) if active_project_keys else None
-    if december:
-        merged = apply_project_ranking(apply_importance_multiplier(merged), active_project_keys)
-        for entry in merged:
-            if entry.exact_path_specificity > 0:
-                entry.eligibility_score = _project_score_multiplier(entry.project_key, active_projects)
-            else:
-                entry.eligibility_score = entry.score if entry.content_score != 0 else 0.0
+    merged = apply_project_ranking(apply_importance_multiplier(merged), active_project_keys)
+    for entry in merged:
+        if entry.exact_path_specificity > 0:
+            entry.eligibility_score = _project_score_multiplier(entry.project_key, active_projects)
+        else:
+            entry.eligibility_score = entry.score if entry.content_score != 0 else 0.0
     decayed = apply_temporal_decay_to_hybrid_results(
         merged,
         temporal_decay=decay,
-        openclaw_version=openclaw_version,
         workspace_dir=workspace_dir,
         now_ms=now_ms,
         session_source_mtimes=session_source_mtimes,
         memory_source_mtimes=memory_source_mtimes,
     )
-    if not december:
-        decayed = apply_project_ranking(apply_importance_multiplier(decayed), active_project_keys)
     rankable: list[_Ranked] = []
     for entry in decayed:
         project_multiplier = _project_score_multiplier(entry.project_key, active_projects)
@@ -438,8 +429,7 @@ def merge_hybrid_results(
         for entry in entries:
             entry.score = entry.ranking_score
         reranked = apply_mmr_to_hybrid_results(
-            entries, enabled=True, lambda_=mmr_lambda, openclaw_version=openclaw_version,
-        )
+            entries, enabled=True, lambda_=mmr_lambda)
         for entry in reranked:
             entry.score = _project_score_multiplier(entry.project_key, active_projects)
         return reranked
@@ -457,7 +447,7 @@ def merge_hybrid_results(
         path_only = [e for e in tier if not (e.content_score > 0) and e.lexical_rank == 0]
         exact.extend(rerank_exact_group(content_backed) + rerank_exact_group(path_only))
     ranked = exact + (
-        apply_mmr_to_hybrid_results(non_exact, enabled=True, lambda_=mmr_lambda, openclaw_version=openclaw_version)
+        apply_mmr_to_hybrid_results(non_exact, enabled=True, lambda_=mmr_lambda)
         if mmr_enabled
         else non_exact
     )
@@ -492,21 +482,15 @@ def select_hybrid_search_results(
     max_results: int,
     min_score: float,
     vector_candidates: list | None = None,
-    openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> list[HybridResult]:
     """Select the score window, then use spare slots for eligible lexical matches."""
-    december = openclaw_version in DECEMBER_VERSIONS
 
     def eligibility(entry: HybridResult) -> float:
-        if not december:
-            return entry.score
         if entry.eligibility_score is HYBRID_METADATA_MISSING:
             return math.nan
         return entry.eligibility_score or 0.0
 
     def public_rows(rows: list[HybridResult]) -> list[HybridResult]:
-        if not december:
-            return rows
         return [replace(entry, eligibility_score=HYBRID_METADATA_MISSING) for entry in rows]
 
     strict = [entry for entry in merged if eligibility(entry) >= min_score]
@@ -519,18 +503,17 @@ def select_hybrid_search_results(
             entry for entry in merged if eligibility(entry) >= 0 and _range_key(entry) in keyword_keys
         ][:max_results])
     vector_keys: set[str] = set()
-    if december:
-        if vector_candidates is None:
-            raise TypeError("December hybrid selection requires the original vector candidates")
-        vector_keys = {_range_key(entry) for entry in vector_candidates}
+    if vector_candidates is None:
+        raise TypeError("December hybrid selection requires the original vector candidates")
+    vector_keys = {_range_key(entry) for entry in vector_candidates}
     seen = {_range_key(entry) for entry in selected}
     for entry in merged:
         if len(selected) == max_results:
             break
         key = _range_key(entry)
         score = eligibility(entry)
-        if (score < min_score and (entry.vector_score == 0 or (december and key not in vector_keys))
-                and (not december or score >= 0) and key in keyword_keys and key not in seen):
+        if (score < min_score and (entry.vector_score == 0 or (key not in vector_keys))
+                and (score >= 0) and key in keyword_keys and key not in seen):
             seen.add(key)
             selected.append(entry)
     return public_rows(selected)

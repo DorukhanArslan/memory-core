@@ -282,21 +282,26 @@ def test_cold_repair_reports_notice_when_real_writes_precede_a_constraint_failur
         owner.close()
 
 
-def test_populated_identity_repair_announces_before_a_real_storage_open_failure(tmp_path):
+@pytest.mark.parametrize("field", ["chunkingVersion", "provenanceVersion"])
+def test_populated_identity_repair_announces_before_a_real_storage_open_failure(tmp_path, field):
     owner = _owner(tmp_path)
     journal = Path(str(owner.store.path) + "-journal")
     try:
         _warm(owner)
         before = owner.store.lifecycle_snapshot()["automaticRebuildNotice"]["sequence"]
         metadata = owner.store.read_index_meta()
-        metadata["chunkingVersion"] -= 1
+        metadata[field] -= 1
         with owner.store.connect() as db:
             db.execute("UPDATE memory_index_meta SET value=? WHERE key=?",
                        (json.dumps(metadata), MEMORY_INDEX_META_KEY))
         assert owner.store.index_identity()["versionOrder"] == "older"
         journal.symlink_to(tmp_path / "missing-journal-directory" / "journal")
         failed = _search(owner, "CEDAR-OLD-731")
-        assert failed["results"] == [] and failed["stale"] is True
+        if field == "chunkingVersion":
+            assert [hit["path"] for hit in failed["results"]] == ["MEMORY.md"]
+            assert failed["stale"] is True
+        else:
+            assert failed["results"] == [] and failed["unavailable"] is True
         assert "unable to open database file" in failed["warning"]
         assert "Automatic memory index repair was requested." in failed["warning"]
         assert owner.store.lifecycle_snapshot()["automaticRebuildNotice"]["sequence"] == before + 1

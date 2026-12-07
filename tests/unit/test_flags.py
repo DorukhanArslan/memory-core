@@ -83,24 +83,20 @@ def test_fts_only_keyword_hits_keep_full_text_score(tmp_path):
         assert "vectorScore" not in item
 
 
-@pytest.mark.parametrize(
-    ("version", "distinct_words"), [("v2026.9.9", 2), ("v2026.12.3", 3)],
-)
-def test_keyword_ranking_uses_selected_release(tmp_path, version, distinct_words):
+def test_keyword_ranking_preserves_vowel_signs(tmp_path):
     text = "नदी नद beta"
     (tmp_path / "MEMORY.md").write_text(text, encoding="utf-8")
     config = MemoryConfig(
-        workspace_dir=tmp_path, openclaw_version=version,
-        flags=FeatureFlags(vector_search=False, mmr=False, temporal_decay=False),
+        workspace_dir=tmp_path, flags=FeatureFlags(vector_search=False, mmr=False, temporal_decay=False),
     )
     memory = Memory.from_workspace(tmp_path, config=config, initialize=False)
 
     hit, = memory.search("नदी")["results"]
     # December keeps the final vowel sign attached, distinguishing the two words.
-    boost = 0.45 + 0.2 / distinct_words + len(text) / 160
+    boost = 0.45 + 0.2 / 3 + len(text) / 160
     assert hit["textScore"] > 0
     total = hit["textScore"] + boost
-    assert hit["score"] == pytest.approx(total / (1 + boost) if version == "v2026.12.3" else total)
+    assert hit["score"] == pytest.approx(total / (1 + boost))
 
 
 def test_fts_only_relaxes_min_score_when_strict_pass_is_empty(tmp_path):

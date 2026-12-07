@@ -37,12 +37,12 @@ def test_after_turn_records_a_fresh_token_snapshot(tmp_path):
     assert dict(record.session.entry) == {
         "sessionId": "s1",
         "compactionCount": 0,
-        "totalTokens": 5000,
+        "totalTokens": 5120,
         "totalTokensFresh": True,
-        "totalTokensVersion": 1,
+        "totalTokensVersion": 2,
     }
     assert record.session.last_output_tokens == 120
-    assert record.flush_decision.total_tokens == 5000
+    assert record.flush_decision.total_tokens == 5120
     assert record.flush_decision.reason == "under_threshold"
     assert dict(session.entry) == {"sessionId": "s1", "compactionCount": 0}
 
@@ -56,7 +56,7 @@ def test_after_turn_without_usage_reports_missing_tokens(tmp_path):
 
     assert stale.flush_decision.reason == "missing_tokens"
     assert stale.session.entry["totalTokensFresh"] is False
-    assert stale.session.entry["totalTokens"] == 5000
+    assert stale.session.entry["totalTokens"] == 5010
     assert stale.session.last_output_tokens is None
     assert output_only.flush_decision.reason == "missing_tokens"
     assert output_only.session.last_output_tokens == 7
@@ -65,9 +65,9 @@ def test_after_turn_without_usage_reports_missing_tokens(tmp_path):
 
 CASES = [
     # Empty maintenance prompts keep fresh persisted usage without an output transcript read.
-    ({}, TurnUsage(1000, 50), None, None, 1000),
+    ({}, TurnUsage(1000, 50), None, None, 1050),
     ({}, TurnUsage(176_000), None, None, 176_000),
-    ({}, TurnUsage(175_900, 100), None, None, 175_900),
+    ({}, TurnUsage(175_900, 100), None, None, 176_000),
     ({"memoryFlush": {"kind": "succeeded", "compactionCount": 0}}, TurnUsage(180_000), None, None,
      180_000),
     ({"compactionCount": 1, "memoryFlush": {"kind": "succeeded", "compactionCount": 0}},
@@ -110,14 +110,14 @@ def test_after_turn_decision_equals_explain_memory_flush_trigger(
 
 
 def test_after_turn_uses_no_prompt_estimate(tmp_path):
-    # Threshold at the default window: 200,000 - 20,000 reserve - 4,000 soft = 176,000.
-    record = _kit(tmp_path).after_turn(_session(), transcript=(), usage=TurnUsage(175_990, 5))
+    # Threshold at the default window: 85% of 200,000 minus the 4,000-token margin.
+    record = _kit(tmp_path).after_turn(_session(), transcript=(), usage=TurnUsage(165_990, 5))
 
-    assert record.flush_decision.threshold == 176_000
-    assert record.flush_decision.total_tokens == 175_990
+    assert record.flush_decision.threshold == 166_000
+    assert record.flush_decision.total_tokens == 165_995
     assert record.flush_decision.reason == "under_threshold"
-    assert _kit(tmp_path).after_turn(_session(), transcript=(), usage=TurnUsage(175_990, 10)).flush_decision.reason == (
-        "under_threshold"
+    assert _kit(tmp_path).after_turn(_session(), transcript=(), usage=TurnUsage(165_990, 10)).flush_decision.reason == (
+        "token_threshold"
     )
 
 

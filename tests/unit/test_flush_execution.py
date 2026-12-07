@@ -162,7 +162,7 @@ def test_flush_provenance_uses_the_distinct_internal_execution_identity(tmp_path
 def test_automatic_maintenance_cannot_inherit_source_ownership(tmp_path, method, tainted, expected):
     store = MemoryArtifactProvenanceStore(tmp_path / "provenance.sqlite")
     kit = _kit(tmp_path, artifact_provenance=store)
-    session = _session(totalTokens=176000, totalTokensFresh=True, totalTokensVersion=1)
+    session = _session(totalTokens=176000, totalTokensFresh=True, totalTokensVersion=2)
     if method == "after_turn":
         request = kit.after_turn(
             session, transcript=(), usage=TurnUsage(176000, 0), untrusted_turn=tainted,

@@ -89,7 +89,7 @@ def test_flush_setup_failure_records_a_strike(tmp_path):
     assert record.flush_failure.failure_count == 1
     assert "symlink" in record.flush_failure.error
     assert record.session.entry["memoryFlush"] == {"kind": "failed", "failureCount": 1}
-    assert record.session.entry["totalTokens"] == 176_000
+    assert record.session.entry["totalTokens"] == 176_010
     assert list(outside.iterdir()) == []
 
 

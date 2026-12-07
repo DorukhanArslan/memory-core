@@ -7,8 +7,6 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import TypeVar
-
-from memory_core.config import DECEMBER_VERSIONS, OpenClawVersion
 from memory_core.index._js_exp import exp as _js_exp
 from memory_core.memory_paths import parse_dated_memory_path
 
@@ -30,19 +28,12 @@ def _to_decay_lambda(half_life_days: float) -> float:
 
 
 def calculate_temporal_decay_multiplier(
-    *, age_in_days: float, half_life_days: float, openclaw_version: OpenClawVersion = "v2026.9.9",
-) -> float:
-    if openclaw_version in DECEMBER_VERSIONS:
-        if math.isnan(age_in_days) or age_in_days == math.inf:
-            return 1.0
-        # JavaScript division preserves the sign of zero, including infinities and NaN at age zero.
-        rate = math.copysign(math.inf, half_life_days) if half_life_days == 0 else math.log(2) / half_life_days
-        return _js_exp(-rate * max(0.0, age_in_days))
-    lambda_ = _to_decay_lambda(half_life_days)
-    clamped_age = max(0.0, age_in_days)
-    if lambda_ <= 0 or not math.isfinite(clamped_age):
+    *, age_in_days: float, half_life_days: float) -> float:
+    if math.isnan(age_in_days) or age_in_days == math.inf:
         return 1.0
-    return _js_exp(-lambda_ * clamped_age)
+    # JavaScript division preserves the sign of zero, including infinities and NaN at age zero.
+    rate = math.copysign(math.inf, half_life_days) if half_life_days == 0 else math.log(2) / half_life_days
+    return _js_exp(-rate * max(0.0, age_in_days))
 
 
 def apply_temporal_decay_to_score(
@@ -50,13 +41,11 @@ def apply_temporal_decay_to_score(
     score: float,
     age_in_days: float,
     half_life_days: float,
-    openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> float:
     return score * calculate_temporal_decay_multiplier(
         age_in_days=age_in_days,
         half_life_days=half_life_days,
-        openclaw_version=openclaw_version,
-    )
+        )
 
 
 def _parse_memory_date_from_path(file_path: str) -> datetime | None:
@@ -134,7 +123,6 @@ def apply_temporal_decay_to_hybrid_results(
     results: list[T],
     *,
     temporal_decay: TemporalDecayConfig | None = None,
-    openclaw_version: OpenClawVersion = "v2026.9.9",
     workspace_dir: str | None = None,
     now_ms: int | None = None,
     session_source_mtimes: Mapping[str, float | None] | None = None,
@@ -172,8 +160,7 @@ def apply_temporal_decay_to_hybrid_results(
             score=getattr(entry, "score"),
             age_in_days=_age_in_days_from_timestamp(timestamp, effective_now_ms),
             half_life_days=config.half_life_days,
-            openclaw_version=openclaw_version,
-        )
+            )
         if dataclasses.is_dataclass(entry) and not getattr(entry, "__dataclass_params__").frozen:
             entry.score = decayed_score  # type: ignore[attr-defined]
             decayed.append(entry)

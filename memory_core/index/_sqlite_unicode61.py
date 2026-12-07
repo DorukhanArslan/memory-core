@@ -1,4 +1,4 @@
-"""SQLite FTS5 unicode61 mark and removable-diacritic classes used by OpenClaw v2026.12.3.
+"""SQLite FTS5 unicode61 mark and removable-diacritic classes used by OpenClaw.
 
 The search owner uses SQLite's Unicode 6.1 tables when grouping canonical
 alternatives. Current Unicode mark categories are used separately to form words.

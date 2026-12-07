@@ -82,38 +82,18 @@ def test_include_promoted_retains_the_original_promotion_timestamp(tmp_path: Pat
     assert [e.key for e in evaluations] == ["boundary"]
 
 
-def test_relevance_only_weights_control_the_inclusive_score_gate(tmp_path: Path):
-    config = _workspace(tmp_path)
-    candidates = _rank(config, weights=RELEVANCE_ONLY, min_score=0.75)
-    assert [c.score for c in candidates] == [0.75]
-    assert _rank(config, weights=RELEVANCE_ONLY, min_score=0.750001) == []
-    evaluations = evaluate_short_term_promotion_candidates(
-        config=config, now_ms=NOW_MS, min_score=0.750001, min_recall_count=0,
-        min_unique_queries=0, weights=RELEVANCE_ONLY,
-    )
-    assert evaluations[0].score == 0.75
-    assert evaluations[0].reasons == ("score 0.750 < 0.750",)
 
 
 def test_december_applies_its_fixed_weights_to_candidates_and_the_score_gate(tmp_path: Path):
     config = _workspace(tmp_path)
-    december = replace(config, openclaw_version="v2026.12.3")
+    december = replace(config)
     ordinary = _rank(december)
     assert len(ordinary) == 1
     assert ordinary[0].score < 0.75
     assert _rank(december, weights=RELEVANCE_ONLY) == ordinary
     assert _rank(december, weights=RELEVANCE_ONLY, min_score=0.75) == []
-    assert [c.score for c in _rank(config, weights=RELEVANCE_ONLY, min_score=0.75)] == [0.75]
 
 
-@pytest.mark.parametrize("weights", [{"relevance": 3}, {"frequency": -1, "recency": 2}])
-def test_partial_weights_merge_defaults_then_normalize(tmp_path: Path, weights: dict[str, float]):
-    config = _workspace(tmp_path)
-    candidate = _rank(config, weights=weights)[0]
-    merged = {**PROMOTION_COMPONENT_WEIGHTS, **weights}
-    total = sum(max(0, value) for value in merged.values())
-    expected = sum(max(0, value) * candidate.components[key] / total for key, value in merged.items())
-    assert candidate.score == pytest.approx(expected)
 
 
 @pytest.mark.parametrize("weights", [{key: 0 for key in RELEVANCE_ONLY},
@@ -123,13 +103,6 @@ def test_nonpositive_weights_restore_default_scores(tmp_path: Path, weights: dic
     assert _rank(config, weights=weights) == _rank(config)
 
 
-@pytest.mark.parametrize("weight", [float("nan"), float("inf")])
-def test_nonfinite_weight_gate_uses_raw_score_before_output_clamping(tmp_path: Path, weight: float):
-    # normalizeWeights permits nonfinite numbers. JS's NaN < minScore is false,
-    # then rankShortTermPromotionCandidates clamps the returned candidate score to zero.
-    config = _workspace(tmp_path)
-    candidates = _rank(config, weights={"relevance": weight}, min_score=0.75)
-    assert [c.score for c in candidates] == [0]
 
 
 @pytest.mark.parametrize("path", ["MEMORY.md", "random.md", "memory/dreaming/2026-04-01.md"])
@@ -172,15 +145,6 @@ def test_rank_exposes_six_score_components_and_retains_phase_boost_in_evaluation
     assert candidate.score == pytest.approx(base_score + evaluation.components["phaseBoost"])
 
 
-def test_frequency_only_score_keeps_the_original_binary64_threshold_decision(tmp_path: Path):
-    config = _workspace(tmp_path, recallCount=2, dailyCount=0, totalScore=1.5)
-    weights = {**RELEVANCE_ONLY, "frequency": 1, "relevance": 0}
-    # Adjacent representable scores change admission, with no tolerance at the
-    # frequency-only score gate.
-    assert _rank(config, weights=weights, min_score=0.4581569099913262) == []
-    candidates = _rank(config, weights=weights, min_score=0.45815690999132613)
-    assert len(candidates) == 1
-    assert candidates[0].components["frequency"] == 0.45815690999132613
 
 
 @pytest.mark.parametrize(("limit", "expected"), [
@@ -204,10 +168,18 @@ def test_rank_limit_matches_finite_floor_clamp_and_unbounded_options(tmp_path: P
     ({"min_unique_queries": -1}, {"userQueryHashes": ["a", "b"]}, False),
     ({"min_unique_queries": 2}, {"userQueryHashes": ["a", "b"]}, True),
     ({"max_age_days": 14.9}, {"lastRecalledAt": "2026-03-19T22:01:00.000Z"}, False),
-    ({"min_score": 1.1}, {}, True),
+    ({"min_score": 1.1}, {}, False),
     ({"min_score": -1}, {"totalScore": .74, "maxScore": .74}, False),
     ({"min_recall_count": 10**1000}, {}, False),
 ])
 def test_rank_uses_current_reference_gate_floors_and_fallbacks(tmp_path, options, entry, included):
     config = _workspace(tmp_path, **entry)
     assert bool(_rank(config, weights=RELEVANCE_ONLY, **options)) is included
+
+
+def test_score_gate_includes_the_exact_weighted_score(tmp_path):
+    import math
+    config = _workspace(tmp_path)
+    candidate, = _rank(config)
+    assert _rank(config, min_score=candidate.score) == [candidate]
+    assert _rank(config, min_score=math.nextafter(candidate.score, 1.0)) == []

@@ -717,7 +717,7 @@ def test_caller_cancellation_before_due_flush_preserves_usage_without_target(tmp
             await operation
         outcome = runner.last_outcome
         assert outcome.cancelled and outcome.transcript_committed
-        assert outcome.session.entry["totalTokens"] == 176_000
-        assert runner.catalog.get_session_entry(KEY)["totalTokens"] == 176_000
+        assert outcome.session.entry["totalTokens"] == 176_010
+        assert runner.catalog.get_session_entry(KEY)["totalTokens"] == 176_010
         assert not (runner.kit.memory.workspace.root / "memory/2026-11-09.md").exists()
     asyncio.run(scenario())

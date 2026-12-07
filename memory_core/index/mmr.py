@@ -6,7 +6,6 @@ from typing import TypeVar
 
 from memory_core._icu import lowercase, normalize_nfc
 from memory_core.bootstrap._js import js_trim
-from memory_core.config import DECEMBER_VERSIONS, OpenClawVersion
 from memory_core.index.fts import unicode_word_tokens
 
 T = TypeVar("T", bound=dict)
@@ -17,13 +16,9 @@ CJK_RE = re.compile(
 ASCII_TOKEN_RE = re.compile(r"[a-z0-9_]+")
 
 
-def tokenize(text: str, *, openclaw_version: OpenClawVersion = "v2026.9.9") -> set[str]:
-    if openclaw_version in DECEMBER_VERSIONS:
-        lower = normalize_nfc(lowercase(js_trim(text or "")))
-        words = unicode_word_tokens(CJK_RE.sub(" ", lower))
-    else:
-        lower = (text or "").lower()
-        words = ASCII_TOKEN_RE.findall(lower)
+def tokenize(text: str) -> set[str]:
+    lower = normalize_nfc(lowercase(js_trim(text or "")))
+    words = unicode_word_tokens(CJK_RE.sub(" ", lower))
 
     chars = list(lower)
     cjk_data: list[tuple[str, int]] = []
@@ -130,32 +125,31 @@ def mmr_rerank(items: list[T], *, enabled: bool = False, lambda_: float = 0.7) -
     return selected
 
 
-def _normalize_lower(text: str, version: OpenClawVersion = "v2026.9.9") -> str:
+def _normalize_lower(text: str) -> str:
     trimmed = js_trim(text or "")
-    return lowercase(trimmed) if version in DECEMBER_VERSIONS else trimmed.lower()
+    return lowercase(trimmed)
 
 
 def apply_mmr_to_hybrid_results(
     results: list, *, enabled: bool = False, lambda_: float = 0.7,
-    openclaw_version: OpenClawVersion = "v2026.9.9",
 ) -> list:
     """Rerank scored snippets using the selected OpenClaw release’s token and weight rules."""
     if not results:
         return results
     if not enabled or len(results) <= 1:
         return list(results)
-    weight = lambda_ if openclaw_version in DECEMBER_VERSIONS else max(0.0, min(1.0, lambda_))
+    weight = lambda_
     if weight == 1:
         return sorted(results, key=lambda item: item.score, reverse=True)
     prepared = []
     for item in results:
-        tokens = tokenize(item.snippet, openclaw_version=openclaw_version)
+        tokens = tokenize(item.snippet)
         prepared.append(
             {
                 "item": item,
                 "score": item.score,
                 "tokens": tokens,
-                "empty_text": _normalize_lower(item.snippet, openclaw_version) if not tokens else None,
+                "empty_text": _normalize_lower(item.snippet) if not tokens else None,
                 "relevance": 0.0,
                 "max_similarity": 0.0,
             }

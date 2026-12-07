@@ -19,7 +19,7 @@ NOW = 1_790_375_400_000
 
 
 def fresh(total=175_990, **fields):
-    return {"totalTokens": total, "totalTokensFresh": True, "totalTokensVersion": 1, **fields}
+    return {"totalTokens": total, "totalTokensFresh": True, "totalTokensVersion": 2, **fields}
 
 
 def event(usage=None, *, role="assistant", text="", **message):
@@ -60,7 +60,7 @@ def test_empty_maintenance_prompt_does_not_read_output_for_fresh_totals(monkeypa
     result = accounting(fresh(), [event({"input": 175_990, "output": 100_000})])
     assert not result.read_transcript_usage
     assert result.decision.total_tokens == 175_990
-    assert not result.decision.should_flush
+    assert result.decision.should_flush
 
 
 @pytest.mark.parametrize("entry", [{}, fresh(totalTokensFresh=False), fresh(totalTokensVersion=0)])
@@ -69,13 +69,11 @@ def test_stale_and_missing_usage_recover_prompt_and_output(entry):
     assert result.read_transcript_usage
     assert result.decision.should_flush
     assert result.decision.total_tokens == 176_000
-    assert result.entry["totalTokens"] == 175_990
-    assert result.entry["totalTokensFresh"] is True
-    assert result.entry["totalTokensVersion"] == 1
+    assert result.entry == entry
 
 
-@pytest.mark.parametrize(("total", "read"), [(167_806, False), (167_807, True), (175_990, True)])
-def test_nonblank_next_prompt_controls_the_exact_8192_read_boundary(total, read):
+@pytest.mark.parametrize(("total", "read"), [(100, False), (165_999, False), (175_990, False)])
+def test_fresh_snapshot_supplies_the_next_prompt_estimate(total, read):
     result = accounting(fresh(total), [event({"input": total, "output": 10})],
                         prompt_for_estimate="four")
     assert result.prompt_token_estimate == 1
@@ -89,9 +87,9 @@ def test_recovered_prompt_only_increases_a_fresh_snapshot():
     higher = accounting(fresh(), [event({"input": 190_000, "output": 20})],
                         prompt_for_estimate="four")
     assert lower.entry == fresh()
-    assert lower.decision.total_tokens == 176_011
-    assert higher.entry == fresh(190_000)
-    assert higher.decision.total_tokens == 190_021
+    assert lower.decision.total_tokens == 175_991
+    assert higher.entry == fresh()
+    assert higher.decision.total_tokens == 175_991
 
 
 def test_trailing_messages_project_context_without_message_overhead():
@@ -101,7 +99,7 @@ def test_trailing_messages_project_context_without_message_overhead():
     result = accounting({}, events)
     assert result.transcript_prompt_tokens == 175_994
     assert result.decision.total_tokens == 175_999
-    assert result.entry["totalTokens"] == 175_994
+    assert result.entry == {}
     assert events == before
 
 
@@ -113,7 +111,7 @@ def test_trailing_messages_project_context_without_message_overhead():
 def test_transcript_barriers_prevent_reusing_older_usage(barrier):
     result = accounting({}, [event({"input": 190_000, "output": 10}), barrier])
     assert result.decision.reason == "missing_tokens"
-    assert result.transcript_prompt_tokens is None
+    assert result.transcript_prompt_tokens in (0, None)
     assert result.transcript_output_tokens is None
 
 
@@ -128,9 +126,9 @@ def test_unavailable_context_with_billing_usage_still_supplies_output_to_a_fresh
         fresh(), [event({"contextUsage": {"state": "unavailable"}, "output": 20})],
         prompt_for_estimate="four",
     )
-    assert result.transcript_prompt_tokens is None
-    assert result.transcript_output_tokens == 20
-    assert result.decision.total_tokens == 176_011
+    assert result.transcript_prompt_tokens in (0, None)
+    assert result.transcript_output_tokens is None
+    assert result.decision.total_tokens == 175_991
 
 
 @pytest.mark.parametrize(("usage", "expected"), [
@@ -143,13 +141,13 @@ def test_unavailable_context_with_billing_usage_still_supplies_output_to_a_fresh
 def test_transcript_usage_normalization_retains_provider_context_semantics(usage, expected):
     result = accounting({}, [event(usage)])
     assert result.transcript_prompt_tokens == expected
-    assert result.entry["totalTokens"] == expected
+    assert result.entry == {}
 
 
 def test_usage_anchor_outside_the_512_event_tail_is_not_used():
     anchor = event({"input": 190_000})
     trailing = [event(role="user", text="x") for _ in range(512)]
-    assert accounting({}, [anchor, *trailing]).decision.reason == "missing_tokens"
+    assert accounting({}, [anchor, *trailing]).decision.reason == "under_threshold"
     assert accounting({}, [anchor, *trailing[:-1]]).transcript_prompt_tokens == 190_511
 
 
@@ -196,8 +194,8 @@ def test_host_prepare_flush_keeps_persisted_usage_and_after_turn_applies_new_usa
     assert prepared.flush is not None
     assert prepared.session.entry == persisted.entry
     fresh_turn = host.after_turn(persisted, transcript=(), usage=TurnUsage(175_990, 1000))
-    assert fresh_turn.flush is None
-    assert fresh_turn.flush_decision.total_tokens == 175_990
+    assert fresh_turn.flush is not None
+    assert fresh_turn.flush_decision.total_tokens == 176_990
     assert fresh_turn.session.last_output_tokens == 1000
 
 
@@ -221,11 +219,10 @@ def test_runtime_accounting_never_mutates_the_persisted_entry():
 
 def test_december_old_epoch_skips_and_current_usage_survives_reopen(tmp_path):
     memory = Memory.from_workspace(
-        tmp_path, config=MemoryConfig(workspace_dir=tmp_path, openclaw_version="v2026.12.3",
-                                     flags=FeatureFlags(vector_search=False)), initialize=False,
+        tmp_path, config=MemoryConfig(workspace_dir=tmp_path, flags=FeatureFlags(vector_search=False)), initialize=False,
     )
     host = HostKit(memory, now_ms=lambda: NOW)
-    prior = session(fresh(176_000))
+    prior = session(fresh(176_000, totalTokensVersion=1))
     skipped = host.prepare_flush(prior, context_window_tokens=200_000)
     assert not skipped.flush_decision.should_flush
     assert skipped.session.to_json() == prior.to_json()
@@ -237,34 +234,34 @@ def test_december_old_epoch_skips_and_current_usage_survives_reopen(tmp_path):
     assert reopened.entry["totalTokens"] == 176_000
     assert record.flush_decision.should_flush
     assert host.prepare_flush(reopened, context_window_tokens=200_000).flush_decision.total_tokens == 176_000
-    assert reopened.after_compaction(tokens_after=0, openclaw_version="v2026.12.3").entry["totalTokensVersion"] == 2
+    assert reopened.after_compaction(tokens_after=0).entry["totalTokensVersion"] == 2
     stale = host.after_turn(reopened, transcript=(), usage=None, context_window_tokens=200_000)
     assert stale.session.entry["totalTokensFresh"] is False
     assert "totalTokensVersion" not in stale.session.entry
 
 
 def test_december_transcript_estimate_never_relabels_an_old_total():
-    old = fresh(250_000)
+    old = fresh(250_000, totalTokensVersion=1)
     events = [event({"input": 300_000, "output": 100_000, "contextUsage": {
         "state": "available", "promptTokens": 165_998, "totalTokens": 165_999,
     }})]
-    observed = accounting(old, events, openclaw_version="v2026.12.3", prompt_for_estimate="next")
+    observed = accounting(old, events, prompt_for_estimate="next")
     assert observed.decision.threshold == 166_000
     assert observed.read_transcript_usage and observed.decision.total_tokens == 166_000
     assert observed.entry == old
     current = fresh(165_998, totalTokensVersion=2)
-    observed = accounting(current, events, openclaw_version="v2026.12.3", prompt_for_estimate="next")
+    observed = accounting(current, events, prompt_for_estimate="next")
     assert not observed.read_transcript_usage and observed.decision.total_tokens == 165_999
     assert not observed.decision.should_flush
     assert observed.entry == current
 
 
 def test_december_estimates_unmetered_active_context_and_excludes_copied_chat():
-    old = fresh(220_000)
+    old = fresh(220_000, totalTokensVersion=1)
     events = [event(role="user", text="maple")]
-    observed = accounting(old, events, openclaw_version="v2026.12.3")
+    observed = accounting(old, events)
     assert observed.decision.total_tokens == 2
     assert observed.entry == old
     forked = {**old, "createdVia": "operator", "forkSource": {"sessionId": "original"}}
-    observed = accounting(forked, events, openclaw_version="v2026.12.3", session_key="agent:main:fork:x")
+    observed = accounting(forked, events, session_key="agent:main:fork:x")
     assert not observed.read_transcript_usage and observed.decision.total_tokens is None

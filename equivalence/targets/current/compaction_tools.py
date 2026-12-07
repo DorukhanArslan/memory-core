@@ -15,7 +15,7 @@ from memory_core.turn_tool_dispatch import TurnTool
 
 
 async def observe_sdk(root, fixture, mode, case):
-    catalog = MemorySessionCatalog(root / (mode + ".sqlite"), openclaw_version="v2026.12.4")
+    catalog = MemorySessionCatalog(root / (mode + ".sqlite"))
     key = "agent:main:" + mode
     catalog.upsert_session(key, {"sessionId": mode, "updatedAt": 1})
     for i, record in enumerate(case["history"]):
@@ -40,8 +40,7 @@ async def observe_sdk(root, fixture, mode, case):
     model = ReplayModel(**fixture["model"])
     runner = HostSessionRunner.open(
         workspace, catalog=catalog, session=SessionState.new(session_key=key, session_id=mode),
-        config=MemoryConfig(workspace_dir=workspace, openclaw_version="v2026.12.4",
-                            flags=FeatureFlags(vector_search=False)),
+        config=MemoryConfig(workspace_dir=workspace, flags=FeatureFlags(vector_search=False)),
         extra_tools=[register(name) for name in fixture["tools"]], seed_bootstrap=False,
     )
     offers, summaries = [], []

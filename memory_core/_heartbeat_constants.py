@@ -1,26 +1,6 @@
 """Upstream heartbeat, monitor-scratch and automation-migration constants.
 
-Extracted by scripts/extract_upstream_constants.py.
-Generated from OpenClaw eb377ac59e6c9fd6c7705028034812becf00271b:
-src/auto-reply/tokens.ts,
-src/auto-reply/heartbeat.ts,
-src/auto-reply/heartbeat-filter.ts,
-src/auto-reply/heartbeat-tool-response.ts,
-src/cron/scratch-contract.ts,
-src/infra/heartbeat-runner-prompt.ts,
-src/infra/heartbeat-wake.ts,
-src/cron/system-owned-declaration.ts,
-src/cron/heartbeat-monitor.ts,
-packages/ai/src/replay-turn-classification.ts,
-src/commands/doctor-heartbeat-task-migration.ts,
-src/commands/doctor-heartbeat-scratch-migration.ts,
-src/cron/store/row-codec.ts.
-Do not edit by hand: re-run the script; tests/integration/test_extracted_upstream_constants.py
-checks these values against the source.
-Template texts are str.format templates; their fields stand for upstream
-template expressions (HEARTBEAT_TEMPLATE_FIELDS in the script). The doctor
-texts name 'openclaw doctor'; memory_core.heartbeat_migration substitutes its own
-helper names where they are shown (documented deviation).
+Source identifiers and public strings used by the SDK.
 """
 
 from __future__ import annotations

@@ -579,7 +579,7 @@ def test_committed_write_with_failed_refresh_is_reported_stale_by_the_next_searc
             changed, found = observed["changed"], observed["found"]
             assert changed["status"] == "ok" and changed["afterWriteError"] == "unable to open database file"
             assert found["stale"] is True and found["warning"] == STALE_WARNING and found["action"] == STALE_ACTION
-            assert found["results"][0]["snippet"] == f"- {old}\n"
+            assert found["results"][0]["snippet"] == f"## Preferences\n\n- {old}\n"
             assert new in (root / "MEMORY.md").read_text(encoding="utf-8")
             assert owner.store.lifecycle_snapshot()["memoryScopeSyncFailure"] == {
                 "error": "unable to open database file", "paths": None}
@@ -589,7 +589,7 @@ def test_committed_write_with_failed_refresh_is_reported_stale_by_the_next_searc
             assert failures(recovered) == [] and recovered.ready
             current = observed["current"]
             assert "stale" not in current and "warning" not in current and "action" not in current
-            assert current["results"][0]["snippet"] == f"- {new}\n"
+            assert current["results"][0]["snippet"] == f"## Preferences\n\n- {new}\n"
             assert "lastSyncError" not in owner.store.status()
         finally:
             await owner.aclose()

@@ -11,11 +11,9 @@ def _message(text="Saved fact", *, entry_id="m1"):
 
 
 def test_december_session_rotation_preserves_public_abort_presence_and_private_owner(tmp_path):
-    with pytest.raises(ValueError, match="Unsupported OpenClaw version"):
-        MemorySessionCatalog(tmp_path / "unused.sqlite", openclaw_version="v2026.13.1")
     assert not (tmp_path / "unused.sqlite").exists()
     catalog = MemorySessionCatalog(tmp_path / "catalog.sqlite", clock_ms=lambda: 1000,
-                                   openclaw_version="v2026.12.3")
+                                   )
     key = "agent:main:main"
     catalog.upsert_session(key, {"sessionId": "first", "abortedLastRun": True})
     catalog.upsert_session(key, {"sessionId": "second"})

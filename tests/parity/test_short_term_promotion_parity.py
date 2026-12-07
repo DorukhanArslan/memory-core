@@ -1432,7 +1432,7 @@ def test_promotion_metadata_rounds_ties_up_like_openclaw_to_fixed(tmp_path: Path
 
 
 def test_december_distinguishes_summary_prose_from_transcript_headers(tmp_path: Path):
-    config = MemoryConfig(workspace_dir=tmp_path, openclaw_version="v2026.12.3")
+    config = MemoryConfig(workspace_dir=tmp_path)
     now = ms(datetime(2026, 5, 8, 12, tzinfo=UTC))
     lines = [
         "Conversation Summary: The router migration is complete.",

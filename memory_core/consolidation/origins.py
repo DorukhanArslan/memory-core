@@ -44,7 +44,6 @@ from typing import Literal, Protocol
 from memory_core.bootstrap._js import js_trim
 from memory_core.consolidation.markers import PROMOTION_MARKER_PREFIXES, extract_promotion_markers
 from memory_core.runtime_identity import RuntimeIdentity
-from memory_core.session_archive_cache import discard_session_archives
 
 OriginClass = Literal["owner", "agent", "untrusted", "system"]
 
@@ -364,7 +363,6 @@ class MemoryEntryOriginLedger:
             except BaseException:
                 db.execute("ROLLBACK")
                 raise
-        discard_session_archives(self.database_path(agent_id), agent_id, unique)
         return recorded
 
     def record_session_tombstones_if_lineage_current(
@@ -414,7 +412,6 @@ class MemoryEntryOriginLedger:
                 if db.in_transaction:
                     db.execute("ROLLBACK")
                 raise
-        discard_session_archives(self.database_path(agent_id), agent_id, unique)
         return True
 
     def index_revision(self, agent_id: str) -> int | None:

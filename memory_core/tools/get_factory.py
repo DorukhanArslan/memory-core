@@ -112,7 +112,7 @@ def create_memory_get_tool(
     current = get_config() if get_config is not None else config
     if current is None or not current.effective_flags().memory:
         return None
-    definition = memory_get_tool_definition(extra_paths=extra_paths, openclaw_version=current.openclaw_version)
+    definition = memory_get_tool_definition(extra_paths=extra_paths)
     definition["label"] = "Memory Get"
     return MemoryGetTool(
         definition, current, get_config, tuple(supplements or ()), _owner(current),

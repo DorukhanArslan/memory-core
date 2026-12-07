@@ -11,9 +11,9 @@
   },
   "npmIntegrity": "sha512-kiLslVY0s4TYONEdWJUfab2sIbHmOQA3QaQNRrQT+lT0EfAXD+SoiZ4w+G6GOInBFd4/VEeQaKAkqmiYypyI7A==",
   "sdk": {
-    "commit": "0436b7a89bb753d0c9f36b721506550d75f96d79",
-    "tree": "b3292530e200dee97e6d40cec5bc6c8f103960be",
-    "comparisonTree": "e2e20c0a59767048143405dbae753d88595ca145"
+    "commit": "9b7d34f2c2c34994a29fdb7e578228b4fe1ecc29",
+    "tree": "86887bdd64f1d817ee2e15828e8fec01c896c69a",
+    "comparisonTree": "d1f8351515c14af9ae1498bb5a7ab6f0fe3db1f8"
   },
   "fixtureSha256": "dc37f427578b25b95410ed0612d23dff2f64a99db16239657e21c0c3c6ab4bb3",
   "toolFixtureSha256": "e042214b3269ec59e37ef3b563ed2b5b0e183b9951740c221f3e6dc1efaffce1",
@@ -75,11 +75,7 @@
           "lookup_day",
           "lookup_room"
         ],
-        "summaryRequestFields": [
-          "messages",
-          "previous_summary",
-          "split_turn"
-        ]
+        "summaryRequestFields": []
       },
       "compactionRefusedCompleted": {
         "foregroundDefinitions": [
@@ -842,7 +838,7 @@
       }
     },
     "compactionAllowedPending": {
-      "status": "mismatched",
+      "status": "matched",
       "openclaw": {
         "outcome": "rejected",
         "toolHistory": null,
@@ -850,38 +846,10 @@
         "reason": "invalid_replay_transcript: OpenAI Responses replay contains dangling_tool_call toolCallId=call_lookup_room at message index 1"
       },
       "sdk": {
-        "outcome": "compacted",
-        "toolHistory": [
-          {
-            "type": "toolCall",
-            "id": "call_lookup_day",
-            "name": "lookup_day",
-            "arguments": {
-              "day": "Monday"
-            }
-          },
-          {
-            "type": "toolCall",
-            "id": "call_lookup_room",
-            "name": "lookup_room",
-            "arguments": {
-              "day": "Monday"
-            }
-          },
-          {
-            "role": "toolResult",
-            "toolCallId": "call_lookup_day",
-            "toolName": "lookup_day",
-            "isError": false,
-            "content": [
-              {
-                "type": "text",
-                "text": "Monday"
-              }
-            ]
-          }
-        ],
-        "executions": []
+        "outcome": "rejected",
+        "toolHistory": null,
+        "executions": [],
+        "reason": "invalid_replay_transcript: OpenAI Responses replay contains dangling_tool_call toolCallId=call_lookup_room at message index 1"
       }
     },
     "compactionRefusedCompleted": {
@@ -980,7 +948,7 @@
       }
     },
     "compactionRefusedPending": {
-      "status": "mismatched",
+      "status": "matched",
       "openclaw": {
         "outcome": "compacted",
         "toolHistory": [
@@ -1014,14 +982,6 @@
             "type": "toolCall",
             "id": "call_lookup_day",
             "name": "lookup_day",
-            "arguments": {
-              "day": "Monday"
-            }
-          },
-          {
-            "type": "toolCall",
-            "id": "call_lookup_room",
-            "name": "lookup_room",
             "arguments": {
               "day": "Monday"
             }

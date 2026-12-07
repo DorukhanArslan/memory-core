@@ -4,7 +4,7 @@ The reference is OpenClaw `v2026.12.4` at commit `ba32dcf00fb71074f3e8bac94d14c1
 
 ## December 7, 2026 results
 
-**Ten of twelve observations matched** at SDK commit `0436b7a89bb753d0c9f36b721506550d75f96d79`. The two differences concern tool calls with no recorded result when compaction starts. [Raw observations from both implementations](evidence/openclaw-2026-12-4.json)
+**All twelve observations matched** at SDK commit `9b7d34f2c2c34994a29fdb7e578228b4fe1ecc29`. The SDK now applies tool permissions before it sends history to the summarizer. [Earlier two differences](https://github.com/DorukhanArslan/memory-core/pull/61) [Raw observations from both implementations](evidence/openclaw-2026-12-4.json)
 
 ### Session history and checkpoints
 
@@ -30,10 +30,10 @@ The four cases use the OpenAI Responses route and the same stored assistant mess
 | --- | --- | --- | --- | --- |
 | Allowed | Present | Retains both call/result pairs | Retains both pairs | Matched |
 | Refused | Present | Retains both call/result pairs | Retains both pairs | Matched |
-| Allowed | Missing | Rejects the transcript with `dangling_tool_call` before compaction | Passes the unanswered call to the summarizer and saves a checkpoint | Mismatched |
-| Refused | Missing | Drops the unanswered call and compacts the completed `lookup_day` pair | Passes the unanswered call and the completed pair to the summarizer and saves a checkpoint | Mismatched |
+| Allowed | Missing | Rejects the transcript with `dangling_tool_call` before compaction | Rejects the transcript before requesting a summary | Matched |
+| Refused | Missing | Drops the unanswered call and compacts the completed `lookup_day` pair | Compacts only the completed pair | Matched |
 
-OpenClaw keeps the refused definition in the compaction session and excludes its name from the replay allowlist. The SDK offers both definitions on the foreground request. Its host tool callback would deny a new call to the refused tool. The SDK summary request carries only `messages`, `previous_summary`, and `split_turn`. Neither implementation invoked a tool in any case. [OpenClaw allowlist](https://github.com/openclaw/openclaw/blob/ba32dcf00fb71074f3e8bac94d14c1cb009430a0/src/agents/embedded-agent-runner/prepared-compaction-runtime.ts#L392) · [OpenClaw transcript repair](https://github.com/openclaw/openclaw/blob/ba32dcf00fb71074f3e8bac94d14c1cb009430a0/src/agents/session-transcript-repair.ts#L163) · [SDK summary request](../memory_core/host/provider_overflow.py)
+OpenClaw keeps the refused definition in the compaction session and excludes its name from the replay allowlist. The SDK offers both definitions on the foreground request. A host registration with `execution_allowed=False` keeps its definition and denies dispatch. The SDK summary request carries only `messages`, `previous_summary`, and `split_turn`. Neither implementation invoked a tool in any case. [OpenClaw allowlist](https://github.com/openclaw/openclaw/blob/ba32dcf00fb71074f3e8bac94d14c1cb009430a0/src/agents/embedded-agent-runner/prepared-compaction-runtime.ts#L392) · [OpenClaw transcript repair](https://github.com/openclaw/openclaw/blob/ba32dcf00fb71074f3e8bac94d14c1cb009430a0/src/agents/session-transcript-repair.ts#L163) · [SDK summary request](../memory_core/host/provider_overflow.py)
 
 The OpenClaw probe runs the pinned direct compaction path with production replay cleanup and validation. It captures the session messages handed to the compactor or its rejection reason. The SDK probe triggers context overflow with a scripted provider, captures the summary request, and verifies the retry and persisted checkpoint. The comparison scores ordered tool calls and results, compaction outcomes, and tool invocations. Other provider routes and model-generated summaries remain open. [OpenClaw probe](../equivalence/targets/current/compaction-tools.probe.ts) · [SDK probe](../equivalence/targets/current/compaction_tools.py)
 

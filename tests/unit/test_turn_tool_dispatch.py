@@ -172,3 +172,14 @@ print(json.dumps({'trust':state.to_json(),'artifact':asdict(ledger.read(workspac
                 commit=lambda: target.write_text("Later owner note."))
     assert ledger.read(workspace_dir=workspace, relative_path="memory/2026-11-10.md").origin_class == "untrusted"
     assert len(outcomes) == 3
+
+
+def test_refused_tool_keeps_its_definition_and_never_enters_its_callback():
+    tool = TurnTool("lookup", lambda *_: pytest.fail("refused callback ran"),
+                    definition={"name": "lookup"}, execution_allowed=False)
+    dispatcher = TurnToolDispatcher(TurnTrust("turn", sender_is_owner=True), [tool])
+    assert tool.definition == {"name": "lookup"}
+    with pytest.raises(PermissionError, match="unavailable"):
+        dispatcher.dispatch("lookup", {}, tool_call_id="sync")
+    with pytest.raises(PermissionError, match="unavailable"):
+        asyncio.run(dispatcher.dispatch_async("lookup", {}, tool_call_id="async"))

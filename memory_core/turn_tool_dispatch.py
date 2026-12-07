@@ -23,7 +23,11 @@ class TurnTool:
     result_content_source: str | None = None
     definition: Mapping[str, Any] | None = None
 
+    execution_allowed: bool = True
+
     def __post_init__(self):
+        if type(self.execution_allowed) is not bool:
+            raise TypeError("Tool execution permission must be a boolean")
         if not isinstance(self.name, str) or not self.name or not callable(self.execute):
             raise ValueError("A host tool requires a name and executable source")
         if self.result_content_source not in {None, "network"}:
@@ -64,6 +68,8 @@ class TurnToolDispatcher:
         if not isinstance(arguments, Mapping) or not isinstance(tool_call_id, str):
             raise TypeError("Tool calls require mapping arguments and an explicit call id")
         tool = self._tools[name]
+        if not tool.execution_allowed:
+            raise PermissionError(f"Tool unavailable on this turn: {name}")
         if inspect.iscoroutinefunction(tool.execute):
             raise TypeError("Async tool sources require dispatch_async")
         try:
@@ -83,6 +89,8 @@ class TurnToolDispatcher:
         if not isinstance(arguments, Mapping) or not isinstance(tool_call_id, str):
             raise TypeError("Tool calls require mapping arguments and an explicit call id")
         tool = self._tools[name]
+        if not tool.execution_allowed:
+            raise PermissionError(f"Tool unavailable on this turn: {name}")
         try:
             result = tool.execute(tool_call_id, arguments)
             if inspect.isawaitable(result):

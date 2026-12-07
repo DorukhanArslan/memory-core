@@ -32,7 +32,7 @@ async def observe_sdk(root, fixture, mode, case):
                 raise PermissionError("Unavailable on this turn")
             return {"content": [{"type": "text", "text": "New lookup"}]}
 
-        return TurnTool(name, execute, definition={
+        return TurnTool(name, execute, execution_allowed=name not in case["refused"], definition={
             "name": name, "description": "", "parameters": fixture["parameters"],
         })
 
@@ -64,6 +64,10 @@ async def observe_sdk(root, fixture, mode, case):
     )
     saved = catalog.read_continuation(mode, session_key=key)
     checkpoints = [entry for entry in saved["visibleEvents"] if entry["type"] == "compaction"]
+    if (len(outcome.failures) == 1 and len(offers) == 1 and not summaries and not checkpoints
+            and outcome.failures[0].message.startswith("invalid_replay_transcript:")):
+        return {"foregroundDefinitions": offers[0], "summaryRequestFields": [], "messages": None,
+                "outcome": "rejected", "reason": outcome.failures[0].message, "executions": executions}
     if outcome.failures or len(offers) != 2 or len(summaries) != 1 or len(checkpoints) != 1:
         raise RuntimeError(f"Expected one saved compaction and retry: {outcome.failures}, "
                            f"{len(offers)} attempts, {len(summaries)} summaries, {len(checkpoints)} checkpoints")

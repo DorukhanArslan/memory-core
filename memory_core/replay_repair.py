@@ -164,17 +164,21 @@ def sanitize_tool_call_inputs(
     ``replaceCompactionReplayOwnerContent`` (:mod:`memory_core.compaction_replay`), which
     re-indexes or strips a compaction checkpoint in its ``providerReplay``.
     """
+    repaired = [row for _, row in iter_repaired_tool_inputs(messages, allowed_tool_names)]
+    return (messages if len(repaired) == len(messages) and all(a is b for a, b in zip(repaired, messages))
+            else repaired)
+
+
+def iter_repaired_tool_inputs(messages, allowed_tool_names):
+    """Yield each retained message and its source position for durable checkpoint boundaries."""
     allowed = _normalize_allowed_tool_names(allowed_tool_names)
     is_completed = _completed_tool_call_predicate(messages)
-    changed = False
-    out: list[AgentMessage] = []
-    for message in messages:
+    for index, message in enumerate(messages):
         if not isinstance(message, Mapping):
-            changed = True
             continue
         content = message.get("content")
         if message.get("role") != "assistant" or not isinstance(content, list):
-            out.append(message)
+            yield index, message
             continue
         next_content: list[Any] = []
         message_changed = False
@@ -186,29 +190,28 @@ def sanitize_tool_call_inputs(
                     block.get("name"), None if is_completed(block) else allowed
                 )
             ):
-                changed = message_changed = True
+                message_changed = True
                 continue
             work = block
             if _is_tool_call_block(block) and isinstance(block.get("partialJson"), str):
                 if not _is_finalized_openai_responses_tool_call(message, block):
-                    changed = message_changed = True
+                    message_changed = True
                     continue
                 # A legacy Responses transport kept the scratch buffer of a finalized call.
                 work = {key: value for key, value in block.items() if key != "partialJson"}
-                changed = message_changed = True
+                message_changed = True
             if _is_tool_call_block(work):
                 sanitized = _sanitize_tool_call_block(work)
                 if sanitized is not work:
-                    changed = message_changed = True
+                    message_changed = True
                 next_content.append(sanitized)
                 continue
             next_content.append(work)
         if message_changed:
             if next_content:
-                out.append(replace_compaction_replay_owner_content(message, next_content))
+                yield index, replace_compaction_replay_owner_content(message, next_content)
             continue
-        out.append(message)
-    return out if changed else messages
+        yield index, message
 
 
 def repair_tool_use_result_pairing(

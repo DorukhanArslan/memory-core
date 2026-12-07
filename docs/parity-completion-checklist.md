@@ -4,7 +4,7 @@
 
 ## Results for the active target
 
-**Ten of twelve observations matched.** All eight session history, restart, and checkpoint observations matched. Both implementations also retained completed tool calls and their results during compaction, including calls to a tool subsequently refused. Two OpenAI Responses cases remain open. OpenClaw drops an unanswered call to a refused tool and rejects a transcript with an unanswered call to an allowed tool. The SDK passes the unanswered call to its summarizer in both cases. [Results and reproduction steps](openclaw-2026-12-4.md)
+**All twelve observations matched.** Both implementations retained completed tool calls during compaction. Both dropped an unanswered call to a refused tool and rejected an unanswered call to an allowed tool on the OpenAI Responses route. [Results and reproduction steps](openclaw-2026-12-4.md)
 
 ## Earlier SDK and v2026.12.3 checks
 

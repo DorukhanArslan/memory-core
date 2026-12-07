@@ -11,9 +11,9 @@
   },
   "npmIntegrity": "sha512-kiLslVY0s4TYONEdWJUfab2sIbHmOQA3QaQNRrQT+lT0EfAXD+SoiZ4w+G6GOInBFd4/VEeQaKAkqmiYypyI7A==",
   "sdk": {
-    "commit": "b8e841aa9f6e14687fdb97a366fd5e88294ab569",
+    "commit": "d84a3ad34418ab21457f3d8ae7fbb0f7f9edbb6d",
     "tree": "286576d1499381f1c53b794374705faa98dc6d57",
-    "comparisonTree": "0477bb0eefb00518aae25300c4e85bf7f3022209"
+    "comparisonTree": "9af5dd0c872efeb0dafb0788e8b6de20aaab6c93"
   },
   "fixtureSha256": "dc37f427578b25b95410ed0612d23dff2f64a99db16239657e21c0c3c6ab4bb3",
   "memoryFixtureSha256": "2ca640835258a0487ce2cc2a818a5c7568750c03926b0e69d669ead6b4cd5321",
@@ -1352,7 +1352,7 @@
       ]
     },
     "redactionOpenAI": {
-      "status": "mismatched",
+      "status": "expectedDeviation",
       "openclaw": {
         "live": {
           "content": [
@@ -1425,7 +1425,7 @@
       }
     },
     "redactionOpenRouter": {
-      "status": "mismatched",
+      "status": "expectedDeviation",
       "openclaw": {
         "live": {
           "content": [
@@ -1498,7 +1498,7 @@
       }
     },
     "redactionAnthropic": {
-      "status": "mismatched",
+      "status": "expectedDeviation",
       "openclaw": {
         "live": {
           "content": [
@@ -1571,7 +1571,7 @@
       }
     },
     "redactionGoogle": {
-      "status": "mismatched",
+      "status": "expectedDeviation",
       "openclaw": {
         "live": {
           "content": [

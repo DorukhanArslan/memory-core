@@ -18,11 +18,14 @@ PIN = json.loads((ROOT / "equivalence/reference.json").read_bytes())
 FIXTURE = HERE / "sessions.json"
 TOOL_FIXTURE = HERE / "tool-replay.json"
 MEMORY_FIXTURE = HERE / "memory.json"
+REDACTION_FIXTURE = HERE / "provider-redaction.json"
+EXPECTED_REDACTION_DIFFERENCES = {"redactionOpenAI", "redactionOpenRouter", "redactionAnthropic", "redactionGoogle"}
+REDACTION_ROUTES = tuple(json.loads(REDACTION_FIXTURE.read_bytes())["routes"])
 MEMORY_OBSERVATIONS = ("fileDiscovery", "excerpt", "keywordSearch", "citations", "forgetContent",
                        "repair", "promotionRanking", "promotionWrite", "forgetWorkspace")
 OBSERVATIONS = ("history", "overlappingReads", "restart", "restartAdmission", "followup", "followupAdmission", "compaction", "compactionAppend",
                 "compactionAllowedCompleted", "compactionAllowedPending",
-                "compactionRefusedCompleted", "compactionRefusedPending", *MEMORY_OBSERVATIONS)
+                "compactionRefusedCompleted", "compactionRefusedPending", *MEMORY_OBSERVATIONS, *REDACTION_ROUTES)
 
 
 def verify_package(package, archive):
@@ -112,6 +115,51 @@ def observe_memory(directory, checkout, node, env, *, native):
     return rows
 
 
+def observe_provider_redaction(directory, checkout, node, env, *, native):
+    phases = ("write", "reopen")
+    if native:
+        suite_dir = checkout / "src/agents/sessions"
+        with tempfile.NamedTemporaryFile(dir=suite_dir, prefix="memory-redaction-", suffix=".test.ts") as spec:
+            spec.write((HERE / "provider-redaction.probe.ts").read_bytes())
+            spec.flush()
+            for phase in phases:
+                _run_probe([node, checkout / "node_modules/vitest/vitest.mjs", "run", "--maxWorkers=1", spec.name],
+                           checkout, {**env, "CI": "true", "NO_COLOR": "1", "REDACTION_PHASE": phase,
+                                      "REDACTION_FIXTURE": str(REDACTION_FIXTURE), "REDACTION_RESULTS": str(directory)})
+    else:
+        for phase in phases:
+            _run_probe([sys.executable, "-m", "equivalence.targets.current.provider_redaction",
+                        phase, directory, REDACTION_FIXTURE], ROOT, env)
+    written, reopened = (json.loads((directory / f"redaction-{phase}.json").read_bytes()) for phase in phases)
+    if not set(written) == set(reopened) == set(REDACTION_ROUTES):
+        raise ValueError("Incomplete provider route observations")
+    for name in REDACTION_ROUTES:
+        if set(written[name]) != {"live"} or set(reopened[name]) != {"history", "replay"}:
+            raise ValueError(f"Missing tool result boundary for {name}")
+    return {name: {**written[name], **reopened[name]} for name in REDACTION_ROUTES}
+
+
+def redaction_sample(*, raw):
+    fixture = json.loads(REDACTION_FIXTURE.read_bytes())
+    text = fixture["text" if raw else "expectedText"]
+    result = {"content": [[{"type": "text", "text": text}]], "rawValuePresent": raw}
+    return dict.fromkeys(("live", "history", "replay"), result)
+
+
+def provider_results_masked(observations):
+    masked = redaction_sample(raw=False)
+    return all(_same_json(observations[name], masked) for name in REDACTION_ROUTES)
+
+
+def observation_status(name, native, sdk):
+    if _same_json(native, sdk):
+        return "matched"
+    if (name in EXPECTED_REDACTION_DIFFERENCES and _same_json(native, redaction_sample(raw=True))
+            and _same_json(sdk, redaction_sample(raw=False))):
+        return "expectedDeviation"
+    return "mismatched"
+
+
 def observe(directory, checkout, node, package, *, native):
     directory.mkdir()
     env = {
@@ -130,6 +178,7 @@ def observe(directory, checkout, node, package, *, native):
     tool_rows, surfaces = observe_tools(directory, checkout, node, env, native=native)
     rows.update(tool_rows)
     rows.update(observe_memory(directory, checkout, node, env, native=native))
+    rows.update(observe_provider_redaction(directory, checkout, node, env, native=native))
     if set(rows) != set(OBSERVATIONS):
         raise ValueError("Missing current-target observations")
     return rows, surfaces
@@ -149,16 +198,18 @@ def run(checkout, node, package, archive, report, *, smoke):
         python, sdk_tools = observe(Path(tmp) / "sdk", checkout, node, package, native=False)
     if check_sdk() != sdk:
         raise ValueError("The SDK or comparison code changed during measurement")
-    cases = {name: {"status": "matched" if _same_json(native[name], python[name]) else "mismatched",
+    cases = {name: {"status": observation_status(name, native[name], python[name]),
                     "openclaw": native[name], "sdk": python[name]} for name in OBSERVATIONS}
     output = {"mode": "smoke" if smoke else "full", "target": reference, "npmIntegrity": PIN["npmIntegrity"], "sdk": sdk,
               "fixtureSha256": hashlib.sha256(FIXTURE.read_bytes()).hexdigest(),
               "memoryFixtureSha256": hashlib.sha256(MEMORY_FIXTURE.read_bytes()).hexdigest(),
               "toolFixtureSha256": hashlib.sha256(TOOL_FIXTURE.read_bytes()).hexdigest(),
+              "providerRedactionFixtureSha256": hashlib.sha256(REDACTION_FIXTURE.read_bytes()).hexdigest(),
+              "providerToolResultsMasked": {"sdk": provider_results_masked(python), "openclaw": provider_results_masked(native)},
               "toolSurfaces": {"openclaw": native_tools, "sdk": sdk_tools},
-              "scope": "session history, restart, compaction, workspace files, keyword search, citations, forget, repair and promotion", "fullScopePassed": False,
+              "scope": "session history, restart, compaction, workspace files, keyword search, citations, forget, repair, promotion and provider tool redaction", "fullScopePassed": False,
               "observations": cases}
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_text(json.dumps(output, indent=2, ensure_ascii=True, allow_nan=False) + "\n")
     print(json.dumps({key: value["status"] for key, value in cases.items()}))
-    return 0 if smoke and all(row["status"] == "matched" for row in cases.values()) else 1
+    return 0 if smoke and output["providerToolResultsMasked"]["sdk"] and all(row["status"] in {"matched", "expectedDeviation"} for row in cases.values()) else 1

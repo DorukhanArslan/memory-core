@@ -42,7 +42,7 @@ jobs:
           mkdir -p "$RUNNER_TEMP/current-results"
           uv run --frozen pytest -q tests/integration/test_memory_safeguards.py \
             --junitxml="$RUNNER_TEMP/current-results/safeguards.xml"
-      - name: Compare session history, restart and compaction replay
+      - name: Compare session history, workspace memory and provider tool output
         run: |
           scratch="$RUNNER_TEMP/openclaw-current"
           tag=$(jq -r .tag equivalence/reference.json)

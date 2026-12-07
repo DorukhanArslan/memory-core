@@ -11,13 +11,18 @@
   },
   "npmIntegrity": "sha512-kiLslVY0s4TYONEdWJUfab2sIbHmOQA3QaQNRrQT+lT0EfAXD+SoiZ4w+G6GOInBFd4/VEeQaKAkqmiYypyI7A==",
   "sdk": {
-    "commit": "ad936993f9b8313875a4f3c56cbc2de684d0e5da",
-    "tree": "8c37b39bdeb84a1c4accaf4c4d8c9e039a51a978",
-    "comparisonTree": "e4336f33aaa624398cd87b828ae3ffca3f47a1f7"
+    "commit": "d84a3ad34418ab21457f3d8ae7fbb0f7f9edbb6d",
+    "tree": "286576d1499381f1c53b794374705faa98dc6d57",
+    "comparisonTree": "9af5dd0c872efeb0dafb0788e8b6de20aaab6c93"
   },
   "fixtureSha256": "dc37f427578b25b95410ed0612d23dff2f64a99db16239657e21c0c3c6ab4bb3",
   "memoryFixtureSha256": "2ca640835258a0487ce2cc2a818a5c7568750c03926b0e69d669ead6b4cd5321",
   "toolFixtureSha256": "e042214b3269ec59e37ef3b563ed2b5b0e183b9951740c221f3e6dc1efaffce1",
+  "providerRedactionFixtureSha256": "e28aed104b9aefff0328b6d0f8ddecef9da6d65326850d011277eae1b8fb5aef",
+  "providerToolResultsMasked": {
+    "sdk": true,
+    "openclaw": false
+  },
   "toolSurfaces": {
     "openclaw": {
       "compactionAllowedCompleted": {
@@ -102,7 +107,7 @@
       }
     }
   },
-  "scope": "session history, restart, compaction, workspace files, keyword search, citations, forget, repair and promotion",
+  "scope": "session history, restart, compaction, workspace files, keyword search, citations, forget, repair, promotion and provider tool redaction",
   "fullScopePassed": false,
   "observations": {
     "history": {
@@ -1345,6 +1350,298 @@
           "content": "# Keep\nPublic entry.\n"
         }
       ]
+    },
+    "redactionOpenAI": {
+      "status": "expectedDeviation",
+      "openclaw": {
+        "live": {
+          "content": [
+            [
+              {
+                "type": "text",
+                "text": "Public note: fixtureCedarRiverStone. End of note."
+              }
+            ]
+          ],
+          "rawValuePresent": true
+        },
+        "history": {
+          "content": [
+            [
+              {
+                "type": "text",
+                "text": "Public note: fixtureCedarRiverStone. End of note."
+              }
+            ]
+          ],
+          "rawValuePresent": true
+        },
+        "replay": {
+          "content": [
+            [
+              {
+                "type": "text",
+                "text": "Public note: fixtureCedarRiverStone. End of note."
+              }
+            ]
+          ],
+          "rawValuePresent": true
+        }
+      },
+      "sdk": {
+        "live": {
+          "content": [
+            [
+              {
+                "type": "text",
+                "text": "Public note: fixtur\u2026tone. End of note."
+              }
+            ]
+          ],
+          "rawValuePresent": false
+        },
+        "history": {
+          "content": [
+            [
+              {
+                "type": "text",
+                "text": "Public note: fixtur\u2026tone. End of note."
+              }
+            ]
+          ],
+          "rawValuePresent": false
+        },
+        "replay": {
+          "content": [
+            [
+              {
+                "type": "text",
+                "text": "Public note: fixtur\u2026tone. End of note."
+              }
+            ]
+          ],
+          "rawValuePresent": false
+        }
+      }
+    },
+    "redactionOpenRouter": {
+      "status": "expectedDeviation",
+      "openclaw": {
+        "live": {
+          "content": [
+            [
+              {
+                "type": "text",
+                "text": "Public note: fixtureCedarRiverStone. End of note."
+              }
+            ]
+          ],
+          "rawValuePresent": true
+        },
+        "history": {
+          "content": [
+            [
+              {
+                "type": "text",
+                "text": "Public note: fixtureCedarRiverStone. End of note."
+              }
+            ]
+          ],
+          "rawValuePresent": true
+        },
+        "replay": {
+          "content": [
+            [
+              {
+                "type": "text",
+                "text": "Public note: fixtureCedarRiverStone. End of note."
+              }
+            ]
+          ],
+          "rawValuePresent": true
+        }
+      },
+      "sdk": {
+        "live": {
+          "content": [
+            [
+              {
+                "type": "text",
+                "text": "Public note: fixtur\u2026tone. End of note."
+              }
+            ]
+          ],
+          "rawValuePresent": false
+        },
+        "history": {
+          "content": [
+            [
+              {
+                "type": "text",
+                "text": "Public note: fixtur\u2026tone. End of note."
+              }
+            ]
+          ],
+          "rawValuePresent": false
+        },
+        "replay": {
+          "content": [
+            [
+              {
+                "type": "text",
+                "text": "Public note: fixtur\u2026tone. End of note."
+              }
+            ]
+          ],
+          "rawValuePresent": false
+        }
+      }
+    },
+    "redactionAnthropic": {
+      "status": "expectedDeviation",
+      "openclaw": {
+        "live": {
+          "content": [
+            [
+              {
+                "type": "text",
+                "text": "Public note: fixtureCedarRiverStone. End of note."
+              }
+            ]
+          ],
+          "rawValuePresent": true
+        },
+        "history": {
+          "content": [
+            [
+              {
+                "type": "text",
+                "text": "Public note: fixtureCedarRiverStone. End of note."
+              }
+            ]
+          ],
+          "rawValuePresent": true
+        },
+        "replay": {
+          "content": [
+            [
+              {
+                "type": "text",
+                "text": "Public note: fixtureCedarRiverStone. End of note."
+              }
+            ]
+          ],
+          "rawValuePresent": true
+        }
+      },
+      "sdk": {
+        "live": {
+          "content": [
+            [
+              {
+                "type": "text",
+                "text": "Public note: fixtur\u2026tone. End of note."
+              }
+            ]
+          ],
+          "rawValuePresent": false
+        },
+        "history": {
+          "content": [
+            [
+              {
+                "type": "text",
+                "text": "Public note: fixtur\u2026tone. End of note."
+              }
+            ]
+          ],
+          "rawValuePresent": false
+        },
+        "replay": {
+          "content": [
+            [
+              {
+                "type": "text",
+                "text": "Public note: fixtur\u2026tone. End of note."
+              }
+            ]
+          ],
+          "rawValuePresent": false
+        }
+      }
+    },
+    "redactionGoogle": {
+      "status": "expectedDeviation",
+      "openclaw": {
+        "live": {
+          "content": [
+            [
+              {
+                "type": "text",
+                "text": "Public note: fixtureCedarRiverStone. End of note."
+              }
+            ]
+          ],
+          "rawValuePresent": true
+        },
+        "history": {
+          "content": [
+            [
+              {
+                "type": "text",
+                "text": "Public note: fixtureCedarRiverStone. End of note."
+              }
+            ]
+          ],
+          "rawValuePresent": true
+        },
+        "replay": {
+          "content": [
+            [
+              {
+                "type": "text",
+                "text": "Public note: fixtureCedarRiverStone. End of note."
+              }
+            ]
+          ],
+          "rawValuePresent": true
+        }
+      },
+      "sdk": {
+        "live": {
+          "content": [
+            [
+              {
+                "type": "text",
+                "text": "Public note: fixtur\u2026tone. End of note."
+              }
+            ]
+          ],
+          "rawValuePresent": false
+        },
+        "history": {
+          "content": [
+            [
+              {
+                "type": "text",
+                "text": "Public note: fixtur\u2026tone. End of note."
+              }
+            ]
+          ],
+          "rawValuePresent": false
+        },
+        "replay": {
+          "content": [
+            [
+              {
+                "type": "text",
+                "text": "Public note: fixtur\u2026tone. End of note."
+              }
+            ]
+          ],
+          "rawValuePresent": false
+        }
+      }
     }
   }
 }

@@ -1,0 +1,11 @@
+{
+  "secret": "fixtureCedarRiverStone",
+  "text": "Public note: fixtureCedarRiverStone. End of note.",
+  "expectedText": "Public note: fixtur…tone. End of note.",
+  "routes": {
+    "redactionOpenAI": {"provider": "openai", "api": "openai-responses", "id": "gpt-4.1-mini"},
+    "redactionOpenRouter": {"provider": "openrouter", "api": "openai-completions", "id": "openai/gpt-4.1-mini"},
+    "redactionAnthropic": {"provider": "anthropic", "api": "anthropic-messages", "id": "claude-sonnet-4-5"},
+    "redactionGoogle": {"provider": "google", "api": "google-generative-ai", "id": "gemini-2.5-flash"}
+  }
+}

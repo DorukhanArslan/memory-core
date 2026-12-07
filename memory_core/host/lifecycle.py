@@ -32,6 +32,7 @@ from memory_core.host.recovery_history import recovered_session_messages
 from memory_core.host.session import SessionState, TurnUsage, apply_turn_usage
 from memory_core.memory_write_provenance import _observe_memory_write_entry
 from memory_core.model_prompt import ModelPrompt, RuntimePromptInput, serialize_model_tool_json
+from memory_core.model_tool_result import prepare_session_tool_result
 from memory_core.queued_user import merge_text as merge_queued_user_text, trailing_user
 from memory_core.responses_converter import build_responses_transport_input
 from memory_core.responses_egress import OPENAI_RESPONSES_APIS
@@ -400,6 +401,8 @@ class HostTurn:
 
     def _record(self, message: dict[str, Any]) -> dict[str, Any]:
         runtime_message = deepcopy(message)
+        if self._model_prompt is not None and runtime_message.get("role") == "toolResult":
+            prepare_session_tool_result({"type": "message_end", "message": runtime_message})
         # Like the native transcript guard, stamp the actual run owner after
         # trust metadata is established and before its message is persisted.
         run_id = js_trim(self.turn_id)

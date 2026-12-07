@@ -101,14 +101,21 @@ def prepare_session_tool_result(
     message = event.get("message")
     if event.get("type") != "message_end" or not isinstance(message, dict) or message.get("role") != "toolResult":
         return False
+    original = message["content"]
+    if not isinstance(original, list):
+        # Host tools can return plain text or JSON in place of native content blocks.
+        message["content"] = redact_model_visible_secrets(original, logging_config=logging_config)
+        return message["content"] != original
     changed = False
     content = []
-    for block in message["content"]:
-        if block.get("type") != "text":
-            content.append(block)
-            continue
-        prepared = prepare_model_visible_tool_text_block(block, logging_config)
-        changed |= prepared["text"] != block["text"]
+    for block in original:
+        if isinstance(block, dict) and block.get("type") == "text" and isinstance(block.get("text"), str):
+            prepared = prepare_model_visible_tool_text_block(block, logging_config)
+        elif isinstance(block, dict) and "type" in block:
+            prepared = block
+        else:
+            prepared = redact_model_visible_secrets(block, logging_config=logging_config)
+        changed |= prepared is not block and prepared != block
         content.append(prepared)
     message["content"] = content
     return changed

@@ -213,3 +213,14 @@ print(json.dumps(value.events[-1]['message']))
         env={**os.environ, "PYTHONPATH": str(Path(__file__).resolve().parents[2])})
     assert json.loads(completed.stdout) == appended["message"]
     assert message["content"][0]["text"] == "***"
+
+@pytest.mark.parametrize("content, masked", [
+    ("Public fixtureCedarRiverStone.", "Public fixtur…tone."),
+    (["Public fixtureCedarRiverStone.", {"value": "fixtureCedarRiverStone"}],
+     ["Public fixtur…tone.", {"value": "fixtur…tone"}]),
+])
+def test_host_json_tool_content_keeps_its_shape_when_masked(content, masked):
+    secret_registry.register_secret_value_for_redaction("fixtureCedarRiverStone")
+    message = {"role": "toolResult", "content": content}
+    assert owner.prepare_session_tool_result({"type": "message_end", "message": message})
+    assert message["content"] == masked

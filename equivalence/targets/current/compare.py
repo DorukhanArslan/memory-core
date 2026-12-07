@@ -1,4 +1,4 @@
-"""Compare persisted sessions and compaction replay in the current release and SDK."""
+"""Compare session replay and workspace memory operations against the pinned release."""
 import base64
 import gzip
 import hashlib
@@ -17,9 +17,12 @@ HERE = Path(__file__).resolve().parent
 PIN = json.loads((ROOT / "equivalence/reference.json").read_bytes())
 FIXTURE = HERE / "sessions.json"
 TOOL_FIXTURE = HERE / "tool-replay.json"
+MEMORY_FIXTURE = HERE / "memory.json"
+MEMORY_OBSERVATIONS = ("fileDiscovery", "excerpt", "keywordSearch", "citations", "forgetContent",
+                       "repair", "promotionRanking", "promotionWrite", "forgetWorkspace")
 OBSERVATIONS = ("history", "overlappingReads", "restart", "restartAdmission", "followup", "followupAdmission", "compaction", "compactionAppend",
                 "compactionAllowedCompleted", "compactionAllowedPending",
-                "compactionRefusedCompleted", "compactionRefusedPending")
+                "compactionRefusedCompleted", "compactionRefusedPending", *MEMORY_OBSERVATIONS)
 
 
 def verify_package(package, archive):
@@ -91,6 +94,24 @@ def observe_tools(directory, checkout, node, env, *, native):
     return observations, surfaces
 
 
+def observe_memory(directory, checkout, node, env, *, native):
+    fixture = json.loads(MEMORY_FIXTURE.read_bytes())
+    workspace = directory / "memory-workspace"
+    for name, content in fixture["files"].items():
+        path = workspace / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+    if native:
+        command = [node, "--import=tsx", HERE / "memory_probe.mjs", directory, MEMORY_FIXTURE]
+    else:
+        command = [sys.executable, "-m", "equivalence.targets.current.memory_probe", directory, MEMORY_FIXTURE]
+    _run_probe(command, checkout if native else ROOT, env)
+    rows = json.loads((directory / "memory-results.json").read_bytes())
+    if set(rows) != set(MEMORY_OBSERVATIONS):
+        raise ValueError("Incomplete workspace memory observations")
+    return rows
+
+
 def observe(directory, checkout, node, package, *, native):
     directory.mkdir()
     env = {
@@ -108,8 +129,9 @@ def observe(directory, checkout, node, package, *, native):
     rows = json.loads((directory / "observe.json").read_bytes())
     tool_rows, surfaces = observe_tools(directory, checkout, node, env, native=native)
     rows.update(tool_rows)
+    rows.update(observe_memory(directory, checkout, node, env, native=native))
     if set(rows) != set(OBSERVATIONS):
-        raise ValueError("The session comparison did not return every observation")
+        raise ValueError("Missing current-target observations")
     return rows, surfaces
 
 
@@ -125,13 +147,16 @@ def run(checkout, node, package, archive, report, *, smoke):
     with tempfile.TemporaryDirectory(prefix="memory-current-") as tmp:
         native, native_tools = observe(Path(tmp) / "upstream", checkout, node, package, native=True)
         python, sdk_tools = observe(Path(tmp) / "sdk", checkout, node, package, native=False)
+    if check_sdk() != sdk:
+        raise ValueError("The SDK or comparison code changed during measurement")
     cases = {name: {"status": "matched" if _same_json(native[name], python[name]) else "mismatched",
                     "openclaw": native[name], "sdk": python[name]} for name in OBSERVATIONS}
     output = {"mode": "smoke" if smoke else "full", "target": reference, "npmIntegrity": PIN["npmIntegrity"], "sdk": sdk,
               "fixtureSha256": hashlib.sha256(FIXTURE.read_bytes()).hexdigest(),
+              "memoryFixtureSha256": hashlib.sha256(MEMORY_FIXTURE.read_bytes()).hexdigest(),
               "toolFixtureSha256": hashlib.sha256(TOOL_FIXTURE.read_bytes()).hexdigest(),
               "toolSurfaces": {"openclaw": native_tools, "sdk": sdk_tools},
-              "scope": "session history, restart, persisted compaction and tool replay", "fullScopePassed": False,
+              "scope": "session history, restart, compaction, workspace files, keyword search, citations, forget, repair and promotion", "fullScopePassed": False,
               "observations": cases}
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_text(json.dumps(output, indent=2, ensure_ascii=True, allow_nan=False) + "\n")

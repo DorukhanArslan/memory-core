@@ -11,11 +11,12 @@
   },
   "npmIntegrity": "sha512-kiLslVY0s4TYONEdWJUfab2sIbHmOQA3QaQNRrQT+lT0EfAXD+SoiZ4w+G6GOInBFd4/VEeQaKAkqmiYypyI7A==",
   "sdk": {
-    "commit": "9b7d34f2c2c34994a29fdb7e578228b4fe1ecc29",
-    "tree": "86887bdd64f1d817ee2e15828e8fec01c896c69a",
-    "comparisonTree": "d1f8351515c14af9ae1498bb5a7ab6f0fe3db1f8"
+    "commit": "ad936993f9b8313875a4f3c56cbc2de684d0e5da",
+    "tree": "8c37b39bdeb84a1c4accaf4c4d8c9e039a51a978",
+    "comparisonTree": "e4336f33aaa624398cd87b828ae3ffca3f47a1f7"
   },
   "fixtureSha256": "dc37f427578b25b95410ed0612d23dff2f64a99db16239657e21c0c3c6ab4bb3",
+  "memoryFixtureSha256": "2ca640835258a0487ce2cc2a818a5c7568750c03926b0e69d669ead6b4cd5321",
   "toolFixtureSha256": "e042214b3269ec59e37ef3b563ed2b5b0e183b9951740c221f3e6dc1efaffce1",
   "toolSurfaces": {
     "openclaw": {
@@ -101,7 +102,7 @@
       }
     }
   },
-  "scope": "session history, restart, persisted compaction and tool replay",
+  "scope": "session history, restart, compaction, workspace files, keyword search, citations, forget, repair and promotion",
   "fullScopePassed": false,
   "observations": {
     "history": {
@@ -1001,6 +1002,349 @@
         ],
         "executions": []
       }
+    },
+    "fileDiscovery": {
+      "status": "matched",
+      "openclaw": [
+        "MEMORY.md",
+        "memory/2026-04-01.md",
+        "memory/2026-04-02.md",
+        "memory/2026-04-05.md"
+      ],
+      "sdk": [
+        "MEMORY.md",
+        "memory/2026-04-01.md",
+        "memory/2026-04-02.md",
+        "memory/2026-04-05.md"
+      ]
+    },
+    "excerpt": {
+      "status": "matched",
+      "openclaw": {
+        "path": "MEMORY.md",
+        "text": "Keep the cedar notebook."
+      },
+      "sdk": {
+        "path": "MEMORY.md",
+        "text": "Keep the cedar notebook."
+      }
+    },
+    "keywordSearch": {
+      "status": "matched",
+      "openclaw": [
+        {
+          "path": "memory/2026-04-02.md",
+          "startLine": 1,
+          "endLine": 2,
+          "snippet": "The market sells cherries near the glacier.\n",
+          "score": 0.3859499128030262
+        },
+        {
+          "path": "memory/2026-04-01.md",
+          "startLine": 1,
+          "endLine": 2,
+          "snippet": "The boundary durable note records a glacier expedition.\n",
+          "score": 0.3742720173769045
+        }
+      ],
+      "sdk": [
+        {
+          "path": "memory/2026-04-02.md",
+          "startLine": 1,
+          "endLine": 2,
+          "snippet": "The market sells cherries near the glacier.\n",
+          "score": 0.3859499128030262
+        },
+        {
+          "path": "memory/2026-04-01.md",
+          "startLine": 1,
+          "endLine": 2,
+          "snippet": "The boundary durable note records a glacier expedition.\n",
+          "score": 0.3742720173769045
+        }
+      ]
+    },
+    "citations": {
+      "status": "matched",
+      "openclaw": [
+        {
+          "citation": "memory/2026-04-02.md#L1-L2",
+          "snippet": "The market sells cherries near the glacier.\n\nSource: memory/2026-04-02.md#L1-L2"
+        },
+        {
+          "citation": "memory/2026-04-01.md#L1-L2",
+          "snippet": "The boundary durable note records a glacier expedition.\n\nSource: memory/2026-04-01.md#L1-L2"
+        }
+      ],
+      "sdk": [
+        {
+          "citation": "memory/2026-04-02.md#L1-L2",
+          "snippet": "The market sells cherries near the glacier.\n\nSource: memory/2026-04-02.md#L1-L2"
+        },
+        {
+          "citation": "memory/2026-04-01.md#L1-L2",
+          "snippet": "The boundary durable note records a glacier expedition.\n\nSource: memory/2026-04-01.md#L1-L2"
+        }
+      ]
+    },
+    "forgetContent": {
+      "status": "matched",
+      "openclaw": {
+        "content": "Keep this sentence.\r\nKeep this line.\n",
+        "removedEntries": 0,
+        "removedLines": 1
+      },
+      "sdk": {
+        "content": "Keep this sentence.\r\nKeep this line.\n",
+        "removedLines": 1,
+        "removedEntries": 0
+      }
+    },
+    "repair": {
+      "status": "matched",
+      "openclaw": [
+        {
+          "changed": true,
+          "removedInvalidEntries": 0,
+          "removedDanglingEntries": 1,
+          "removedOverflowEntries": 0,
+          "rewroteStore": true,
+          "removedStaleLock": false
+        },
+        {
+          "changed": false,
+          "removedInvalidEntries": 0,
+          "removedDanglingEntries": 0,
+          "removedOverflowEntries": 0,
+          "rewroteStore": false,
+          "removedStaleLock": false
+        }
+      ],
+      "sdk": [
+        {
+          "removedDanglingEntries": 1,
+          "removedOverflowEntries": 0,
+          "changed": true,
+          "removedInvalidEntries": 0,
+          "rewroteStore": true,
+          "removedStaleLock": false
+        },
+        {
+          "removedDanglingEntries": 0,
+          "removedOverflowEntries": 0,
+          "changed": false,
+          "removedInvalidEntries": 0,
+          "rewroteStore": false,
+          "removedStaleLock": false
+        }
+      ]
+    },
+    "promotionRanking": {
+      "status": "matched",
+      "openclaw": [
+        {
+          "key": "boundary",
+          "path": "memory/2026-04-01.md",
+          "startLine": 1,
+          "endLine": 1,
+          "score": 0.6080951484430731
+        }
+      ],
+      "sdk": [
+        {
+          "key": "boundary",
+          "path": "memory/2026-04-01.md",
+          "startLine": 1,
+          "endLine": 1,
+          "score": 0.6080951484430731
+        }
+      ]
+    },
+    "promotionWrite": {
+      "status": "matched",
+      "openclaw": {
+        "appended": 1,
+        "reconciledExisting": 0,
+        "applied": [
+          "boundary"
+        ],
+        "content": "# Long-term notes\n\nKeep the cedar notebook.\n\n## Promoted From Short-Term Memory (2026-04-03)\n\n<!-- openclaw-memory-promotion:boundary -->\n- The boundary durable note records a glacier expedition. [score=0.608 signals=6 recalls=4 avg=0.500 source=memory/2026-04-01.md:1-1] <!-- trigger: glacier, boundary, durable --> <!-- importance: 6 -->\n"
+      },
+      "sdk": {
+        "appended": 1,
+        "reconciledExisting": 0,
+        "applied": [
+          "boundary"
+        ],
+        "content": "# Long-term notes\n\nKeep the cedar notebook.\n\n## Promoted From Short-Term Memory (2026-04-03)\n\n<!-- openclaw-memory-promotion:boundary -->\n- The boundary durable note records a glacier expedition. [score=0.608 signals=6 recalls=4 avg=0.500 source=memory/2026-04-01.md:1-1] <!-- trigger: glacier, boundary, durable --> <!-- importance: 6 -->\n"
+      }
+    },
+    "forgetWorkspace": {
+      "status": "matched",
+      "openclaw": [
+        {
+          "report": {
+            "agentId": "main",
+            "dryRun": true,
+            "sessionIds": [
+              "forgotten-note"
+            ],
+            "participantMatches": [],
+            "sessionResolutions": [
+              {
+                "sessionId": "forgotten-note",
+                "source": "unresolved"
+              }
+            ],
+            "entryKeys": [],
+            "mixedLineageEntryKeys": [],
+            "untargetableEntryKeys": [
+              "boundary"
+            ],
+            "curatedWrites": [],
+            "artifacts": {
+              "memoryFiles": 1,
+              "memoryEntries": 1,
+              "memoryLines": 0,
+              "sessionCorpusFiles": 0,
+              "sessionCorpusLines": 0,
+              "indexChunks": 1,
+              "indexSources": 0,
+              "ftsRows": 1,
+              "vectorRows": 0,
+              "embeddingCacheRows": 0,
+              "shortTermEntries": 0,
+              "seenHashScopes": 0,
+              "backups": 0,
+              "originRows": 0
+            },
+            "refusals": []
+          },
+          "content": "# Session ID: forgotten-note\nPrivate diary excerpt.\n# Keep\nPublic entry.\n"
+        },
+        {
+          "report": {
+            "agentId": "main",
+            "dryRun": false,
+            "sessionIds": [
+              "forgotten-note"
+            ],
+            "participantMatches": [],
+            "sessionResolutions": [
+              {
+                "sessionId": "forgotten-note",
+                "source": "unresolved"
+              }
+            ],
+            "entryKeys": [],
+            "mixedLineageEntryKeys": [],
+            "untargetableEntryKeys": [
+              "boundary"
+            ],
+            "curatedWrites": [],
+            "artifacts": {
+              "memoryFiles": 1,
+              "memoryEntries": 1,
+              "memoryLines": 0,
+              "sessionCorpusFiles": 0,
+              "sessionCorpusLines": 0,
+              "indexChunks": 1,
+              "indexSources": 0,
+              "ftsRows": 1,
+              "vectorRows": 0,
+              "embeddingCacheRows": 0,
+              "shortTermEntries": 0,
+              "seenHashScopes": 0,
+              "backups": 0,
+              "originRows": 0
+            },
+            "refusals": []
+          },
+          "content": "# Keep\nPublic entry.\n"
+        }
+      ],
+      "sdk": [
+        {
+          "report": {
+            "agentId": "main",
+            "dryRun": true,
+            "sessionIds": [
+              "forgotten-note"
+            ],
+            "participantMatches": [],
+            "sessionResolutions": [
+              {
+                "sessionId": "forgotten-note",
+                "source": "unresolved"
+              }
+            ],
+            "entryKeys": [],
+            "mixedLineageEntryKeys": [],
+            "untargetableEntryKeys": [
+              "boundary"
+            ],
+            "curatedWrites": [],
+            "artifacts": {
+              "memoryFiles": 1,
+              "memoryEntries": 1,
+              "memoryLines": 0,
+              "sessionCorpusFiles": 0,
+              "sessionCorpusLines": 0,
+              "indexChunks": 1,
+              "indexSources": 0,
+              "ftsRows": 1,
+              "vectorRows": 0,
+              "embeddingCacheRows": 0,
+              "shortTermEntries": 0,
+              "seenHashScopes": 0,
+              "backups": 0,
+              "originRows": 0
+            },
+            "refusals": []
+          },
+          "content": "# Session ID: forgotten-note\nPrivate diary excerpt.\n# Keep\nPublic entry.\n"
+        },
+        {
+          "report": {
+            "agentId": "main",
+            "dryRun": false,
+            "sessionIds": [
+              "forgotten-note"
+            ],
+            "participantMatches": [],
+            "sessionResolutions": [
+              {
+                "sessionId": "forgotten-note",
+                "source": "unresolved"
+              }
+            ],
+            "entryKeys": [],
+            "mixedLineageEntryKeys": [],
+            "untargetableEntryKeys": [
+              "boundary"
+            ],
+            "curatedWrites": [],
+            "artifacts": {
+              "memoryFiles": 1,
+              "memoryEntries": 1,
+              "memoryLines": 0,
+              "sessionCorpusFiles": 0,
+              "sessionCorpusLines": 0,
+              "indexChunks": 1,
+              "indexSources": 0,
+              "ftsRows": 1,
+              "vectorRows": 0,
+              "embeddingCacheRows": 0,
+              "shortTermEntries": 0,
+              "seenHashScopes": 0,
+              "backups": 0,
+              "originRows": 0
+            },
+            "refusals": []
+          },
+          "content": "# Keep\nPublic entry.\n"
+        }
+      ]
     }
   }
 }

@@ -11,8 +11,8 @@
   },
   "npmIntegrity": "sha512-kiLslVY0s4TYONEdWJUfab2sIbHmOQA3QaQNRrQT+lT0EfAXD+SoiZ4w+G6GOInBFd4/VEeQaKAkqmiYypyI7A==",
   "sdk": {
-    "commit": "fc01f8868d4ec6d493cde1241c8989f30c36444f",
-    "tree": "9b8aaae5515a8239bc9973ce7495d1ef3a82b03d",
+    "commit": "4e9bbe5b8fe08a82fa84c855c8c236c30a9361f1",
+    "tree": "b3292530e200dee97e6d40cec5bc6c8f103960be",
     "comparisonTree": "a8cd49fe0a70baffb050d8179f187f7805fad5f3"
   },
   "fixtureSha256": "dc37f427578b25b95410ed0612d23dff2f64a99db16239657e21c0c3c6ab4bb3",
@@ -289,13 +289,14 @@
       }
     },
     "restartAdmission": {
-      "status": "mismatched",
+      "status": "matched",
       "openclaw": [
         "Ask the calendar helper.",
         "The helper confirmed Monday."
       ],
       "sdk": [
-        "Ask the calendar helper."
+        "Ask the calendar helper.",
+        "The helper confirmed Monday."
       ]
     },
     "followup": {

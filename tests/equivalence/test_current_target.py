@@ -122,3 +122,14 @@ def test_expected_redaction_difference_requires_both_exact_outputs(boundary):
     assert compare.observation_status("redactionOpenAI", raw, {**masked, boundary: raw[boundary]}) == "mismatched"
     assert compare.observation_status("redactionOpenAI", masked, masked) == "matched"
     assert not compare.provider_results_masked(dict.fromkeys(compare.REDACTION_ROUTES, raw))
+
+
+def test_session_index_reads_committed_search_rows_through_batch_and_restart(tmp_path):
+    rows = compare.observe_session_index(tmp_path, tmp_path, None, {"HOME": str(tmp_path), "TZ": "UTC"}, native=False)
+    empty = dict.fromkeys(("cobalt", "saffron", "juniper", "amber"), [])
+    iris = ["sessions/main/iris.jsonl"]
+    published = {**empty, "cobalt": iris, "saffron": ["sessions/main/maple.jsonl"], "juniper": iris}
+    assert rows["sessionIndexPublicationTiming"] == [
+        {"atMs": at, "hits": empty if at < 5000 else published} for at in (3000, 4999, 5000, 32999)]
+    assert rows["sessionIndexAfterQuietPeriod"] == rows["sessionIndexWhileClosed"] == published
+    assert rows["sessionIndexAfterReopen"] == {**published, "amber": iris}

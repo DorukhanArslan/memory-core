@@ -1,6 +1,6 @@
 # OpenClaw compatibility
 
-OpenClaw `v2026.12.4` is the first and only reference. **21 of 25 observations matched** at SDK revision `d84a3ad` and OpenClaw revision `ba32dcf`. Four accepted differences protect a registered secret in SDK tool output. The report contains the input hashes and both outputs for each observation. [Reference](../equivalence/reference.json) · [Report](../equivalence/targets/current/evidence.json)
+OpenClaw `v2026.12.4` is the first and only reference. **24 of 29 observations matched** at SDK revision `bc4a13f` and OpenClaw revision `ba32dcf`. Four accepted differences protect a registered secret in SDK tool output. One open difference affects when session text becomes searchable. The report contains the input hashes and both outputs for each observation. [Reference](../equivalence/reference.json) · [Report](../equivalence/targets/current/evidence.json)
 
 | Behavior | Cases | Observed result |
 | --- | ---: | --- |
@@ -14,10 +14,14 @@ OpenClaw `v2026.12.4` is the first and only reference. **21 of 25 observations m
 | Repair the recall store | 1 | Both removed one dangling entry. The second repair made no change. |
 | Rank and promote a candidate | 2 | Both assigned the same score and wrote the same entry to `MEMORY.md`. |
 | Mask tool output across providers | 4 | The SDK masked the registered value on all four routes. OpenClaw preserved the original text. |
+| Publish session text in the background | 1 | After a burst of updates, the SDK published at 5 seconds. OpenClaw published at 33 seconds. |
+| Read the index after publication, while closed, and after restart | 3 | Both returned the same session paths. Both picked up a message written while the indexer was closed. |
 
 The tool returned the same synthetic secret on OpenAI Responses, OpenRouter Chat Completions, Anthropic Messages, and Google Gemini. Each test captured the request after tool execution. A fresh process reopened the session without registering the secret. It read the stored tool message and captured the next provider request. The SDK kept the surrounding text and masked the value at all three points. The provider callbacks ran locally.
 
-The search test uses SQLite keyword search and a fixed clock. Vector retrieval and background session ingestion still need direct comparison.
+The session index test wrote one message at 0 seconds and two more at 3 seconds across two sessions. A separate SQLite reader queried the published full-text index. The SDK timer ran 5 seconds after the first notification. OpenClaw waited 30 seconds after the last notification. The test advanced the scheduling clocks and waited for each background write to finish.
+
+The search tests use keyword search. Vector retrieval still needs direct comparison.
 
 ## Reproduce the comparison
 

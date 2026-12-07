@@ -2,8 +2,7 @@
 
 HostSessionRunner owns session admission, durable records and index publication around
 the application's model callback. HostKit composes the workspace memory primitives and
-returns SessionState values for hosts that manage their own lifecycle. Specifications:
-docs/host_session_lifecycle.md and docs/host_kit.md.
+returns SessionState values for hosts that manage their own lifecycle. See docs/host_kit.md for the host integration guide.
 """
 
 from memory_core.host.flush import FlushOutcome, FlushRequest

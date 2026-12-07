@@ -19,7 +19,7 @@ CASE_HASHES = {
     'host-turn-barrier-boundaries-foreground-refusal-ascii': 'e6917adf98d0937c884d299706fd8a00219c325c2cb2283e3965891e71508378',
     'host-turn-barrier-boundaries-publication-failure-unicode': '2eae19b1881e1e19c4f172bfb8ebc2ce6284928a845494b8344a99e327dd26a5',
 }
-MANIFEST = Path(__file__).resolve().parents[1] / "docs/host_turn_barrier_boundaries_literals.json"
+MANIFEST = Path(__file__).resolve().parents[1] / "equivalence/fixtures/historical/host_turn_barrier_boundaries_literals.json"
 
 
 def case_wire(case):

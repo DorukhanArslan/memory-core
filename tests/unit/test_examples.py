@@ -206,13 +206,12 @@ def test_readme_quickstart_saves_and_recalls_without_a_provider(tmp_path: Path, 
     assert hit["citation"] in output
 
 
-def test_readme_hybrid_snippet_imports_what_it_uses(tmp_path: Path, monkeypatch):
+def test_configuration_hybrid_snippet_imports_what_it_uses(tmp_path: Path, monkeypatch):
     # Use a test-only embedder; execute the complete public configuration example.
     import memory_core
 
-    readme = (Path(quickstart.__file__).parents[1] / "README.md").read_text(encoding="utf-8")
-    assert "\n### Hybrid search\n" in readme
-    snippet = readme.split("\n### Hybrid search\n", 1)[1]
+    guide = (Path(quickstart.__file__).parents[1] / "docs/feature_flags.md").read_text(encoding="utf-8")
+    snippet = guide.split("\n### Hybrid search\n", 1)[1]
     code = textwrap.dedent(snippet.split("```python\n", 1)[1].split("```\n", 1)[0])
     monkeypatch.setenv("OPENAI_API_KEY", "test-key")
     monkeypatch.setattr(

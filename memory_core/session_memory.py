@@ -17,7 +17,7 @@ Transcript projection (``transcript.ts``):
 - ``capture_session_memory_events``: the visible-branch selection and budgets of
   ``captureSessionMemoryTranscript`` over host-supplied events.
 
-Storage (decision recorded in docs/upstream_port_v2026_9_6.md, "Decisions needed" 4):
+Session storage:
 OpenClaw v2026.9.6 keeps sessions and transcripts in per-agent SQLite and the hook reads
 them from there. memory-core does not couple to that schema: the host passes the ending
 session's transcript events. ``get_recent_session_content`` and the ``.reset.`` file

@@ -46,7 +46,7 @@ Host policy surface (all oracle-verified, ``tests/integration/test_redact_polici
 
 Prepared model-visible text provenance (``prepareModelVisibleToolTextBlock``) lives in
 :mod:`memory_core.model_tool_result`, using typed carriers outside persisted JSON keys.
-Not ported (docs/parity_matrix.md, audit note 30 and the Redaction row): the log-record transport
+Not ported (equivalence/fixtures/historical/parity_matrix.md, audit note 30 and the Redaction row): the log-record transport
 (``redactLogRecord*``, ``redactSensitiveLines``) and the source-code policy
 (``redactInputTextWithSourcePolicy``, needs a JavaScript tokenizer).
 """

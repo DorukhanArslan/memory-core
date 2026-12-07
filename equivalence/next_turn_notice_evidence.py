@@ -19,7 +19,7 @@ from equivalence.host_turn_barrier_evidence import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
-CONTRACT = ROOT / "docs/next_turn_notice_observation_contract.json"
+CONTRACT = ROOT / "equivalence/fixtures/historical/next_turn_notice_observation_contract.json"
 CONTRACT_SHA256 = "bceed5c96344270816f676d27fa02117370b714d69c6b1cc492aab7b5cb98585"
 
 

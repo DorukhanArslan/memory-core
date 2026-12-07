@@ -62,7 +62,7 @@ def validate_registration(cases):
 
 def build_cases():
     root = Path(__file__).resolve().parents[1]
-    cases = json.loads((root / "docs/promotion_apply_followup_literals.json").read_text())["cases"]
+    cases = json.loads((root / "equivalence/fixtures/historical/promotion_apply_followup_literals.json").read_text())["cases"]
     if [c["id"] for c in cases] != list(CASE_HASHES):
         raise ValueError("The family manifest must retain all eight distinct literal inputs")
     return [validate_case(case) for case in cases]

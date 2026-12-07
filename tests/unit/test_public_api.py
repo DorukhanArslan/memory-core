@@ -1,5 +1,5 @@
 import importlib
-import re
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -71,12 +71,9 @@ def test_host_kit_classes_have_their_expected_import_paths():
         assert not hasattr(memory_core, name)
 
 
-def test_every_moved_name_is_exported_where_the_changelog_says():
+def test_public_import_paths_are_available():
     repo = Path(memory_core.__file__).resolve().parents[1]
-    changelog = (repo / "CHANGELOG.md").read_text(encoding="utf-8")
-    table = changelog.split("### Moved out of the package root", 1)[1].split("\n#", 1)[0]
-    rows = [re.match(r"\| `([a-z_.]+)` \| (.+) \|$", line) for line in table.splitlines()]
-    moved = {row[1]: re.findall(r"`(\w+)`", row[2]) for row in rows if row}
+    moved = json.loads((repo / "tests/fixtures/public_imports.json").read_text())
 
     assert sum(len(names) for names in moved.values()) == 152
     for module_name, names in moved.items():

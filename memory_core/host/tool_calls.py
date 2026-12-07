@@ -1,4 +1,4 @@
-"""Upstream's model-replay repair of tool calls, over a host's message rows (docs/host_kit.md, F26).
+"""Upstream's model-replay repair of tool calls, over a host's message rows.
 
 A turn that failed between a tool-call reply and its tool results leaves calls without results,
 which a provider rejects. Upstream repairs the replayed history on a copy, never the stored

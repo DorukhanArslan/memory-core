@@ -1,4 +1,4 @@
-"""The memory flush run a host executes after a turn (docs/host_kit.md, entry point 4).
+"""The memory flush run a host executes after a turn.
 
 ``HostKit.after_turn`` returns a :class:`FlushRequest` when the flush is due (and the extension
 ``HostKit.request_flush`` one on the host's demand): the messages and tools of the flush

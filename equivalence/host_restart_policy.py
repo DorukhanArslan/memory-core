@@ -23,7 +23,7 @@ def validate_case(case):
 
 
 def build_cases():
-    path = Path(__file__).resolve().parents[1] / "docs/host_restart_policy_literals.json"
+    path = Path(__file__).resolve().parents[1] / "equivalence/fixtures/historical/host_restart_policy_literals.json"
     cases = json.loads(path.read_text(encoding="utf8"))["cases"]
     if [case["id"] for case in cases] != list(CASE_HASHES):
         raise ValueError("Restart development requires all distinct frozen literals")

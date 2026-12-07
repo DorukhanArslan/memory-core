@@ -10449,7 +10449,7 @@ def test_real_openclaw_oracle_memory_search_indexes_invalid_utf8_markdown(tmp_pa
     # Buffer.toString("utf-8"): invalid bytes become U+FFFD instead of failing
     # the index, for an AppleDouble `._*.md` and a Latin-1 note alike. The
     # AppleDouble stand-in carries no NUL bytes: upstream's snippet ends at the
-    # first NUL (a known gap, docs/parity_matrix.md `memory_search` corpora).
+    # first NUL (a known gap, equivalence/fixtures/historical/parity_matrix.md `memory_search` corpora).
     oracle = OpenClawOracle(
         repo_path=Path(os.environ["OPENCLAW_ORACLE_REPO"]),
         timeout_seconds=60,

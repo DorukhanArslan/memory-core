@@ -4,7 +4,7 @@ Port of OpenClaw v2026.9.6 ``extensions/memory-core/src/dreaming-consolidation.t
 (``consolidateMemory``, ``applyMemoryConsolidationPlan``, the prompt, plan parsing and
 validation) and ``dreaming-consolidation-candidates.ts`` (candidate eligibility).
 
-Decision 3 of docs/upstream_port_v2026_9_6.md, with these package rules:
+Package behavior:
 
 - There is no network inside memory-core. The model is a host-injected callable
   (:data:`ConsolidationModel`); the package never imports an LLM client.

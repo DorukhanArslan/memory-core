@@ -61,7 +61,7 @@ def main():
         implementation, adapters = _implementation_identity(), _adapter_identity()
         report.update(node=authority, reference=runtime["reference"], initialOwnerBindings=bindings,
             implementationIdentity=implementation, adapterHashes=adapters, collectorSha256=digest(Path(__file__)),
-            literalManifestSha256=digest(MANIFEST), commonWireSha256=digest(ROOT / "docs/query_sync_cold_retry_common_wire.json"))
+            literalManifestSha256=digest(MANIFEST), commonWireSha256=digest(ROOT / "equivalence/fixtures/historical/query_sync_cold_retry_common_wire.json"))
         for case in build_cases():
             if args.case and case["id"] not in args.case:
                 continue
@@ -90,7 +90,7 @@ def main():
         if _implementation_identity() != implementation or _adapter_identity() != adapters:
             raise ValueError("The SDK or protected adapters changed during execution")
         if (digest(Path(__file__)) != report["collectorSha256"] or digest(MANIFEST) != report["literalManifestSha256"]
-                or digest(ROOT / "docs/query_sync_cold_retry_common_wire.json") != report["commonWireSha256"]):
+                or digest(ROOT / "equivalence/fixtures/historical/query_sync_cold_retry_common_wire.json") != report["commonWireSha256"]):
             raise ValueError("The collector or frozen literal manifest changed during execution")
         report["finalAuthenticationPassed"] = True
     except Exception as error:

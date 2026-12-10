@@ -40,21 +40,35 @@ def _strings(block: str) -> list[str]:
     return [json.loads(f'"{match}"') for match in _STRING_RE.findall(block)]
 
 
-def test_bare_session_reset_prompts_equal_upstream_source():
+def test_base_reset_prompt_matches_upstream_source():
+    reset = _source("src/auto-reply/reply/session-reset-prompt.ts")
+    base = _strings(_block(reset, "const BARE_SESSION_RESET_PROMPT_BASE =", ";\n"))
+    assert base == [BARE_SESSION_RESET_PROMPT_BASE]
+
+
+def test_full_reset_prompt_matches_upstream_source():
     reset = _source("src/auto-reply/reply/session-reset-prompt.ts")
     bootstrap = _source("src/agents/bootstrap-prompt.ts")
-    full_fixed = _strings(_block(bootstrap, "export function buildFullBootstrapPromptLines", "export function buildLimited"))
-    limited_fixed = _strings(_block(bootstrap, "export function buildLimitedBootstrapPromptLines", "\n}\n"))
-    base = _strings(_block(reset, "const BARE_SESSION_RESET_PROMPT_BASE =", ";\n"))
-    pending = _strings(_block(reset, "const BARE_SESSION_RESET_PROMPT_BOOTSTRAP_PENDING", '].join(" ")'))
-    limited = _strings(_block(reset, "const BARE_SESSION_RESET_PROMPT_BOOTSTRAP_LIMITED", '].join(" ")'))
-
-    assert base == [BARE_SESSION_RESET_PROMPT_BASE]
-    # pending: first line, readLine, firstReplyLine, then two trailing lines.
-    head, read_line, first_reply_line, *tail = pending
-    assert " ".join([head, read_line, *full_fixed, first_reply_line, *tail]) == (
-        BARE_SESSION_RESET_PROMPT_BOOTSTRAP_PENDING
+    full = _block(
+        bootstrap, "export function buildFullBootstrapPromptLines", "export function buildLimited"
     )
-    # limited: first line, introLine (dropped by .slice(1)), nextStepLine, two trailing lines.
+    before_reply, after_reply = full.split("params.firstReplyLine,")
+    pending = _strings(_block(reset, "const BARE_SESSION_RESET_PROMPT_BOOTSTRAP_PENDING", '].join(" ")'))
+    head, read_line, first_reply_line, *tail = pending
+    expected = [
+        head, read_line, *_strings(before_reply), first_reply_line, *_strings(after_reply), *tail
+    ]
+    assert " ".join(expected) == BARE_SESSION_RESET_PROMPT_BOOTSTRAP_PENDING
+
+
+def test_limited_reset_prompt_matches_upstream_source():
+    reset = _source("src/auto-reply/reply/session-reset-prompt.ts")
+    bootstrap = _source("src/agents/bootstrap-prompt.ts")
+    limited_fixed = _strings(
+        _block(bootstrap, "export function buildLimitedBootstrapPromptLines", "\n}\n")
+    )
+    limited = _strings(_block(reset, "const BARE_SESSION_RESET_PROMPT_BOOTSTRAP_LIMITED", '].join(" ")'))
+    # Upstream drops the helper's intro line with .slice(1).
     head, _intro_line, next_step_line, *tail = limited
-    assert " ".join([head, *limited_fixed, next_step_line, *tail]) == BARE_SESSION_RESET_PROMPT_BOOTSTRAP_LIMITED
+    expected = [head, *limited_fixed, next_step_line, *tail]
+    assert " ".join(expected) == BARE_SESSION_RESET_PROMPT_BOOTSTRAP_LIMITED

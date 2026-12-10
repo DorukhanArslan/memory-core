@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import dataclasses
 from copy import deepcopy
-from functools import partial
 import errno
 import hashlib
 import json
@@ -1486,7 +1485,10 @@ class SQLiteMemoryStore:
                 provider_model_aliases = [identity["model"] for identity in identities[1:]]
         aliases = provider_model_aliases or ()
         models = list(dict.fromkeys([provider_model, *(alias for alias in aliases if alias)]))
-        score_embedding = partial(cosine_similarity, query_vec)
+
+        def score_embedding(raw: str | bytes) -> float:
+            return cosine_similarity(query_vec, decode_memory_embedding(raw))
+
         try:
             if db is not None:
                 return self._search_vector_candidates(
@@ -1504,7 +1506,7 @@ class SQLiteMemoryStore:
     @staticmethod
     def _search_vector_candidates(
         db: sqlite3.Connection,
-        score_embedding: Callable[[Sequence[float]], float],
+        score_embedding: Callable[[str | bytes], float],
         limit: int,
         models: list[str],
         sources: set[str] | None,
@@ -1553,7 +1555,7 @@ class SQLiteMemoryStore:
                 for rowid, embedding in cursor:
                     batch_size += 1
                     last_rowid = rowid
-                    score = score_embedding(decode_memory_embedding(embedding))
+                    score = score_embedding(embedding)
                     if not math.isfinite(score) or (
                         len(top) >= limit and score <= top[-1].vector_score
                     ):

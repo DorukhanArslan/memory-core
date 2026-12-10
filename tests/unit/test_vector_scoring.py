@@ -14,7 +14,7 @@ from memory_core.index.publication import (
     CHUNK_DETAILS_TABLE, PreparedChunk, PreparedIndexRevision, PreparedSource,
 )
 from memory_core.index.sqlite_store import SQLiteMemoryStore
-from memory_core.index.vector import cosine_similarity, decode_memory_embedding
+from memory_core.index.vector import cosine_similarity, decode_memory_embedding, sqlite_vec_scorer
 
 
 @pytest.mark.parametrize("a,b,expected", [
@@ -36,6 +36,23 @@ def test_cosine_uses_only_the_shared_prefix_and_native_zero_fallback(a, b, expec
 ])
 def test_derived_embedding_decoding_keeps_corrupt_rows_inert(raw, expected):
     assert decode_memory_embedding(raw) == expected
+
+
+@pytest.mark.parametrize("raw", [
+    "[4, 3]", struct.pack("<dd", 4, 3),
+])
+def test_indexed_score_matches_the_sqlite_vec_distance_at_the_cutoff(raw):
+    assert sqlite_vec_scorer([1, 0])(raw) == 0.7999999970197678
+
+
+@pytest.mark.parametrize("raw,expected", [
+    ("[1]", 1.0), (struct.pack("<d", 1), 1.0),
+    ("[true, 0]", 0.0), ("[1, null]", 0.0), ("[1e400, 0]", 0.0),
+    ("[1, 0] trailing", 0.0), ("{}", 0.0),
+    (b"bad", 0.0), (struct.pack("<dd", 1, math.nan), 0.0),
+])
+def test_indexed_score_preserves_shared_prefix_and_invalid_row_behavior(raw, expected):
+    assert sqlite_vec_scorer([1, 0])(raw) == expected
 
 
 def make_store(tmp_path, *, provider=None):

@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-from array import array
 from collections.abc import Callable, Sequence
-from ctypes import c_float
 import json
 import math
 import struct
+
+import quickjs
 
 
 def cosine_similarity(a: Sequence[float], b: Sequence[float]) -> float:
@@ -30,30 +30,59 @@ def cosine_similarity(a: Sequence[float], b: Sequence[float]) -> float:
     return dot / (math.sqrt(norm_a) * math.sqrt(norm_b))
 
 
-def sqlite_vec_scorer(query: Sequence[float]) -> Callable[[Sequence[float]], float]:
-    """Score an indexed vector with sqlite-vec 0.1.9 cosine-distance precision.
+# Read and score each stored row in one engine call. The per-query closure
+# owns its coordinates and runs on the search worker that created it.
+_INDEXED_COSINE = """queryHex => {
+    function binary64(hex) {
+        const view = new DataView(Uint8Array.fromHex(hex).buffer);
+        return Array.from({length: view.byteLength / 8}, (_, i) => view.getFloat64(i * 8, true));
+    }
+    const f32 = Math.fround;
+    const query = Float32Array.from(binary64(queryHex));
+    let sum = 0;
+    for (const x of query) sum = f32(sum + f32(x * x));
+    const queryNorm = Math.sqrt(sum);
 
-    The extension stores coordinates, dot products, sums of squares and the
-    final distance as float32. OpenClaw subtracts that distance from 1 in
-    binary64. Prepare the query once for the entire scan.
-    """
-    coordinates = array("f", (float(value) if value is not None else 0.0 for value in query))
-    squared = 0.0
-    for value in coordinates:
-        squared = c_float(squared + c_float(value * value).value).value
-    query_norm = math.sqrt(squared)
+    return (wire, binary) => {
+        let doc;
+        if (binary) {
+            doc = binary64(wire);
+        } else {
+            try { doc = JSON.parse(wire); }
+            catch (error) { if (error instanceof SyntaxError) return 0; throw error; }
+            if (!Array.isArray(doc)) return 0;
+        }
+        if (doc.length !== query.length) return null;
+        let dot = 0, squared = 0;
+        for (let i = 0; i < doc.length; i++) {
+            if (!Number.isFinite(doc[i])) return 0;
+            const x = f32(doc[i]);
+            dot = f32(dot + f32(query[i] * x));
+            squared = f32(squared + f32(x * x));
+        }
+        if (squared === 0 || queryNorm === 0) return 0;
+        return 1 - f32(1 - dot / (queryNorm * Math.sqrt(squared)));
+    };
+}"""
 
-    def score(document: Sequence[float]) -> float:
-        if len(document) != len(coordinates):
-            return cosine_similarity(query, document)
-        dot = norm = 0.0
-        for a, b in zip(coordinates, array("f", document)):
-            dot = c_float(dot + c_float(a * b).value).value
-            norm = c_float(norm + c_float(b * b).value).value
-        if not norm or not query_norm:
+
+def sqlite_vec_scorer(query: Sequence[float]) -> Callable[[str | bytes], float]:
+    """Score persisted rows with sqlite-vec 0.1.9 float32 distance precision."""
+    coordinates = (float(value) if value is not None else 0.0 for value in query)
+    query_bytes = struct.pack(f"<{len(query)}d", *coordinates)
+    indexed_score = quickjs.Context().eval(_INDEXED_COSINE)(query_bytes.hex())
+
+    def score(raw: str | bytes) -> float:
+        if isinstance(raw, str):
+            result = indexed_score(raw, False)
+        elif isinstance(raw, (bytes, bytearray, memoryview)) and len(raw) % 8 == 0:
+            result = indexed_score(raw.hex(), True)
+        else:
             return 0.0
-        distance = c_float(1.0 - dot / (query_norm * math.sqrt(norm))).value
-        return 1.0 - distance
+        if result is None:
+            # Mixed dimensions use the CPU helper's binary64 shared prefix.
+            return cosine_similarity(query, decode_memory_embedding(raw))
+        return result
 
     return score
 

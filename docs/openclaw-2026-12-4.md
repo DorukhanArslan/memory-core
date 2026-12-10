@@ -5,13 +5,14 @@ OpenClaw `v2026.12.4` is the only reference. The scope covers what a Python host
 | Evidence | Result |
 | --- | --- |
 | Same inputs on the SDK and OpenClaw | **50 of 54 observations matched.** Four provider routes had the accepted masking difference. [Recorded outputs](../equivalence/targets/current/evidence.json) · [Reference run](https://github.com/DorukhanArslan/memory-core/actions/runs/48533687555) |
-| Data loss, workspace isolation and masking | **Five additional safeguard scenarios passed on both systems.** One SDK-only check also passed after the writer exited. [Safeguard tests](../tests/integration/test_memory_safeguards.py) |
-| Full Python suite with the reference checkout | **3,610 passed, one failed, two skipped** on SDK `5c281c3`. The failure concerns the reset prompt. The live agent and embedding tests require provider credentials. [Reset test](../tests/integration/test_session_reset_prompt_source.py) |
-| Full release scope | **Open.** The [flush retry](#flush-write-after-a-lost-acknowledgement) now matches in PR #72. Heartbeat still needs a shared runtime test. Both are outside the 54 observations. |
+| Data loss, workspace isolation and masking | **Six additional safeguard scenarios passed on both systems, including a flush retry after writer exit.** One SDK-only check also passed after the writer exited. [Safeguard tests](../tests/integration/test_memory_safeguards.py) |
+| Full Python suite with the reference checkout | **3,621 passed, two skipped** on merged SDK `474b9e5` with Python 3.12.14. The two skipped tests use a live provider. [Run the suite](#reproduce-the-results) |
+| Reset a session with `/new` or `/reset` | All three startup modes matched the tagged resolver on `474b9e5`, including the entire prompt and startup-context decision. [Source comparison](../tests/integration/test_session_reset_prompt_source.py) · [Merged run](https://github.com/DorukhanArslan/memory-core/actions/runs/48555378277) |
+| Full release scope | **Open.** The [flush retry](#flush-write-after-a-lost-acknowledgement) matches on merged `main`. The [cancellation test](https://github.com/DorukhanArslan/memory-core/pull/73) runs separately. Heartbeat still needs a shared runtime test. |
 
 ## Recorded comparisons
 
-The report uses SDK `8cb0b70` and OpenClaw `ba32dcf`. The merged SDK at `5c281c3` has the same `memory_core` source tree. Each case count links to the first observation in its group. [Pin](../equivalence/reference.json)
+The report uses SDK `8cb0b70` and OpenClaw `ba32dcf`. Each case count links to the first observation in its group. The reference workflow repeated the comparison on merged SDK `474b9e5`. [Pin](../equivalence/reference.json) · [Merged run](https://github.com/DorukhanArslan/memory-core/actions/runs/48555378277)
 
 | Behavior | Cases | Observed result |
 | --- | ---: | --- |
@@ -35,7 +36,7 @@ The masking fixtures cover OpenAI Responses, OpenRouter Chat Completions, Anthro
 
 The retrieval fixture uses fixed embeddings and a fixed date. Hybrid search ranked “puncture repair” first. Vector search ranked the inner-tube note first. Both kept a 30-day-old vector hit at a 0.65 threshold and displayed its decayed score of 0.5. The vector-only probe disables full-text search in OpenClaw. [Ranked outputs](../equivalence/targets/current/evidence.json#L1438)
 
-The five safeguard scenarios use the same assertions on both systems. They cover interrupted promotion and retry, a stale writer after replacement or deletion, isolation between two users after edit and reopen, and masking registered values when pattern matching is off. The separate SDK check reads the persisted tool result in a fresh process. [Interrupted write](../tests/integration/test_memory_safeguards.py#L80) · [Two stale writes](../tests/integration/test_memory_safeguards.py#L140) · [Isolation](../tests/integration/test_memory_safeguards.py#L162) · [Masking](../tests/integration/test_memory_safeguards.py#L259)
+The six safeguard scenarios use the same assertions on both systems. They cover interrupted promotion and retry, a stale writer after replacement or deletion, isolation between two users after edit and reopen, masking with pattern matching off, and a flush retry after writer exit. The separate SDK check reads the persisted tool result in a fresh process. [Interrupted write](../tests/integration/test_memory_safeguards.py#L80) · [Two stale writes](../tests/integration/test_memory_safeguards.py#L140) · [Isolation](../tests/integration/test_memory_safeguards.py#L162) · [Masking](../tests/integration/test_memory_safeguards.py#L259)
 
 ## Flush and heartbeat
 
@@ -44,8 +45,8 @@ Each SDK link below gives the number of passing cases in that test file. The Ope
 | Behavior | Passing SDK tests | Next comparison on both systems |
 | --- | --- | --- |
 | Flush before compaction | [Thresholds (123)](../tests/unit/test_memory_flush_plan.py) · [Usage (33)](../tests/unit/test_flush_runtime_accounting.py) | Compare run or skip just below, at and above the token and byte thresholds. Repeat with missing usage, a read-only workspace and an already-flushed cycle. |
-| Write during flush | [Authority (41)](../tests/unit/test_host_flush_authority.py) · [Append (19)](../tests/unit/test_flush_exact_append.py) | Give both the same daily note. Try a new paragraph, a copied paragraph and a different file. Compare permissions, exact bytes and recorded provenance. |
-| Complete or retry a flush | [Completion (26)](../tests/unit/test_host_kit_flush.py) · [Cancellation (26)](../tests/unit/test_flush_execution.py) | Compare success, `NO_REPLY`, lookup alone, cancellation and failure. Check private history, cycle state after reopen and whether compaction proceeds. The file-write retry is measured below. |
+| Write during flush | [Authority (41)](../tests/unit/test_host_flush_authority.py) · [Append (25)](../tests/unit/test_flush_exact_append.py) | Give both the same daily note. Try a new paragraph, a copied paragraph and a different file. Compare permissions, exact bytes and recorded provenance. |
+| Complete or retry a flush | [Completion (26)](../tests/unit/test_host_kit_flush.py) · [Cancellation (26)](../tests/unit/test_flush_execution.py) | Compare lookup-only completion, repeated failures, and whether foreground compaction proceeds. See the cancellation and retry results below. |
 | Migrate a heartbeat to an ordinary job | [Doctor (32)](../tests/unit/test_heartbeat_doctor_migration.py) · [Ownership (49)](../tests/unit/test_heartbeat_ownership.py) | Compare job ID, schedule, disabled state, pending slot, scratch revision and deletion record. Edit or delete the job, repeat migration and reopen. |
 | Run a due job or wake a session | [Scheduling (10)](../tests/unit/test_automation.py) · [Dispatch (21)](../tests/unit/test_host_kit_heartbeat.py) | Attempt to run one migrated job twice at the same due time. Compare claims, run history and next slot. Deliver a restart event with the scheduler off and check which session receives it. |
 | Report a quiet result, alert or error | [Reply (80)](../tests/unit/test_heartbeat.py) · [Host delivery (21)](../tests/unit/test_host_kit_heartbeat.py) | Compare `NO_REPLY`, `record_result(no_change)`, a visible alert and an execution error. Inspect the delivery decision and the saved outcome. |
@@ -69,13 +70,21 @@ Each system started with the same 16-byte daily note. The first process exited a
 | Retry the first fact | Accepted twice, 64 bytes | Rejected, one copy, 40 bytes | Rejected, one copy, 40 bytes |
 | Write a different fact | Two originals and one new fact, 88 bytes | One of each, 64 bytes | One of each, 64 bytes |
 
-The fixed SDK and OpenClaw returned the same retry instruction and retained identical file bytes after each call. The paired test runs in the reference workflow. A separate SDK test covers retrying index publication. [Paired test](https://github.com/DorukhanArslan/memory-core/blob/1c3612d172ddd2a5db2f0660c030b57462762fa0/tests/integration/test_memory_safeguards.py#L295) · [Fix and results](https://github.com/DorukhanArslan/memory-core/pull/72) · [SDK publication retry](../tests/unit/test_host_kit_flush.py#L250)
+On merged SDK `474b9e5` and OpenClaw, the retry instruction and file bytes matched after each call. The paired test runs in the reference workflow. A separate SDK test covers retrying index publication. [Paired test](../tests/integration/test_memory_safeguards.py#L295) · [Fix and results](https://github.com/DorukhanArslan/memory-core/pull/72) · [SDK publication retry](../tests/unit/test_host_kit_flush.py#L250)
+
+### Cancel a flush and reopen the session
+
+| When the owner cancels | Daily note on reopen | Public history | Flush state |
+| --- | --- | --- | --- |
+| Before the write | Original 16 bytes | Original user message and reply | Cycle 2, one prior failure |
+| After the write returns, before completion | Original note and one new line, 40 bytes | Original user message and reply | Cycle 2, one prior failure |
+
+The SDK reported a cancelled flush. OpenClaw returned `failed`. Both admitted a retry in the same cycle after a process restart. A `NO_REPLY` retry marked the cycle as successful and preserved the file bytes. This comparison uses a local model and covers two cases outside the 54 observations. [Paired test](https://github.com/DorukhanArslan/memory-core/blob/3b216e698665ca287ef79a9936b540627d30eb9d/tests/integration/test_flush_cancel_reopen.py) · [Reference run](https://github.com/DorukhanArslan/memory-core/actions/runs/48557885447)
 
 ## Other open comparisons
 
 | Behavior | Current evidence | Missing result on the same input |
 | --- | --- | --- |
-| Reset a session with `/new` or `/reset` | **Source test failed on `5c281c3`.** The base prompt matched. The test stopped at the pending prompt. A direct call to the tagged reset function also found different text in limited mode. [SDK test](../tests/integration/test_session_reset_prompt_source.py) · [Tagged function](https://github.com/openclaw/openclaw/blob/v2026.12.4/src/auto-reply/reply/session-reset-prompt.ts) | On SDK `8ac5483`, all three complete prompts, selected modes and startup-context decisions matched the tagged resolver at a fixed time. [Reset fix](https://github.com/DorukhanArslan/memory-core/pull/71) |
 | Start a turn and save the ending session | [Bootstrap budgets (25)](../tests/unit/test_bootstrap_budget.py) · [New session (9)](../tests/unit/test_host_kit_new_session.py) | Compare selected files, truncation, saved daily note and first-turn context. |
 | Admit a session and read its transcript | [Visibility (16)](../tests/unit/test_session_visibility.py) · [Incognito (3)](../tests/unit/test_incognito_corpus_admission.py) · [Archives (6)](../tests/unit/test_session_archive_codec.py) | Compare which messages can be indexed and read by another user, child or private session, including archived transcripts. |
 | Recover a queued turn or compact under pressure | [Queue (3)](../tests/integration/test_queued_checkpoint_recovery.py) · [Compaction (9)](../tests/unit/test_preemptive_compaction.py) · [Replay (4)](../tests/unit/test_compaction_replay.py) | Compare queue order after interruption, the overflow decision and pending tool calls on provider routes beyond OpenAI Responses. |
@@ -99,6 +108,6 @@ The fixed SDK and OpenClaw returned the same retry instruction and retained iden
 ## Reproduce the results
 
 - **Paired observations.** Run **Current OpenClaw memory comparison** in GitHub Actions. It pins the checkout, npm archive and Node 24.22.1. In smoke mode, exit 0 allows the four exact masking differences. Exit 1 means an unexpected result. Exit 2 means a setup or measurement error. The full check returns 1 while coverage is incomplete. [Workflow](../.github/workflows/equivalence-december.yml)
-- **Python and source checks.** With that checkout installed and pinned Node on `PATH`, run `OPENCLAW_ORACLE_REPO=/path/to/openclaw uv run --frozen pytest -q` from the SDK checkout. The recorded run used Python 3.12.14 without live credentials on 2026-12-10. The package workflow omits the source checkout. [Package checks](https://github.com/DorukhanArslan/memory-core/actions/runs/48536239123)
+- **Python and source checks.** With that checkout installed and pinned Node on `PATH`, run `OPENCLAW_ORACLE_REPO=/path/to/openclaw uv run --frozen pytest -q` from the SDK checkout. The recorded run used Python 3.12.14 without live credentials on 2026-12-10. The package workflow omits the source checkout. [Package checks](https://github.com/DorukhanArslan/memory-core/actions/runs/48555372862)
 - **OpenClaw tests.** In the pinned checkout, run `node node_modules/vitest/vitest.mjs run` followed by the linked TypeScript test paths for flush, heartbeat or standing intents.
 - **Live SDK recall.** On 2026-12-07, `openai/gpt-4.1-mini` through OpenRouter saved a codename. A second process found it and its source lines. This run tested the SDK only. [Tested revision](https://github.com/DorukhanArslan/memory-core/blob/d4512ac7c9ba5d2adee0f6af32d4ac495f8f0ac3/tests/integration/test_langgraph_agent_live.py)

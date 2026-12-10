@@ -49,8 +49,8 @@ from memory_core.bootstrap.files import BootstrapMode, read_workspace_file_guard
 from memory_core.bootstrap.layout import DEFAULT_WORKSPACE_LAYOUT, WorkspaceLayout
 from memory_core.bootstrap.lifecycle import bootstrap_status
 from memory_core.bootstrap.render import (
-    _BOOTSTRAP_FULL_FIXED_LINES,
     _BOOTSTRAP_LIMITED_FIXED_LINES,
+    _full_bootstrap_prompt_lines,
 )
 from memory_core.current_time import DEFAULT_TIME_FORMAT, append_cron_style_current_time_line
 from memory_core.runtime_identity import MEMORY_CORE_RUNTIME_IDENTITY, RuntimeIdentity
@@ -302,19 +302,19 @@ BARE_SESSION_RESET_PROMPT_BOOTSTRAP_PENDING = " ".join(
     [
         "A new session was started via /new or /reset while bootstrap is still pending for this "
         "workspace.",
-        "Please read BOOTSTRAP.md from the workspace now and follow it before replying normally.",
-        *_BOOTSTRAP_FULL_FIXED_LINES,
-        "Your first user-visible reply must follow BOOTSTRAP.md, not a generic greeting.",
+        *_full_bootstrap_prompt_lines(
+            "Please read BOOTSTRAP.md from the workspace now and follow it before replying normally.",
+            "Your first user-visible reply must follow BOOTSTRAP.md, not a generic greeting.",
+        ),
         "If the runtime model differs from default_model in the system prompt, mention the default "
         "model only after handling BOOTSTRAP.md.",
         "Do not mention internal steps, files, tools, or reasoning.",
     ]
 )
-# session-reset-prompt.ts nextStepLine of the limited prompt (v2026.9.6 words it apart from the
-# system prompt's BOOTSTRAP_LIMITED_NEXT_STEP_LINE).
+# The limited reset prompt uses its own next-step wording.
 BARE_SESSION_RESET_LIMITED_NEXT_STEP_LINE = (
     "Typical next steps include switching to a primary interactive run with normal workspace "
-    "access or having the user complete the canonical BOOTSTRAP.md deletion afterward."
+    "access or having the user delete the workspace BOOTSTRAP.md afterward."
 )
 # session-reset-prompt.ts:27-38: buildLimitedBootstrapPromptLines(...).slice(1).
 BARE_SESSION_RESET_PROMPT_BOOTSTRAP_LIMITED = " ".join(

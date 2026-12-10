@@ -15,7 +15,7 @@ import pytest
 
 from equivalence.harness import _validate_reference
 from examples.session_tool_result import dispatch_and_persist
-from memory_core import FeatureFlags, MemoryConfig, secret_registry
+from memory_core import FeatureFlags, HostKit, MemoryConfig, SessionState, TurnUsage, secret_registry
 from memory_core.atomic_publication import (
     MemoryWriteConflictError,
     commit_memory_content,
@@ -274,3 +274,44 @@ def test_sdk_tool_result_stays_masked_after_writer_exits(tmp_path):
     for result in (telemetry, saved):
         assert result["content"] == [{"type": "text", "text": expected}]
         assert result["details"]["note"] == expected
+
+
+def _flush_write(root, day, content):
+    config = MemoryConfig(workspace_dir=root, flags=FeatureFlags(vector_search=False))
+    kit = HostKit.open(root, config=config, now_ms=lambda: 1_796_860_800_000)
+    session = SessionState(session_id="s1", session_key="agent:main:main",
+                           entry={"sessionId": "s1", "compactionCount": 0})
+    record = kit.after_turn(session, transcript=[{"role": "user", "content": "Save the note."}],
+                            usage=TurnUsage(176_000, 10))
+    assert record.flush is not None and record.flush.target == day
+    receipt = record.flush.dispatch("write", {"path": day, "content": content})
+    # Exit before acknowledging the flush cycle, including after a committed write.
+    if receipt["status"] == "error":
+        return receipt["error"]
+    assert receipt["details"] == {"changed": True}
+    return "appended"
+
+
+def test_flush_retry_after_writer_exit_preserves_one_copy(tmp_path, native):
+    day = "memory/2026-12-10.md"
+    target = tmp_path / day
+    target.parent.mkdir()
+    seed = "Operator note.\n\n"
+    first = "- Birch uses port 8421.\n"
+    control = "- Cedar uses port 8120.\n"
+    target.write_bytes(seed.encode())
+    rejected = (
+        "Memory flush content repeats saved note text. Nothing was appended. "
+        "Retry with only new content; do not include existing entries or a complete rewritten note."
+    )
+    for content, receipt, expected in [
+        (first, "appended", seed + first),
+        (first, rejected, seed + first),
+        (control, "appended", seed + first + control),
+    ]:
+        if native:
+            observed = native(tmp_path, "flush-write", day=day, content=content)
+        else:
+            observed = _in_fresh_process(_flush_write, tmp_path, day, content)
+        assert observed == receipt
+        assert target.read_bytes() == expected.encode()

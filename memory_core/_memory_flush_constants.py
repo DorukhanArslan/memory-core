@@ -35,10 +35,16 @@ UNIT_MULTIPLIERS: dict[str, int] = {
     'tb': 1099511627776,
     't': 1099511627776,
 }
-WRITE_TOOL_DESCRIPTION = 'Write/overwrite file; creates parent directories.'
 WRITE_TOOL_PATH_DESCRIPTION = 'File path; relative/absolute.'
 WRITE_TOOL_CONTENT_DESCRIPTION = 'File content.'
-MEMORY_FLUSH_WRITE_DESCRIPTION_TEMPLATE = '{description} During memory flush, this tool may only append to {relative_path}.'
+MEMORY_FLUSH_WRITE_DESCRIPTION_TEMPLATE = (
+    "Append new memory notes to {relative_path}; creates parent directories. "
+    "The content is appended verbatim. Send only new text, never existing entries or a rewritten file."
+)
+MEMORY_FLUSH_REPEATED_CONTENT_ERROR = (
+    "Memory flush content repeats saved note text. Nothing was appended. "
+    "Retry with only new content; do not include existing entries or a complete rewritten note."
+)
 MEMORY_FLUSH_WRITE_RESTRICTED_TEMPLATE = 'Memory flush writes are restricted to {relative_path}; use that path only.'
 MEMORY_FLUSH_WRITE_APPENDED_TEMPLATE = 'Appended content to {relative_path}.'
 MEMORY_FLUSH_INVALID_TARGET_ERROR = 'Invalid memory flush target path'

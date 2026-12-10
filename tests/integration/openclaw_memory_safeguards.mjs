@@ -121,5 +121,22 @@ async function redaction() {
   return data.texts.map(text => redactSensitiveText(text, {mode: "off"}));
 }
 
-const cases = {"stale-write": writeMemory, "interrupted-write": writeMemory, isolation, redaction};
+async function flushWrite() {
+  const { projectMemoryFlushTools } = await load("src/agents/agent-tools.memory-flush.ts");
+  const { createWriteTool } = await load("src/agents/sessions/tools/index.ts");
+  const [writer] = projectMemoryFlushTools([createWriteTool(root)], {root, relativePath: data.day});
+  let receipt;
+  try {
+    receipt = await writer.execute("save", {path: data.day, content: data.content});
+  } catch (error) {
+    return error.message;
+  }
+  assert.equal(receipt.details.changed, true);
+  return "appended";
+}
+
+const cases = {
+  "stale-write": writeMemory, "interrupted-write": writeMemory, "flush-write": flushWrite,
+  isolation, redaction,
+};
 process.stdout.write(JSON.stringify(await cases[scenario]()));

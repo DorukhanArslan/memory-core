@@ -20,12 +20,13 @@ import os
 import secrets
 import threading
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Iterator
 from contextlib import AbstractContextManager, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from memory_core._file_lock import exclusive_file_lock
 from memory_core.bootstrap._js import js_trim_end, locale_sort_key, utf16_len
 from memory_core.config import MemoryConfig
 from memory_core.project_name import PACKAGE_NAME
@@ -468,39 +469,8 @@ def _short_term_promotion_guard(lock_path: Path) -> Iterator[None]:
     """
     guard_path = lock_path.with_name(_SHORT_TERM_LOCK_GUARD_RELATIVE_PATH.name)
     guard_path.parent.mkdir(parents=True, exist_ok=True)
-    with guard_path.open("a+b") as handle:
-        release = _lock_guard_file(handle)
-        try:
-            yield
-        finally:
-            release()
-
-
-def _lock_guard_file(handle: Any) -> Callable[[], None]:
-    try:
-        import fcntl
-    except ImportError:
-        fcntl = None
-    if fcntl is not None:
-        fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
-        return lambda: fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
-    try:
-        import msvcrt  # type: ignore[import-not-found]
-    except ImportError:
-        return lambda: None
-    handle.seek(0)
-    while True:
-        try:
-            msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
-            break
-        except OSError:  # LK_LOCK gives up after ~10 s; keep waiting like flock.
-            continue
-
-    def release() -> None:
-        handle.seek(0)
-        msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
-
-    return release
+    with guard_path.open("a+b") as handle, exclusive_file_lock(handle):
+        yield
 
 
 def _unlink_matching_short_term_lock(lock_path: Path, snapshot: _ShortTermLockSnapshot) -> bool:

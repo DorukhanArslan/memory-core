@@ -174,8 +174,9 @@ def test_flush_offers_only_the_upstream_write_tool(tmp_path):
         {
             "name": "write",
             "description": (
-                "Write/overwrite file; creates parent directories. "
-                "During memory flush, this tool may only append to memory/2026-09-25.md."
+                "Append new memory notes to memory/2026-09-25.md; creates parent directories. "
+                "The content is appended verbatim. Send only new text, never existing entries "
+                "or a rewritten file."
             ),
             "parameters": {
                 "type": "object",
@@ -356,15 +357,18 @@ def test_flush_write_elsewhere_returns_the_upstream_restriction(tmp_path):
 def test_flush_write_preserves_empty_content_and_the_exact_no_reply_token(tmp_path):
     flush = _due(_kit(tmp_path)).flush
 
-    for content in ("", "  \n", "NO_REPLY", "  NO_REPLY\n"):
+    for content in ("", "  \n", "NO_REPLY"):
         assert flush.dispatch("write", {"path": TARGET, "content": content})["details"] == {"changed": True}
-    assert (tmp_path / TARGET).read_bytes() == b"  \nNO_REPLY\n  NO_REPLY\n"
+    retry = flush.dispatch("write", {"path": TARGET, "content": "  NO_REPLY\n"})
+    assert retry["status"] == "error"
+    assert "Nothing was appended" in retry["error"]
+    assert (tmp_path / TARGET).read_bytes() == b"  \nNO_REPLY"
     # A model's silent final reply is distinct from literal content passed to write.
     for content in ("NO_REPLY nothing to keep", "NO_REPLY_FACTS: tea"):
         assert flush.dispatch("write", {"path": TARGET, "content": content})["action"] == "appended"
-    assert (tmp_path / TARGET).read_text() == "  \nNO_REPLY\n  NO_REPLY\nNO_REPLY nothing to keep\nNO_REPLY_FACTS: tea"
+    assert (tmp_path / TARGET).read_text() == "  \nNO_REPLY\nNO_REPLY nothing to keep\nNO_REPLY_FACTS: tea"
     outcome = flush.complete(_session())
-    assert outcome.entries == ("", "  \n", "NO_REPLY", "  NO_REPLY\n", "NO_REPLY nothing to keep", "NO_REPLY_FACTS: tea")
+    assert outcome.entries == ("", "  \n", "NO_REPLY", "NO_REPLY nothing to keep", "NO_REPLY_FACTS: tea")
 
 
 def test_flush_write_refuses_a_symlinked_daily_file(tmp_path):

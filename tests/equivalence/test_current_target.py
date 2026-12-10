@@ -137,3 +137,32 @@ def test_session_index_reads_committed_search_rows_through_batch_and_restart(tmp
     assert rows["sessionIndexActiveTurn"] == [[], [], iris]
     assert rows["sessionIndexContinuousWrites"] == [[], ["sessions/main/maple.jsonl"]]
     assert rows["sessionIndexMissedNotification"] == [[], iris]
+
+
+def test_vector_and_hybrid_retrieval_rank_cite_and_reopen(tmp_path):
+    rows = compare.observe_retrieval(tmp_path, None, None, {"HOME": str(tmp_path), "TZ": "UTC"}, native=False)
+    cycling, tools = "memory/cycling.md", "memory/tools.md"
+    for mode in ("vector", "hybrid"):
+        first, second = rows[mode + "Semantic"]
+        assert [first["path"], second["path"]] == [cycling, tools]
+        assert first["score"] > second["score"] > 0
+        assert first["citation"] == cycling + "#L1-L2"
+        assert first["snippet"].endswith("\n\nSource: " + first["citation"])
+        tied = rows[mode + "Tie"]
+        second_tie = "greenhouse" if mode == "vector" else "seedlings"
+        assert [hit["path"] for hit in tied] == ["memory/bulbs.md", f"memory/{second_tie}.md"]
+        assert tied[0]["score"] == tied[1]["score"] > 0
+        assert len(rows[mode + "Oblique"]) == 2
+        assert rows[mode + "Empty"] == []
+        assert rows[mode + "Reopen"] == {
+            name: rows[mode + name] for name in ("Semantic", "Mixed", "Tie", "Dated", "Threshold", "Oblique", "Empty")
+        }
+    assert rows["vectorSemantic"][1]["score"] == 0.7999999970197678
+    assert [hit["path"] for hit in rows["vectorThreshold"]] == [cycling]
+    assert rows["hybridThreshold"] == []
+    assert [hit["path"] for hit in rows["vectorMixed"]] == [cycling, tools]
+    assert [hit["path"] for hit in rows["hybridMixed"]] == [tools, cycling]
+    for mode, score in [("vector", 0.5), ("hybrid", 0.35)]:
+        hit, = rows[mode + "Dated"]
+        assert hit["path"] == "memory/2026-01-01.md"
+        assert hit["score"] == score  # Admitted before decay at a minimum relevance of 0.65.

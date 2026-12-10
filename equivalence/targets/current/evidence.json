@@ -11,12 +11,13 @@
   },
   "npmIntegrity": "sha512-kiLslVY0s4TYONEdWJUfab2sIbHmOQA3QaQNRrQT+lT0EfAXD+SoiZ4w+G6GOInBFd4/VEeQaKAkqmiYypyI7A==",
   "sdk": {
-    "commit": "9d116227407318026a898a0593c22e38c52b2eae",
-    "tree": "c9447616ec11de9c3ca7e1ee0f139a52f3fa8ef3",
-    "comparisonTree": "b55c7db0ebcdde805ea536c16a5917796e1cfda1"
+    "commit": "10454f60549a385d950693b60ec0dc84c23ff776",
+    "tree": "3f7c9801277a6a9334eeafa4109aff689c32457f",
+    "comparisonTree": "363fc27d937082a5ffff6516efea166570d1394e"
   },
   "fixtureSha256": "dc37f427578b25b95410ed0612d23dff2f64a99db16239657e21c0c3c6ab4bb3",
   "memoryFixtureSha256": "2ca640835258a0487ce2cc2a818a5c7568750c03926b0e69d669ead6b4cd5321",
+  "retrievalFixtureSha256": "7614f6935c37c4bbe7eac128558a13b6bcc1b147755537375acb278e37a59a89",
   "toolFixtureSha256": "e042214b3269ec59e37ef3b563ed2b5b0e183b9951740c221f3e6dc1efaffce1",
   "sessionIndexFixtureSha256": "977845d5832a8404cd51db7e7b97a4b76e70a674b11f253170105e96d3c8a66f",
   "providerRedactionFixtureSha256": "e28aed104b9aefff0328b6d0f8ddecef9da6d65326850d011277eae1b8fb5aef",
@@ -108,7 +109,7 @@
       }
     }
   },
-  "scope": "session history, restart, compaction, workspace files, keyword search, citations, forget, repair, promotion, provider tool redaction and background session indexing",
+  "scope": "session history, restart, compaction, workspace files, keyword, vector and hybrid search, citations, forget, repair, promotion, provider tool redaction and background session indexing",
   "fullScopePassed": false,
   "observations": {
     "history": {
@@ -1351,6 +1352,846 @@
           "content": "# Keep\nPublic entry.\n"
         }
       ]
+    },
+    "vectorSemantic": {
+      "status": "matched",
+      "openclaw": [
+        {
+          "path": "memory/cycling.md",
+          "startLine": 1,
+          "endLine": 2,
+          "snippet": "I patched the bicycle inner tube.\nThe wheel held air overnight.\n\nSource: memory/cycling.md#L1-L2",
+          "score": 1,
+          "citation": "memory/cycling.md#L1-L2",
+          "source": "memory"
+        },
+        {
+          "path": "memory/tools.md",
+          "startLine": 1,
+          "endLine": 1,
+          "snippet": "The puncture repair kit is in the shed.\n\nSource: memory/tools.md#L1",
+          "score": 0.7999999970197678,
+          "citation": "memory/tools.md#L1",
+          "source": "memory"
+        }
+      ],
+      "sdk": [
+        {
+          "path": "memory/cycling.md",
+          "startLine": 1,
+          "endLine": 2,
+          "snippet": "I patched the bicycle inner tube.\nThe wheel held air overnight.\n\nSource: memory/cycling.md#L1-L2",
+          "score": 1.0,
+          "citation": "memory/cycling.md#L1-L2",
+          "source": "memory"
+        },
+        {
+          "path": "memory/tools.md",
+          "startLine": 1,
+          "endLine": 1,
+          "snippet": "The puncture repair kit is in the shed.\n\nSource: memory/tools.md#L1",
+          "score": 0.7999999970197678,
+          "citation": "memory/tools.md#L1",
+          "source": "memory"
+        }
+      ]
+    },
+    "vectorMixed": {
+      "status": "matched",
+      "openclaw": [
+        {
+          "path": "memory/cycling.md",
+          "startLine": 1,
+          "endLine": 2,
+          "snippet": "I patched the bicycle inner tube.\nThe wheel held air overnight.\n\nSource: memory/cycling.md#L1-L2",
+          "score": 1,
+          "citation": "memory/cycling.md#L1-L2",
+          "source": "memory"
+        },
+        {
+          "path": "memory/tools.md",
+          "startLine": 1,
+          "endLine": 1,
+          "snippet": "The puncture repair kit is in the shed.\n\nSource: memory/tools.md#L1",
+          "score": 0.7999999970197678,
+          "citation": "memory/tools.md#L1",
+          "source": "memory"
+        }
+      ],
+      "sdk": [
+        {
+          "path": "memory/cycling.md",
+          "startLine": 1,
+          "endLine": 2,
+          "snippet": "I patched the bicycle inner tube.\nThe wheel held air overnight.\n\nSource: memory/cycling.md#L1-L2",
+          "score": 1.0,
+          "citation": "memory/cycling.md#L1-L2",
+          "source": "memory"
+        },
+        {
+          "path": "memory/tools.md",
+          "startLine": 1,
+          "endLine": 1,
+          "snippet": "The puncture repair kit is in the shed.\n\nSource: memory/tools.md#L1",
+          "score": 0.7999999970197678,
+          "citation": "memory/tools.md#L1",
+          "source": "memory"
+        }
+      ]
+    },
+    "vectorTie": {
+      "status": "matched",
+      "openclaw": [
+        {
+          "path": "memory/bulbs.md",
+          "startLine": 1,
+          "endLine": 1,
+          "snippet": "Spring bulbs grow near the gate.\n\nSource: memory/bulbs.md#L1",
+          "score": 1,
+          "citation": "memory/bulbs.md#L1",
+          "source": "memory"
+        },
+        {
+          "path": "memory/greenhouse.md",
+          "startLine": 1,
+          "endLine": 1,
+          "snippet": "Spring bulbs grow near the gate each year.\n\nSource: memory/greenhouse.md#L1",
+          "score": 1,
+          "citation": "memory/greenhouse.md#L1",
+          "source": "memory"
+        }
+      ],
+      "sdk": [
+        {
+          "path": "memory/bulbs.md",
+          "startLine": 1,
+          "endLine": 1,
+          "snippet": "Spring bulbs grow near the gate.\n\nSource: memory/bulbs.md#L1",
+          "score": 1.0,
+          "citation": "memory/bulbs.md#L1",
+          "source": "memory"
+        },
+        {
+          "path": "memory/greenhouse.md",
+          "startLine": 1,
+          "endLine": 1,
+          "snippet": "Spring bulbs grow near the gate each year.\n\nSource: memory/greenhouse.md#L1",
+          "score": 1.0,
+          "citation": "memory/greenhouse.md#L1",
+          "source": "memory"
+        }
+      ]
+    },
+    "vectorDated": {
+      "status": "matched",
+      "openclaw": [
+        {
+          "path": "memory/2026-01-01.md",
+          "startLine": 1,
+          "endLine": 1,
+          "snippet": "The blueprints are stored upstairs.\n\nSource: memory/2026-01-01.md#L1",
+          "score": 0.5,
+          "citation": "memory/2026-01-01.md#L1",
+          "source": "memory"
+        }
+      ],
+      "sdk": [
+        {
+          "path": "memory/2026-01-01.md",
+          "startLine": 1,
+          "endLine": 1,
+          "snippet": "The blueprints are stored upstairs.\n\nSource: memory/2026-01-01.md#L1",
+          "score": 0.5,
+          "citation": "memory/2026-01-01.md#L1",
+          "source": "memory"
+        }
+      ]
+    },
+    "vectorThreshold": {
+      "status": "matched",
+      "openclaw": [
+        {
+          "path": "memory/cycling.md",
+          "startLine": 1,
+          "endLine": 2,
+          "snippet": "I patched the bicycle inner tube.\nThe wheel held air overnight.\n\nSource: memory/cycling.md#L1-L2",
+          "score": 1,
+          "citation": "memory/cycling.md#L1-L2",
+          "source": "memory"
+        }
+      ],
+      "sdk": [
+        {
+          "path": "memory/cycling.md",
+          "startLine": 1,
+          "endLine": 2,
+          "snippet": "I patched the bicycle inner tube.\nThe wheel held air overnight.\n\nSource: memory/cycling.md#L1-L2",
+          "score": 1.0,
+          "citation": "memory/cycling.md#L1-L2",
+          "source": "memory"
+        }
+      ]
+    },
+    "vectorOblique": {
+      "status": "matched",
+      "openclaw": [
+        {
+          "path": "memory/cycling.md",
+          "startLine": 1,
+          "endLine": 2,
+          "snippet": "I patched the bicycle inner tube.\nThe wheel held air overnight.\n\nSource: memory/cycling.md#L1-L2",
+          "score": 0.9270994663238525,
+          "citation": "memory/cycling.md#L1-L2",
+          "source": "memory"
+        },
+        {
+          "path": "memory/tools.md",
+          "startLine": 1,
+          "endLine": 1,
+          "snippet": "The puncture repair kit is in the shed.\n\nSource: memory/tools.md#L1",
+          "score": 0.922631561756134,
+          "citation": "memory/tools.md#L1",
+          "source": "memory"
+        }
+      ],
+      "sdk": [
+        {
+          "path": "memory/cycling.md",
+          "startLine": 1,
+          "endLine": 2,
+          "snippet": "I patched the bicycle inner tube.\nThe wheel held air overnight.\n\nSource: memory/cycling.md#L1-L2",
+          "score": 0.9270994663238525,
+          "citation": "memory/cycling.md#L1-L2",
+          "source": "memory"
+        },
+        {
+          "path": "memory/tools.md",
+          "startLine": 1,
+          "endLine": 1,
+          "snippet": "The puncture repair kit is in the shed.\n\nSource: memory/tools.md#L1",
+          "score": 0.922631561756134,
+          "citation": "memory/tools.md#L1",
+          "source": "memory"
+        }
+      ]
+    },
+    "vectorEmpty": {
+      "status": "matched",
+      "openclaw": [],
+      "sdk": []
+    },
+    "vectorReopen": {
+      "status": "matched",
+      "openclaw": {
+        "Semantic": [
+          {
+            "path": "memory/cycling.md",
+            "startLine": 1,
+            "endLine": 2,
+            "snippet": "I patched the bicycle inner tube.\nThe wheel held air overnight.\n\nSource: memory/cycling.md#L1-L2",
+            "score": 1,
+            "citation": "memory/cycling.md#L1-L2",
+            "source": "memory"
+          },
+          {
+            "path": "memory/tools.md",
+            "startLine": 1,
+            "endLine": 1,
+            "snippet": "The puncture repair kit is in the shed.\n\nSource: memory/tools.md#L1",
+            "score": 0.7999999970197678,
+            "citation": "memory/tools.md#L1",
+            "source": "memory"
+          }
+        ],
+        "Mixed": [
+          {
+            "path": "memory/cycling.md",
+            "startLine": 1,
+            "endLine": 2,
+            "snippet": "I patched the bicycle inner tube.\nThe wheel held air overnight.\n\nSource: memory/cycling.md#L1-L2",
+            "score": 1,
+            "citation": "memory/cycling.md#L1-L2",
+            "source": "memory"
+          },
+          {
+            "path": "memory/tools.md",
+            "startLine": 1,
+            "endLine": 1,
+            "snippet": "The puncture repair kit is in the shed.\n\nSource: memory/tools.md#L1",
+            "score": 0.7999999970197678,
+            "citation": "memory/tools.md#L1",
+            "source": "memory"
+          }
+        ],
+        "Tie": [
+          {
+            "path": "memory/bulbs.md",
+            "startLine": 1,
+            "endLine": 1,
+            "snippet": "Spring bulbs grow near the gate.\n\nSource: memory/bulbs.md#L1",
+            "score": 1,
+            "citation": "memory/bulbs.md#L1",
+            "source": "memory"
+          },
+          {
+            "path": "memory/greenhouse.md",
+            "startLine": 1,
+            "endLine": 1,
+            "snippet": "Spring bulbs grow near the gate each year.\n\nSource: memory/greenhouse.md#L1",
+            "score": 1,
+            "citation": "memory/greenhouse.md#L1",
+            "source": "memory"
+          }
+        ],
+        "Dated": [
+          {
+            "path": "memory/2026-01-01.md",
+            "startLine": 1,
+            "endLine": 1,
+            "snippet": "The blueprints are stored upstairs.\n\nSource: memory/2026-01-01.md#L1",
+            "score": 0.5,
+            "citation": "memory/2026-01-01.md#L1",
+            "source": "memory"
+          }
+        ],
+        "Threshold": [
+          {
+            "path": "memory/cycling.md",
+            "startLine": 1,
+            "endLine": 2,
+            "snippet": "I patched the bicycle inner tube.\nThe wheel held air overnight.\n\nSource: memory/cycling.md#L1-L2",
+            "score": 1,
+            "citation": "memory/cycling.md#L1-L2",
+            "source": "memory"
+          }
+        ],
+        "Oblique": [
+          {
+            "path": "memory/cycling.md",
+            "startLine": 1,
+            "endLine": 2,
+            "snippet": "I patched the bicycle inner tube.\nThe wheel held air overnight.\n\nSource: memory/cycling.md#L1-L2",
+            "score": 0.9270994663238525,
+            "citation": "memory/cycling.md#L1-L2",
+            "source": "memory"
+          },
+          {
+            "path": "memory/tools.md",
+            "startLine": 1,
+            "endLine": 1,
+            "snippet": "The puncture repair kit is in the shed.\n\nSource: memory/tools.md#L1",
+            "score": 0.922631561756134,
+            "citation": "memory/tools.md#L1",
+            "source": "memory"
+          }
+        ],
+        "Empty": []
+      },
+      "sdk": {
+        "Semantic": [
+          {
+            "path": "memory/cycling.md",
+            "startLine": 1,
+            "endLine": 2,
+            "snippet": "I patched the bicycle inner tube.\nThe wheel held air overnight.\n\nSource: memory/cycling.md#L1-L2",
+            "score": 1.0,
+            "citation": "memory/cycling.md#L1-L2",
+            "source": "memory"
+          },
+          {
+            "path": "memory/tools.md",
+            "startLine": 1,
+            "endLine": 1,
+            "snippet": "The puncture repair kit is in the shed.\n\nSource: memory/tools.md#L1",
+            "score": 0.7999999970197678,
+            "citation": "memory/tools.md#L1",
+            "source": "memory"
+          }
+        ],
+        "Mixed": [
+          {
+            "path": "memory/cycling.md",
+            "startLine": 1,
+            "endLine": 2,
+            "snippet": "I patched the bicycle inner tube.\nThe wheel held air overnight.\n\nSource: memory/cycling.md#L1-L2",
+            "score": 1.0,
+            "citation": "memory/cycling.md#L1-L2",
+            "source": "memory"
+          },
+          {
+            "path": "memory/tools.md",
+            "startLine": 1,
+            "endLine": 1,
+            "snippet": "The puncture repair kit is in the shed.\n\nSource: memory/tools.md#L1",
+            "score": 0.7999999970197678,
+            "citation": "memory/tools.md#L1",
+            "source": "memory"
+          }
+        ],
+        "Tie": [
+          {
+            "path": "memory/bulbs.md",
+            "startLine": 1,
+            "endLine": 1,
+            "snippet": "Spring bulbs grow near the gate.\n\nSource: memory/bulbs.md#L1",
+            "score": 1.0,
+            "citation": "memory/bulbs.md#L1",
+            "source": "memory"
+          },
+          {
+            "path": "memory/greenhouse.md",
+            "startLine": 1,
+            "endLine": 1,
+            "snippet": "Spring bulbs grow near the gate each year.\n\nSource: memory/greenhouse.md#L1",
+            "score": 1.0,
+            "citation": "memory/greenhouse.md#L1",
+            "source": "memory"
+          }
+        ],
+        "Dated": [
+          {
+            "path": "memory/2026-01-01.md",
+            "startLine": 1,
+            "endLine": 1,
+            "snippet": "The blueprints are stored upstairs.\n\nSource: memory/2026-01-01.md#L1",
+            "score": 0.5,
+            "citation": "memory/2026-01-01.md#L1",
+            "source": "memory"
+          }
+        ],
+        "Threshold": [
+          {
+            "path": "memory/cycling.md",
+            "startLine": 1,
+            "endLine": 2,
+            "snippet": "I patched the bicycle inner tube.\nThe wheel held air overnight.\n\nSource: memory/cycling.md#L1-L2",
+            "score": 1.0,
+            "citation": "memory/cycling.md#L1-L2",
+            "source": "memory"
+          }
+        ],
+        "Oblique": [
+          {
+            "path": "memory/cycling.md",
+            "startLine": 1,
+            "endLine": 2,
+            "snippet": "I patched the bicycle inner tube.\nThe wheel held air overnight.\n\nSource: memory/cycling.md#L1-L2",
+            "score": 0.9270994663238525,
+            "citation": "memory/cycling.md#L1-L2",
+            "source": "memory"
+          },
+          {
+            "path": "memory/tools.md",
+            "startLine": 1,
+            "endLine": 1,
+            "snippet": "The puncture repair kit is in the shed.\n\nSource: memory/tools.md#L1",
+            "score": 0.922631561756134,
+            "citation": "memory/tools.md#L1",
+            "source": "memory"
+          }
+        ],
+        "Empty": []
+      }
+    },
+    "hybridSemantic": {
+      "status": "matched",
+      "openclaw": [
+        {
+          "path": "memory/cycling.md",
+          "startLine": 1,
+          "endLine": 2,
+          "snippet": "I patched the bicycle inner tube.\nThe wheel held air overnight.\n\nSource: memory/cycling.md#L1-L2",
+          "score": 0.7,
+          "citation": "memory/cycling.md#L1-L2",
+          "source": "memory"
+        },
+        {
+          "path": "memory/tools.md",
+          "startLine": 1,
+          "endLine": 1,
+          "snippet": "The puncture repair kit is in the shed.\n\nSource: memory/tools.md#L1",
+          "score": 0.5599999979138374,
+          "citation": "memory/tools.md#L1",
+          "source": "memory"
+        }
+      ],
+      "sdk": [
+        {
+          "path": "memory/cycling.md",
+          "startLine": 1,
+          "endLine": 2,
+          "snippet": "I patched the bicycle inner tube.\nThe wheel held air overnight.\n\nSource: memory/cycling.md#L1-L2",
+          "score": 0.7,
+          "citation": "memory/cycling.md#L1-L2",
+          "source": "memory"
+        },
+        {
+          "path": "memory/tools.md",
+          "startLine": 1,
+          "endLine": 1,
+          "snippet": "The puncture repair kit is in the shed.\n\nSource: memory/tools.md#L1",
+          "score": 0.5599999979138374,
+          "citation": "memory/tools.md#L1",
+          "source": "memory"
+        }
+      ]
+    },
+    "hybridMixed": {
+      "status": "matched",
+      "openclaw": [
+        {
+          "path": "memory/tools.md",
+          "startLine": 1,
+          "endLine": 1,
+          "snippet": "The puncture repair kit is in the shed.\n\nSource: memory/tools.md#L1",
+          "score": 0.8089119617179339,
+          "citation": "memory/tools.md#L1",
+          "source": "memory"
+        },
+        {
+          "path": "memory/cycling.md",
+          "startLine": 1,
+          "endLine": 2,
+          "snippet": "I patched the bicycle inner tube.\nThe wheel held air overnight.\n\nSource: memory/cycling.md#L1-L2",
+          "score": 0.7,
+          "citation": "memory/cycling.md#L1-L2",
+          "source": "memory"
+        }
+      ],
+      "sdk": [
+        {
+          "path": "memory/tools.md",
+          "startLine": 1,
+          "endLine": 1,
+          "snippet": "The puncture repair kit is in the shed.\n\nSource: memory/tools.md#L1",
+          "score": 0.8089119617179339,
+          "citation": "memory/tools.md#L1",
+          "source": "memory"
+        },
+        {
+          "path": "memory/cycling.md",
+          "startLine": 1,
+          "endLine": 2,
+          "snippet": "I patched the bicycle inner tube.\nThe wheel held air overnight.\n\nSource: memory/cycling.md#L1-L2",
+          "score": 0.7,
+          "citation": "memory/cycling.md#L1-L2",
+          "source": "memory"
+        }
+      ]
+    },
+    "hybridTie": {
+      "status": "matched",
+      "openclaw": [
+        {
+          "path": "memory/bulbs.md",
+          "startLine": 1,
+          "endLine": 1,
+          "snippet": "Spring bulbs grow near the gate.\n\nSource: memory/bulbs.md#L1",
+          "score": 0.7,
+          "citation": "memory/bulbs.md#L1",
+          "source": "memory"
+        },
+        {
+          "path": "memory/seedlings.md",
+          "startLine": 1,
+          "endLine": 1,
+          "snippet": "The seedlings need morning sunlight.\n\nSource: memory/seedlings.md#L1",
+          "score": 0.7,
+          "citation": "memory/seedlings.md#L1",
+          "source": "memory"
+        }
+      ],
+      "sdk": [
+        {
+          "path": "memory/bulbs.md",
+          "startLine": 1,
+          "endLine": 1,
+          "snippet": "Spring bulbs grow near the gate.\n\nSource: memory/bulbs.md#L1",
+          "score": 0.7,
+          "citation": "memory/bulbs.md#L1",
+          "source": "memory"
+        },
+        {
+          "path": "memory/seedlings.md",
+          "startLine": 1,
+          "endLine": 1,
+          "snippet": "The seedlings need morning sunlight.\n\nSource: memory/seedlings.md#L1",
+          "score": 0.7,
+          "citation": "memory/seedlings.md#L1",
+          "source": "memory"
+        }
+      ]
+    },
+    "hybridDated": {
+      "status": "matched",
+      "openclaw": [
+        {
+          "path": "memory/2026-01-01.md",
+          "startLine": 1,
+          "endLine": 1,
+          "snippet": "The blueprints are stored upstairs.\n\nSource: memory/2026-01-01.md#L1",
+          "score": 0.35,
+          "citation": "memory/2026-01-01.md#L1",
+          "source": "memory"
+        }
+      ],
+      "sdk": [
+        {
+          "path": "memory/2026-01-01.md",
+          "startLine": 1,
+          "endLine": 1,
+          "snippet": "The blueprints are stored upstairs.\n\nSource: memory/2026-01-01.md#L1",
+          "score": 0.35,
+          "citation": "memory/2026-01-01.md#L1",
+          "source": "memory"
+        }
+      ]
+    },
+    "hybridThreshold": {
+      "status": "matched",
+      "openclaw": [],
+      "sdk": []
+    },
+    "hybridOblique": {
+      "status": "matched",
+      "openclaw": [
+        {
+          "path": "memory/cycling.md",
+          "startLine": 1,
+          "endLine": 2,
+          "snippet": "I patched the bicycle inner tube.\nThe wheel held air overnight.\n\nSource: memory/cycling.md#L1-L2",
+          "score": 0.6489696264266968,
+          "citation": "memory/cycling.md#L1-L2",
+          "source": "memory"
+        },
+        {
+          "path": "memory/tools.md",
+          "startLine": 1,
+          "endLine": 1,
+          "snippet": "The puncture repair kit is in the shed.\n\nSource: memory/tools.md#L1",
+          "score": 0.6458420932292938,
+          "citation": "memory/tools.md#L1",
+          "source": "memory"
+        }
+      ],
+      "sdk": [
+        {
+          "path": "memory/cycling.md",
+          "startLine": 1,
+          "endLine": 2,
+          "snippet": "I patched the bicycle inner tube.\nThe wheel held air overnight.\n\nSource: memory/cycling.md#L1-L2",
+          "score": 0.6489696264266968,
+          "citation": "memory/cycling.md#L1-L2",
+          "source": "memory"
+        },
+        {
+          "path": "memory/tools.md",
+          "startLine": 1,
+          "endLine": 1,
+          "snippet": "The puncture repair kit is in the shed.\n\nSource: memory/tools.md#L1",
+          "score": 0.6458420932292938,
+          "citation": "memory/tools.md#L1",
+          "source": "memory"
+        }
+      ]
+    },
+    "hybridEmpty": {
+      "status": "matched",
+      "openclaw": [],
+      "sdk": []
+    },
+    "hybridReopen": {
+      "status": "matched",
+      "openclaw": {
+        "Semantic": [
+          {
+            "path": "memory/cycling.md",
+            "startLine": 1,
+            "endLine": 2,
+            "snippet": "I patched the bicycle inner tube.\nThe wheel held air overnight.\n\nSource: memory/cycling.md#L1-L2",
+            "score": 0.7,
+            "citation": "memory/cycling.md#L1-L2",
+            "source": "memory"
+          },
+          {
+            "path": "memory/tools.md",
+            "startLine": 1,
+            "endLine": 1,
+            "snippet": "The puncture repair kit is in the shed.\n\nSource: memory/tools.md#L1",
+            "score": 0.5599999979138374,
+            "citation": "memory/tools.md#L1",
+            "source": "memory"
+          }
+        ],
+        "Mixed": [
+          {
+            "path": "memory/tools.md",
+            "startLine": 1,
+            "endLine": 1,
+            "snippet": "The puncture repair kit is in the shed.\n\nSource: memory/tools.md#L1",
+            "score": 0.8089119617179339,
+            "citation": "memory/tools.md#L1",
+            "source": "memory"
+          },
+          {
+            "path": "memory/cycling.md",
+            "startLine": 1,
+            "endLine": 2,
+            "snippet": "I patched the bicycle inner tube.\nThe wheel held air overnight.\n\nSource: memory/cycling.md#L1-L2",
+            "score": 0.7,
+            "citation": "memory/cycling.md#L1-L2",
+            "source": "memory"
+          }
+        ],
+        "Tie": [
+          {
+            "path": "memory/bulbs.md",
+            "startLine": 1,
+            "endLine": 1,
+            "snippet": "Spring bulbs grow near the gate.\n\nSource: memory/bulbs.md#L1",
+            "score": 0.7,
+            "citation": "memory/bulbs.md#L1",
+            "source": "memory"
+          },
+          {
+            "path": "memory/seedlings.md",
+            "startLine": 1,
+            "endLine": 1,
+            "snippet": "The seedlings need morning sunlight.\n\nSource: memory/seedlings.md#L1",
+            "score": 0.7,
+            "citation": "memory/seedlings.md#L1",
+            "source": "memory"
+          }
+        ],
+        "Dated": [
+          {
+            "path": "memory/2026-01-01.md",
+            "startLine": 1,
+            "endLine": 1,
+            "snippet": "The blueprints are stored upstairs.\n\nSource: memory/2026-01-01.md#L1",
+            "score": 0.35,
+            "citation": "memory/2026-01-01.md#L1",
+            "source": "memory"
+          }
+        ],
+        "Threshold": [],
+        "Oblique": [
+          {
+            "path": "memory/cycling.md",
+            "startLine": 1,
+            "endLine": 2,
+            "snippet": "I patched the bicycle inner tube.\nThe wheel held air overnight.\n\nSource: memory/cycling.md#L1-L2",
+            "score": 0.6489696264266968,
+            "citation": "memory/cycling.md#L1-L2",
+            "source": "memory"
+          },
+          {
+            "path": "memory/tools.md",
+            "startLine": 1,
+            "endLine": 1,
+            "snippet": "The puncture repair kit is in the shed.\n\nSource: memory/tools.md#L1",
+            "score": 0.6458420932292938,
+            "citation": "memory/tools.md#L1",
+            "source": "memory"
+          }
+        ],
+        "Empty": []
+      },
+      "sdk": {
+        "Semantic": [
+          {
+            "path": "memory/cycling.md",
+            "startLine": 1,
+            "endLine": 2,
+            "snippet": "I patched the bicycle inner tube.\nThe wheel held air overnight.\n\nSource: memory/cycling.md#L1-L2",
+            "score": 0.7,
+            "citation": "memory/cycling.md#L1-L2",
+            "source": "memory"
+          },
+          {
+            "path": "memory/tools.md",
+            "startLine": 1,
+            "endLine": 1,
+            "snippet": "The puncture repair kit is in the shed.\n\nSource: memory/tools.md#L1",
+            "score": 0.5599999979138374,
+            "citation": "memory/tools.md#L1",
+            "source": "memory"
+          }
+        ],
+        "Mixed": [
+          {
+            "path": "memory/tools.md",
+            "startLine": 1,
+            "endLine": 1,
+            "snippet": "The puncture repair kit is in the shed.\n\nSource: memory/tools.md#L1",
+            "score": 0.8089119617179339,
+            "citation": "memory/tools.md#L1",
+            "source": "memory"
+          },
+          {
+            "path": "memory/cycling.md",
+            "startLine": 1,
+            "endLine": 2,
+            "snippet": "I patched the bicycle inner tube.\nThe wheel held air overnight.\n\nSource: memory/cycling.md#L1-L2",
+            "score": 0.7,
+            "citation": "memory/cycling.md#L1-L2",
+            "source": "memory"
+          }
+        ],
+        "Tie": [
+          {
+            "path": "memory/bulbs.md",
+            "startLine": 1,
+            "endLine": 1,
+            "snippet": "Spring bulbs grow near the gate.\n\nSource: memory/bulbs.md#L1",
+            "score": 0.7,
+            "citation": "memory/bulbs.md#L1",
+            "source": "memory"
+          },
+          {
+            "path": "memory/seedlings.md",
+            "startLine": 1,
+            "endLine": 1,
+            "snippet": "The seedlings need morning sunlight.\n\nSource: memory/seedlings.md#L1",
+            "score": 0.7,
+            "citation": "memory/seedlings.md#L1",
+            "source": "memory"
+          }
+        ],
+        "Dated": [
+          {
+            "path": "memory/2026-01-01.md",
+            "startLine": 1,
+            "endLine": 1,
+            "snippet": "The blueprints are stored upstairs.\n\nSource: memory/2026-01-01.md#L1",
+            "score": 0.35,
+            "citation": "memory/2026-01-01.md#L1",
+            "source": "memory"
+          }
+        ],
+        "Threshold": [],
+        "Oblique": [
+          {
+            "path": "memory/cycling.md",
+            "startLine": 1,
+            "endLine": 2,
+            "snippet": "I patched the bicycle inner tube.\nThe wheel held air overnight.\n\nSource: memory/cycling.md#L1-L2",
+            "score": 0.6489696264266968,
+            "citation": "memory/cycling.md#L1-L2",
+            "source": "memory"
+          },
+          {
+            "path": "memory/tools.md",
+            "startLine": 1,
+            "endLine": 1,
+            "snippet": "The puncture repair kit is in the shed.\n\nSource: memory/tools.md#L1",
+            "score": 0.6458420932292938,
+            "citation": "memory/tools.md#L1",
+            "source": "memory"
+          }
+        ],
+        "Empty": []
+      }
     },
     "redactionOpenAI": {
       "status": "expectedDeviation",

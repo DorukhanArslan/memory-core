@@ -1,41 +1,92 @@
-# OpenClaw compatibility
+# OpenClaw compatibility for SDK 0.2.0
 
-OpenClaw `v2026.12.4` is the first and only reference for SDK 0.2.0. **50 of 54 observations matched** at SDK revision `8cb0b70` and OpenClaw revision `ba32dcf`. Four accepted differences protect a registered secret in SDK tool output. The report contains the input hashes and both outputs for each observation. [Reference](../equivalence/reference.json) · [Report](../equivalence/targets/current/evidence.json)
+OpenClaw `v2026.12.4` is the only reference. The scope covers what a Python host, a model, or a second process can observe when using Markdown memory and the SQLite index.
+
+| Evidence | Result |
+| --- | --- |
+| Same inputs on the SDK and OpenClaw | **50 of 54 observations matched.** Four provider routes had the accepted masking difference. [Recorded outputs](../equivalence/targets/current/evidence.json) · [Reference run](https://github.com/DorukhanArslan/memory-core/actions/runs/48533687555) |
+| Data loss, workspace isolation and masking | **Five additional safeguard scenarios passed on both systems.** One SDK-only check also passed after the writer exited. [Safeguard tests](../tests/integration/test_memory_safeguards.py) |
+| Full Python suite with the reference checkout | **3,610 passed, one failed, two skipped** on SDK `5c281c3`. The failure concerns the reset prompt. The live agent and embedding tests require provider credentials. [Reset test](../tests/integration/test_session_reset_prompt_source.py) |
+| Full release scope | **Open.** Flush and heartbeat have tests on each side but no shared runtime result. The denominator of 54 covers only the recorded inputs. |
+
+## Recorded comparisons
+
+The report uses SDK `8cb0b70` and OpenClaw `ba32dcf`. The merged SDK at `5c281c3` has the same `memory_core` source tree. Each case count links to the first observation in its group. [Pin](../equivalence/reference.json)
 
 | Behavior | Cases | Observed result |
 | --- | ---: | --- |
-| Read session history | 2 | Overlapping readers saw the same selected history after reopen. |
-| Resume a session | 4 | A system restart retained the settled child reply. An ordinary follow-up omitted it. |
-| Restore and append a compaction checkpoint | 2 | The messages and checkpoint fields matched. |
-| Replay tool calls during compaction | 4 | Both kept completed calls, removed a pending refused call, and rejected a pending allowed call on OpenAI Responses. Neither ran a tool. |
-| Discover files and read an excerpt | 2 | Both found four Markdown files and read the requested line from `MEMORY.md`. |
-| Search by keyword and cite results | 2 | Both returned the same two hits, in the same order, with equal scores, excerpts, and line citations. |
-| Search by vector or hybrid score | 16 | Both returned the same ordered hits, scores, excerpts and line citations before and after reopen. |
-| Forget content | 2 | Both preserved unrelated text. A preview left the indexed note intact. A commit removed the selected section, one index chunk, and one full-text row. |
-| Forget a note during a full index refresh | 5 | Both found the note before deletion. Only the control note appeared after deletion, after the stale refresh stopped, in a new process, and after a fresh rebuild. |
-| Repair the recall store | 1 | Both removed one dangling entry. The second repair made no change. |
-| Rank and promote a candidate | 2 | Both assigned the same score and wrote the same entry to `MEMORY.md`. |
-| Mask tool output across providers | 4 | The SDK masked the registered value on all four routes. OpenClaw preserved the original text. |
-| Publish a burst of session writes | 2 | Both returned all three messages 30 seconds after the last write. |
-| Close and reopen the index | 3 | The previous results stayed available. Both added the offline message after the next quiet period. |
-| Index during agent activity | 3 | Both waited for the turn to finish. The five-minute check picked up continuous writes and a missed notification. |
+| Read session history | [2](../equivalence/targets/current/evidence.json#L116) | Overlapping readers saw the same selected history after reopen. |
+| Resume a session | [4](../equivalence/targets/current/evidence.json#L258) | A system restart retained the settled child reply. An ordinary follow-up omitted it. |
+| Restore and append a compaction checkpoint | [2](../equivalence/targets/current/evidence.json#L532) | The messages and checkpoint fields matched. |
+| Replay tools during compaction | [4](../equivalence/targets/current/evidence.json#L754) | OpenAI Responses kept completed calls, removed a pending refused call and rejected a pending allowed call on both systems. Neither ran a tool. |
+| Discover Markdown and read an excerpt | [2](../equivalence/targets/current/evidence.json#L1014) | Both found four files and read the requested line from `MEMORY.md`. |
+| Search by keyword and cite results | [2](../equivalence/targets/current/evidence.json#L1040) | Both returned the same two hits, order, scores, excerpts and line citations. |
+| Search by vector or hybrid score | [8](../equivalence/targets/current/evidence.json#L1438) + [8](../equivalence/targets/current/evidence.json#L1878) | Ordered hits, scores, excerpts and citations matched for six notes, including after reopen. |
+| Forget content | [1](../equivalence/targets/current/evidence.json#L1098) + [1](../equivalence/targets/current/evidence.json#L1190) | Preview left the index intact. Commit removed the section, its chunk and its full-text row. Unrelated text survived. |
+| Forget a note during an index refresh | [5](../equivalence/targets/current/evidence.json#L1357) | Both found the note before deletion. Only the control remained after deletion, when the paused refresh resumed, after reopen and after rebuild. |
+| Repair recall records | [1](../equivalence/targets/current/evidence.json#L1111) | Both removed one dangling entry. The second repair made no change. |
+| Rank and promote a candidate | [2](../equivalence/targets/current/evidence.json#L1150) | The score and the entry written to `MEMORY.md` matched. |
+| Mask a tool result | [4](../equivalence/targets/current/evidence.json#L2278) | **Accepted difference.** Only the SDK masked the registered secret in the next provider request, the reopened history and the request after reopen. |
+| Publish a burst of session writes | [2](../equivalence/targets/current/evidence.json#L2570) | Both published all three messages 30 seconds after the last write. |
+| Close and reopen the index | [3](../equivalence/targets/current/evidence.json#L2676) | The previous results stayed available. Both published the offline message after the next quiet period. |
+| Index during an active turn | [3](../equivalence/targets/current/evidence.json#L2739) | Both deferred ordinary indexing until the turn ended. A five-minute check found continuous writes and a missed notification. |
 
-The tool returned the same synthetic secret on OpenAI Responses, OpenRouter Chat Completions, Anthropic Messages, and Google Gemini. Each test captured the request after tool execution. A fresh process reopened the session without registering the secret. It read the stored tool message and captured the next provider request. The SDK kept the surrounding text and masked the value at all three points. The provider callbacks ran locally.
+The masking fixtures cover OpenAI Responses, OpenRouter Chat Completions, Anthropic Messages and Google Gemini. All provider callbacks ran locally. A separate SQLite connection saw writes at 0 and 3 seconds first appear at 33 seconds. A 40-second turn postponed indexing until 30 seconds after the turn ended. [Provider fixture](../equivalence/targets/current/provider-redaction.json) · [Refresh fixture](../equivalence/targets/current/forget-refresh.json) · [Search fixture](../equivalence/targets/current/retrieval.json)
 
-The index tests read committed results from a separate SQLite connection. Writes at 0 and 3 seconds first appeared at 33 seconds. A 40-second turn postponed ordinary indexing until 30 seconds after the turn ended. During five minutes of writes at 20-second intervals, both indexes published at the recovery check. A later check found an unannounced write while the agent was still busy. [OpenClaw scheduling rules](https://github.com/openclaw/openclaw/blob/v2026.12.4/docs/concepts/memory-builtin.md#L188-L203)
+The retrieval fixture uses fixed embeddings and a fixed date. Hybrid search ranked “puncture repair” first. Vector search ranked the inner-tube note first. Both kept a 30-day-old vector hit at a 0.65 threshold and displayed its decayed score of 0.5. The vector-only probe disables full-text search in OpenClaw. [Ranked outputs](../equivalence/targets/current/evidence.json#L1438)
 
-The refresh test pauses indexing after it reads a session-tagged note. The forget operation removes that note while the refresh is paused. Both systems reject the stale refresh when it resumes. A new process searches the same persisted SQLite index with the same session key before it requests a rebuild. [Test inputs](../equivalence/targets/current/forget-refresh.json) · [Reference run](https://github.com/DorukhanArslan/memory-core/actions/runs/48533687555)
+The five safeguard scenarios use the same assertions on both systems. They cover interrupted promotion and retry, a stale writer after replacement or deletion, isolation between two users after edit and reopen, and masking registered values when pattern matching is off. The separate SDK check reads the persisted tool result in a fresh process. [Interrupted write](../tests/integration/test_memory_safeguards.py#L80) · [Two stale writes](../tests/integration/test_memory_safeguards.py#L140) · [Isolation](../tests/integration/test_memory_safeguards.py#L162) · [Masking](../tests/integration/test_memory_safeguards.py#L259)
 
-The retrieval tests use six notes, fixed embeddings and a fixed date. Hybrid search put the note containing “puncture repair” first. Vector-only search put the note about patching an inner tube first. At a relevance threshold of 0.65, both systems kept a 30-day-old vector hit and displayed its decayed score of 0.5. Reopening each index reused the stored embeddings.
+## Flush and heartbeat
 
-OpenClaw enables hybrid search by default. The probe marks full-text search unavailable to exercise its vector-only path. The SDK scans the stored vectors and uses sqlite-vec distance precision for indexed search. The tests compare results on SQLite. [Search fixture](../equivalence/targets/current/retrieval.json) · [Reference run](https://github.com/DorukhanArslan/memory-core/actions/runs/48527995739)
+Each SDK link below gives the number of passing cases in that test file. The OpenClaw results come from its own tests at the pinned tag. A shared test still needs to give both systems the same input and compare the output named in the last column.
 
-## Reproduce the comparison
+| Behavior | Passing SDK tests | Next comparison on both systems |
+| --- | --- | --- |
+| Flush before compaction | [Thresholds (123)](../tests/unit/test_memory_flush_plan.py) · [Usage (33)](../tests/unit/test_flush_runtime_accounting.py) | Compare run or skip just below, at and above the token and byte thresholds. Repeat with missing usage, a read-only workspace and an already-flushed cycle. |
+| Write during flush | [Authority (41)](../tests/unit/test_host_flush_authority.py) · [Append (19)](../tests/unit/test_flush_exact_append.py) | Give both the same daily note. Try a new paragraph, a copied paragraph and a different file. Compare permissions, exact bytes and recorded provenance. |
+| Complete or retry a flush | [Completion (26)](../tests/unit/test_host_kit_flush.py) · [Cancellation (26)](../tests/unit/test_flush_execution.py) | Compare success, `NO_REPLY`, lookup alone, cancellation and failure. Check private history, cycle state after reopen, duplicate writes on retry and whether compaction proceeds. |
+| Migrate a heartbeat to an ordinary job | [Doctor (32)](../tests/unit/test_heartbeat_doctor_migration.py) · [Ownership (49)](../tests/unit/test_heartbeat_ownership.py) | Compare job ID, schedule, disabled state, pending slot, scratch revision and deletion record. Edit or delete the job, repeat migration and reopen. |
+| Run a due job or wake a session | [Scheduling (10)](../tests/unit/test_automation.py) · [Dispatch (21)](../tests/unit/test_host_kit_heartbeat.py) | Attempt to run one migrated job twice at the same due time. Compare claims, run history and next slot. Deliver a restart event with the scheduler off and check which session receives it. |
+| Report a quiet result, alert or error | [Reply (80)](../tests/unit/test_heartbeat.py) · [Host delivery (21)](../tests/unit/test_host_kit_heartbeat.py) | Compare `NO_REPLY`, `record_result(no_change)`, a visible alert and an execution error. Inspect the delivery decision and the saved outcome. |
 
-Run **Current OpenClaw memory comparison** in GitHub Actions. It installs the pinned checkout, npm archive, and Node 24.22.1. For a local run, use the setup and command in the [workflow](../.github/workflows/equivalence-december.yml).
+The source check passed for the default flush token margin, one daily-file prompt instruction and two storage format identifiers. Runtime flush policy includes a private maintenance conversation and an append-only daily note. [Source check](../tests/integration/test_extracted_upstream_constants.py) · [Flush contract](https://github.com/openclaw/openclaw/blob/v2026.12.4/docs/concepts/memory.md#automatic-memory-flush)
 
-With `--smoke`, exit 0 permits exact matches and the four documented masking differences. Each expected difference requires the exact SDK mask and the original OpenClaw text at all three points. Exit 1 records an unexpected difference or an SDK masking failure. Exit 2 records a setup or measurement error. The full check also returns 1 while coverage is incomplete.
+OpenClaw schedules periodic checks as ordinary automation jobs. Doctor converts existing monitors. Event and restart follow-ups use the original session. The SDK also exposes dedicated heartbeat prompt and task calls. A passing SDK task test alone cannot establish equivalent ordinary-job execution. [OpenClaw migration and delivery](https://github.com/openclaw/openclaw/blob/v2026.12.4/docs/gateway/heartbeat.md) · [SDK dispatch](../tests/unit/test_host_kit_heartbeat.py#L299)
 
-## Live SDK check
+| OpenClaw tests run separately | Result |
+| --- | --- |
+| [Flush plan](https://github.com/openclaw/openclaw/blob/v2026.12.4/src/auto-reply/reply/memory-flush-plan.test.ts), [private session](https://github.com/openclaw/openclaw/blob/v2026.12.4/src/auto-reply/reply/memory-flush-session.test.ts), [append rules](https://github.com/openclaw/openclaw/blob/v2026.12.4/src/agents/agent-tools.memory-flush-append-write.test.ts) | 25 passed (5, 4, 16 by file). |
+| [Scratch migration](https://github.com/openclaw/openclaw/blob/v2026.12.4/src/commands/doctor-heartbeat-scratch-migration.test.ts), [task migration](https://github.com/openclaw/openclaw/blob/v2026.12.4/src/commands/doctor-heartbeat-task-migration.test.ts), [migrated job execution](https://github.com/openclaw/openclaw/blob/v2026.12.4/src/cron/isolated-agent.heartbeat-migration.test.ts) | 50 passed (26, 23, 1 by file). |
 
-On December 7, 2026, a live test used `openai/gpt-4.1-mini` through OpenRouter. A second process found the saved codename and its source lines. [Tested revision](https://github.com/DorukhanArslan/memory-core/blob/d4512ac7c9ba5d2adee0f6af32d4ac495f8f0ac3/tests/integration/test_langgraph_agent_live.py)
+## Other open comparisons
+
+| Behavior | Current evidence | Missing result on the same input |
+| --- | --- | --- |
+| Reset a session with `/new` or `/reset` | **Source test failed.** The base prompt matched. The test stopped at the pending prompt. A direct call to the tagged reset function also found different text in limited mode. [SDK test](../tests/integration/test_session_reset_prompt_source.py) · [Tagged function](https://github.com/openclaw/openclaw/blob/v2026.12.4/src/auto-reply/reply/session-reset-prompt.ts) | Align and verify the full and limited prompts. For example, the full OpenClaw prompt puts trusted Template setup steps before `BOOTSTRAP.md`. [Prompt rules](https://github.com/openclaw/openclaw/blob/v2026.12.4/src/agents/bootstrap-prompt.ts) |
+| Start a turn and save the ending session | [Bootstrap budgets (25)](../tests/unit/test_bootstrap_budget.py) · [New session (9)](../tests/unit/test_host_kit_new_session.py) | Compare selected files, truncation, saved daily note and first-turn context. |
+| Admit a session and read its transcript | [Visibility (16)](../tests/unit/test_session_visibility.py) · [Incognito (3)](../tests/unit/test_incognito_corpus_admission.py) · [Archives (6)](../tests/unit/test_session_archive_codec.py) | Compare which messages can be indexed and read by another user, child or private session, including archived transcripts. |
+| Recover a queued turn or compact under pressure | [Queue (3)](../tests/integration/test_queued_checkpoint_recovery.py) · [Compaction (9)](../tests/unit/test_preemptive_compaction.py) · [Replay (4)](../tests/unit/test_compaction_replay.py) | Compare queue order after interruption, the overflow decision and pending tool calls on provider routes beyond OpenAI Responses. |
+| Read and search at API boundaries | [Get (12)](../tests/unit/test_get_contract.py) · [Search (18)](../tests/unit/test_search_contract.py) · [Deadline (16)](../tests/unit/test_search_deadline_contract.py) | Compare denied paths, UTF-16 pagination, partial results and timeout responses. |
+| Rank and record a recall | [Project and importance (7)](../tests/unit/test_importance_project_host.py) · [Diversity (19)](../tests/unit/test_mmr.py) · [Recall owner (15)](../tests/unit/test_search_recall_owner.py) | Compare score and order when settings change, and which hit and citation each workspace records. |
+| Build and refresh the index | [Chunking (2)](../tests/unit/test_chunking.py) · [File watcher (8)](../tests/unit/test_managed_memory_watcher.py) · [Index recovery (29)](../tests/unit/test_managed_index.py) | Compare chunk boundaries and committed rows after external edit, rename, delete, cancellation and interrupted rebuild. |
+| Select or recover an embedding provider | [Policy (28)](../tests/unit/test_embedding_policy.py) · [Cache (57)](../tests/unit/test_embedding_cache.py) · [Switches (15)](../tests/unit/test_flags.py) | The SDK requires a provider when vector search is enabled. Compare automatic keyword fallback, explicit provider errors, dimension mismatch and cache reuse after a model change. |
+| Consolidate, promote and forget | [Dream phases (6)](../tests/parity/test_dreaming_parity.py) · [Promotion (29)](../tests/unit/test_promotion_ranking_options.py) · [Forget (18)](../tests/unit/test_forget_and_fence.py) · [Budgets (9)](../tests/unit/test_memory_budget.py) | Compare light, REM and deep runs, budgets, source trust, recall backfill and removal of derived entries across retries. |
+| Apply trust and redaction policies | [Trust (7)](../tests/unit/test_turn_trust.py) · [Write policy (5)](../tests/unit/test_host_curation_trust.py) · [Masking (17)](../tests/unit/test_redact_policies.py) | Compare write denial after an untrusted result and pattern-based masking in transcripts and errors. The accepted difference above covers registered tool output on four routes. |
+
+## Reference features and release boundaries
+
+| Feature | SDK 0.2.0 evidence and boundary |
+| --- | --- |
+| Standing intents | OpenClaw provides a built-in `intent` tool to create, list and cancel event-conditioned reminders. Its [20 tests](https://github.com/openclaw/openclaw/blob/v2026.12.4/extensions/memory-core/src/standing-intents.test.ts) passed. The SDK [tool inventory](../tests/unit/test_host_kit_tools.py#L267) has no corresponding tool. Implementation and a shared test are open. |
+| Automatic pre-reply recall | OpenClaw documents [trusted trigger recall](https://github.com/openclaw/openclaw/blob/v2026.12.4/docs/concepts/memory-search.md#rule-based-trigger-recall) and [automatic project recall](https://github.com/openclaw/openclaw/blob/v2026.12.4/docs/concepts/memory.md#memory-tools). The SDK [pre-turn test](../tests/unit/test_host_kit_before_turn.py#L194) expects no search hits in the prompt. Explicit project search has SDK tests. Automatic injection and its time budget have no paired result. |
+| Optional retrieval modes | The Markdown comparison covers SQLite text and fixed text embeddings. OpenClaw also offers [CJK trigram search](https://github.com/openclaw/openclaw/blob/v2026.12.4/docs/concepts/memory-builtin.md#what-it-provides) and [image and audio embeddings](https://github.com/openclaw/openclaw/blob/v2026.12.4/docs/concepts/memory-search.md#multimodal-memory). SDK tests cover [text retrieval](../tests/unit/test_flags.py) and [extra-path discovery](../tests/unit/test_storage_boundaries.py#L82). Neither feature has an end-to-end comparison. |
+| Python interfaces | [Curation (7)](../tests/unit/test_curation_memory.py), [Opt-in subject promotion (5)](../tests/unit/test_live_subject_consolidation.py) and [LangGraph (48)](../tests/unit/test_langgraph_adapter.py) cover Python integrations. [Streaming (48)](../tests/unit/test_live_sdk.py) covers the live API. Their test counts do not contribute to the 54 observations. |
+| Host and other backends | The host owns model calls, timer wakeups and channel transport. Dispatch decisions, saved state and memory files are in scope. Gateway administration, PostgreSQL and optional plugins such as Memory Wiki are outside the Markdown/SQLite comparison. [Host contract](host_kit.md) · [OpenClaw engines](https://github.com/openclaw/openclaw/blob/v2026.12.4/docs/concepts/memory.md#memory-engines) |
+
+## Reproduce the results
+
+- **Paired observations.** Run **Current OpenClaw memory comparison** in GitHub Actions. It pins the checkout, npm archive and Node 24.22.1. In smoke mode, exit 0 allows the four exact masking differences. Exit 1 means an unexpected result. Exit 2 means a setup or measurement error. The full check returns 1 while coverage is incomplete. [Workflow](../.github/workflows/equivalence-december.yml)
+- **Python and source checks.** With that checkout installed and pinned Node on `PATH`, run `OPENCLAW_ORACLE_REPO=/path/to/openclaw uv run --frozen pytest -q` from the SDK checkout. The recorded run used Python 3.12.14 without live credentials on 2026-12-10. The package workflow omits the source checkout. [Package checks](https://github.com/DorukhanArslan/memory-core/actions/runs/48536239123)
+- **OpenClaw tests.** In the pinned checkout, run `node node_modules/vitest/vitest.mjs run` followed by the linked TypeScript test paths for flush, heartbeat or standing intents.
+- **Live SDK recall.** On 2026-12-07, `openai/gpt-4.1-mini` through OpenRouter saved a codename. A second process found it and its source lines. This run tested the SDK only. [Tested revision](https://github.com/DorukhanArslan/memory-core/blob/d4512ac7c9ba5d2adee0f6af32d4ac495f8f0ac3/tests/integration/test_langgraph_agent_live.py)

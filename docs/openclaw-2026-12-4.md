@@ -61,7 +61,7 @@ OpenClaw schedules periodic checks as ordinary automation jobs. Doctor converts 
 
 ### Flush write after a lost acknowledgement
 
-Each process opened the same 16-byte daily note. The first process exited after the write and before it acknowledged completion. A fresh process retried the identical line. A third process wrote a different fact.
+Each system started with the same 16-byte daily note. The first process exited after the write and before it acknowledged completion. A fresh process retried the identical line. A third process wrote a different fact.
 
 | Attempt | SDK before fix (`5c281c3`) | SDK fix (`1c3612d`) | OpenClaw (`ba32dcf`) |
 | --- | --- | --- | --- |

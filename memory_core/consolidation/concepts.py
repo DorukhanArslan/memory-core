@@ -12,7 +12,9 @@ import math
 import re
 from pathlib import Path
 
-from memory_core._icu import character_category, lowercase, normalize_nfkc, script_name, word_tokens
+from memory_core._icu import (
+    character_category, is_letter_or_number, lowercase, normalize_nfkc, script_name, word_tokens,
+)
 from memory_core.bootstrap._js import js_trim, utf16_len
 
 MAX_CONCEPT_TAGS = 8
@@ -313,7 +315,7 @@ def _includes_standalone_term(source: str, entry: str) -> bool:
         before = source[start - 1] if start > 0 else ""
         after_index = start + len(entry)
         after = source[after_index] if after_index < len(source) else ""
-        if (not before or not _is_letter_or_number(before)) and (not after or not _is_letter_or_number(after)):
+        if (not before or not is_letter_or_number(before)) and (not after or not is_letter_or_number(after)):
             return True
         start = source.find(entry, start + 1)
     return False
@@ -350,25 +352,20 @@ def _collect_glossary_matches(source: str) -> list[str]:
     return matches
 
 
-def _is_letter_or_number(char: str) -> bool:
-    category = character_category(char)
-    return 1 <= category <= 5 or 9 <= category <= 11
-
-
 def _collect_compound_tokens(source: str) -> list[str]:
     # /[\p{L}\p{N}]+(?:[._/-][\p{L}\p{N}]+)+/gu on the pinned Unicode data.
     found = []
     index = 0
     while index < len(source):
-        if not _is_letter_or_number(source[index]):
+        if not is_letter_or_number(source[index]):
             index += 1
             continue
         start = index
         compound = False
-        while index < len(source) and _is_letter_or_number(source[index]):
+        while index < len(source) and is_letter_or_number(source[index]):
             index += 1
             if (index + 1 < len(source) and source[index] in "._/-"
-                    and _is_letter_or_number(source[index + 1])):
+                    and is_letter_or_number(source[index + 1])):
                 compound = True
                 index += 1
         if compound:
@@ -391,7 +388,7 @@ def _normalize_concept_token(raw_token: str, from_glossary: bool = False) -> str
     normalized = _normalize_lowercase_string(
         _strip_non_alnum_edges(normalize_nfkc(raw_token)).replace("_", "-")
     )
-    if not normalized or not any(_is_letter_or_number(char) for char in normalized) or utf16_len(normalized) > 32:
+    if not normalized or not any(is_letter_or_number(char) for char in normalized) or utf16_len(normalized) > 32:
         return None
     if _is_numeric_compound(normalized) or re.fullmatch(
         r"\d{4}-\d{2}-\d{2}\.[^\W_]+", normalized, re.UNICODE
@@ -424,9 +421,9 @@ def _is_numeric_compound(value: str) -> bool:
 def _strip_non_alnum_edges(value: str) -> str:
     start = 0
     end = len(value)
-    while start < end and not _is_letter_or_number(value[start]):
+    while start < end and not is_letter_or_number(value[start]):
         start += 1
-    while end > start and not _is_letter_or_number(value[end - 1]):
+    while end > start and not is_letter_or_number(value[end - 1]):
         end -= 1
     return value[start:end]
 

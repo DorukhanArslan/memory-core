@@ -6,6 +6,8 @@ import asyncio
 import errno
 import hashlib
 import os
+from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import get_context
 from pathlib import Path
 
 import pytest
@@ -39,6 +41,48 @@ def test_flush_append_preserves_exact_native_content_bytes(tmp_path, before, con
 
     assert append_memory_flush_file(tmp_path, TARGET, content) == target
     assert target.read_bytes() == expected
+
+
+@pytest.mark.parametrize(("before", "content"), [
+    ("\ufeffMemo\r\n\r\nRetry on Friday.\r\n", "Memo\n\nRetry on Friday.\n"),
+    ("First.\n \t\nRetry on Friday.\n\nLast.", "Retry on Friday.\nNew detail."),
+    ("First.\n\n１２３", "New detail.\n\n１２３"),
+    ("First.\n\n𐐀", "\ud801\udc00"),
+])
+def test_replayed_flush_refuses_the_whole_write_before_provenance(tmp_path, before, content):
+    target = tmp_path / TARGET
+    target.parent.mkdir()
+    target.write_bytes(before.encode())
+    store = MemoryArtifactProvenanceStore(tmp_path / "provenance.sqlite")
+    with pytest.raises(ValueError, match="Retry with only new content"):
+        append_memory_flush_file(tmp_path, TARGET, content, provenance=_observer(tmp_path, store))
+    assert target.read_bytes() == before.encode()
+    assert dict(store.list(tmp_path)) == {}
+
+
+def test_reused_heading_and_separator_accept_new_facts_verbatim(tmp_path):
+    before = "## Review\n\n---\n\nUse the blue folder.\n"
+    content = "## Review\r\n\r\n---\r\n\r\nUse the green folder.\r\n"
+    append_memory_flush_file(tmp_path, TARGET, before)
+    append_memory_flush_file(tmp_path, TARGET, content)
+    assert (tmp_path / TARGET).read_bytes() == (before + content).encode()
+
+
+def _try_flush_write(root):
+    try:
+        append_memory_flush_file(root, TARGET, "A shared fact.\n")
+    except ValueError as error:
+        assert "Nothing was appended" in str(error)
+        return "rejected"
+    return "appended"
+
+
+def test_concurrent_flush_retries_keep_one_copy(tmp_path):
+    with ProcessPoolExecutor(max_workers=4, mp_context=get_context("spawn")) as pool:
+        outcomes = list(pool.map(_try_flush_write, [tmp_path] * 8))
+    assert outcomes.count("appended") == 1
+    assert outcomes.count("rejected") == 7
+    assert (tmp_path / TARGET).read_bytes() == b"A shared fact.\n"
 
 
 def _observer(root: Path, store: MemoryArtifactProvenanceStore):

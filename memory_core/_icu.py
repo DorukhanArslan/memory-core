@@ -112,6 +112,11 @@ def character_category(char: str) -> int:
     return _icu().category(ord(char))
 
 
+def is_letter_or_number(char: str) -> bool:
+    category = character_category(char)
+    return 1 <= category <= 5 or 9 <= category <= 11
+
+
 @lru_cache(maxsize=2048)
 def script_name(char: str) -> bytes:
     icu = _icu()

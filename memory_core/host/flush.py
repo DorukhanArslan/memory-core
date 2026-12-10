@@ -34,7 +34,6 @@ from memory_core._memory_flush_constants import (
     MEMORY_FLUSH_WRITE_DESCRIPTION_TEMPLATE,
     MEMORY_FLUSH_WRITE_RESTRICTED_TEMPLATE,
     WRITE_TOOL_CONTENT_DESCRIPTION,
-    WRITE_TOOL_DESCRIPTION,
     WRITE_TOOL_PATH_DESCRIPTION,
 )
 from memory_core.client import Memory
@@ -159,13 +158,11 @@ def memory_flush_write_tool(target: str) -> dict[str, Any]:
     """Upstream's ``write`` tool as its flush wrapper offers it for ``target``.
 
     Schema and description of src/agents/sessions/tools/write.ts:42-47 and :525, plus the
-    suffix of ``wrapToolMemoryFlushAppendOnlyWrite`` (src/agents/agent-tools.read.ts:760).
+    description from ``wrapToolMemoryFlushAppendOnlyWrite`` (agent-tools.memory-flush.ts).
     """
     return {
         "name": WRITE_TOOL_NAME,
-        "description": MEMORY_FLUSH_WRITE_DESCRIPTION_TEMPLATE.format(
-            description=WRITE_TOOL_DESCRIPTION, relative_path=target
-        ),
+        "description": MEMORY_FLUSH_WRITE_DESCRIPTION_TEMPLATE.format(relative_path=target),
         "parameters": {
             "type": "object",
             "properties": {

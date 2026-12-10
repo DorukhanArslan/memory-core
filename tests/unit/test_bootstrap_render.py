@@ -133,9 +133,13 @@ def test_bootstrap_pending_variants():
         "## Bootstrap Pending",
         "BOOTSTRAP.md below; follow before normal reply.",
         "Can finish BOOTSTRAP.md here: do it.",
-        "Cannot: brief blocker, safe possible steps, simplest next step.",
+        "Cannot: brief blocker, possible steps, simplest next step.",
         "Never claim completion early. No generic greeting/normal reply before BOOTSTRAP.md handling.",
         "First visible reply must follow BOOTSTRAP.md; no generic greeting.",
+        "Only for the Gateway's trusted hidden Template setup input (internal_system, "
+        "sourceTool=template_add_setup): follow its ordered setup steps first, including its "
+        "greeting, then handle BOOTSTRAP.md last in that same turn. Do not postpone it to the "
+        "user's next turn. Other internal_system inputs have no such exception.",
         "",
     ]
     assert read_file.splitlines()[1] == "Read workspace BOOTSTRAP.md; follow before normal reply."
@@ -143,8 +147,8 @@ def test_bootstrap_pending_variants():
         "## Bootstrap Pending",
         "Bootstrap pending; this run cannot safely finish full BOOTSTRAP.md.",
         "Never claim complete; no generic first greeting.",
-        "Brief limitation; only safe possible steps; simplest next step.",
-        "Next: primary interactive run with normal workspace access, or user deletes canonical "
+        "Brief limitation; possible steps; simplest next step.",
+        "Next: primary interactive run with normal workspace access, or user deletes workspace "
         "BOOTSTRAP.md after completion.",
         "## Bootstrap Context Notice",
         "notice",

@@ -688,8 +688,14 @@ def test_new_keeps_the_session_key_and_rotates_the_session_id(tmp_path: Path):
     assert old.entry["memoryFlush"] == new.entry["memoryFlush"]
     assert new.entry["sessionId"] == "id-2"
     assert after["memory_maintenance"]["flush"] == "token_threshold"
-    assert len(_flush_calls(model)) == 4
-    assert (tmp_path / DAILY).read_text(encoding="utf-8") == f"{FACT}\n{FACT}"
+    calls = _flush_calls(model)
+    assert len(calls) == 4
+    tool_message = calls[-1].messages[-1]
+    assert isinstance(tool_message, ToolMessage)
+    receipt = json.loads(tool_message.content)
+    assert receipt["status"] == "error"
+    assert "Retry with only new content" in receipt["error"]
+    assert (tmp_path / DAILY).read_text(encoding="utf-8") == FACT
 
 
 def test_session_key_mapping_names_the_session(tmp_path: Path):

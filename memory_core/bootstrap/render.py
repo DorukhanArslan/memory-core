@@ -63,14 +63,9 @@ DEFAULT_HEARTBEAT_PROMPT_CONTEXT_BLOCK_RE = re.compile(
 )
 
 # src/agents/bootstrap-prompt.ts buildFullBootstrapPromptLines / buildLimitedBootstrapPromptLines.
-_BOOTSTRAP_FULL_FIXED_LINES = (
-    "Can finish BOOTSTRAP.md here: do it.",
-    "Cannot: brief blocker, safe possible steps, simplest next step.",
-    "Never claim completion early. No generic greeting/normal reply before BOOTSTRAP.md handling.",
-)
 _BOOTSTRAP_LIMITED_FIXED_LINES = (
     "Never claim complete; no generic first greeting.",
-    "Brief limitation; only safe possible steps; simplest next step.",
+    "Brief limitation; possible steps; simplest next step.",
 )
 # src/agents/system-prompt.ts buildAgentBootstrapSystemContext.
 BOOTSTRAP_IN_CONTEXT_READ_LINE = "BOOTSTRAP.md below; follow before normal reply."
@@ -80,7 +75,7 @@ BOOTSTRAP_LIMITED_INTRO_LINE = (
     "Bootstrap pending; this run cannot safely finish full BOOTSTRAP.md."
 )
 BOOTSTRAP_LIMITED_NEXT_STEP_LINE = (
-    "Next: primary interactive run with normal workspace access, or user deletes canonical "
+    "Next: primary interactive run with normal workspace access, or user deletes workspace "
     "BOOTSTRAP.md after completion."
 )
 
@@ -212,6 +207,20 @@ def render_workspace_prompt(
     return join_prompt_lines((bootstrap_text, workspace_files_text, stable_text))
 
 
+def _full_bootstrap_prompt_lines(read_line: str, first_reply_line: str) -> list[str]:
+    return [
+        read_line,
+        "Can finish BOOTSTRAP.md here: do it.",
+        "Cannot: brief blocker, possible steps, simplest next step.",
+        "Never claim completion early. No generic greeting/normal reply before BOOTSTRAP.md handling.",
+        first_reply_line,
+        "Only for the Gateway's trusted hidden Template setup input (internal_system, "
+        "sourceTool=template_add_setup): follow its ordered setup steps first, including its "
+        "greeting, then handle BOOTSTRAP.md last in that same turn. Do not postpone it to the "
+        "user's next turn. Other internal_system inputs have no such exception.",
+    ]
+
+
 def build_bootstrap_system_context_lines(
     bootstrap_mode: BootstrapMode | None, *, bootstrap_in_context: bool
 ) -> list[str]:
@@ -228,9 +237,10 @@ def build_bootstrap_system_context_lines(
         ]
     return [
         BOOTSTRAP_PENDING_HEADING,
-        BOOTSTRAP_IN_CONTEXT_READ_LINE if bootstrap_in_context else BOOTSTRAP_READ_FILE_LINE,
-        *_BOOTSTRAP_FULL_FIXED_LINES,
-        BOOTSTRAP_FIRST_REPLY_LINE,
+        *_full_bootstrap_prompt_lines(
+            BOOTSTRAP_IN_CONTEXT_READ_LINE if bootstrap_in_context else BOOTSTRAP_READ_FILE_LINE,
+            BOOTSTRAP_FIRST_REPLY_LINE,
+        ),
         "",
     ]
 

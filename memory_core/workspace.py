@@ -6,10 +6,14 @@ import re
 import stat
 import threading
 from collections.abc import Callable, Collection, Mapping, Sequence
+from contextlib import ExitStack
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
-from memory_core.bootstrap._js import js_trim, js_utf8_encode
+from memory_core._file_lock import exclusive_file_lock
+from memory_core._icu import is_letter_or_number
+from memory_core._memory_flush_constants import MEMORY_FLUSH_REPEATED_CONTENT_ERROR
+from memory_core.bootstrap._js import js_trim, js_utf8_encode, utf16_slice
 from memory_core._memory_scan_io import bridge_memory_read_io_error
 from memory_core.memory_paths import (
     SESSION_CORPUS_FILE_RE,
@@ -393,6 +397,22 @@ def append_daily_memory_file(
         )
 
 
+def _check_new_flush_content(before: str, content: str) -> None:
+    """Compare complete paragraphs as OpenClaw's assertNewMemoryFlushContent does."""
+    previous = js_trim(before.replace("\r\n", "\n"))
+    if not previous:
+        return
+    # A Python caller can spell one JS character as two UTF-16 surrogate halves.
+    proposed = js_trim(utf16_slice(content, 0).replace("\r\n", "\n"))
+    paragraph_break = r"\n[\t ]*\n+"
+    proposed_blocks = set(re.split(paragraph_break, proposed))
+    for block in (previous, *re.split(paragraph_break, previous)):
+        if block not in proposed_blocks and not proposed.startswith(block + "\n"):
+            continue
+        if not re.fullmatch(r"#{1,6}[\t ]+[^\n]+", block) and any(map(is_letter_or_number, block)):
+            raise ValueError(MEMORY_FLUSH_REPEATED_CONTENT_ERROR)
+
+
 def append_memory_flush_file(
     root: str | os.PathLike[str],
     rel_path: str,
@@ -406,6 +426,7 @@ def append_memory_flush_file(
     Unlike the curated daily-note append, empty strings, whitespace and ``NO_REPLY``
     are ordinary tool content. No trailing newline is added. The native fs-safe
     append separates nonempty content only when neither side supplies a newline.
+    The replay check uses the locked preimage before provenance or index publication.
     Path admission retains the SDK's stricter refusal of symlinks and hard links.
 
     Provenance follows the original flush wrapper's precommit text projection,
@@ -429,65 +450,55 @@ def append_memory_flush_file(
         check_current()
         target.parent.mkdir(parents=True, exist_ok=True)
         check_current()
+        flags = os.O_RDWR | os.O_APPEND | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0)
+        flags |= getattr(os, "O_BINARY", 0)
         try:
-            before = target.read_bytes().decode("utf-8", errors="replace")
-        except FileNotFoundError:
-            before = ""
-        provenance_separator = "\n" if before and not before.endswith("\n") and not content.startswith("\n") else ""
+            descriptor = os.open(target, flags | os.O_EXCL, 0o666)
+            created = True
+        except FileExistsError:
+            descriptor = os.open(target, flags, 0o666)
+            created = False
 
-        def commit() -> None:
+        dispatched = False
+        identity = None
+
+        def discard_unwritten_creation() -> None:
+            if created and not dispatched and identity is not None:
+                try:
+                    current = os.stat(target, follow_symlinks=False)
+                    if (current.st_size == 0
+                            and (current.st_dev, current.st_ino) == (identity.st_dev, identity.st_ino)):
+                        target.unlink()
+                except FileNotFoundError:
+                    pass
+
+        def check_handle() -> None:
             check_current()
             check_writable_memory_file(resolved, rel_path)
-            flags = os.O_RDWR | os.O_APPEND | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0)
-            flags |= getattr(os, "O_BINARY", 0)
-            created = False
-            try:
-                descriptor = os.open(target, flags | os.O_EXCL, 0o666)
-                created = True
-            except FileExistsError:
-                descriptor = os.open(target, flags, 0o666)
-            dispatched = False
-            identity = None
-            try:
-                identity = os.fstat(descriptor)
+            current = os.stat(target, follow_symlinks=False)
+            if (not stat.S_ISREG(identity.st_mode) or identity.st_nlink != 1
+                    or (current.st_dev, current.st_ino) != (identity.st_dev, identity.st_ino)):
+                raise UnsafeMemoryPathError(f"memory flush target changed during append: {rel_path}")
 
-                def check_handle() -> None:
-                    check_current()
-                    check_writable_memory_file(resolved, rel_path)
-                    current = os.stat(target, follow_symlinks=False)
-                    if (not stat.S_ISREG(identity.st_mode) or identity.st_nlink != 1
-                            or (current.st_dev, current.st_ino) != (identity.st_dev, identity.st_ino)):
-                        raise UnsafeMemoryPathError(f"memory flush target changed during append: {rel_path}")
-
+        def commit() -> None:
+            nonlocal dispatched
+            check_handle()
+            separator = b""
+            if encoded and os.fstat(descriptor).st_size > 0 and not encoded.startswith(b"\n"):
+                os.lseek(descriptor, -1, os.SEEK_END)
+                if os.read(descriptor, 1) != b"\n":
+                    separator = b"\n"
+            payload = separator + encoded
+            offset = 0
+            while offset < len(payload):
                 check_handle()
-                separator = b""
-                if encoded and identity.st_size > 0 and not encoded.startswith(b"\n"):
-                    os.lseek(descriptor, -1, os.SEEK_END)
-                    if os.read(descriptor, 1) != b"\n":
-                        separator = b"\n"
-                payload = separator + encoded
-                offset = 0
-                while offset < len(payload):
-                    check_handle()
-                    dispatched = True
-                    written = os.write(descriptor, payload[offset:offset + 512 * 1024])
-                    if written <= 0:
-                        raise OSError(errno.EIO, "file write made no progress")
-                    offset += written
-                # Empty appends still create a missing file and settle successfully.
                 dispatched = True
-                os.fsync(descriptor)
-            finally:
-                try:
-                    os.close(descriptor)
-                finally:
-                    if created and not dispatched and identity is not None:
-                        try:
-                            current = os.stat(target, follow_symlinks=False)
-                            if (current.st_dev, current.st_ino) == (identity.st_dev, identity.st_ino):
-                                target.unlink()
-                        except FileNotFoundError:
-                            pass
+                written = os.write(descriptor, payload[offset:offset + 512 * 1024])
+                if written <= 0:
+                    raise OSError(errno.EIO, "file write made no progress")
+                offset += written
+            dispatched = True
+            os.fsync(descriptor)
             if created:
                 directory_descriptor = None
                 try:
@@ -502,16 +513,33 @@ def append_memory_flush_file(
                         except OSError:
                             pass
 
-        if provenance is None:
-            commit()
-        else:
+        with ExitStack() as files:
+            # Windows requires a closed handle for unlink. On POSIX discard a new empty
+            # target while it is still locked so another writer cannot fill it first.
+            if os.name == "nt":
+                files.callback(discard_unwritten_creation)
+            files.callback(os.close, descriptor)
+            identity = os.fstat(descriptor)
+            reader = files.enter_context(os.fdopen(descriptor, "rb", buffering=0, closefd=False))
+            try:
+                files.enter_context(exclusive_file_lock(reader))
+            finally:
+                if os.name != "nt":
+                    files.callback(discard_unwritten_creation)
+            check_handle()
+            before = reader.read().decode("utf-8", errors="replace")
             check_current()
-            provenance.write(
-                absolute_path=target,
-                content_before=before,
-                content_after=before + provenance_separator + encoded.decode("utf-8"),
-                commit=commit,
-            )
+            _check_new_flush_content(before, content)
+            if provenance is None:
+                commit()
+            else:
+                separator = "\n" if before and not before.endswith("\n") and not content.startswith("\n") else ""
+                provenance.write(
+                    absolute_path=target,
+                    content_before=before,
+                    content_after=before + separator + encoded.decode("utf-8"),
+                    commit=commit,
+                )
     return target
 
 

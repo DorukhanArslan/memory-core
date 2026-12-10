@@ -7,7 +7,7 @@ OpenClaw `v2026.12.4` is the only reference. The scope covers what a Python host
 | Same inputs on the SDK and OpenClaw | **50 of 54 observations matched.** Four provider routes had the accepted masking difference. [Recorded outputs](../equivalence/targets/current/evidence.json) · [Reference run](https://github.com/DorukhanArslan/memory-core/actions/runs/48533687555) |
 | Data loss, workspace isolation and masking | **Five additional safeguard scenarios passed on both systems.** One SDK-only check also passed after the writer exited. [Safeguard tests](../tests/integration/test_memory_safeguards.py) |
 | Full Python suite with the reference checkout | **3,610 passed, one failed, two skipped** on SDK `5c281c3`. The failure concerns the reset prompt. The live agent and embedding tests require provider credentials. [Reset test](../tests/integration/test_session_reset_prompt_source.py) |
-| Full release scope | **Open.** Flush and heartbeat have tests on each side but no shared runtime result. The denominator of 54 covers only the recorded inputs. |
+| Full release scope | **Open.** The [flush retry](#flush-write-after-a-lost-acknowledgement) produced an unexpected duplicate. Heartbeat still needs a shared runtime test. Both are outside the 54 observations. |
 
 ## Recorded comparisons
 
@@ -45,7 +45,7 @@ Each SDK link below gives the number of passing cases in that test file. The Ope
 | --- | --- | --- |
 | Flush before compaction | [Thresholds (123)](../tests/unit/test_memory_flush_plan.py) · [Usage (33)](../tests/unit/test_flush_runtime_accounting.py) | Compare run or skip just below, at and above the token and byte thresholds. Repeat with missing usage, a read-only workspace and an already-flushed cycle. |
 | Write during flush | [Authority (41)](../tests/unit/test_host_flush_authority.py) · [Append (19)](../tests/unit/test_flush_exact_append.py) | Give both the same daily note. Try a new paragraph, a copied paragraph and a different file. Compare permissions, exact bytes and recorded provenance. |
-| Complete or retry a flush | [Completion (26)](../tests/unit/test_host_kit_flush.py) · [Cancellation (26)](../tests/unit/test_flush_execution.py) | Compare success, `NO_REPLY`, lookup alone, cancellation and failure. Check private history, cycle state after reopen, duplicate writes on retry and whether compaction proceeds. |
+| Complete or retry a flush | [Completion (26)](../tests/unit/test_host_kit_flush.py) · [Cancellation (26)](../tests/unit/test_flush_execution.py) | Compare success, `NO_REPLY`, lookup alone, cancellation and failure. Check private history, cycle state after reopen and whether compaction proceeds. The lost-acknowledgement write below produced a duplicate. |
 | Migrate a heartbeat to an ordinary job | [Doctor (32)](../tests/unit/test_heartbeat_doctor_migration.py) · [Ownership (49)](../tests/unit/test_heartbeat_ownership.py) | Compare job ID, schedule, disabled state, pending slot, scratch revision and deletion record. Edit or delete the job, repeat migration and reopen. |
 | Run a due job or wake a session | [Scheduling (10)](../tests/unit/test_automation.py) · [Dispatch (21)](../tests/unit/test_host_kit_heartbeat.py) | Attempt to run one migrated job twice at the same due time. Compare claims, run history and next slot. Deliver a restart event with the scheduler off and check which session receives it. |
 | Report a quiet result, alert or error | [Reply (80)](../tests/unit/test_heartbeat.py) · [Host delivery (21)](../tests/unit/test_host_kit_heartbeat.py) | Compare `NO_REPLY`, `record_result(no_change)`, a visible alert and an execution error. Inspect the delivery decision and the saved outcome. |
@@ -59,11 +59,23 @@ OpenClaw schedules periodic checks as ordinary automation jobs. Doctor converts 
 | [Flush plan](https://github.com/openclaw/openclaw/blob/v2026.12.4/src/auto-reply/reply/memory-flush-plan.test.ts), [private session](https://github.com/openclaw/openclaw/blob/v2026.12.4/src/auto-reply/reply/memory-flush-session.test.ts), [append rules](https://github.com/openclaw/openclaw/blob/v2026.12.4/src/agents/agent-tools.memory-flush-append-write.test.ts) | 25 passed (5, 4, 16 by file). |
 | [Scratch migration](https://github.com/openclaw/openclaw/blob/v2026.12.4/src/commands/doctor-heartbeat-scratch-migration.test.ts), [task migration](https://github.com/openclaw/openclaw/blob/v2026.12.4/src/commands/doctor-heartbeat-task-migration.test.ts), [migrated job execution](https://github.com/openclaw/openclaw/blob/v2026.12.4/src/cron/isolated-agent.heartbeat-migration.test.ts) | 50 passed (26, 23, 1 by file). |
 
+### Flush write after a lost acknowledgement
+
+On SDK `5c281c3` and OpenClaw `ba32dcf`, start with the same 16-byte daily note. Each attempt starts a new process. Exit after the file write, before recording completion of the flush cycle. Replay the identical line, then send a different line as a control. The count is the number of exact lines in the file after each call.
+
+| Attempt | SDK receipt and file | OpenClaw receipt and file |
+| --- | --- | --- |
+| Write the first line | Accepted. One copy, 40 bytes. | Accepted. One copy, 40 bytes. |
+| Retry the same line | Accepted. **Two copies, 64 bytes.** | Rejected as repeated text. One copy, 40 bytes. |
+| Write the control line | Accepted. Two original lines and one control, 88 bytes. | Accepted. One original line and one control, 64 bytes. |
+
+**Open difference.** The SDK repeated a committed append after the acknowledgement was lost. A separate SDK test covers retrying index publication after a write. This experiment exercised the file writer on both systems. [Reproduction script](https://github.com/DorukhanArslan/memory-core/pull/70) · [SDK publication retry](../tests/unit/test_host_kit_flush.py#L250) · [OpenClaw file writer](https://github.com/openclaw/openclaw/blob/v2026.12.4/src/agents/agent-tools.memory-flush.ts)
+
 ## Other open comparisons
 
 | Behavior | Current evidence | Missing result on the same input |
 | --- | --- | --- |
-| Reset a session with `/new` or `/reset` | **Source test failed.** The base prompt matched. The test stopped at the pending prompt. A direct call to the tagged reset function also found different text in limited mode. [SDK test](../tests/integration/test_session_reset_prompt_source.py) · [Tagged function](https://github.com/openclaw/openclaw/blob/v2026.12.4/src/auto-reply/reply/session-reset-prompt.ts) | Align and verify the full and limited prompts. For example, the full OpenClaw prompt puts trusted Template setup steps before `BOOTSTRAP.md`. [Prompt rules](https://github.com/openclaw/openclaw/blob/v2026.12.4/src/agents/bootstrap-prompt.ts) |
+| Reset a session with `/new` or `/reset` | **Source test failed on `5c281c3`.** The base prompt matched. The test stopped at the pending prompt. A direct call to the tagged reset function also found different text in limited mode. [SDK test](../tests/integration/test_session_reset_prompt_source.py) · [Tagged function](https://github.com/openclaw/openclaw/blob/v2026.12.4/src/auto-reply/reply/session-reset-prompt.ts) | On SDK `8ac5483`, all three complete prompts, selected modes and startup-context decisions matched the tagged resolver at a fixed time. [Reset fix](https://github.com/DorukhanArslan/memory-core/pull/71) |
 | Start a turn and save the ending session | [Bootstrap budgets (25)](../tests/unit/test_bootstrap_budget.py) · [New session (9)](../tests/unit/test_host_kit_new_session.py) | Compare selected files, truncation, saved daily note and first-turn context. |
 | Admit a session and read its transcript | [Visibility (16)](../tests/unit/test_session_visibility.py) · [Incognito (3)](../tests/unit/test_incognito_corpus_admission.py) · [Archives (6)](../tests/unit/test_session_archive_codec.py) | Compare which messages can be indexed and read by another user, child or private session, including archived transcripts. |
 | Recover a queued turn or compact under pressure | [Queue (3)](../tests/integration/test_queued_checkpoint_recovery.py) · [Compaction (9)](../tests/unit/test_preemptive_compaction.py) · [Replay (4)](../tests/unit/test_compaction_replay.py) | Compare queue order after interruption, the overflow decision and pending tool calls on provider routes beyond OpenAI Responses. |

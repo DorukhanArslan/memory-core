@@ -1,6 +1,6 @@
 # OpenClaw compatibility
 
-OpenClaw `v2026.12.4` is the first and only reference. **45 of 49 observations matched** at SDK revision `dd4c2ae` and OpenClaw revision `ba32dcf`. Four accepted differences protect a registered secret in SDK tool output. The report contains the input hashes and both outputs for each observation. [Reference](../equivalence/reference.json) · [Report](../equivalence/targets/current/evidence.json)
+OpenClaw `v2026.12.4` is the first and only reference. **45 of 49 observations matched** at SDK revision `10454f6` and OpenClaw revision `ba32dcf`. Four accepted differences protect a registered secret in SDK tool output. The report contains the input hashes and both outputs for each observation. [Reference](../equivalence/reference.json) · [Report](../equivalence/targets/current/evidence.json)
 
 | Behavior | Cases | Observed result |
 | --- | ---: | --- |
@@ -25,7 +25,7 @@ The index tests read committed results from a separate SQLite connection. Writes
 
 The retrieval tests use six notes, fixed embeddings and a fixed date. Hybrid search put the note containing “puncture repair” first. Vector-only search put the note about patching an inner tube first. At a relevance threshold of 0.65, both systems kept a 30-day-old vector hit and displayed its decayed score of 0.5. Reopening each index reused the stored embeddings.
 
-OpenClaw enables hybrid search by default. The probe marks full-text search unavailable to exercise its vector-only path. The SDK scans the stored vectors and uses sqlite-vec distance precision for indexed search. The tests compare results on SQLite. [Search fixture](../equivalence/targets/current/retrieval.json) · [Reference run](https://github.com/DorukhanArslan/memory-core/actions/runs/47938107413)
+OpenClaw enables hybrid search by default. The probe marks full-text search unavailable to exercise its vector-only path. The SDK scans the stored vectors and uses sqlite-vec distance precision for indexed search. The tests compare results on SQLite. [Search fixture](../equivalence/targets/current/retrieval.json) · [Reference run](https://github.com/DorukhanArslan/memory-core/actions/runs/48527995739)
 
 ## Reproduce the comparison
 

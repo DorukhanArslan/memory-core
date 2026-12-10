@@ -1,6 +1,6 @@
 # OpenClaw compatibility
 
-OpenClaw `v2026.12.4` is the first and only reference. **45 of 49 observations matched** at SDK revision `10454f6` and OpenClaw revision `ba32dcf`. Four accepted differences protect a registered secret in SDK tool output. The report contains the input hashes and both outputs for each observation. [Reference](../equivalence/reference.json) · [Report](../equivalence/targets/current/evidence.json)
+OpenClaw `v2026.12.4` is the first and only reference for SDK 0.2.0. **50 of 54 observations matched** at SDK revision `8cb0b70` and OpenClaw revision `ba32dcf`. Four accepted differences protect a registered secret in SDK tool output. The report contains the input hashes and both outputs for each observation. [Reference](../equivalence/reference.json) · [Report](../equivalence/targets/current/evidence.json)
 
 | Behavior | Cases | Observed result |
 | --- | ---: | --- |
@@ -12,6 +12,7 @@ OpenClaw `v2026.12.4` is the first and only reference. **45 of 49 observations m
 | Search by keyword and cite results | 2 | Both returned the same two hits, in the same order, with equal scores, excerpts, and line citations. |
 | Search by vector or hybrid score | 16 | Both returned the same ordered hits, scores, excerpts and line citations before and after reopen. |
 | Forget content | 2 | Both preserved unrelated text. A preview left the indexed note intact. A commit removed the selected section, one index chunk, and one full-text row. |
+| Forget a note during a full index refresh | 5 | Both found the note before deletion. Only the control note appeared after deletion, after the stale refresh stopped, in a new process, and after a fresh rebuild. |
 | Repair the recall store | 1 | Both removed one dangling entry. The second repair made no change. |
 | Rank and promote a candidate | 2 | Both assigned the same score and wrote the same entry to `MEMORY.md`. |
 | Mask tool output across providers | 4 | The SDK masked the registered value on all four routes. OpenClaw preserved the original text. |
@@ -22,6 +23,8 @@ OpenClaw `v2026.12.4` is the first and only reference. **45 of 49 observations m
 The tool returned the same synthetic secret on OpenAI Responses, OpenRouter Chat Completions, Anthropic Messages, and Google Gemini. Each test captured the request after tool execution. A fresh process reopened the session without registering the secret. It read the stored tool message and captured the next provider request. The SDK kept the surrounding text and masked the value at all three points. The provider callbacks ran locally.
 
 The index tests read committed results from a separate SQLite connection. Writes at 0 and 3 seconds first appeared at 33 seconds. A 40-second turn postponed ordinary indexing until 30 seconds after the turn ended. During five minutes of writes at 20-second intervals, both indexes published at the recovery check. A later check found an unannounced write while the agent was still busy. [OpenClaw scheduling rules](https://github.com/openclaw/openclaw/blob/v2026.12.4/docs/concepts/memory-builtin.md#L188-L203)
+
+The refresh test pauses indexing after it reads a session-tagged note. The forget operation removes that note while the refresh is paused. Both systems reject the stale refresh when it resumes. A new process searches the same persisted SQLite index with the same session key before it requests a rebuild. [Test inputs](../equivalence/targets/current/forget-refresh.json) · [Reference run](https://github.com/DorukhanArslan/memory-core/actions/runs/48533687555)
 
 The retrieval tests use six notes, fixed embeddings and a fixed date. Hybrid search put the note containing “puncture repair” first. Vector-only search put the note about patching an inner tube first. At a relevance threshold of 0.65, both systems kept a 30-day-old vector hit and displayed its decayed score of 0.5. Reopening each index reused the stored embeddings.
 

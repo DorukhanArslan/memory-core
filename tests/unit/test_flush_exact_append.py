@@ -68,7 +68,8 @@ def test_reused_heading_and_separator_accept_new_facts_verbatim(tmp_path):
     assert (tmp_path / TARGET).read_bytes() == (before + content).encode()
 
 
-def _try_flush_write(root):
+def _try_flush_write(root, start):
+    start.wait(timeout=30)
     try:
         append_memory_flush_file(root, TARGET, "A shared fact.\n")
     except ValueError as error:
@@ -78,10 +79,13 @@ def _try_flush_write(root):
 
 
 def test_concurrent_flush_retries_keep_one_copy(tmp_path):
-    with ProcessPoolExecutor(max_workers=4, mp_context=get_context("spawn")) as pool:
-        outcomes = list(pool.map(_try_flush_write, [tmp_path] * 8))
+    context = get_context("spawn")
+    workers = 4
+    with context.Manager() as manager, ProcessPoolExecutor(workers, mp_context=context) as pool:
+        start = manager.Barrier(workers)
+        outcomes = list(pool.map(_try_flush_write, [tmp_path] * workers, [start] * workers))
     assert outcomes.count("appended") == 1
-    assert outcomes.count("rejected") == 7
+    assert outcomes.count("rejected") == workers - 1
     assert (tmp_path / TARGET).read_bytes() == b"A shared fact.\n"
 
 

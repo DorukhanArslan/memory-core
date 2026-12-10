@@ -1,0 +1,7 @@
+{
+  "sessionId": "forget-during-refresh",
+  "readerSessionKey": "agent:main:direct:comparison-reader",
+  "target": {"path": "memory/reminder.md", "query": "juniperatlas", "text": "# Session ID: forget-during-refresh\nThe juniperatlas notebook is on the shelf.\n"},
+  "control": {"path": "memory/calendar.md", "query": "cobaltclock", "text": "The cobaltclock meeting starts at noon.\n"},
+  "edit": "The shelf label was updated.\n"
+}

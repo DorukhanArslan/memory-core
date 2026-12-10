@@ -18,6 +18,12 @@ PIN = json.loads((ROOT / "equivalence/reference.json").read_bytes())
 FIXTURE = HERE / "sessions.json"
 TOOL_FIXTURE = HERE / "tool-replay.json"
 MEMORY_FIXTURE = HERE / "memory.json"
+FORGET_REFRESH_FIXTURE = HERE / "forget-refresh.json"
+FORGET_REFRESH_PHASES = {
+    "refresh": ("forgetBeforeRefresh", "forgetDuringRefresh", "forgetAfterRefresh"),
+    "reopen": ("forgetAfterReopen", "forgetAfterRetry"),
+}
+FORGET_REFRESH_OBSERVATIONS = tuple(name for names in FORGET_REFRESH_PHASES.values() for name in names)
 RETRIEVAL_FIXTURE = HERE / "retrieval.json"
 RETRIEVAL_OBSERVATIONS = tuple(mode + case for mode in ("vector", "hybrid")
                                for case in ("Semantic", "Mixed", "Tie", "Dated", "Threshold", "Oblique", "Empty", "Reopen"))
@@ -33,7 +39,8 @@ MEMORY_OBSERVATIONS = ("fileDiscovery", "excerpt", "keywordSearch", "citations",
                        "repair", "promotionRanking", "promotionWrite", "forgetWorkspace")
 OBSERVATIONS = ("history", "overlappingReads", "restart", "restartAdmission", "followup", "followupAdmission", "compaction", "compactionAppend",
                 "compactionAllowedCompleted", "compactionAllowedPending",
-                "compactionRefusedCompleted", "compactionRefusedPending", *MEMORY_OBSERVATIONS, *RETRIEVAL_OBSERVATIONS, *REDACTION_ROUTES, *SESSION_INDEX_OBSERVATIONS)
+                "compactionRefusedCompleted", "compactionRefusedPending", *MEMORY_OBSERVATIONS, *FORGET_REFRESH_OBSERVATIONS,
+                *RETRIEVAL_OBSERVATIONS, *REDACTION_ROUTES, *SESSION_INDEX_OBSERVATIONS)
 
 
 def verify_package(package, archive):
@@ -126,6 +133,28 @@ def observe_memory(directory, checkout, node, env, *, native):
     return rows
 
 
+def observe_forget_refresh(directory, checkout, node, env, *, native):
+    state = directory / "forget-refresh"
+    state.mkdir()
+    rows = {}
+    for phase, names in FORGET_REFRESH_PHASES.items():
+        if native:
+            _run_native_suite(checkout, node, {**env, "FORGET_FIXTURE": str(FORGET_REFRESH_FIXTURE),
+                                              "FORGET_RESULTS": str(state), "FORGET_PHASE": phase},
+                              "extensions/memory-core/src/memory", "forget-refresh.probe.ts")
+        else:
+            _run_probe([sys.executable, "-m", "equivalence.targets.current.forget_refresh", phase, state,
+                        FORGET_REFRESH_FIXTURE], ROOT, env)
+        sample = json.loads((state / f"{phase}.json").read_bytes())
+        if set(sample) != set(names):
+            raise ValueError(f"Incomplete forget observations during {phase}")
+        rows.update(sample)
+    fixture = json.loads(FORGET_REFRESH_FIXTURE.read_bytes())
+    if rows["forgetBeforeRefresh"] != {key: [fixture[key]["path"]] for key in ("target", "control")}:
+        raise ValueError("Both notes must be searchable before the refresh")
+    return rows
+
+
 def observe_provider_redaction(directory, checkout, node, env, *, native):
     phases = ("write", "reopen")
     if native:
@@ -214,6 +243,7 @@ def observe(directory, checkout, node, package, *, native):
     rows.update(tool_rows)
     rows.update(observe_memory(directory, checkout, node, env, native=native))
     rows.update(observe_provider_redaction(directory, checkout, node, env, native=native))
+    rows.update(observe_forget_refresh(directory, checkout, node, env, native=native))
     rows.update(observe_retrieval(directory, checkout, node, env, native=native))
     rows.update(observe_session_index(directory, checkout, node, env, native=native))
     if set(rows) != set(OBSERVATIONS):
@@ -240,13 +270,14 @@ def run(checkout, node, package, archive, report, *, smoke):
     output = {"mode": "smoke" if smoke else "full", "target": reference, "npmIntegrity": PIN["npmIntegrity"], "sdk": sdk,
               "fixtureSha256": hashlib.sha256(FIXTURE.read_bytes()).hexdigest(),
               "memoryFixtureSha256": hashlib.sha256(MEMORY_FIXTURE.read_bytes()).hexdigest(),
+              "forgetRefreshFixtureSha256": hashlib.sha256(FORGET_REFRESH_FIXTURE.read_bytes()).hexdigest(),
               "retrievalFixtureSha256": hashlib.sha256(RETRIEVAL_FIXTURE.read_bytes()).hexdigest(),
               "toolFixtureSha256": hashlib.sha256(TOOL_FIXTURE.read_bytes()).hexdigest(),
               "sessionIndexFixtureSha256": hashlib.sha256(SESSION_INDEX_FIXTURE.read_bytes()).hexdigest(),
               "providerRedactionFixtureSha256": hashlib.sha256(REDACTION_FIXTURE.read_bytes()).hexdigest(),
               "providerToolResultsMasked": {"sdk": provider_results_masked(python), "openclaw": provider_results_masked(native)},
               "toolSurfaces": {"openclaw": native_tools, "sdk": sdk_tools},
-              "scope": "session history, restart, compaction, workspace files, keyword, vector and hybrid search, citations, forget, repair, promotion, provider tool redaction and background session indexing", "fullScopePassed": False,
+              "scope": "session history, restart, compaction, workspace files, keyword, vector and hybrid search, citations, forget during refresh, repair, promotion, provider tool redaction and background session indexing", "fullScopePassed": False,
               "observations": cases}
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_text(json.dumps(output, indent=2, ensure_ascii=True, allow_nan=False) + "\n")

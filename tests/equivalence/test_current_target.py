@@ -105,6 +105,19 @@ def test_memory_fixture_exercises_indexed_forget_repair_and_promotion(tmp_path):
     assert rows["promotionWrite"]["applied"] == [rows["promotionRanking"][0]["key"]]
 
 
+def test_index_refresh_cannot_restore_a_forgotten_note(tmp_path):
+    rows = compare.observe_forget_refresh(tmp_path, tmp_path, None, {"HOME": str(tmp_path), "TZ": "UTC"},
+                                         native=False)
+    retained = {"target": [], "control": ["memory/calendar.md"]}
+    assert rows == {
+        "forgetBeforeRefresh": {"target": ["memory/reminder.md"], "control": ["memory/calendar.md"]},
+        "forgetDuringRefresh": retained,
+        "forgetAfterRefresh": {**retained, "refresh": "revisionConflict"},
+        "forgetAfterReopen": retained,
+        "forgetAfterRetry": retained,
+    }
+
+
 def test_provider_results_masked_in_live_requests_storage_and_replay(tmp_path):
     rows = compare.observe_provider_redaction(tmp_path, tmp_path, None, {"HOME": str(tmp_path), "TZ": "UTC"}, native=False)
     assert set(rows) == {"redactionOpenAI", "redactionOpenRouter", "redactionAnthropic", "redactionGoogle"}

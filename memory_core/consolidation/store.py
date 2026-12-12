@@ -238,22 +238,26 @@ def empty_recall_store(now_ms: int) -> dict[str, Any]:
     return {"version": 1, "updatedAt": iso_ms(now_ms), "entries": {}}
 
 
-def read_recall_store(path: Path, now_ms: int) -> dict[str, Any]:
-    """Read the recall store; a missing or unparsable file reads as empty."""
-    if not path.exists():
-        return empty_recall_store(now_ms)
+def read_store_entries(path: Path, name: str) -> dict[str, Any]:
+    """A missing store starts empty. An unreadable store cannot authorize a write."""
     try:
         raw = json.loads(path.read_text(encoding="utf-8"))
-    except json.JSONDecodeError:
+    except FileNotFoundError:
+        return {"entries": {}}
+    if not isinstance(raw, dict) or not isinstance(raw.get("entries"), dict):
+        raise ValueError(f"Short-term {name} store does not contain a readable entries object.")
+    return raw
+
+
+def read_recall_store(path: Path, now_ms: int, *, for_update: bool = False) -> dict[str, Any]:
+    """Read recall evidence, tolerating incomplete data only for a read-only view."""
+    try:
+        raw = read_store_entries(path, "recall")
+    except ValueError:
+        if for_update:
+            raise
         return empty_recall_store(now_ms)
-    entries = raw.get("entries") if isinstance(raw, dict) else None
-    return {
-        "version": 1,
-        "updatedAt": str(raw.get("updatedAt") or iso_ms(now_ms))
-        if isinstance(raw, dict)
-        else iso_ms(now_ms),
-        "entries": entries if isinstance(entries, dict) else {},
-    }
+    return {"version": 1, "updatedAt": str(raw.get("updatedAt") or iso_ms(now_ms)), "entries": raw["entries"]}
 
 
 def write_recall_store(path: Path, store: dict[str, Any]) -> None:
@@ -276,7 +280,8 @@ def read_canonical_recall_store(
     from memory_core.consolidation.store_normalization import normalize_short_term_recall_store
 
     canonical = normalize_short_term_recall_store(
-        _canonical_store_payload(path), now_ms, for_publication=for_publication)
+        read_store_entries(path, "recall") if for_publication else _canonical_store_payload(path),
+        now_ms, for_publication=for_publication)
     _enforce_short_term_recall_store_retention(canonical)
     return canonical
 
@@ -288,17 +293,15 @@ def read_canonical_phase_signal_store(path: Path, now_ms: int) -> dict[str, Any]
     return normalize_short_term_phase_signal_store(_canonical_store_payload(path), now_ms)
 
 
-def read_phase_signal_store(path: Path, now_ms: int) -> dict[str, Any]:
-    """Read the phase-signal store, dropping entries idle for more than 30 days."""
-    if not path.exists():
-        return {"version": 1, "updatedAt": iso_ms(now_ms), "entries": {}}
+def read_phase_signal_store(path: Path, now_ms: int, *, for_update: bool = False) -> dict[str, Any]:
+    """Read phase signals, dropping entries idle for more than 30 days."""
     try:
-        raw = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
-        return {"version": 1, "updatedAt": iso_ms(now_ms), "entries": {}}
-    entries = raw.get("entries") if isinstance(raw, dict) else None
-    if not isinstance(entries, dict):
-        entries = {}
+        raw = read_store_entries(path, "phase signal")
+    except (OSError, ValueError):
+        if for_update:
+            raise
+        return empty_recall_store(now_ms)
+    entries = raw["entries"]
     active_entries = {}
     for key, entry in entries.items():
         if not isinstance(key, str) or not isinstance(entry, dict):
@@ -308,9 +311,7 @@ def read_phase_signal_store(path: Path, now_ms: int) -> dict[str, Any]:
         active_entries[key] = normalize_phase_signal_entry(key, entry)
     return {
         "version": 1,
-        "updatedAt": str(raw.get("updatedAt") or iso_ms(now_ms))
-        if isinstance(raw, dict)
-        else iso_ms(now_ms),
+        "updatedAt": str(raw.get("updatedAt") or iso_ms(now_ms)),
         "entries": active_entries,
     }
 

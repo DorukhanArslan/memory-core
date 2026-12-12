@@ -53,6 +53,8 @@ Each SDK link below gives the number of passing cases in that test file. The Ope
 
 The source check passed for the default flush token margin, one daily-file prompt instruction and two storage format identifiers. Runtime flush policy includes a private maintenance conversation and an append-only daily note. [Source check](../tests/integration/test_extracted_upstream_constants.py) · [Flush contract](https://github.com/openclaw/openclaw/blob/v2026.12.4/docs/concepts/memory.md#automatic-memory-flush)
 
+For the same one-hour task, both migrations preserved the checklist bytes, SHA-256 and scratch revision 2. Both scheduled the task one millisecond after the migration clock and kept the job ID on a repeat run. OpenClaw also saved a 30-minute monitor and an ordinary `agentTurn` task routed to the owner session. The SDK saved a `systemEvent` task with `next-heartbeat` wake mode and retained monitor ownership without a scheduled monitor job. These routing differences remain open. [Paired migration](../tests/integration/test_heartbeat_migration_source.py)
+
 OpenClaw schedules periodic checks as ordinary automation jobs. Doctor converts existing monitors. Event and restart follow-ups use the original session. The SDK also exposes dedicated heartbeat prompt and task calls. A passing SDK task test alone cannot establish equivalent ordinary-job execution. [OpenClaw migration and delivery](https://github.com/openclaw/openclaw/blob/v2026.12.4/docs/gateway/heartbeat.md) · [SDK dispatch](../tests/unit/test_host_kit_heartbeat.py#L299)
 
 | OpenClaw tests run separately | Result |

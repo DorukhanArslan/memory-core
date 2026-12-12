@@ -850,12 +850,35 @@ class FileAutomationStore:
 
     def claim_heartbeat_task(self, agent_id: str, job_id: str, now_ms: int, *, forced: bool) -> AutomationJob | str:
         """Atomically reserve one due task. Other host invocations see its running marker."""
+        return self._claim_due_job(agent_id, job_id, now_ms, forced=forced, session_key=None)
+
+    def claim_session_job(self, agent_id: str, session_key: str, job_id: str, now_ms: int) -> AutomationJob | str:
+        """Reserve a due ordinary agent turn for the host that admitted this session.
+
+        A successful reservation carries the stored message and session target. Settle it
+        with ``complete_claimed_job``. A concurrent or repeated request runs no second turn.
+        """
+        from memory_core.session_visibility import resolve_session_agent_id
+
+        if not session_key.startswith("agent:") or resolve_session_agent_id(session_key) != agent_id:
+            return "not-due"
+        return self._claim_due_job(agent_id, job_id, now_ms, forced=False, session_key=session_key)
+
+    def _claim_due_job(
+        self, agent_id: str, job_id: str, now_ms: int, *, forced: bool, session_key: str | None,
+    ) -> AutomationJob | str:
         with self._locked() as data:
             for index, row in enumerate(data["jobs"]):
                 if not isinstance(row, dict) or row.get("id") != job_id:
                     continue
                 job = AutomationJob.from_json(row)
-                if job.agent_id != agent_id or not is_heartbeat_task_job(job):
+                if job.agent_id != agent_id:
+                    return "not-due"
+                if session_key is None:
+                    if not is_heartbeat_task_job(job):
+                        return "not-due"
+                elif (job.agent_turn is None or job.session_target != f"session:{session_key}"
+                      or job.options.get("sessionKey") != session_key):
                     return "not-due"
                 if job.running_at_ms is not None or job.queued_at_ms is not None:
                     return "already-running"
@@ -870,12 +893,15 @@ class FileAutomationStore:
 
     def complete_claimed_job(self, claim: AutomationJob, completed: AutomationJob) -> bool:
         """Commit a matching durable reservation while preserving independent edits/removal."""
+        receipt = claim.runtime_state.get("runningReceiptId")
+        if not isinstance(receipt, str) or not receipt or (completed.id, completed.agent_id) != (claim.id, claim.agent_id):
+            return False
         with self._locked() as data:
             for index, row in enumerate(data["jobs"]):
                 if not isinstance(row, dict) or row.get("id") != claim.id:
                     continue
                 current = AutomationJob.from_json(row)
-                if current.runtime_state.get("runningReceiptId") != claim.runtime_state.get("runningReceiptId"):
+                if current.agent_id != claim.agent_id or current.runtime_state.get("runningReceiptId") != receipt:
                     return False
                 if current == claim:
                     if ((current.calendar_schedule or {}).get("kind") == "at"

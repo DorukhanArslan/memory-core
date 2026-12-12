@@ -176,7 +176,7 @@ def run_managed_dreaming_turn(
         inputs = []
         phase_failed = False
         def failed_phase(phase, error):
-            logger.error("memory-core: %s dreaming failed for workspace %s: %s", phase, root, error)
+            logger.error("%s dreaming failed for workspace %s: %s", phase, root, error)
             if on_event:
                 on_event({"type": "memory.dream.completed", "timestamp": iso_ms(now), "phase": phase,
                           "outcome": "failed", "error": str(error), "lineCount": 0,

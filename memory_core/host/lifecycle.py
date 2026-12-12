@@ -39,6 +39,7 @@ from memory_core.responses_egress import OPENAI_RESPONSES_APIS
 from memory_core.session_catalog import MemorySessionCatalog, normalize_session_agent_id
 from memory_core.session_transcript_append import message_idempotency_key, resolve_message_append_parent, timestamp_ms_to_iso
 from memory_core.transcript_tree import select_visible_transcript_events
+from memory_core.standing_intents import IntentAudience
 from memory_core.session_visibility import is_incognito_session_key, resolve_session_agent_id
 from memory_core.tools.common import format_error_message
 from memory_core.turn_tool_dispatch import TurnTool, TurnToolDispatcher
@@ -255,7 +256,8 @@ class HostTurn:
                  publication_turn_id: str | None = None,
                  projection_messages: Sequence[Mapping[str, Any]] | None = None,
                  model_prompt: ModelPrompt | None = None, context_window_tokens: int | None = None,
-                 responses: bool = False, dated_daily_notes: bool = False) -> None:
+                 responses: bool = False, dated_daily_notes: bool = False,
+                 intent_audience: IntentAudience | None = None) -> None:
         self._runner = runner
         self.turn_id = turn_id
         self._publication_turn_id = publication_turn_id or turn_id
@@ -279,7 +281,7 @@ class HostTurn:
         self._completed_calls: set[str] = set()
         self._counter = 0
         if flush is None:
-            specs = runner.kit.tools(dated_daily_notes=dated_daily_notes)
+            specs = context.tools if context is not None else runner.kit.tools(dated_daily_notes=dated_daily_notes)
             self._publication_tools = frozenset(spec["name"] for spec in specs
                 if spec["name"] in CURATION_OPERATIONS)
             observer = trust.write_observer(store=runner.artifact_provenance,
@@ -287,7 +289,7 @@ class HostTurn:
                 session_id=session.session_id, session_key=session.session_key, now=runner._clock)
             tools = [TurnTool(spec["name"], lambda _id, args, name=spec["name"]:
                 runner.kit.dispatch(name, args, session=session, write_provenance=observer,
-                                    dated_daily_notes=dated_daily_notes)) for spec in specs]
+                                    dated_daily_notes=dated_daily_notes, intent_audience=intent_audience)) for spec in specs]
             tools.extend(runner.extra_tools)
             self.tools = tuple(deepcopy(specs))
         else:
@@ -1031,7 +1033,8 @@ class HostSessionRunner:
                        execute_flush: Callable[[HostTurn], Awaitable[HostModelResult | None]] | None = None,
                        request_id: str | None = None, sender_is_owner: bool | None = True,
                        context_window_tokens: int | None = None,
-                       prompt_context: RuntimePromptInput | None = None) -> HostTurnOutcome:
+                       prompt_context: RuntimePromptInput | None = None,
+                       intent_audience: IntentAudience | None = None) -> HostTurnOutcome:
         """Run the real host callback and hold admission until its accepted work settles.
 
         Caller cancellation remains cancellation, but is delivered only after
@@ -1058,7 +1061,7 @@ class HostSessionRunner:
             self._intent_turn_id = None
             capture = _RunCapture(self.session, [], [], [])
             producer = asyncio.create_task(self._produce(user_message, execute, execute_flush, turn_id,
-                sender_is_owner, context_window_tokens, capture, prompt_context))
+                sender_is_owner, context_window_tokens, capture, prompt_context, intent_audience))
             while True:
                 try:
                     outcome = await asyncio.shield(producer)
@@ -1290,7 +1293,8 @@ class HostSessionRunner:
 
     async def _produce(self, user_message, execute, execute_flush, turn_id, sender_is_owner,
                        context_window_tokens, capture: _RunCapture,
-                       prompt_context: RuntimePromptInput | None = None) -> HostTurnOutcome:
+                       prompt_context: RuntimePromptInput | None = None,
+                       intent_audience: IntentAudience | None = None) -> HostTurnOutcome:
         state = self.session
         failures: list[HostTurnFailure] = []
         appends = capture.appends
@@ -1340,7 +1344,9 @@ class HostSessionRunner:
                     auxiliary = self.catalog.get_session_entry(state.session_key)[_STATE]
             phase = "before-turn"
             dated_daily_notes = self.interrupted_publication == "openclaw"
-            context = self.kit.before_turn(state, dated_daily_notes=dated_daily_notes)
+            if isinstance(user_message, Mapping) and user_message.get("provenance"):
+                intent_audience = None
+            context = self.kit.before_turn(state, dated_daily_notes=dated_daily_notes, intent_audience=intent_audience)
             state = context.session
             capture.state = state
             user = {"role": "user", "content": user_message} if isinstance(user_message, str) else deepcopy(dict(user_message))
@@ -1470,6 +1476,14 @@ class HostSessionRunner:
             if suppress and not skip:
                 model_messages = [*model_messages, deepcopy(user)]
                 projection_messages = [*projection_messages, deepcopy(user)]
+            if intent_audience is not None and not skip and not suppress and isinstance(user.get("content"), str):
+                prefix = self.kit.matching_reminders(state, user["content"], intent_audience)
+                if prefix:
+                    context = replace(context, prepend_context=prefix)
+                    if prompt_owner is None:
+                        prompt_owner = self._prepare_model_prompt(user["content"], RuntimePromptInput(),
+                            context, turn_id, context_window_tokens)
+                    prompt_owner.model_prompt = prefix + "\n\n" + prompt_owner.model_prompt
             if prompt_owner is not None and not skip:
                 prompt_owner.bind_current_user(projection_messages[-1], len(projection_messages) - 1,
                     prior_messages=projection_messages[:-1])
@@ -1479,7 +1493,8 @@ class HostSessionRunner:
                 self._append_model_snapshot(prompt_owner)
             turn = HostTurn(self, turn_id, state, context, model_messages, trust,
                 projection_messages=projection_messages, model_prompt=prompt_owner,
-                context_window_tokens=context_window_tokens, responses=responses, dated_daily_notes=dated_daily_notes)
+                context_window_tokens=context_window_tokens, responses=responses, dated_daily_notes=dated_daily_notes,
+                intent_audience=intent_audience)
             self._active_turn = turn
             phase = "model"
             try:

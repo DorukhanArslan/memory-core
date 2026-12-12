@@ -109,6 +109,10 @@ On a reset, OpenClaw skips capture when the session key is incognito or the endi
 
 Both archive readers returned the exact JSONL bytes for plain text, a single compressed frame, joined frames and a compressed empty input. Both rejected an interrupted final frame. The source files stayed byte-identical. [Archive comparison](../tests/integration/test_archive_read_source.py)
 
+### Managed dreaming
+
+Seven trigger cases and five full sweeps matched. An ordinary message could not start a sweep. A trusted heartbeat could start one without a pending queue entry. Light, REM and deep shared one diary entry. Both systems preserved an existing note at a 120-character budget, excluded an untrusted daily note and kept the light-phase diary when the REM report failed. The comparison checks the model request, phase signals, source note, diary and reports. [Paired sweep](../tests/integration/test_managed_dreaming_source.py)
+
 ## Reference features and release boundaries
 
 | Feature | SDK 0.2.0 evidence and boundary |

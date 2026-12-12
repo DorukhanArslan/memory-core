@@ -16,8 +16,8 @@ from memory_core.config import MemoryConfig
 from memory_core.consolidation._util import iso_ms
 from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
 from memory_core.consolidation.artifacts import update_dreams_file
-from memory_core.consolidation.dream_narrative import append_fallback_narrative, run_dream_narrative
-from memory_core.consolidation.dreaming import DreamingIngestion, run_dreaming_sweep
+from memory_core.consolidation.dream_narrative import DreamNarrative, combine_dream_narratives
+from memory_core.consolidation.dreaming import DreamingIngestion, ingest_phase_signals, publish_dreaming_phase
 from memory_core.consolidation.dreaming_repair import repair_dreaming_recall
 from memory_core.consolidation.light_phase import LightDreamingOptions, _managed_phase_block, _publish
 from memory_core.consolidation.llm_consolidation import DeepConsolidation, LlmConsolidationOptions
@@ -61,19 +61,11 @@ class ManagedDreamingOptions:
     model: str | None = None
 
 
-def _is_managed_turn(trigger, body, session_key, agent_id, read_pending):
-    if trigger not in ("cron", "heartbeat"):
-        return False
-    if not any(re.sub(r"^\[cron:[^\]]+\]\s*", "", js_trim(line)) == DREAMING_EVENT_TEXT
-               for line in re.split(r"\r?\n", body or "")):
-        return False
-    if trigger == "cron":
-        return True
-    key = js_trim(session_key or "")
-    keys = [key, key.removesuffix(":heartbeat")] if key.endswith(":heartbeat") else [key]
-    return bool(key and read_pending and any(
-        str(e.get("contextKey", "")).startswith("cron:") and js_trim(e.get("text") or "") == DREAMING_EVENT_TEXT
-        for session in keys for e in read_pending(session, agent_id)))
+def _is_managed_turn(trigger, body):
+    return trigger in ("cron", "heartbeat") and any(
+        re.sub(r"^\[cron:[^\]]+\]\s*", "", js_trim(line)) == DREAMING_EVENT_TEXT
+        for line in re.split(r"\r?\n", body or "")
+    )
 
 
 def _write_deep_report(root, lines, has_content, options, now, on_event):
@@ -92,7 +84,7 @@ def _write_deep_report(root, lines, has_content, options, now, on_event):
         on_event(event)
 
 
-def _run_deep(target, options, owner, agent_ids, complete, now, identity, state_dir, on_event, dispatch, stats):
+def _run_deep(target, options, owner, agent_ids, complete, now, identity, state_dir, on_event, stats):
     root = target.config.workspace_dir
     repair = repair_dreaming_recall(root, now)
     policy = options.policy
@@ -133,19 +125,11 @@ def _run_deep(target, options, owner, agent_ids, complete, now, identity, state_
         lines.append(f"- Not promoted: {sum(counts.values())} candidate(s) ({summary}).")
     _write_deep_report(root, lines, bool(repair or promoted or counts.keys() - {"memory budget"}),
                        options, now, on_event)
-    status = "skipped"
-    if promoted:
-        if complete is None:
-            append_fallback_narrative(root, now, options.timezone)
-        else:
-            snippets = [c.snippet for c in promoted if c.snippet]
-            if snippets:
-                def narrate():
-                    return run_dream_narrative(workspace_dir=root, agent_id=owner, complete=complete, model=options.model,
-                        snippets=snippets, promotions=snippets, source_entry_keys=list(dict.fromkeys(c.key for c in promoted)),
-                        now_ms=now, timezone=options.timezone)
-                status = dispatch(narrate) if dispatch else narrate()
-    return status
+    snippets = tuple(c.snippet for c in promoted if c.snippet)
+    if snippets:
+        return DreamNarrative(snippets, tuple(dict.fromkeys(c.key for c in promoted)),
+                              promotions=snippets, model=options.model)
+    return None
 
 
 def run_managed_dreaming_turn(
@@ -155,15 +139,15 @@ def run_managed_dreaming_turn(
     submit_narrative: Callable | None = None, identity: RuntimeIdentity = MEMORY_CORE_RUNTIME_IDENTITY,
     state_dir: Path | None = None, on_event: Callable | None = None, logger: logging.Logger = _LOG,
 ) -> dict | None:
-    """Run the managed before-agent-reply hook with its queued event and resolved host roster.
+    """Run the managed before-agent-reply hook with the host's trusted trigger and workspace roster.
 
     The host supplies current time, an optional keyed state directory and an optional model. A cron
     caller can supply its task queue. Heartbeat turns await diary publication before returning.
     """
-    if not _is_managed_turn(trigger, cleaned_body, session_key, agent_id, read_pending_events):
+    if not _is_managed_turn(trigger, cleaned_body):
         return None
     if not options.policy.enabled:
-        return {"handled": True, "reason": "memory-core: short-term dreaming disabled"}
+        return {"handled": True, "reason": "memory-core: short-term dreaming disabled"} if trigger == "cron" else None
     if not workspaces:
         return {"handled": True, "reason": "memory-core: short-term dreaming missing workspace"}
     if options.policy.limit == 0:
@@ -188,32 +172,59 @@ def run_managed_dreaming_turn(
         owner = (agent_id or "").lower().strip()
         owner = owner if owner in ids else min(ids, default=owner) or None
         now = now_ms() if now_ms else time.time_ns() // 1_000_000
-        try:
-            for phase, opts, limit, ingestion in (
-                ("light", options.light, options.light_limit, options.light_ingestion),
-                ("rem", options.rem, options.rem_limit, options.rem_ingestion),
-            ):
-                phase_options = replace(opts, complete=complete, storage_mode=options.storage_mode,
-                                        separate_reports=options.separate_reports)
-                result = run_dreaming_sweep(config=target.config, store=target.store, phase=phase, limit=limit,
-                    ingestion=replace(ingestion, agent_ids=ids, limit=limit), now_ms=now,
-                    timezone=options.timezone, identity=identity, origins=target.origins, on_event=on_event,
-                    agent_id=owner, dispatch_narrative=dispatch, **{phase + "_options": phase_options})
-                narratives[result.narrative_status] += 1
-        except Exception as error:
-            failed += 1
-            logger.error("memory-core: dreaming sweep failed for workspace %s: %s", root, error)
-            continue
-        try:
-            status = _run_deep(target, options, owner, ids, complete, now, identity,
-                               state_dir, on_event, dispatch, stats)
-            narratives[status] += 1
-        except Exception as error:
-            failed += 1
-            logger.error("memory-core: dreaming promotion failed for workspace %s: %s", root, error)
+        prepared = []
+        inputs = []
+        phase_failed = False
+        def failed_phase(phase, error):
+            logger.error("%s dreaming failed for workspace %s: %s", phase, root, error)
             if on_event:
-                on_event({"type": "memory.dream.completed", "timestamp": iso_ms(now), "phase": "deep",
-                          "outcome": "failed", "error": str(error), "lineCount": 0, "storageMode": options.storage_mode})
+                on_event({"type": "memory.dream.completed", "timestamp": iso_ms(now), "phase": phase,
+                          "outcome": "failed", "error": str(error), "lineCount": 0,
+                          "storageMode": options.storage_mode})
+
+        for phase, opts, limit, ingestion in (
+            ("light", options.light, options.light_limit, options.light_ingestion),
+            ("rem", options.rem, options.rem_limit, options.rem_ingestion),
+        ):
+            if not opts.enabled or limit <= 0:
+                continue
+            phase_options = replace(opts, complete=None, storage_mode=options.storage_mode,
+                                    separate_reports=options.separate_reports)
+            source = replace(ingestion, agent_ids=ids, limit=limit,
+                             provenance=ingestion.provenance or target.artifact_provenance)
+            try:
+                result = ingest_phase_signals(config=target.config, phase=phase, now_ms=now, timezone=options.timezone,
+                                              identity=identity, ingestion=source, origins=target.origins, on_event=on_event)
+            except Exception as error:
+                failed_phase(phase, error)
+                phase_failed = True
+                break
+            inputs.append((phase, limit, phase_options, result))
+
+        for phase, limit, phase_options, result in inputs:
+            try:
+                report = publish_dreaming_phase(config=target.config, phase=phase, now_ms=now, timezone=options.timezone,
+                                                limit=limit, options=phase_options, on_event=on_event,
+                                                ingestion_result=result)
+            except Exception as error:
+                failed_phase(phase, error)
+                phase_failed = True
+                break
+            if report.narrative is not None:
+                prepared.append(report.narrative)
+        if phase_failed:
+            failed += 1
+        else:
+            try:
+                deep = _run_deep(target, options, owner, ids, complete, now, identity, state_dir, on_event, stats)
+                if deep is not None:
+                    prepared.append(deep)
+            except Exception as error:
+                failed += 1
+                failed_phase("deep", error)
+        if prepared:
+            status = combine_dream_narratives(prepared).publish(root, owner, complete, now, options.timezone, dispatch)
+            narratives[status] += 1
     summary = (f"memory-core: dreaming promotion complete (workspaces={len(by_root)}, candidates={stats['candidates']}, "
                f"applied={stats['applied']}, failed={failed}, degraded={narratives['degraded']}, "
                f"narrativesPending={narratives['pending']}).")

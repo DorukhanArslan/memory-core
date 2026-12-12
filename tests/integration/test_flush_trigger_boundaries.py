@@ -1,14 +1,9 @@
 """Compare flush admission for identical usage, transcript-size and workspace inputs."""
 
 import json
-import os
-from pathlib import Path
-import shutil
 
 import pytest
 
-from equivalence.harness import _validate_reference
-from equivalence.targets.current.compare import PIN, _run_native_suite
 from memory_core.memory_flush import (
     SESSION_TOTAL_TOKENS_VERSION, build_memory_flush_plan, resolve_memory_flush_runtime_accounting,
 )
@@ -33,7 +28,7 @@ CASES = [
 
 
 @pytest.mark.parametrize("backend", ["sdk", "openclaw"])
-def test_flush_admission_at_boundaries(tmp_path, backend):
+def test_flush_admission_at_boundaries(tmp_path, backend, run_openclaw_probe):
     cases = []
     for name, tokens, size, writable, previous, _ in CASES:
         entry = {"sessionId": "boundary-case", "updatedAt": 10, "compactionCount": 2}
@@ -52,16 +47,8 @@ def test_flush_admission_at_boundaries(tmp_path, backend):
             ).decision.should_flush for case in cases
         }
     else:
-        checkout = os.environ.get("OPENCLAW_ORACLE_REPO")
-        if not checkout:
-            pytest.skip("Set OPENCLAW_ORACLE_REPO to run the pinned OpenClaw comparison")
-        node = Path(shutil.which("node") or "")
-        reference = _validate_reference(Path(checkout), node, PIN)
-        assert reference["tree"] == PIN["tree"] and reference["nodeVersion"] == "v" + PIN["releaseNode"]
         (tmp_path / "cases.json").write_text(json.dumps({"cases": cases, "window": WINDOW, "byteLimit": BYTE_LIMIT}))
-        env = {"HOME": str(tmp_path), "PATH": str(node.parent) + os.pathsep + os.defpath,
-               "TZ": "UTC", "FLUSH_CASE_DIR": str(tmp_path)}
-        _run_native_suite(Path(checkout), node, env, "src/auto-reply/reply",
-                          Path(__file__).with_name("openclaw_flush_threshold.probe.ts"), "--pool=forks")
+        run_openclaw_probe(tmp_path, "src/auto-reply/reply", "openclaw_flush_threshold.probe.ts",
+                          FLUSH_CASE_DIR=str(tmp_path))
         decisions = json.loads((tmp_path / "decisions.json").read_bytes())
     assert decisions == {name: expected for name, *_, expected in CASES}

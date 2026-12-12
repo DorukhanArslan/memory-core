@@ -209,31 +209,29 @@ def test_deadline_with_keyword_hits_returns_them_as_a_partial_result(
     ]
     assert result["warning"].endswith(
         "Only memory-file keyword matches are included; semantic memory retrieval did not "
-        "finish within the search time limit. Session transcript results are not included."
+        "finish within the search time limit. Chat history results are not included."
     )
     # A partial result is not a failure of the index: no cooldown pauses the next search.
     assert read_memory_search_tool_cooldown(memory_search_tool_cooldown_key(cfg, store)) is None
     assert "partial" not in memory_search(cfg, store, query="glacier", corpus="memory")
 
 
-def test_timeout_records_a_cooldown_that_skips_the_provider(tmp_path, monkeypatch, clock):
-    monkeypatch.setattr(memory_search_module, "_deadline_seconds", lambda ms: 0.05)
+def test_timeout_allows_an_immediate_provider_retry(tmp_path, monkeypatch, clock):
     provider = _ControlledProvider()
     cfg, store = _vector_store(tmp_path, provider)
     provider.hang = True
     try:
-        memory_search(cfg, store, query=NO_KEYWORD_MATCH, corpus="memory")
+        with monkeypatch.context() as timer:
+            timer.setattr(memory_search_module, "_deadline_seconds", lambda ms: 0.05)
+            first = memory_search(cfg, store, query=NO_KEYWORD_MATCH, corpus="memory")
+        assert first["timedOut"] is True
     finally:
+        provider.hang = False
         provider.release.set()
-    provider.hang = False
     calls = provider.calls
-
-    paused = memory_search(cfg, store, query="glacier", corpus="memory")
-
-    assert paused["error"] == "memory_search timed out after 30s"
-    # The cooldown keeps the deadline provenance of the failure it replays.
-    assert paused["timedOut"] is True
-    assert provider.calls == calls
+    retry = memory_search(cfg, store, query="glacier", corpus="memory")
+    assert retry["results"] and not retry.get("timedOut")
+    assert provider.calls > calls
 
 
 def test_store_errors_become_unavailable_results_with_a_cooldown(tmp_path, clock):

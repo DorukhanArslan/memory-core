@@ -87,6 +87,10 @@ The SDK reported a cancelled flush. OpenClaw returned `failed`. Both admitted a 
 
 Under foreground compaction pressure, both systems waited for the private checkpoint. Cancelling the owner before the write or after its receipt stopped compaction. The SDK kept the queued input and stored no new summary. After a completed checkpoint, OpenClaw reached the compactor and the SDK committed one summary with the new input. The OpenClaw probe stops at compactor entry. [SDK admission cases](../tests/integration/test_queued_checkpoint_recovery.py) · [OpenClaw probe](../tests/integration/openclaw_flush_cancel.probe.ts)
 
+### Keep private sessions out of daily notes
+
+On a reset, OpenClaw skips capture when the session key is incognito or the ending entry carries the incognito flag. The SDK applies the same check before reading a transcript. Both systems kept the private cases out of daily notes and the next startup prelude. The public control produced identical file names, bytes and startup text. The reopened SDK index returned the public note. [Paired reset test](../tests/integration/test_session_memory_reset_source.py)
+
 ## Other open comparisons
 
 | Behavior | Current evidence | Missing result on the same input |

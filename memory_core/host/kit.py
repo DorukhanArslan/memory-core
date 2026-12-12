@@ -202,12 +202,12 @@ class ResetTurn:
 class NewSession:
     """A new session after ``/new`` or ``/reset``: same key and kind, new id, fresh entry.
 
-    ``saved`` is the ending session's ``memory/<date>-<slug>.md``; ``reset`` is set for a bare
+    ``saved`` is the ending session's memory file or ``None`` for incognito. ``reset`` is set for a bare
     command only.
     """
 
     session: SessionState
-    saved: SessionMemoryResult
+    saved: SessionMemoryResult | None
     workspace_init: WorkspaceInitResult
     reset: ResetTurn | None
 
@@ -814,8 +814,9 @@ class HostKit:
             self._root,
             session_key=ending.session_key,
             session_id=ending.session_id,
+            incognito=ending.entry.get("incognito") is True,
             session_file=session_file,
-            messages=list(transcript) if transcript is not None else None,
+            messages=transcript,
             source=source,
             now_ms=now,
             timezone=self._timezone,
@@ -823,7 +824,8 @@ class HostKit:
             redactor=redactor,
             artifact_provenance=self._artifact_provenance,
         )
-        self._refresh_owned_index()
+        if saved is not None:
+            self._refresh_owned_index()
         workspace_init = self.ensure()
         reset = None
         if not (text and text.strip()):
@@ -848,10 +850,11 @@ class HostKit:
                 startup_context=startup,
                 prompt=state.prompt,
             )
+        successor = SessionState.new(session_key=ending.session_key, session_id=session_id, kind=ending.kind)
+        if ending.entry.get("incognito") is True:
+            successor = replace(successor, entry={**successor.entry, "incognito": True})
         return NewSession(
-            session=SessionState.new(
-                session_key=ending.session_key, session_id=session_id, kind=ending.kind
-            ),
+            session=successor,
             saved=saved,
             workspace_init=workspace_init,
             reset=reset,

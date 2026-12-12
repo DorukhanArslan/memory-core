@@ -1,11 +1,8 @@
 """Automation jobs: recurring heartbeat tasks as independently scheduled jobs.
 
-At v2026.9.6 a recurring ``tasks:`` entry of the retired HEARTBEAT.md is an automation (cron)
-job of its own (b23c7bd0f84, #113165): an ``every`` schedule, a ``systemEvent`` payload whose
-text is the task prompt, ``sessionTarget: "main"`` and a ``heartbeat-task:`` declaration key.
-When such a job is due, cron hands it to the heartbeat runner as a scheduled task
-(``src/cron/service/timer-execution.ts``: ``{jobId, name, prompt}``), and the heartbeat turn
-lists it in ``Run the following periodic tasks ...``.
+A retired heartbeat becomes an ordinary agent turn with a recurring schedule. Use
+`memory_core.heartbeat_retirement.retire_heartbeat` for that transfer. The store can
+also read and claim a system-event task that has yet to complete the migration.
 
 The host owns the scheduler (timers, retries, run history). memory-core owns the observable
 decisions, ported from ``src/cron/service/jobs-scheduling.ts`` and ``src/cron/schedule.ts``:
@@ -55,6 +52,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Literal, Protocol
 
+from memory_core._file_lock import exclusive_file_lock
 from memory_core._heartbeat_constants import (
     CRON_STORE_CANNOT_PERSIST,
     HEARTBEAT_TASK_DECLARATION_PREFIX,
@@ -575,13 +573,7 @@ class FileAutomationStore:
     def _locked(self) -> Iterator[dict[str, Any]]:
         self.path.parent.mkdir(parents=True, exist_ok=True)
         lock_path = self.path.with_suffix(".lock")
-        with open(lock_path, "a", encoding="utf-8") as lock:
-            try:
-                import fcntl
-
-                fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
-            except (ImportError, OSError):  # no advisory locks on this platform
-                pass
+        with lock_path.open("a+b") as lock, exclusive_file_lock(lock):
             yield self._load()
 
     # -- scratch

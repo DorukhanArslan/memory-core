@@ -56,7 +56,9 @@ def validate_catalog(data: dict[str, Any]) -> None:
     generations = set()
     for job_id, owner in value["owners"].items():
         identity(job_id)
-        if not isinstance(owner, dict) or set(owner) != {"agentId", "generation", "active"} or type(owner["active"]) is not bool:
+        if (not isinstance(owner, dict) or set(owner) - {"agentId", "generation", "active", "converted"}
+                or not {"agentId", "generation", "active"} <= owner.keys()
+                or type(owner["active"]) is not bool or owner.get("converted", True) is not True):
             raise ValueError("invalid persisted heartbeat monitor owner")
         agent = identity(owner["agentId"])
         generation = bounded_integer(owner["generation"], minimum=1)

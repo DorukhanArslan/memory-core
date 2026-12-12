@@ -899,9 +899,11 @@ class SQLiteMemoryStore:
             meta.get("vectorDims") if provider is not None and isinstance(meta, dict)
             and any(previous_counts.get(key, 0) for key in remaining_old) else None
         )
+        declared_dimensions = getattr(embedding_provider, "output_dimensions", None) if provider else None
         if active_dimensions is not None and (
             isinstance(active_dimensions, bool) or not isinstance(active_dimensions, int)
             or active_dimensions <= 0
+            or (declared_dimensions is not None and active_dimensions != declared_dimensions)
         ):
             if selection is not None:
                 raise MemoryIndexRequiresFullReindexError(
@@ -913,6 +915,8 @@ class SQLiteMemoryStore:
             changed = set(snapshots)
             remaining_old = set()
             active_dimensions = None
+        if declared_dimensions is not None:
+            active_dimensions = declared_dimensions
 
         def assert_existing_forget_revision(db: sqlite3.Connection) -> None:
             if rebuild and implicit_forget_fence:

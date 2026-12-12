@@ -102,7 +102,6 @@ from memory_core.consolidation.store import (
     phase_signal_store_path,
     read_canonical_phase_signal_store as read_phase_signal_store,
     read_canonical_recall_store as read_recall_store,
-    recall_store_lock,
     recall_store_path,
     write_recall_store,
 )
@@ -1146,8 +1145,7 @@ def _commit_promotion(
     appended = to_append if committed_content is not None and not consolidated else []
     committed = [*already_written, *(to_append if consolidated else appended)]
 
-    with recall_store_lock(workspace_dir):
-        _mark_promoted(recall_path, committed, now_ms)
+    _mark_promoted(recall_path, committed, now_ms)
     if agent_id and origins is not None and committed_content is not None:
         retained_preimage_keys = commit.retained_preimage_keys if commit is not None else None
         if retained_preimage_keys is None:

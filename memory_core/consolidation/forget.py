@@ -75,7 +75,6 @@ from memory_core.config import MemoryConfig
 from memory_core.consolidation._util import iso_ms, write_json_atomic
 from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
 from memory_core.consolidation.artifacts import DREAMS_FILENAMES, preimage_path, read_memory_preimages
-from memory_core.consolidation.daily_ingestion import INGESTION_LOCK_NAME
 from memory_core.consolidation.markers import PROMOTION_MARKER_PREFIXES
 from memory_core.consolidation.origins import MemoryEntryOrigin, MemoryEntryOriginLedger
 from memory_core.consolidation.session_ingestion import (
@@ -90,7 +89,6 @@ from memory_core.consolidation.store import (
     phase_signal_store_path,
     read_phase_signal_store,
     read_recall_store,
-    recall_store_lock,
     recall_store_path,
 )
 from memory_core.project_name import DIST_NAME
@@ -104,7 +102,7 @@ from memory_core.session_entry import (
     js_date_parse,
     parse_jsonl_records,
 )
-from memory_core.workspace import list_memory_files, workspace_file_lock
+from memory_core.workspace import list_memory_files
 
 FORGET_MAX_ATTEMPTS = 16
 
@@ -748,13 +746,8 @@ def forget_memory_entries(
 
     if dry_run:
         return run()
-    # Replanning keeps the workspace owner; the recall store and the ingestion checkpoint are held
-    # for the whole run (upstream's workspace lock covers them: recordings and ingestion wait).
-    with (
-        memory_workspace_lock(workspace),
-        workspace_file_lock(workspace.resolve(), INGESTION_LOCK_NAME),
-        recall_store_lock(workspace),
-    ):
+    # Hold the same workspace lock as recall writers through tombstoning and publication.
+    with memory_workspace_lock(workspace):
         return run()
 
 

@@ -1,0 +1,62 @@
+name: Publish tested distributions
+
+on:
+  workflow_dispatch:
+    inputs:
+      package_run:
+        description: Successful offline package run on this main commit
+        required: true
+      comparison_run:
+        description: Successful full comparison on this main commit
+        required: true
+
+permissions: {}
+
+jobs:
+  verify:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - name: Verify the producer, comparison and release commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE_RUN: ${{ inputs.package_run }}
+          COMPARISON_RUN: ${{ inputs.comparison_run }}
+        run: |
+          set -eu
+          for id in "$PACKAGE_RUN" "$COMPARISON_RUN"; do
+            [[ "$id" =~ ^[0-9]+$ ]]
+          done
+          verify_run() {
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$1" |
+              jq -e --arg sha "$GITHUB_SHA" --arg workflow ".github/workflows/$2.yml" '
+                .head_sha == $sha and .head_branch == "main" and .conclusion == "success" and .path == $workflow
+                and (.event == "push" or .event == "workflow_dispatch")'
+          }
+          verify_run "$PACKAGE_RUN" offline
+          verify_run "$COMPARISON_RUN" equivalence-december
+          gh run download "$COMPARISON_RUN" --repo "$GITHUB_REPOSITORY" --name current-memory-comparison --dir report
+          jq -e --arg sha "$GITHUB_SHA" '.mode == "full" and .sdk.commit == $sha and .fullScopePassed == true' report/comparison.json
+  publish:
+    needs: verify
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+      actions: read
+      contents: read
+    steps:
+      - uses: astral-sh/setup-uv@bec219d24cd3e171d82865faccec33120bb574f4 # v10.1.0
+        with:
+          version: "0.9.18"
+      - name: Publish the archives installed by package CI
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE_RUN: ${{ inputs.package_run }}
+        run: |
+          gh run download "$PACKAGE_RUN" --repo "$GITHUB_REPOSITORY" --name checked-distributions --dir dist
+          sha256sum dist/*
+          uv publish --trusted-publishing always dist/*

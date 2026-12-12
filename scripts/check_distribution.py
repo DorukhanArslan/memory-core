@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import ast
 from email import message_from_bytes
 from email.message import Message
@@ -496,6 +497,9 @@ def _run(command: list[str], *, cwd: Path, env: dict[str, str]) -> None:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out-dir", type=Path, help="Keep the wheel and source archive after both pass.")
+    out_dir = parser.parse_args().out_dir
     version_tree = ast.parse((ROOT / PACKAGE_NAME / "__init__.py").read_text(encoding="utf-8"))
     version = next(
         ast.literal_eval(node.value)
@@ -535,6 +539,12 @@ def main() -> None:
             _run([sys.executable, str(ROOT / "tests/typing/check_consumer.py"),
                   "--python-executable", str(python)], cwd=work, env=env)
             print(f"PASS {artifact.name}: contents, notice, metadata, core install, API types", flush=True)
+        if out_dir is not None:
+            out_dir.mkdir(parents=True, exist_ok=True)
+            if any(out_dir.iterdir()):
+                raise ValueError("Use an empty distribution output directory")
+            for artifact in artifacts:
+                shutil.copyfile(artifact, out_dir / artifact.name)
 
 
 if __name__ == "__main__":

@@ -52,4 +52,11 @@ jobs:
       - name: Check the active parity target and report semantics
         run: uv run --frozen pytest -q tests/equivalence/test_current_target.py
       - name: Check clean wheel and sdist consumers
-        run: uv run --frozen python scripts/check_distribution.py
+        run: uv run --frozen python scripts/check_distribution.py --out-dir "$RUNNER_TEMP/distributions"
+      - name: Retain checked distributions for release
+        if: matrix.python-version == '3.12' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: checked-distributions
+          path: ${{ runner.temp }}/distributions/
+          if-no-files-found: error

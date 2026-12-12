@@ -859,9 +859,11 @@ class HostSessionRunner:
                 index_scope="memory", active_writer=True, runtime_admission=runtime_admission)
             self._intent_turn_id = turn_id
 
-    def _load(self) -> tuple[SessionState, dict[str, Any], bool]:
+    def _load(self, *, create: bool = True) -> tuple[SessionState, dict[str, Any], bool]:
         current = self.catalog.get_session_entry(self.session.session_key)
         if current is None:
+            if not create:
+                raise RuntimeError("Restart recovery requires the original session")
             entry = deepcopy(dict(self.session.entry))
             entry["sessionId"] = self.session.session_id
             self.catalog.upsert_session(self.session.session_key, entry)
@@ -1269,7 +1271,7 @@ class HostSessionRunner:
         version = header.get("version", 4)
         registry = [*context.tools, *(tool.definition for tool in self.extra_tools if tool.definition is not None)]
         prompt = ModelPrompt(effective_prompt, options, tools=registry,
-            workspace_prompt=context.workspace.prompt_text, citations_mode=self.kit.memory.config.citation_mode,
+            workspace_prompt="\n\n".join(filter(None, (context.workspace.prompt_text, context.project_memory))), citations_mode=self.kit.memory.config.citation_mode,
             identity=self.kit._identity, now_ms=self._clock(), session_version=version, user_key=user_key,
             session_key=self.session.session_key, session_id=self.session.session_id,
             context_window_tokens=context_window_tokens,
@@ -1316,7 +1318,10 @@ class HostSessionRunner:
         phase = "admission"
         trust = TurnTrust(turn_id, sender_is_owner=sender_is_owner)
         try:
-            state, continuation, needs_index = self._load()
+            provenance = user_message.get("provenance") if isinstance(user_message, Mapping) else None
+            restarting = isinstance(provenance, Mapping) and provenance.get("kind") == "internal_system" and (
+                provenance.get("sourceTool") in ("restart", "main_session_restart_recovery"))
+            state, continuation, needs_index = self._load(create=not restarting)
             capture.state = state
             entry = continuation["instanceEntry"]
             auxiliary = entry.get(_STATE, {})
@@ -1354,7 +1359,17 @@ class HostSessionRunner:
             dated_daily_notes = self.interrupted_publication == "openclaw"
             if isinstance(user_message, Mapping) and user_message.get("provenance"):
                 intent_audience = None
-            context = self.kit.before_turn(state, dated_daily_notes=dated_daily_notes, intent_audience=intent_audience)
+            if self.kit._active_project_keys:
+                def prepare_context():
+                    return self.kit.before_turn(state, dated_daily_notes=dated_daily_notes,
+                                                allow_project_recall=sender_is_owner is True, intent_audience=intent_audience)
+
+                context = await self._blocking(prepare_context)
+                current = self.catalog.get_session_entry(state.session_key)
+                if not current or current.get("sessionId") != state.session_id or current.get("incognito") is True:
+                    raise RuntimeError("The session changed during prompt preparation")
+            else:
+                context = self.kit.before_turn(state, dated_daily_notes=dated_daily_notes, intent_audience=intent_audience)
             state = context.session
             capture.state = state
             user = {"role": "user", "content": user_message} if isinstance(user_message, str) else deepcopy(dict(user_message))

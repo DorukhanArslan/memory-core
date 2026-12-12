@@ -518,6 +518,8 @@ def decide_provider_overflow_recovery(
     has_oversized_tool_results: bool = False,
     tool_result_truncation_attempted: bool = False,
     current_attempt_replay_safe: bool = True,
+    fixed_request_tokens: int = 0,
+    pending_input_tokens: int = 0,
     had_potential_side_effects: bool = False,
     prompt_error_source: str | None = None,
     failed_compaction_reason: str | None = None,
@@ -543,27 +545,33 @@ def decide_provider_overflow_recovery(
         )
 
     caution = SIDE_EFFECT_CAUTION if had_potential_side_effects else ""
-    if is_provider_request_size_ceiling_error(error_text):
-        # Compaction cannot make the request fit under the provider's own ceiling.
+    continue_from_transcript = preflight_source == "mid-turn" or not current_attempt_replay_safe
+    from memory_core.preemptive_compaction import SAFETY_MARGIN
+
+    limit = math.ceil(context_tokens * SAFETY_MARGIN) if context_tokens > 0 and math.isfinite(context_tokens) else None
+    terminal_text = None
+    if limit is not None and fixed_request_tokens >= limit:
+        terminal_text = (
+            "Context overflow: the system prompt, injected context, or tool definitions exceed the model's "
+            "context window before chat history. Reduce plugin-provided system context or other fixed "
+            "instructions (inspect /context detail), or use a larger-context model. Resetting the session "
+            "will not shrink this context."
+        )
+    elif limit is not None and not continue_from_transcript and pending_input_tokens >= limit:
+        terminal_text = ("This message exceeds the model's context window on its own. "
+                         "Send a smaller message or use a larger-context model.")
+    elif is_provider_request_size_ceiling_error(error_text):
+        terminal_text = OVERFLOW_RECOVERY_TEXT
+    if terminal_text:
         return ProviderOverflowRecoveryDecision(
-            action="give_up",
-            should_retry=False,
-            should_compact=False,
-            should_truncate_tool_results=False,
+            action="give_up", should_retry=False, should_compact=False, should_truncate_tool_results=False,
             next_overflow_compaction_attempts=overflow_compaction_attempts,
-            continue_from_current_transcript=False,
-            suppress_next_user_message_persistence=False,
-            next_prompt_override=None,
-            tokens_for_compaction=classification.tokens_for_compaction,
-            error_kind=(
-                "compaction_failure" if classification.is_compaction_failure else "context_overflow"
-            ),
-            user_visible_error_text=OVERFLOW_RECOVERY_TEXT + caution,
+            continue_from_current_transcript=False, suppress_next_user_message_persistence=False,
+            next_prompt_override=None, tokens_for_compaction=classification.tokens_for_compaction,
+            error_kind="compaction_failure" if classification.is_compaction_failure else "context_overflow",
+            user_visible_error_text=terminal_text + caution,
         )
 
-    # A mid-turn precheck or an attempt whose side effects cannot be replayed must continue
-    # from the transcript instead of resending the original user message.
-    continue_from_transcript = preflight_source == "mid-turn" or not current_attempt_replay_safe
     next_prompt_override = CONTINUATION_PROMPT if continue_from_transcript else None
 
     if (

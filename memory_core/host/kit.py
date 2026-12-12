@@ -134,6 +134,7 @@ class TurnContext:
     memory_recall: tuple[str, ...]
     workspace: WorkspaceContext
     workspace_init: WorkspaceInitResult | None
+    project_memory: str = ""
     prepend_context: str = ""
 
 
@@ -536,6 +537,7 @@ class HostKit:
         offer_tools: bool = True,
         ensure: bool = True,
         dated_daily_notes: bool = False,
+        allow_project_recall: bool = True,
         intent_audience: IntentAudience | None = None,
         user_text: str | None = None,
     ) -> TurnContext:
@@ -544,8 +546,8 @@ class HostKit:
         Runs :meth:`ensure` first unless ``ensure=False`` (an inspector, or a host that already
         ran it for this turn), then ``build_workspace_context`` for the session and the Memory
         Recall section for the offered tools (none for the minimal kinds, none with
-        ``offer_tools=False``). ``run_kind`` defaults from the session kind. No search results
-        are injected: the model recalls through the tools. Pass the returned ``session`` to
+        ``offer_tools=False``). ``run_kind`` defaults from the session kind. A direct session with active projects can add
+        trusted project facts from the current index within a one-second budget. Pass the returned ``session`` to
         ``after_turn`` only for a turn that completed.
         """
         if run_kind not in _RUN_KINDS:
@@ -572,10 +574,19 @@ class HostKit:
                 )
             )
         )
+        project_memory = ""
+        if (self._active_project_keys and allow_project_recall and context_mode == "full"
+                and session.kind in {"main", "direct"} and not is_incognito_session_key(session.session_key)
+                and resolve_session_agent_id(session.session_key) == self._memory.config.agent_id
+                and self._memory.store.flags.memory and offer_tools
+                and (self._source_policy is None or "memory" in self._source_policy.get("searchSources", ()))):
+            from memory_core.host.project_recall import prepare_project_memory
+
+            project_memory = prepare_project_memory(self._memory.store, self._active_project_keys)
         # Upstream puts the memory section before the workspace sections (system-prompt.ts:1059).
         system_prompt = "\n\n".join(
             part
-            for part in ("\n".join(memory_recall).strip(), workspace.prompt_text.strip())
+            for part in ("\n".join(memory_recall).strip(), workspace.prompt_text.strip(), project_memory.strip())
             if part
         )
         runtime_text = runtime_context.strip() if runtime_context else ""
@@ -599,6 +610,7 @@ class HostKit:
             memory_recall=memory_recall,
             workspace=workspace,
             workspace_init=workspace_init,
+            project_memory=project_memory,
             prepend_context=reminders,
         )
 

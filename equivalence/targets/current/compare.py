@@ -283,6 +283,7 @@ def run(checkout, node, package, archive, report, *, smoke):
     expected = output["providerToolResultsMasked"]["sdk"] and all(
         row["status"] in {"matched", "expectedDeviation"} for row in cases.values())
     if not smoke:
+        output["scope"] = "SDK 0.2.0 Markdown and SQLite host behaviors listed in releaseCoverage.groups"
         output["releaseCoverage"] = run_release_suites(checkout, node)
         if check_sdk() != sdk:
             raise ValueError("The SDK or comparison code changed during release tests")

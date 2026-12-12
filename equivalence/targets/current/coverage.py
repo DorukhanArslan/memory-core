@@ -15,27 +15,25 @@ SUITES = {
         "session_reset_prompt_source", "session_memory_reset_source", "session_visibility_source",
         "private_index_source", "archive_read_source", "bootstrap_workspace_source"),
     "compaction and foreground admission": ("compaction_routes_source", "queued_checkpoint_recovery",
-                                          "foreground_admission_source"),
+                                          "foreground_admission_source", "overflow_limits_source"),
     "flush admission, persistence and cancellation": ("flush_trigger_boundaries", "flush_failure_source",
                                                       "flush_append_source", "flush_cancel_reopen"),
     "index publication, recovery and isolation": ("index_file_source", "index_watch_source",
                                                  "index_rebuild_recovery_source", "memory_safeguards"),
     "search, citations, providers and rankings": ("memory_get_source", "search_deadline_source",
                                                  "hybrid_ranking_source", "embedding_cache_source",
-                                                 "provider_selection_source"),
+                                                 "provider_selection_source", "cjk_retrieval_source"),
     "dreaming, recall and forget": ("recall_lifecycle_source", "managed_dreaming_source",
                                     "recall_concurrent_publication"),
-    "heartbeat jobs and settlement": ("heartbeat_migration_source", "heartbeat_due_source", "automation_result_source"),
-    "reminders and pre-reply project memory": ("standing_intents_source", "pre_reply_project_source"),
+    "heartbeat jobs and settlement": ("heartbeat_migration_source", "heartbeat_due_source", "automation_result_source",
+                                      "ordinary_job_history_source", "restart_recipient_source"),
+    "reminders and pre-reply project memory": ("standing_intents_source", "pre_reply_project_source",
+                                             "optional_trigger_source"),
     "trust and pattern masking": ("turn_trust_masking_source",),
 }
 # Decisions still needed even when every listed suite passes. Remove an entry only
 # when its executable comparison or explicit release boundary is recorded.
-OPEN_BEHAVIORS = (
-    "Restart notices and ordinary job history",
-    "Fixed prompt and pending-input overflow limits",
-    "Rule-based trigger recall and optional retrieval modes",
-)
+OPEN_BEHAVIORS: tuple[str, ...] = ()
 
 
 def summarize(junit: Path, suites, missing):

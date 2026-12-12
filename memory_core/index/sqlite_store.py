@@ -807,6 +807,43 @@ class SQLiteMemoryStore:
         ).fetchone()
         return row[0] if row else None
 
+    def project_memory_candidates(self, keys: set[str]) -> list[tuple[int, int, str]]:
+        """Read at most 48 trusted facts for the current workspace and all requested projects."""
+        from memory_core.bootstrap.files import read_workspace_bootstrap_file
+        from memory_core.index.preparation import INVALID_PROJECT_ANNOTATION_KEY
+
+        root = Path(self.config.workspace_dir)
+        with self._search_connection(None) as db:
+            if self._owned_keyword_revision(db) is None or self.index_identity(db=db)["status"] != "valid":
+                return []
+            source = db.execute(
+                f"SELECT hash FROM {INDEX_SOURCES_TABLE} WHERE source='memory' AND path='MEMORY.md'"
+            ).fetchone()
+            if not source:
+                return []
+            note = read_workspace_bootstrap_file(root / "MEMORY.md", root)
+            if note.content is None or _text_hash(note.content) != source[0]:
+                return []
+            if self.artifact_provenance is not None:
+                recorded = self.artifact_provenance.read(workspace_dir=root, relative_path="MEMORY.md")
+                if recorded is not None and recorded.origin_class == "untrusted":
+                    return []
+            rows = db.execute(
+                "SELECT COALESCE(r.importance, 0), c.start_line, c.text, r.project_key FROM chunks c "
+                f"JOIN {CHUNK_RECALL_TABLE} r ON r.chunk_id=c.id "
+                f"JOIN {CHUNK_PROVENANCE_TABLE} p ON p.chunk_id=c.id "
+                "WHERE c.source='memory' AND c.path='MEMORY.md' AND r.project_key IS NOT NULL "
+                "AND p.origin_class IN ('owner', 'agent') ORDER BY COALESCE(r.importance, 0) DESC, c.id"
+            )
+            selected = []
+            for importance, start, text, projects in rows:
+                stored = {key.strip() for key in projects.split(";") if key.strip()}
+                if stored and INVALID_PROJECT_ANNOTATION_KEY not in stored and stored <= keys:
+                    selected.append((importance, start, text))
+                    if len(selected) == 48:
+                        break
+            return selected
+
     def _verify_keyword_snapshot(self, db: sqlite3.Connection, workspace: MemoryWorkspace) -> None:
         """Admit lexical reads only from an unchanged publication owned by this caller."""
         self._verified_keyword_revision = None

@@ -1,17 +1,14 @@
 # memory-core
 
-Give a Python agent persistent notes and search results with source lines.
-The SDK stores notes as Markdown and indexes them in SQLite. Your application owns the model and the conversation.
+Give a Python agent persistent Markdown notes and search them with SQLite. Each hit points to its source lines. Your application owns the model and the conversation.
 
 ## Install
 
-Use Python 3.11 or later. From a checkout, run:
+Use Python 3.11 or later.
 
 ```sh
-python -m pip install .
+python -m pip install memory-core==0.2.0
 ```
-
-The package has no index release yet.
 
 ## Quickstart
 
@@ -43,31 +40,18 @@ result = reopened.search("technical answers")
 print(result["results"][0]["snippet"])
 ```
 
-The output contains the preference and its source. The date in the file name is the day the example ran.
-
-```text
-- I prefer technical answers in English.
-
-Source: memory/2026-12-07.md#L1-L2
-```
-
-You can close Python between saving and searching. The next process reads the same workspace.
-For a complete example that also updates and deletes a preference, run this command from the checkout:
-
-```sh
-python examples/portable_memory.py
-```
+The output includes the saved preference and its Markdown line range. The same search works after you restart Python. The [portable example](https://github.com/DorukhanArslan/memory-core/blob/main/examples/portable_memory.py) also updates and deletes the note.
 
 ## Guides
 
 | To | Read |
 | --- | --- |
-| Store notes and read a cited passage | [Use memory](docs/usage.md) |
-| Connect an agent or a LangGraph application | [Agent integration](docs/host_kit.md) |
-| Select keyword or hybrid search | [Configuration](docs/feature_flags.md) |
-| Run the console, tests, or package checks | [Development](docs/release.md) |
-| Check compatibility with OpenClaw v2026.12.4 | [Measured behavior](docs/openclaw-2026-12-4.md) |
+| Store notes and read a cited passage | [Use memory](https://github.com/DorukhanArslan/memory-core/blob/main/docs/usage.md) |
+| Connect an agent or a LangGraph application | [Agent integration](https://github.com/DorukhanArslan/memory-core/blob/main/docs/host_kit.md) |
+| Select keyword or hybrid search | [Configuration](https://github.com/DorukhanArslan/memory-core/blob/main/docs/feature_flags.md) |
+| Run the console, tests, or package checks | [Development](https://github.com/DorukhanArslan/memory-core/blob/main/docs/release.md) |
+| Check compatibility with OpenClaw v2026.12.4 | [Measured behavior](https://github.com/DorukhanArslan/memory-core/blob/main/docs/openclaw-2026-12-4.md) |
 
 ## License
 
-Original SDK code uses the MIT license. The distribution includes notices for the OpenClaw port, Unicode data and V8 math functions. [MIT](LICENSE) · [OpenClaw](LICENSE.openclaw) · [Unicode](LICENSE.unicode) · [V8 and fdlibm](LICENSE.v8)
+Original SDK code uses the MIT license. The distribution includes notices for the OpenClaw port, Unicode data and V8 math functions. [MIT](https://github.com/DorukhanArslan/memory-core/blob/main/LICENSE) · [OpenClaw](https://github.com/DorukhanArslan/memory-core/blob/main/LICENSE.openclaw) · [Unicode](https://github.com/DorukhanArslan/memory-core/blob/main/LICENSE.unicode) · [V8 and fdlibm](https://github.com/DorukhanArslan/memory-core/blob/main/LICENSE.v8)

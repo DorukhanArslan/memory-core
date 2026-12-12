@@ -288,7 +288,7 @@ def test_policy_change_revokes_cooldown_without_catalog_revision_churn(tmp_path,
 
     def fail(*args, **kwargs):
         attempts.append(True)
-        raise RuntimeError("provider failed")
+        raise RuntimeError("private provider detail" if len(attempts) == 1 else "new provider failure")
 
     monkeypatch.setattr(memory.store, "search", fail)
     broad = MemorySearchToolContext(session_visibility=context(catalog))
@@ -297,7 +297,7 @@ def test_policy_change_revokes_cooldown_without_catalog_revision_churn(tmp_path,
     assert execute_memory_search_tool(memory.config, memory.store, {"query": "x"}, context=broad)["unavailable"]
     assert len(attempts) == 1
     narrowed = replace(broad, session_visibility=context(catalog, "self"))
-    assert execute_memory_search_tool(memory.config, memory.store, {"query": "x"}, context=narrowed)["unavailable"]
+    assert execute_memory_search_tool(memory.config, memory.store, {"query": "x"}, context=narrowed)["error"] == "new provider failure"
     assert len(attempts) == 2
 
 

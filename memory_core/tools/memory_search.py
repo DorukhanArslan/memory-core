@@ -31,12 +31,13 @@ provider/model/settings returns the paused result (no cooldown) until
 from __future__ import annotations
 
 import copy
+import json
 import re
 import threading
 import time
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -347,7 +348,7 @@ def build_paused_memory_index_unavailable_result(
 
 # Process-wide cooldowns (tools.ts memorySearchToolCooldowns): the failure that paused the
 # store, so a repeated call reports the same error, code and deadline provenance.
-_cooldowns: dict[str, tuple[float, CorpusFailure]] = {}
+_cooldowns: dict[str, tuple[float, CorpusFailure, str | None]] = {}
 _cooldowns_lock = threading.Lock()
 
 
@@ -385,7 +386,7 @@ def memory_search_tool_cooldown_key(
 
 
 def read_memory_search_tool_cooldown_failure(
-    key: str, *,
+    key: str, *, config_key: str | None = None,
     now_ms: float | Callable[[], float] | None = None,
 ) -> CorpusFailure | None:
     """The failure of an active cooldown for ``key``, dropping it once expired."""
@@ -393,10 +394,12 @@ def read_memory_search_tool_cooldown_failure(
         entry = _cooldowns.get(key)
         if entry is None:
             return None
-        until, failure = entry
+        until, failure, recorded_scope = entry
         now = now_ms() if callable(now_ms) else now_ms if now_ms is not None else _now_ms()
         if until <= now:
             del _cooldowns[key]
+            return None
+        if config_key is not None and recorded_scope is not None and config_key != recorded_scope:
             return None
         return failure
 
@@ -417,7 +420,7 @@ def memory_search_tool_cooldown_remaining(key: str) -> tuple[float, str] | None:
         entry = _cooldowns.get(key)
         if entry is None:
             return None
-        until, failure = entry
+        until, failure, _ = entry
         remaining = until - _now_ms()
         if remaining <= 0:
             del _cooldowns[key]
@@ -427,7 +430,7 @@ def memory_search_tool_cooldown_remaining(key: str) -> tuple[float, str] | None:
 
 def record_memory_search_tool_cooldown(
     key: str, error: str, *, deadline: bool = False, code: str | None = None,
-    now_ms: float | None = None,
+    config_key: str | None = None, now_ms: float | None = None,
 ) -> None:
     """Pause primary memory for a backend failure. A search deadline permits a new attempt."""
     if deadline:
@@ -436,6 +439,7 @@ def record_memory_search_tool_cooldown(
         _cooldowns[key] = (
             (now_ms if now_ms is not None else _now_ms()) + MEMORY_SEARCH_TOOL_COOLDOWN_MS,
             CorpusFailure(error=error, deadline=deadline, code=code),
+            config_key,
         )
 
 
@@ -629,13 +633,21 @@ def execute_memory_search_tool(
         )
     # Like native MemoryToolOptions, this is trusted host context rather than
     # a model-authored tool parameter. Keep one snapshot across worker/fallback.
+    visibility = context.session_visibility.policy if context.session_visibility is not None else None
+    # A Python host can change the authorized reader or corpus within one agent.
+    # Do not replay backend error text from a broader security context.
+    access_scope = json.dumps(
+        [source_policy, asdict(visibility) if visibility else None, bool(context.sandboxed),
+         agent_session_key],
+        sort_keys=True, default=str, separators=(",", ":"),
+    )
     active_projects = tuple(active_project_keys) if active_project_keys is not None else None
     def run(signal: CancellationSignal, control: MemorySearchDeadlineControl) -> dict:
         return _run_memory_search_tool(
             config, store, parsed, supplements=supplements or [],
             agent_session_key=agent_session_key, runtime_identity=runtime_identity,
             active_project_keys=active_projects, context=context,
-            signal=signal, deadline_control=control, execution=execution,
+            signal=signal, deadline_control=control, execution=execution, access_scope=access_scope,
         )
 
     try:
@@ -650,7 +662,7 @@ def execute_memory_search_tool(
             record_memory_search_tool_cooldown(
                 memory_search_tool_cooldown_key(config, store, agent_session_key=agent_session_key),
                 format_error_message(error), deadline=deadline, code=error_code(error),
-                now_ms=execution.clock(),
+                config_key=access_scope, now_ms=execution.clock(),
             )
         return build_memory_search_unavailable_result(
             format_error_message(error), agent_id=config.agent_id, deadline=deadline,
@@ -888,6 +900,7 @@ def _run_memory_search_tool(
     signal: CancellationSignal,
     deadline_control: MemorySearchDeadlineControl,
     execution: MemoryToolDeadlineContext,
+    access_scope: str,
 ) -> dict:
     """``createMemorySearchTool``'s execute (tools.ts:402-702).
 
@@ -909,7 +922,7 @@ def _run_memory_search_tool(
     initial_owner = _store_owner(config, store)
     cooldown = (
         read_memory_search_tool_cooldown_failure(
-            cooldown_key, now_ms=execution.clock,
+            cooldown_key, config_key=access_scope, now_ms=execution.clock,
         ) if searches_memory else None
     )
     max_results = (
@@ -1135,7 +1148,7 @@ def _run_memory_search_tool(
                 max_results=max_results,
                 min_score=min_score,
                 cooldown_key=cooldown_key,
-                clock=execution.clock,
+                clock=execution.clock, access_scope=access_scope,
                 runtime_identity=runtime_identity,
                 active_project_keys=active_project_keys,
                 context=context,
@@ -1263,6 +1276,7 @@ def _settle_memory_attempt(
     min_score: float,
     cooldown_key: str,
     clock: Callable[[], float],
+    access_scope: str,
     runtime_identity: RuntimeIdentity,
     active_project_keys: Sequence[str] | None = None,
     context: MemorySearchToolContext,
@@ -1317,7 +1331,7 @@ def _settle_memory_attempt(
             )
     record_memory_search_tool_cooldown(
         cooldown_key, outcome.error or "", deadline=outcome.deadline, code=outcome.code,
-        now_ms=clock(),
+        config_key=access_scope, now_ms=clock(),
     )
     return CorpusAttempt(
         corpus="memory",

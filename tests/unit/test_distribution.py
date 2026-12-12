@@ -7,12 +7,15 @@ import pytest
 from scripts.check_distribution import validate_files, validate_metadata
 
 
+NOTICES = {"LICENSE", "LICENSE.openclaw", "LICENSE.unicode", "LICENSE.v8"}
+WHEEL_NOTICES = {f"memory_core-0.2.0.dist-info/licenses/{notice}" for notice in NOTICES}
+
+
 def test_wheel_rejects_private_or_checkout_files():
     valid = {
         "memory_core/__init__.py", "memory_core/py.typed",
         "memory_core-0.2.0.dist-info/METADATA",
-        "memory_core-0.2.0.dist-info/licenses/LICENSE.openclaw",
-        "memory_core-0.2.0.dist-info/licenses/LICENSE.unicode",
+        *WHEEL_NOTICES,
     }
     validate_files(valid, kind="wheel")
     for forbidden in (".env", "workspace/MEMORY.md", "demo/app.py", "trace/live.jsonl"):
@@ -23,13 +26,12 @@ def test_wheel_rejects_private_or_checkout_files():
 def test_artifacts_require_types_and_upstream_notice():
     for kind, valid in (
         ("wheel", {"memory_core/__init__.py", "memory_core/py.typed",
-                   "memory_core-0.2.0.dist-info/licenses/LICENSE.openclaw",
-                   "memory_core-0.2.0.dist-info/licenses/LICENSE.unicode"}),
-        ("sdist", {"memory_core/__init__.py", "memory_core/py.typed", "LICENSE.openclaw",
-                   "LICENSE.unicode", "pyproject.toml", "README.md", "CHANGELOG.md", "PKG-INFO", ".gitignore"}),
+                   *WHEEL_NOTICES}),
+        ("sdist", {"memory_core/__init__.py", "memory_core/py.typed", *NOTICES,
+                   "pyproject.toml", "README.md", "CHANGELOG.md", "PKG-INFO", ".gitignore"}),
     ):
         validate_files(valid, kind=kind)
-        for required in ("memory_core/py.typed", *(p for p in valid if p.endswith(("LICENSE.openclaw", "LICENSE.unicode")))):
+        for required in ("memory_core/py.typed", *(p for p in valid if p.rsplit("/", 1)[-1] in NOTICES)):
             with pytest.raises(ValueError, match="Missing artifact file"):
                 validate_files(valid - {required}, kind=kind)
 
@@ -39,8 +41,9 @@ def test_metadata_rejects_missing_or_accidental_runtime_dependencies():
     metadata["Name"] = "memory-core"
     metadata["Version"] = "0.2.0"
     metadata["Requires-Python"] = ">=3.11"
-    metadata["License-File"] = "LICENSE.openclaw"
-    metadata["License-File"] = "LICENSE.unicode"
+    metadata["License-Expression"] = "MIT AND Unicode-3.0 AND BSD-3-Clause AND SunPro"
+    for notice in NOTICES:
+        metadata["License-File"] = notice
     metadata["Provides-Extra"] = "demo"
     metadata["Provides-Extra"] = "langgraph"
     metadata["Requires-Dist"] = "httpx>=0.27"

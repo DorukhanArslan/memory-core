@@ -68,8 +68,6 @@ python examples/portable_memory.py
 | Run the console, tests, or package checks | [Development](docs/release.md) |
 | Check compatibility with OpenClaw v2026.12.4 | [Measured behavior](docs/openclaw-2026-12-4.md) |
 
-## License notices
+## License
 
-The port includes code from OpenClaw. The package includes the [upstream MIT notice](LICENSE.openclaw)
-and the [Unicode notice](LICENSE.unicode). The [exponential function](memory_core/index/_js_exp.py)
-contains additional license notices. The project's own license declaration remains open.
+Original SDK code uses the MIT license. The distribution includes notices for the OpenClaw port, Unicode data and V8 math functions. [MIT](LICENSE) · [OpenClaw](LICENSE.openclaw) · [Unicode](LICENSE.unicode) · [V8 and fdlibm](LICENSE.v8)

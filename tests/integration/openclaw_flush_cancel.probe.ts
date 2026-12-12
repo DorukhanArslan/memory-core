@@ -18,7 +18,7 @@ import type { OpenClawConfig } from "../../config/types.openclaw.js";
 import { setVerbose } from "../../globals.js";
 import { clearMemoryPluginState } from "../../plugins/memory-state.js";
 import { beginSessionEffect } from "../../sessions/session-controller.lifecycle.js";
-import { runMemoryFlushIfNeeded } from "./agent-runner-memory.js";
+import { runMemoryFlushIfNeeded, runSessionCompactionIfNeeded } from "./agent-runner-memory.js";
 import { createTestFollowupRun, installAgentRunnerMemoryFixture } from "./agent-runner.test-fixtures.js";
 
 function finish(response: ServerResponse, delta: object, reason: string) {
@@ -95,14 +95,14 @@ it("cancels or retries the private flush on the stored session", async () => {
     setRuntimeConfigSnapshot(cfg);
     if (!retry) {
       await replaceSessionEntry(scope, { sessionId: f.id, updatedAt: Date.now(),
-        totalTokens: 120_000, totalTokensFresh: true, totalTokensVersion: SESSION_TOTAL_TOKENS_VERSION,
+        totalTokens: 132_000, totalTokensFresh: true, totalTokensVersion: SESSION_TOTAL_TOKENS_VERSION,
         compactionCount: f.cycle, memoryFlush: f.prior });
       const transcript = SessionManager.open(scope, workspaceDir);
       transcript.appendMessage(makeUserMessage(f.user, 1));
       transcript.appendMessage(makeAssistantMessageFixture({
         provider, model, api: "openai-completions", content: [{ type: "text", text: f.answer }],
         stopReason: "stop", errorMessage: undefined,
-        usage: { ...ZERO_USAGE_FIXTURE, input: 120_000, output: 2, totalTokens: 120_002 },
+        usage: { ...ZERO_USAGE_FIXTURE, input: 132_000, output: 2, totalTokens: 132_002 },
       }));
     }
     const entry = loadSessionEntry(scope)!;
@@ -127,14 +127,30 @@ it("cancels or retries the private flush on the stored session", async () => {
     const admission = await beginSessionEffect({ scope: scope.storePath,
       identities: [f.key, f.id], signal: controller.signal, assertAllowed: () => controller.signal.throwIfAborted() });
     try {
-      const result = await admission.run(() => runMemoryFlushIfNeeded({
-        cfg, followupRun: maintenance, promptForEstimate: "", defaultModel: model,
-        resolvedVerboseLevel: "off", sessionEntry: entry, sessionStore: { [f.key]: entry },
-        sessionKey: f.key, storePath: scope.storePath, abortSignal: controller.signal,
+      const params = { cfg, followupRun: foreground, promptForEstimate: "", defaultModel: model,
+        sessionEntry: entry, sessionStore: { [f.key]: entry }, sessionKey: f.key,
+        storePath: scope.storePath, abortSignal: controller.signal };
+      let compactorStarted = false;
+      const reachedCompactor = new Error("Observed the compaction start");
+      const pending = admission.run(() => runSessionCompactionIfNeeded({
+        ...params,
+        beforeCompaction: async current => {
+          const result = await runMemoryFlushIfNeeded({ ...params, followupRun: maintenance,
+            sessionEntry: current, resolvedVerboseLevel: "off" });
+          if (requestError) throw requestError;
+          expect(result.outcome).toBe(retry ? "completed" : "failed");
+          return result.sessionEntry;
+        },
+        onCompactionStart: () => {
+          compactorStarted = true;
+          throw reachedCompactor;
+        },
       }));
+      const stop = await pending.then(() => undefined, error => error);
       if (requestError) throw requestError;
       expect(requests).toBe(!retry && f.afterWrite ? 2 : 1);
-      expect(result.outcome).toBe(retry ? "completed" : "failed");
+      expect(stop).toBe(retry ? reachedCompactor : controller.signal.reason);
+      expect(compactorStarted).toBe(retry);
       if (retry) expect(loadSessionEntry(scope)?.memoryFlush).toEqual({ kind: "succeeded", compactionCount: f.cycle });
     } finally {
       admission.release();

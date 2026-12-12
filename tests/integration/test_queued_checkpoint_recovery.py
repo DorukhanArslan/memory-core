@@ -19,7 +19,7 @@ from memory_core.host import (
 from memory_core.session_catalog import MemorySessionCatalog
 
 
-@pytest.mark.parametrize("mode", ["queued", "internal-restart", "concurrent-writer"])
+@pytest.mark.parametrize("mode", ["queued", "internal-restart", "concurrent-writer", "flush-first", "direct", "cancel-before-write", "cancel-after-write"])
 def test_queued_checkpoint_recovery_publishes_with_the_foreground_admission(tmp_path, mode):
     async def exercise():
         seed = inputs()["retained"]
@@ -71,6 +71,8 @@ def test_queued_checkpoint_recovery_publishes_with_the_foreground_admission(tmp_
             }
 
         async def summarize(request):
+            if mode in {"flush-first", "direct"}:
+                assert checkpoints, "The private checkpoint must settle before the summary request"
             summaries.append(request)
             if mode == "concurrent-writer" and len(summaries) == 1:
                 other = MemorySessionCatalog(db, clock_ms=lambda: clock)
@@ -89,17 +91,55 @@ def test_queued_checkpoint_recovery_publishes_with_the_foreground_admission(tmp_
                 "kind": "internal_system",
                 "sourceTool": "main_session_restart_recovery",
             }
-        outcome = await runner.run_turn(
+        checkpoints = []
+        checkpoint_modes = {"flush-first", "direct", "cancel-before-write", "cancel-after-write"}
+
+        async def flush(turn):
+            checkpoints.append(turn.flush_request.target)
+            if mode == "cancel-after-write":
+                args = {"path": turn.flush_request.target, "content": "Birch uses port 8421.\n"}
+                turn.record_message({"role": "assistant", "content": [
+                    {"type": "toolCall", "name": "write", "id": "save", "arguments": args},
+                ]})
+                assert (await turn.dispatch_async("save", "write", args))["status"] == "ok"
+            if mode.startswith("cancel-"):
+                operation.cancel()
+                await asyncio.wait_for(turn.cancel_requested.wait(), 5)
+            turn.record_message({"role": "assistant", "content": [{"type": "text", "text": "NO_REPLY"}]})
+
+        operation = asyncio.create_task(runner.run_turn(
             foreground,
             execute=ProviderTurnExecutor(model, 16_000, provider, summarize, keep_recent_tokens=512),
+            execute_flush=flush if mode in checkpoint_modes else None,
             request_id="new-foreground",
-            prompt_context=RuntimePromptInput(history_replay=HistoryReplayContext(model)),
-        )
+            prompt_context=None if mode == "direct" else RuntimePromptInput(history_replay=HistoryReplayContext(model)),
+        ))
+        if mode.startswith("cancel-"):
+            with pytest.raises(asyncio.CancelledError):
+                await operation
+            assert len(checkpoints) == 1 and not summaries and not requests
+            assert runner.last_outcome.cancelled and not runner.last_outcome.transcript_committed
+            assert runner.last_outcome.memory_writes_committed == (mode == "cancel-after-write")
+            assert (workspace / checkpoints[0]).read_bytes() == (
+                b"Birch uses port 8421.\n" if mode == "cancel-after-write" else b""
+            )
+            reopened = MemorySessionCatalog(db).read_continuation(sid, session_key=key)
+            assert not any(e.get("type") == "compaction" or e.get("id") == "new-foreground:user"
+                           for e in reopened["events"])
+            assert any(e.get("id") == "external-user" for e in reopened["visibleEvents"])
+            assert reopened["instanceEntry"].get("compactionCount", 0) == 0
+            assert not reopened["instanceEntry"].get("memoryFlush")
+            assert not reopened["instanceEntry"].get("sdkHostLifecycle", {}).get("pendingMemoryPublication")
+            return
+        outcome = await operation
+        if mode in {"flush-first", "direct"}:
+            assert len(checkpoints) == 1
         assert summaries
         physical = list(catalog.read_transcript(sid).events)
         visible = catalog.read_continuation(sid, session_key=key)["visibleEvents"]
         assert any(e.get("id") == "external-user" for e in physical)
         if mode == "concurrent-writer":
+            assert catalog.get_session_entry(key).get("compactionCount", 0) == 0
             assert not requests and len(outcome.failures) == 1
             assert outcome.failures[0].error_type == "SqliteTranscriptMutationConflictError"
             assert any(e.get("id") == "concurrent" for e in visible)
@@ -109,11 +149,12 @@ def test_queued_checkpoint_recovery_publishes_with_the_foreground_admission(tmp_
             return
         assert not outcome.failures and len(requests) == 1
         [current] = [e["message"] for e in visible if e.get("id") == "new-foreground:user"]
-        assert (
-            "Queued orchard note" in current["content"] and "Continue with the orchard." in current["content"]
-        )
+        assert "Continue with the orchard." in current["content"]
+        assert ("Queued orchard note" in current["content"]) == (mode != "direct")
         assert sum(e.get("type") == "compaction" for e in physical) == 1
+        assert catalog.get_session_entry(key)["compactionCount"] == 1
+        assert outcome.session.entry["compactionCount"] == 1
         assert sum(e.get("customType") == "test-queued-metadata" for e in visible) == 1
-        assert any(e.get("id") == "external-user" for e in visible) == (mode == "internal-restart")
+        assert any(e.get("id") == "external-user" for e in visible) == (mode in {"internal-restart", "direct"})
 
     asyncio.run(exercise())

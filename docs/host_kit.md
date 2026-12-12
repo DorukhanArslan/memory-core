@@ -17,4 +17,6 @@ Use `HostSessionRunner` with a persistent `MemorySessionCatalog` to reopen a tra
 
 Managed search reads the last published index. New session messages normally appear after 30 seconds without writes or active turns. A five-minute background check also finds missed updates.
 
+For a scheduled session job, reserve its due slot with `FileAutomationStore.claim_session_job()`. Pass the terminal text, recorded result and turn status to `resolve_automation_reply()` in `memory_core.automation_reply`. Check `skip_delivery` before sending. Call `store.complete_session_job()` with the claim, reply and confirmed delivery outcome.
+
 For graph-based applications, use the [LangGraph guide](integrations/langgraph.md). For streaming applications, the [live example](../examples/live_streaming.py) shows where the host supplies partial output and records durable facts.

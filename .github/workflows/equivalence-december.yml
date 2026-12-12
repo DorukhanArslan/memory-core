@@ -58,11 +58,11 @@ jobs:
         run: |
           uv run --frozen pytest -q tests/integration/test_heartbeat_migration_source.py tests/integration/test_heartbeat_due_source.py \
             --junitxml="$RUNNER_TEMP/current-results/heartbeat-migration.xml"
-      - name: Compare memory reads and search deadlines
+      - name: Compare memory reads, search deadlines and published index rows
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
         run: |
-          uv run --frozen pytest -q tests/integration/test_memory_get_source.py tests/integration/test_search_deadline_source.py \
+          uv run --frozen pytest -q tests/integration/test_memory_get_source.py tests/integration/test_search_deadline_source.py tests/integration/test_index_file_source.py \
             --junitxml="$RUNNER_TEMP/current-results/search-boundaries.xml"
       - name: Compare session history, workspace memory and provider tool output
         run: |

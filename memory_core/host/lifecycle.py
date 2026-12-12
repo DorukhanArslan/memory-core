@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Awaitable, Callable, Mapping, Sequence
+from contextlib import nullcontext
 from contextvars import ContextVar
 from copy import deepcopy
 from dataclasses import dataclass, replace
@@ -23,6 +24,7 @@ from uuid import uuid4
 from memory_core.bootstrap._js import js_trim
 from memory_core.compaction_replay import CompactionTracker, build_openai_responses_reasoning_replay_metadata
 from memory_core.config import MemoryConfig
+from memory_core.workspace import workspace_index_lock
 from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
 from memory_core.consolidation.file_lock import pid_definitely_dead, process_start_time
 from memory_core.curation import APPEND_DAILY_NOTE, CURATION_OPERATIONS
@@ -272,6 +274,12 @@ class HostTurn:
         self._appends: list[dict[str, Any]] = []
         self._receipts: list[dict[str, Any]] = []
         self._guard = threading.RLock()
+        sources = runner.kit._curation_index_sources
+        # A full curated refresh also snapshots the transcript. Take the workspace
+        # lock first so a returning tool cannot change that input before publication.
+        self._transcript_guard = (workspace_index_lock(runner.kit.memory.workspace.root)
+                                  if flush is None and (sources is None or "sessions" in sources)
+                                  else nullcontext())
         self._open = True
         self._active = 0
         self._waiters: list[tuple[asyncio.AbstractEventLoop, asyncio.Future]] = []
@@ -375,7 +383,7 @@ class HostTurn:
 
     def record_message(self, message: Mapping[str, Any]) -> dict[str, Any]:
         """Persist one actual model-produced assistant record with owned trust."""
-        with self._guard:
+        with self._transcript_guard, self._guard:
             if not self._open:
                 raise RuntimeError("The host turn is closed")
             self._runner._assert_identity()
@@ -463,7 +471,7 @@ class HostTurn:
                 self._waiters.clear()
 
     def _reject_submission(self, reservation: _DispatchReservation, error: BaseException) -> None:
-        with self._guard:
+        with self._transcript_guard, self._guard:
             reservation.receipt["schedulingError"] = {
                 "type": type(error).__name__, "message": str(error), "attributes": deepcopy(vars(error))}
             if reservation.started or reservation.released:
@@ -510,7 +518,7 @@ class HostTurn:
                 result = None
             message = build_tool_result_message(call, payload, is_error=failed,
                 timestamp_ms=self._runner._clock(), result_content_source=self._sources.get(call["name"]))
-            with self._guard:
+            with self._transcript_guard, self._guard:
                 self._record(message)
             if caught is not None:
                 raise caught

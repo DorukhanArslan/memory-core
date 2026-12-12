@@ -804,3 +804,49 @@ def test_terminal_cancelled_flush_producer_keeps_partial_write_intent(tmp_path, 
         assert not blocked.transcript_committed and blocked.memory_publication == "uncertain"
 
     asyncio.run(scenario())
+
+
+def test_transcript_append_during_full_curated_refresh_keeps_both_results(tmp_path, monkeypatch):
+    async def scenario():
+        runner = _runner(tmp_path)
+        target = _target(runner)
+        store = runner.kit.memory.store
+        read = store._read_source_snapshots
+        prepared, release, appending, appended = (threading.Event() for _ in range(4))
+
+        def pause_first(*args, **kwargs):
+            snapshot = read(*args, **kwargs)
+            if not prepared.is_set():
+                prepared.set()
+                assert release.wait(8)
+            return snapshot
+
+        async def execute(turn):
+            call = {"type": "toolCall", "id": "save", "name": "add_memory_entry",
+                    "arguments": {"section": "Notes", "text": "remember the kestrel"}}
+            turn.record_message({"role": "assistant", "content": [call]})
+            monkeypatch.setattr(store, "_read_source_snapshots", pause_first)
+            saving = asyncio.create_task(turn.dispatch_async("save", call["name"], call["arguments"]))
+            assert await asyncio.to_thread(prepared.wait, 5)
+
+            def add_message():
+                appending.set()
+                turn.record_message({"role": "assistant", "content": "A concurrent message for the index."})
+                appended.set()
+
+            writing = asyncio.create_task(asyncio.to_thread(add_message))
+            try:
+                assert await asyncio.to_thread(appending.wait, 5)
+                await asyncio.to_thread(appended.wait, 0.3)
+            finally:
+                release.set()
+            result, _ = await asyncio.gather(saving, writing)
+            assert result["status"] == "ok" and "afterWriteError" not in result, result
+            return HostModelResult()
+
+        outcome = await runner.run_turn("Save this fact", execute=execute)
+        assert outcome.ready and outcome.memory_writes_committed, outcome.failures
+        assert "remember the kestrel" in target.read_text()
+        assert "A concurrent message for the index." in str(runner.catalog.read_transcript(ID).events)
+
+    asyncio.run(scenario())

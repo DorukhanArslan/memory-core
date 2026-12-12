@@ -1,24 +1,13 @@
-"""Workspace bootstrap files: layout, seeding, loading, budget and rendering.
+"""Load workspace files and render the system prompt for a host turn.
 
-Ports the OpenClaw workspace bootstrap surface at the parity pin v2026.9.6 (see each
-module's docstring for upstream anchors) and adds memory-core's default layout
-(``MEMORY_CORE_WORKSPACE_LAYOUT``) with the six upstream roles.
-``EXTENDED_WORKSPACE_LAYOUT`` opts into the additional preference file and folders.
-``OPENCLAW_COMPAT_LAYOUT`` is upstream's map alone. ``migrate_tools_md`` retires a
-TOOLS.md into AGENTS.md ``## Tools`` (``tools_md_migration_findings`` and
-``WorkspaceContext.migration_findings`` report one that is still there);
-``migrate_legacy_workspace_state`` imports upstream's retired JSON setup state.
-
-Typical host flow, every turn (upstream runs ``ensureAgentWorkspace`` on each
-reply, ``src/auto-reply/reply/get-reply.ts:418-425``, which is where a configured
-workspace gets BOOTSTRAP.md reconciled away; ``build_workspace_context`` only
-reads)::
+Select the standard six-role layout, the extended layout or the OpenClaw
+layout. Initialize the workspace before reading it::
 
     from memory_core.bootstrap import build_workspace_context, initialize_agent_workspace
 
     initialize_agent_workspace(root, templates=host_templates)
     context = build_workspace_context(root, session_kind="main")
-    system_prompt = context.prompt_text  # above any prompt cache boundary
+    system_prompt = context.prompt_text
 """
 
 from memory_core.bootstrap.budget import (

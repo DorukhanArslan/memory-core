@@ -1,6 +1,6 @@
 """Markdown chunking (OpenClaw ``packages/memory-host-sdk/src/host/markdown-chunks.ts``).
 
-``chunk_markdown`` is the tag's ``chunkMarkdown`` at ``MEMORY_CHUNKING_VERSION`` 5: lines fill a
+``chunk_markdown`` uses the same boundaries as ``chunkMarkdown``: lines fill a
 chunk up to ``tokens * 4`` weighted characters (CJK-aware, see :mod:`cjk_chars`), a trailing window
 of ``overlap * 4`` carries into the next chunk, and a line longer than the budget is split. With
 ``per_entry`` (the curated ``MEMORY.md`` and ``USER.md``) every ``- `` entry and every heading

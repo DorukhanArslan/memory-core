@@ -1,6 +1,6 @@
 """Curated memory writes: a narrow write surface for the agent (memory-core extension).
 
-Upstream at pin 4c42815348 lets the agent edit MEMORY.md, USER.md and every
+OpenClaw lets the agent edit MEMORY.md, USER.md and every
 other workspace file with its generic read/write/edit tools in normal
 sessions; only memory-flush runs are restricted, to an append-only write of
 the daily file (``src/agents/agent-tools.ts:1040-1066``). memory-core ships no

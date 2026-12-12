@@ -1,22 +1,6 @@
-"""Opt-in LLM consolidation of MEMORY.md (deep dreaming).
+"""Consolidate MEMORY.md with an optional host-supplied model.
 
-Port of OpenClaw v2026.9.6 ``extensions/memory-core/src/dreaming-consolidation.ts``
-(``consolidateMemory``, ``applyMemoryConsolidationPlan``, the prompt, plan parsing and
-validation) and ``dreaming-consolidation-candidates.ts`` (candidate eligibility).
-
-Package behavior:
-
-- There is no network inside memory-core. The model is a host-injected callable
-  (:data:`ConsolidationModel`); the package never imports an LLM client.
-- It is off by default. :func:`consolidate_memory` is the pure port and runs only when the
-  host calls it; :func:`run_llm_consolidation` additionally needs ``options.enabled``.
-- Deterministic promotion (:func:`~memory_core.consolidation.run_short_term_promotion`) stays
-  the default path and the fallback: every rejection returns ``None`` and writes nothing, so
-  the host appends the deterministic section instead (upstream's "append-only fallback").
-
-The model only selects existing MEMORY.md entries; the host writes each candidate's
-``resultEntry`` built from source evidence, never model prose.
-"""
+The model selects existing entries. Each replacement uses source evidence. The host controls model calls and publication."""
 
 from __future__ import annotations
 

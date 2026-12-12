@@ -1,14 +1,4 @@
-"""Context-overflow wording tables of OpenClaw v2026.9.6, ported scope by scope.
-
-Sources: ``packages/ai/src/utils/overflow.ts`` (``CONTEXT_OVERFLOW_PATTERN_SCOPES``,
-``matchesContextOverflowMessage``), ``src/agents/failover/context-overflow-tables.ts`` (the
-provider-fallback candidate gate) and the ``rateLimit`` and ``billing`` tables of
-``src/agents/failover/message-patterns.ts`` that ``isLikelyContextOverflowError`` consults.
-
-JavaScript regex semantics are kept: patterns run ASCII-only (``\\b``, ``\\w``, case folding), the
-JS ``\\s`` set replaces Python's, ``[\\s\\S]`` becomes "any character" and ``$`` anchors only at the
-very end of the text.
-"""
+"""Phrases used to classify provider context overflow errors."""
 
 from __future__ import annotations
 

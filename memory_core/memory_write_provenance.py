@@ -1,25 +1,4 @@
-"""The memory-write provenance observer: trust records for the files the flush writes.
-
-Port of ``createMemoryWriteProvenanceObserver`` and ``withMemoryWriteProvenance``
-(``src/agents/memory-write-provenance.ts``, OpenClaw v2026.9.6), the observer the agent tools
-(``agent-tools.ts:255``, the flush's ``write``) and the session-memory hook
-(``hooks/bundled/session-memory/handler.ts:256``) attach to their file writes.
-
-Every write to a memory file of the workspace (``MEMORY.md``, ``USER.md``, ``memory/*.md`` and the
-other files of :func:`~memory_core.consolidation.artifact_provenance.normalize_memory_artifact_relative_path`)
-first records its trust in the host's :class:`~memory_core.consolidation.artifact_provenance.MemoryArtifactProvenanceStore`
-(``agent`` for a trusted writer on a file that was still the way a trusted write left it, ``untrusted``
-for an untrusted turn, an edit in between, or a file that was already untrusted: the record is sticky),
-then commits the write; an ordinary commit error rolls the record back. The SDK host integration
-keeps quarantine when a checked publisher reports a genuinely dispatched uncertain/committed
-mutation, and can gate producer entry with its durable intent. The dreaming daily ingestion and the
-promotion's daily-file quarantine read the records
-(:mod:`memory_core.consolidation.daily_ingestion`, ``with_daily_file_quarantine``).
-
-Paths are canonicalized with the owner's rule (``canonicalPathFromExistingAncestor``: the real path of
-the nearest existing ancestor plus the missing tail), so an alias or a symlinked directory does not
-escape the quarantine; a path outside the mutation root is not classified and written untracked.
-"""
+"""Record the source and trust level of file writes during a memory flush."""
 
 from __future__ import annotations
 

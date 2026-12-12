@@ -2,7 +2,7 @@ import pytest
 
 from memory_core.prompt_section import build_prompt_section
 
-# v2026.9.6 extensions/memory-core/src/memory-tool-contract.ts buildMemoryPromptSection, with the
+# extensions/memory-core/src/memory-tool-contract.ts buildMemoryPromptSection, with the
 # tool lists it branches on; tests/integration compares every combination with the real builder.
 _PRIOR = "prior work, decisions, dates, people, preferences, or todos"
 _SEARCH = (

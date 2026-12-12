@@ -1,12 +1,4 @@
-"""The apply half of the deep phase, offline: what the oracle cannot reach.
-
-``tests/integration/test_promotion_apply_oracle.py`` compares ``rejectedCandidates``, the
-``memory.promotion.applied`` events, the origins ledger and the lock contract with the real
-OpenClaw v2026.9.6 code. These tests cover the parts the TS test helpers cannot drive (a recall
-store that changes while the model runs: upstream's plugin state is in memory there), Python-only
-behavior (the default lock location, the workspace lock's reentrancy and wait) and the pieces
-that are ports without a TS counterpart to call.
-"""
+"""Check publication of promoted memory and recovery after write failures."""
 
 from __future__ import annotations
 

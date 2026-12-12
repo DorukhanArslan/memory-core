@@ -109,7 +109,7 @@ class TrimBootstrapResult:
 _POLICY_STRUCTURE_RE = re.compile(
     rf"^(?:#{{1,6}}|{JS_SPACE}*[-*+]|{JS_SPACE}*[0-9]+[.)]){JS_SPACE}+{JS_NON_SPACE}"
 )
-# Kept under the pin-era names for callers and the source check.
+# Public names used by callers and the source check.
 _POLICY_KEYWORDS = POLICY_DIGEST_KEYWORDS
 _HIGH_PRIORITY_KEYWORDS = POLICY_DIGEST_HIGH_PRIORITY_KEYWORDS
 

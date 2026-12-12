@@ -336,7 +336,7 @@ def truncate_short_term_snippet(snippet: str) -> str:
     """Cap a stored snippet at ``SHORT_TERM_RECALL_MAX_SNIPPET_CHARS`` (trailing space trimmed).
 
     Upstream ``truncateShortTermSnippet`` counts UTF-16 code units, cuts with
-    ``truncateUtf16Safe`` (a cut inside a surrogate pair drops the pair, v2026.9.6) and trims
+    ``truncateUtf16Safe`` (a cut inside a surrogate pair drops the pair) and trims
     with ``trimEnd``.
     """
     if utf16_len(snippet) <= SHORT_TERM_RECALL_MAX_SNIPPET_CHARS:

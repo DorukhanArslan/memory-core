@@ -387,8 +387,7 @@ class HostKit:
     def tools(self, *, dated_daily_notes: bool = False) -> list[dict[str, Any]]:
         """Provider-neutral ``{"name", "description", "parameters"}`` specs of the kit's tools.
 
-        ``memory_search`` and ``memory_get`` (pin-era definitions until port plan area 5), then
-        the curation tools the flag and the policy allow.
+        List the read tools followed by the curation tools enabled for this host.
         """
         return [
             memory_search_tool_definition(),

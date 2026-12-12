@@ -1,20 +1,4 @@
-"""Replay transcript transforms in front of a provider converter.
-
-Ported (packages/ai/src and src/agents at v2026.9.6):
-
-- ``transformMessages`` (``transcript-transform.ts``) and ``transformProviderMessages``
-  (``provider-transcript-transform.ts``): the provider-style projection (cross-model thinking and
-  tool-call projection, async result relocation, missing-result synthesis, image placeholders);
-- ``transformTransportMessages`` (``src/agents/transport-message-transform.ts``): the
-  transport-style projection, ending in the shared tool-use/result pairing repair;
-- ``resolveModelBoundThinkingReplayMode`` (``anthropic-model-contract.ts``) with the Claude model
-  identity resolvers of ``llm-core/src/model-contracts/anthropic.ts``;
-- ``replay-turn-classification.ts`` (``resolveFailedAssistantReplay`` and friends).
-
-Messages are JSON dicts. Where upstream would throw a ``TypeError`` on a malformed block (a
-thinking block without a string ``thinking``, a tool call without a string ``id``) the port raises
-``TypeError`` too.
-"""
+"""Transform transcript messages for model replay."""
 
 from __future__ import annotations
 

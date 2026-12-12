@@ -1,33 +1,4 @@
-"""Dreaming session ingestion: the live session transcripts become ``daily`` recall signals.
-
-Port of ``extensions/memory-core/src/session-ingestion.ts`` and the session half of
-``dreaming-phases.ts`` (``collectSessionIngestionBatches``, ``ingestSessionTranscriptSignals``,
-OpenClaw v2026.9.6), over transcripts the host supplies:
-
-- :func:`scan_session_ingestion_source` (``scanSessionIngestionSource``): one transcript is exported
-  to ``User:``/``Assistant:`` lines (:func:`memory_core.session_entry.build_session_entry`), the lines
-  past the per-file cursor are cut into messages (at least 12 characters, 280 at most), tagged with the
-  day of their timestamp in the dreaming timezone, skipped when their hash was seen before
-  (``sha1(scope \\n ts:<ms>|line:<n> \\n snippet)``) and returned with the file's new fingerprint; an
-  unchanged transcript is skipped by its ``(mtime, size, hash)`` checkpoint, and an append is found
-  through the prefix hash of the previous snapshot;
-- :func:`session_exclusion_reason` (``sessionExclusionReason``): a forgotten session (a tombstone in the
-  origins ledger, :mod:`memory_core.consolidation.origins`) is never ingested again, nor one the
-  admission policy (``memoryPolicy.excludeSessions``) names;
-- :func:`collect_session_ingestion_batches` and :func:`ingest_session_transcript_signals`: the
-  sweep over the host's corpus entries (only ``interactive`` ``active-session`` entries, never a
-  compaction checkpoint) with a per-sweep cap of 240 messages and a per-file cap of 12 to 80, the day
-  files appended to ``memory/.dreams/session-corpus/<day>.txt`` (:func:`append_session_corpus_lines`)
-  and every day recorded as a ``daily`` signal (query ``__dreaming_sessions__:<day>``, score 0.58),
-  each hit carrying its ``sessionOrigin`` so the origins ledger learns the lineage.
-
-Deviations: the host supplies the corpus (:class:`SessionCorpusEntry`; upstream enumerates its SQLite
-session store, ``listSessionTranscriptCorpusEntriesForAgent``) and the session metadata of the
-admission policy (``load_session_metadata``; upstream ``loadMemorySessionMetadata``); transcripts are
-JSONL files (``transcriptSource: "file"``); the checkpoint is ``memory/.dreams/session-ingestion.json``
-(the legacy file name of the file-era store, version 3) instead of SQLite plugin state; one
-per-workspace ingestion lock replaces the workspace lock.
-"""
+"""Convert eligible messages from host-supplied transcripts into daily recall signals."""
 
 from __future__ import annotations
 

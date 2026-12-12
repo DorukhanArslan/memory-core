@@ -1,13 +1,4 @@
-"""Flush plan, flush gate and flush session-entry state at OpenClaw v2026.9.6.
-
-Upstream: extensions/memory-core/src/flush-plan.ts (buildMemoryFlushPlan),
-src/agents/agent-compaction-constants.ts (resolveEffectiveCompactionReserveTokens),
-src/auto-reply/reply/memory-flush.ts (resolveCompactionThreshold, shouldRunMemoryFlush,
-shouldRunPreflightCompaction, hasAlreadyFlushedForCurrentCompaction),
-src/config/sessions/types.ts (resolveFreshSessionTotalTokens),
-src/auto-reply/reply/agent-runner-memory.ts (runMemoryFlushIfNeeded, recordMemoryFlushFailure)
-and src/auto-reply/reply/memory-flush-session.ts (ensureMemoryFlushTargetFile).
-"""
+"""Check flush admission, retry decisions and session state."""
 
 from dataclasses import replace
 from pathlib import Path
@@ -141,7 +132,7 @@ def test_build_memory_flush_plan_has_no_removed_overrides(tmp_path: Path, remove
 def test_build_memory_flush_plan_derives_reserve_and_soft_threshold_from_the_window(
     window, reserve, soft
 ):
-    # flush-plan.ts at v2026.9.6 (6b6f1969c11 #130072): reserve = min(20000, floor(W * 0.25)),
+    # The flush reserve = min(20000, floor(W * 0.25)),
     # soft = min(soft, floor((W - reserve) / 2)) when the window is a positive integer.
     plan = build_memory_flush_plan(workspace_dir=None, now_ms=NOW_MS, context_window_tokens=window)
 

@@ -4,10 +4,10 @@ Give a Python agent persistent Markdown notes and search them with SQLite. Each 
 
 ## Install
 
-Use Python 3.11 or later. From a source checkout, install the package with this command.
+Use Python 3.11 or later.
 
 ```sh
-python -m pip install .
+python -m pip install memory-core==0.2.0
 ```
 
 ## Quickstart
@@ -40,7 +40,7 @@ result = reopened.search("technical answers")
 print(result["results"][0]["snippet"])
 ```
 
-The output includes the saved preference and its Markdown line range. The same search works after you restart Python. For an example that also updates and deletes the note, run `python examples/portable_memory.py`.
+The output includes the saved preference and its Markdown line range. The same search works after you restart Python. The [portable example](https://github.com/DorukhanArslan/memory-core/blob/main/examples/portable_memory.py) also updates and deletes the note.
 
 ## Guides
 
@@ -54,4 +54,4 @@ The output includes the saved preference and its Markdown line range. The same s
 
 ## License
 
-Original SDK code uses the MIT license. The distribution includes notices for the OpenClaw port, Unicode data and V8 math functions. [MIT](https://github.com/DorukhanArslan/memory-core/blob/main/LICENSE) · [OpenClaw](https://github.com/DorukhanArslan/memory-core/blob/main/LICENSE.openclaw) · [Unicode](https://github.com/DorukhanArslan/memory-core/blob/main/LICENSE.unicode) · [V8 and fdlibm](LICENSE.v8)
+Original SDK code uses the MIT license. The distribution includes notices for the OpenClaw port, Unicode data and V8 math functions. [MIT](https://github.com/DorukhanArslan/memory-core/blob/main/LICENSE) · [OpenClaw](https://github.com/DorukhanArslan/memory-core/blob/main/LICENSE.openclaw) · [Unicode](https://github.com/DorukhanArslan/memory-core/blob/main/LICENSE.unicode) · [V8 and fdlibm](https://github.com/DorukhanArslan/memory-core/blob/main/LICENSE.v8)

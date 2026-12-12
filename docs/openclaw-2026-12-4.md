@@ -107,6 +107,8 @@ On a reset, OpenClaw skips capture when the session key is incognito or the endi
 | Consolidate, promote and forget | [Dream phases (6)](../tests/parity/test_dreaming_parity.py) · [Promotion (29)](../tests/unit/test_promotion_ranking_options.py) · [Forget (18)](../tests/unit/test_forget_and_fence.py) · [Budgets (9)](../tests/unit/test_memory_budget.py) | Compare light, REM and deep runs, budgets, source trust, recall backfill and removal of derived entries across retries. |
 | Apply trust and redaction policies | [Trust (7)](../tests/unit/test_turn_trust.py) · [Write policy (5)](../tests/unit/test_host_curation_trust.py) · [Masking (17)](../tests/unit/test_redact_policies.py) | Compare write denial after an untrusted result and pattern-based masking in transcripts and errors. The accepted difference above covers registered tool output on four routes. |
 
+Both archive readers returned the exact JSONL bytes for plain text, a single compressed frame, joined frames and a compressed empty input. Both rejected an interrupted final frame. The source files stayed byte-identical. [Archive comparison](../tests/integration/test_archive_read_source.py)
+
 ### Managed dreaming
 
 Seven trigger cases and five full sweeps matched. An ordinary message could not start a sweep. A trusted heartbeat could start one without a pending queue entry. Light, REM and deep shared one diary entry. Both systems preserved an existing note at a 120-character budget, excluded an untrusted daily note and kept the light-phase diary when the REM report failed. The comparison checks the model request, phase signals, source note, diary and reports. [Paired sweep](../tests/integration/test_managed_dreaming_source.py)

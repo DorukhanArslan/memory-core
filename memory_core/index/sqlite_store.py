@@ -278,6 +278,9 @@ def validate_store_config(config: MemoryConfig, embeddings: EmbeddingProvider | 
     return config.resolved_store_path()
 
 
+_INDEX_AGENT_KEY = "sdk_index_agent"
+
+
 class _UnspecifiedFenceRevision:
     pass
 
@@ -648,6 +651,10 @@ class SQLiteMemoryStore:
                         db, changes=db.total_changes - changes_before, error=None,
                     )
                 db.execute(
+                    f"INSERT OR REPLACE INTO {MEMORY_INDEX_META_TABLE}(key, value) VALUES (?, ?)",
+                    (_INDEX_AGENT_KEY, normalize_session_agent_id(self.config.agent_id)),
+                )
+                db.execute(
                     f"UPDATE {INDEX_SYNC_TABLE} SET revision=revision+1, "
                     "workspace=?, needs_rebuild=0 WHERE id=1", (prepared.workspace,),
                 )
@@ -731,7 +738,7 @@ class SQLiteMemoryStore:
         identities = self._provider_identities()
         provider_key = identities[0]["providerKey"]
         if self._automatic_keywords and isinstance(meta, dict):
-            revision = self._owned_keyword_revision(db, meta)
+            revision = self._owned_keyword_revision(db)
             if revision is None:
                 return {"status": "mismatched", "owner": "configuration", "code": "scope",
                         "reason": "No current keyword index for this workspace and agent"}
@@ -769,7 +776,6 @@ class SQLiteMemoryStore:
             "model": model,
             "provider": provider["id"] if provider is not None else NO_PROVIDER_ID,
             "providerKey": provider_key,
-            "agentId": normalize_session_agent_id(self.config.agent_id),
             "sources": resolve_configured_sources_for_meta(CONFIGURED_SOURCES),
             "scopeHash": resolve_configured_scope_hash(),
             "chunkTokens": CHUNK_TOKENS,
@@ -792,19 +798,19 @@ class SQLiteMemoryStore:
             f"SELECT 1 FROM {CHUNK_DETAILS_TABLE} WHERE model <> ? LIMIT 1", (FTS_ONLY_MODEL,)
         ).fetchone() is not None
 
-    def _owned_keyword_revision(self, db: sqlite3.Connection, meta: object) -> int | None:
-        revision, owner, dirty = db.execute(
-            f"SELECT revision, workspace, needs_rebuild FROM {INDEX_SYNC_TABLE} WHERE id=1"
+    def _owned_keyword_revision(self, db: sqlite3.Connection) -> int | None:
+        row = db.execute(
+            f"SELECT revision FROM {INDEX_SYNC_TABLE}, {MEMORY_INDEX_META_TABLE} "
+            "WHERE id=1 AND workspace=? AND needs_rebuild=0 AND key=? AND value=?",
+            (str(Path(self.config.workspace_dir).resolve()), _INDEX_AGENT_KEY,
+             normalize_session_agent_id(self.config.agent_id)),
         ).fetchone()
-        if (dirty or owner != str(Path(self.config.workspace_dir).resolve()) or not isinstance(meta, dict)
-                or meta.get("agentId") != normalize_session_agent_id(self.config.agent_id)):
-            return None
-        return revision
+        return row[0] if row else None
 
     def _verify_keyword_snapshot(self, db: sqlite3.Connection, workspace: MemoryWorkspace) -> None:
         """Admit lexical reads only from an unchanged publication owned by this caller."""
         self._verified_keyword_revision = None
-        revision = self._owned_keyword_revision(db, self.read_index_meta(db=db))
+        revision = self._owned_keyword_revision(db)
         if revision is None or workspace.root.resolve() != Path(self.config.workspace_dir).resolve():
             return
         published = {(source, path): digest for source, path, digest in db.execute(
@@ -927,9 +933,11 @@ class SQLiteMemoryStore:
                 f"SELECT revision, workspace, needs_rebuild FROM {INDEX_SYNC_TABLE} WHERE id = 1"
             ).fetchone()
             if self._automatic_keywords and previous_workspace is not None:
-                published_meta = self.read_index_meta(db=db)
-                if (previous_workspace != workspace_root or not isinstance(published_meta, dict)
-                        or published_meta.get("agentId") != normalize_session_agent_id(self.config.agent_id)):
+                agent = db.execute(
+                    f"SELECT value FROM {MEMORY_INDEX_META_TABLE} WHERE key=?", (_INDEX_AGENT_KEY,)
+                ).fetchone()
+                if (previous_workspace != workspace_root or agent is None
+                        or agent[0] != normalize_session_agent_id(self.config.agent_id)):
                     raise MemoryIndexRequiresFullReindexError("This index has a different or unknown owner.")
             previous_source_rows = db.execute(
                 f"SELECT source, path, hash, chunk_count, mtime, size FROM {INDEX_SOURCES_TABLE}"

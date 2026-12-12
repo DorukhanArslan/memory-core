@@ -28,6 +28,7 @@ from typing import Any, Literal
 from memory_core.compaction_replay import replace_compaction_replay_owner_content
 from memory_core._transcript_repair_constants import (
     DEFAULT_MISSING_TOOL_RESULT_TEXT,
+    LEGACY_MISSING_TOOL_RESULT_TEXT,
     SYNTHETIC_MISSING_TOOL_RESULT_DETAIL_KEY,
     TOOL_CALL_NAME_MAX_CHARS,
     TOOL_CALL_NAME_RE,
@@ -373,7 +374,7 @@ def is_synthetic_missing_tool_result(message: Mapping[str, Any]) -> bool:
     return isinstance(content, list) and any(
         isinstance(block, Mapping)
         and block.get("type") == "text"
-        and block.get("text") == DEFAULT_MISSING_TOOL_RESULT_TEXT
+        and block.get("text") in (DEFAULT_MISSING_TOOL_RESULT_TEXT, LEGACY_MISSING_TOOL_RESULT_TEXT)
         for block in content
     )
 

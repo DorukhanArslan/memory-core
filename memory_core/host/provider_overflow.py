@@ -17,7 +17,9 @@ from memory_core.attempt_preflight import (
 )
 from memory_core.compaction_replay import ReplayModel
 from memory_core.history_replay import validate_responses_pairs
-from memory_core.replay_repair import iter_repaired_tool_inputs
+from memory_core.replay_repair import iter_repaired_tool_inputs, sanitize_tool_use_result_pairing_for_model
+from memory_core.responses_history import normalize_openai_responses_tool_call_ids
+from memory_core.tool_call_ids import sanitize_tool_call_ids
 from memory_core.host.lifecycle import HostModelResult, HostTurn
 from memory_core.host.session import TurnUsage
 from memory_core.overflow_recovery import decide_provider_overflow_recovery, resolve_context_overflow_error
@@ -130,6 +132,38 @@ def _truncate(session, budget, max_chars, *, protect_trailing=False):
     additions = [e for e in manager.get_persisted_entries() if e.get("id") not in before]
     session.commit(snapshot, additions)
     return SessionToolResultTruncationResult(True, len(plan.replacement_messages_by_entry_id))
+
+
+def _compaction_entries(branch, model, allowed_tools):
+    entries = [entry for entry in branch if isinstance(entry.get("message"), dict)]
+    source = [entry["message"] for entry in entries]
+    filtered = [(entries[index], message) for index, message in iter_repaired_tool_inputs(source, allowed_tools)]
+    responses = model.api in {"openai-responses", "openai-chatgpt-responses", "azure-openai-responses"}
+    direct_anthropic = model.provider == "anthropic" and model.api == "anthropic-messages"
+    direct_google = model.provider == "google" and model.api == "google-generative-ai"
+    router = model.provider == "openrouter" and model.api == "openai-completions"
+    rows = [message for _, message in filtered]
+    if direct_anthropic or direct_google or router or (responses and model.provider == "openai"):
+        paired = sanitize_tool_use_result_pairing_for_model(rows, responses)
+        owners = {id(message): entry for entry, message in filtered}
+        if direct_anthropic or direct_google:
+            projected = sanitize_tool_call_ids(paired, preserve_native_anthropic_tool_use_ids=direct_anthropic,
+                                               allowed_tool_names=allowed_tools)
+        elif responses:
+            projected = normalize_openai_responses_tool_call_ids(paired)
+        else:
+            projected = paired
+        # Synthetic tool results exist only in the summary input. The retained
+        # checkpoint always refers to an original transcript entry.
+        filtered = []
+        for original, message in zip(paired, projected, strict=True):
+            owner = owners.get(id(original))
+            if owner is None:
+                owner = filtered[-1][0]
+            filtered.append((owner, message))
+    if responses:
+        validate_responses_pairs([message for _, message in filtered])
+    return [{**entry, "message": message} for entry, message in filtered]
 
 
 def _retained_cut(entries, keep, maximum):
@@ -293,12 +327,7 @@ class ProviderTurnExecutor:
         snapshot = session.read()
         manager = TranscriptSessionManager.from_active_branch(snapshot["visibleEvents"])
         branch = session_context_entries(manager.get_branch())
-        messages = [e for e in branch if isinstance(e.get("message"), dict)]
-        source = [entry["message"] for entry in messages]
-        messages = [{**messages[index], "message": repaired}
-                    for index, repaired in iter_repaired_tool_inputs(source, allowed_tools)]
-        if self.model.api in {"openai-responses", "openai-chatgpt-responses", "azure-openai-responses"}:
-            validate_responses_pairs([entry["message"] for entry in messages])
+        messages = _compaction_entries(branch, self.model, allowed_tools)
         reserve = resolve_effective_compaction_reserve_tokens(self.context_window_tokens, self.reserve_tokens)
         maximum = self.context_window_tokens - reserve
         if mid_turn:

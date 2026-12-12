@@ -21,6 +21,6 @@ Managed search reads the last published index. New session messages normally app
 
 For a scheduled session job, reserve its due slot with `FileAutomationStore.claim_session_job()`. Pass the terminal text, recorded result and turn status to `resolve_automation_reply()` in `memory_core.automation_reply`. Check `skip_delivery` before sending. Call `store.complete_session_job()` with the claim, reply and confirmed delivery outcome.
 
-Pass trusted project IDs in `active_project_keys` when you open the kit. A tagged entry in `MEMORY.md` or `USER.md` reaches the prompt only when all its keys are active. Untagged entries remain visible.
+Pass trusted project IDs in `active_project_keys` when you open the kit. A tagged entry in `MEMORY.md` or `USER.md` reaches the prompt only when all its keys are active. Untagged entries remain visible. On an owner’s direct turn, the kit also reads trusted, indexed project facts from `MEMORY.md`. The model receives their source lines. An unavailable index or a read over one second leaves this section empty. Set `allow_project_recall=False` when preparing a turn for another person.
 
 For graph-based applications, use the [LangGraph guide](integrations/langgraph.md). For streaming applications, the [live example](../examples/live_streaming.py) shows where the host supplies partial output and records durable facts.

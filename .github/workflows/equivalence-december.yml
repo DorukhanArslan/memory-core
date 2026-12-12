@@ -50,7 +50,7 @@ jobs:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
         run: |
           mkdir -p "$RUNNER_TEMP/current-results"
-          uv run --frozen pytest -q tests/integration/test_memory_safeguards.py tests/integration/test_bootstrap_workspace_source.py tests/integration/test_session_visibility_source.py tests/integration/test_private_index_source.py \
+          uv run --frozen pytest -q tests/integration/test_memory_safeguards.py tests/integration/test_bootstrap_workspace_source.py tests/integration/test_pre_reply_project_source.py tests/integration/test_session_visibility_source.py tests/integration/test_private_index_source.py \
             --junitxml="$RUNNER_TEMP/current-results/safeguards.xml"
       - name: Compare flush admission, cancellation, reopen and foreground compaction
         env:

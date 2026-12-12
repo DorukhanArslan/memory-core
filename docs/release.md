@@ -15,6 +15,16 @@ The distribution check builds the wheel and source archive. It installs each pac
 
 The **Current OpenClaw memory comparison** workflow also tests interrupted writes, workspace isolation, and secret masking against the pinned release. Download the test results from the workflow artifacts.
 
+## Publish 0.2.0
+
+| Order | Work | Evidence to keep |
+| --- | --- | --- |
+| 1 | Finish flush, foreground compaction, and heartbeat migration, scheduling and delivery. | Paired results for each open row in [Flush and heartbeat](openclaw-2026-12-4.md#flush-and-heartbeat). |
+| 2 | Compare the remaining Markdown and SQLite behaviors. Resolve differences in session recovery, retrieval, indexing, embeddings, curation and trust. | Inputs, SDK output and tagged OpenClaw output for each [open comparison](openclaw-2026-12-4.md#other-open-comparisons). |
+| 3 | Implement or record the release decision for standing intents, automatic recall and optional retrieval modes. | The [release boundaries](openclaw-2026-12-4.md#reference-features-and-release-boundaries) and the full comparison result. |
+| 4 | Test one release commit with Python 3.11 and 3.12. Run the live agent and embedding tests and install the wheel and source archive outside the checkout. Check README examples, notices and metadata in both archives. | Release commit, model IDs, test reports and archive hashes. |
+| 5 | Publish the tested `memory-core` archives to PyPI. Tag the same commit, publish its release notes and test installation from the index. | Tag, PyPI version and hashes for the installed release. |
+
 ## Run the console
 
 ```sh

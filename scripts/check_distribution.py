@@ -21,7 +21,7 @@ from packaging.requirements import Requirement
 from memory_core.project_name import DIST_NAME, PACKAGE_NAME
 
 ROOT = Path(__file__).resolve().parents[1]
-NOTICES = ("LICENSE.openclaw", "LICENSE.unicode")
+NOTICES = ("LICENSE", "LICENSE.openclaw", "LICENSE.unicode", "LICENSE.v8")
 
 
 def validate_files(files: set[str], *, kind: str) -> None:
@@ -67,8 +67,10 @@ def validate_metadata(metadata: Message, *, name: str, version: str) -> None:
     for key, expected in (("Name", name), ("Version", version), ("Requires-Python", ">=3.11")):
         if metadata.get(key) != expected:
             raise ValueError(f"{key}: expected {expected!r}, got {metadata.get(key)!r}")
+    if metadata.get("License-Expression") != "MIT AND Unicode-3.0 AND BSD-3-Clause AND SunPro":
+        raise ValueError("Incorrect distribution license expression")
     if set(metadata.get_all("License-File", [])) != set(NOTICES):
-        raise ValueError("Missing upstream License-File metadata")
+        raise ValueError("Incorrect distribution License-File metadata")
     if set(metadata.get_all("Provides-Extra", [])) != {"demo", "langgraph"}:
         raise ValueError("Unexpected optional extras")
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]

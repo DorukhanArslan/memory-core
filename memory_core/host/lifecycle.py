@@ -859,9 +859,11 @@ class HostSessionRunner:
                 index_scope="memory", active_writer=True, runtime_admission=runtime_admission)
             self._intent_turn_id = turn_id
 
-    def _load(self) -> tuple[SessionState, dict[str, Any], bool]:
+    def _load(self, *, create: bool = True) -> tuple[SessionState, dict[str, Any], bool]:
         current = self.catalog.get_session_entry(self.session.session_key)
         if current is None:
+            if not create:
+                raise RuntimeError("Restart recovery requires the original session")
             entry = deepcopy(dict(self.session.entry))
             entry["sessionId"] = self.session.session_id
             self.catalog.upsert_session(self.session.session_key, entry)
@@ -1316,7 +1318,10 @@ class HostSessionRunner:
         phase = "admission"
         trust = TurnTrust(turn_id, sender_is_owner=sender_is_owner)
         try:
-            state, continuation, needs_index = self._load()
+            provenance = user_message.get("provenance") if isinstance(user_message, Mapping) else None
+            restarting = isinstance(provenance, Mapping) and provenance.get("kind") == "internal_system" and (
+                provenance.get("sourceTool") in ("restart", "main_session_restart_recovery"))
+            state, continuation, needs_index = self._load(create=not restarting)
             capture.state = state
             entry = continuation["instanceEntry"]
             auxiliary = entry.get(_STATE, {})

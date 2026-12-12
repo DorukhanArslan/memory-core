@@ -1455,8 +1455,11 @@ class HostSessionRunner:
                     prior = self.catalog.read_continuation(state.session_id, session_key=state.session_key)
                     execute._emit("terminal", {"kind":"precheck","text":None})
                     failures.append(_failure("precheck", preflight.prompt_error or RuntimeError("Preflight skipped the provider request")))
-                    return HostTurnOutcome(turn_id, state, tuple(prior["llmMessages"]), (), (), False, False,
-                                           "not-run", tuple(failures), memory_publication=capture.memory_publication)
+                    # The private checkpoint can commit before foreground admission fails.
+                    return HostTurnOutcome(turn_id, state, tuple(prior["llmMessages"]), (), tuple(receipts),
+                        False, _memory_wrote(receipts, flush_outcome), "not-run", tuple(failures), flush_outcome,
+                        memory_publication=_memory_publication(receipts, flush_outcome,
+                                                               inherited=capture.memory_publication))
                 if checkpoints:
                     if self._cancel_requested.is_set():
                         raise RuntimeError("The provider turn was cancelled before publishing recovery")

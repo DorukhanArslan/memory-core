@@ -19,7 +19,10 @@ from memory_core.host import (
 from memory_core.session_catalog import MemorySessionCatalog
 
 
-@pytest.mark.parametrize("mode", ["queued", "internal-restart", "concurrent-writer", "flush-first", "direct", "cancel-before-write", "cancel-after-write", "oversized-input"])
+@pytest.mark.parametrize("mode", [
+    "queued", "internal-restart", "concurrent-writer", "flush-first", "direct",
+    "cancel-before-write", "cancel-after-write", "oversized-input", "summary-failure",
+])
 def test_queued_checkpoint_recovery_publishes_with_the_foreground_admission(tmp_path, mode):
     async def exercise():
         seed = inputs()["retained"]
@@ -75,6 +78,8 @@ def test_queued_checkpoint_recovery_publishes_with_the_foreground_admission(tmp_
             if mode in {"flush-first", "direct"}:
                 assert checkpoints, "The private checkpoint must settle before the summary request"
             summaries.append(request)
+            if mode == "summary-failure":
+                raise RuntimeError("The summary provider is unavailable")
             if mode == "concurrent-writer" and len(summaries) == 1:
                 other = MemorySessionCatalog(db, clock_ms=lambda: clock)
                 other.append_message(
@@ -93,11 +98,11 @@ def test_queued_checkpoint_recovery_publishes_with_the_foreground_admission(tmp_
                 "sourceTool": "main_session_restart_recovery",
             }
         checkpoints = []
-        checkpoint_modes = {"flush-first", "direct", "cancel-before-write", "cancel-after-write"}
+        checkpoint_modes = {"flush-first", "direct", "cancel-before-write", "cancel-after-write", "summary-failure"}
 
         async def flush(turn):
             checkpoints.append(turn.flush_request.target)
-            if mode == "cancel-after-write":
+            if mode in {"cancel-after-write", "summary-failure"}:
                 args = {"path": turn.flush_request.target, "content": "Birch uses port 8421.\n"}
                 turn.record_message({"role": "assistant", "content": [
                     {"type": "toolCall", "name": "write", "id": "save", "arguments": args},
@@ -133,6 +138,21 @@ def test_queued_checkpoint_recovery_publishes_with_the_foreground_admission(tmp_
             assert not reopened["instanceEntry"].get("sdkHostLifecycle", {}).get("pendingMemoryPublication")
             return
         outcome = await operation
+        if mode == "summary-failure":
+            assert len(checkpoints) == len(summaries) == 1 and not requests
+            assert (workspace / checkpoints[0]).read_bytes() == b"Birch uses port 8421.\n"
+            saved = MemorySessionCatalog(db).read_continuation(sid, session_key=key)
+            assert saved["instanceEntry"]["memoryFlush"]["kind"] == "succeeded"
+            assert not any(e.get("type") == "compaction" or e.get("id") == "new-foreground:user"
+                           for e in saved["events"])
+            assert runner.last_outcome is outcome
+            assert [failure.phase for failure in outcome.failures] == ["precheck"]
+            assert not outcome.transcript_committed and not outcome.appends
+            assert outcome.memory_writes_committed and outcome.memory_publication == "committed"
+            assert outcome.flush.wrote
+            [receipt] = outcome.tools
+            assert receipt["maintenance"] and receipt["toolCallId"] == "save"
+            return
         if mode == "oversized-input":
             assert not summaries and not requests
             assert len(outcome.failures) == 1 and "on its own" in outcome.failures[0].message

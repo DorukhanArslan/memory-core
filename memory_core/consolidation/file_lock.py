@@ -13,7 +13,7 @@ import secrets
 import sys
 import time
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal
@@ -263,8 +263,16 @@ def with_file_lock(
             sleep(delay / 1000)
             attempt += 1
             continue
-        with os.fdopen(fd, "w", encoding="utf-8", newline="") as handle:
-            handle.write(raw)
+        created = os.fstat(fd)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8", newline="") as handle:
+                handle.write(raw)
+        except BaseException:
+            # A partial payload may lack the ownership token. Check the file itself.
+            with suppress(FileNotFoundError):
+                if os.path.samestat(created, lock_path.lstat()):
+                    lock_path.unlink()
+            raise
         break
     if observer is not None:
         observer("acquired", lock_path)

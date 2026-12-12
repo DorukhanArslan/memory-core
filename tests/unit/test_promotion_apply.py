@@ -7,6 +7,7 @@ import logging
 import os
 import sqlite3
 import threading
+from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
 from typing import Any
@@ -399,6 +400,36 @@ def test_held_file_lock_stops_the_run_without_writing(tmp_path: Path, monkeypatc
     assert (config.workspace_dir / "MEMORY.md").read_text(encoding="utf-8") == before
     # The holder's sidecar is not ours to remove.
     assert Path(f"{target}.lock").exists()
+
+
+@pytest.mark.parametrize("replaced", [False, True])
+def test_failed_lock_payload_removes_only_its_own_sidecar(tmp_path, monkeypatch, replaced):
+    target = tmp_path / "promotion"
+    lock = tmp_path / "promotion.lock"
+    fdopen = os.fdopen
+
+    @contextmanager
+    def fail_on_close(*args, **kwargs):
+        with fdopen(*args, **kwargs) as handle:
+            yield handle
+            handle.truncate(4)
+        if replaced:
+            other = tmp_path / "other.lock"
+            other.write_text("another owner")
+            other.replace(lock)
+        raise OSError("incomplete lock payload")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "fdopen", fail_on_close)
+        with pytest.raises(OSError, match="incomplete lock payload"):
+            with with_file_lock(target):
+                pytest.fail("acquired an incomplete sidecar")
+    if replaced:
+        assert lock.read_text() == "another owner"
+    else:
+        assert not lock.exists()
+        with with_file_lock(target, FileLockOptions(retries=0)) as acquired:
+            assert acquired == lock
 
 
 def test_file_lock_order_is_file_lock_then_workspace_lock(tmp_path: Path) -> None:

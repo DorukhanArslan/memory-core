@@ -210,6 +210,52 @@ def test_runtime_only_event_has_no_source_user_key_and_blank_submission_skips_mo
     asyncio.run(scenario())
 
 
+def test_suppressed_user_replay_cannot_repeat_a_tool_after_reopen(tmp_path):
+    calls = []
+
+    def notify(identifier, arguments):
+        calls.append(identifier)
+        return {"status": "delivered"}
+
+    tools = (TurnTool("notify", notify),)
+    suppressed = RuntimePromptInput(suppress_next_user_message_persistence=True)
+
+    async def model(turn):
+        turn.record_message({"role": "assistant", "content": [
+            {"type": "toolCall", "id": "delivery", "name": "notify", "arguments": {}}]})
+        turn.dispatch("delivery", "notify", {})
+        return _reply(turn)
+
+    async def run(text, request_id, prompt=suppressed):
+        return await _runner(tmp_path, tools=tools).run_turn(
+            text, request_id=request_id, execute=model, prompt_context=prompt)
+
+    assert asyncio.run(run("", "first")).ready
+    assert asyncio.run(run("transient-only", "first")).ready
+    assert asyncio.run(run("next", "second", RuntimePromptInput())).ready
+    replay = asyncio.run(run("transient-only", "first"))
+    assert len(calls) == 2
+    assert not replay.transcript_committed and "already admitted" in replay.failures[0].message
+    assert not asyncio.run(run("next", "second")).transcript_committed
+    assert not asyncio.run(run("transient-only", "first", RuntimePromptInput())).transcript_committed
+    assert len(calls) == 2
+    catalog = _runner(tmp_path).catalog
+    assert "transient-only" not in str(catalog.read_transcript(SESSION).events)
+
+
+def test_suppressed_request_is_admitted_even_if_model_fails_before_reply(tmp_path):
+    attempts = []
+
+    async def fail(turn):
+        attempts.append(turn.turn_id)
+        raise RuntimeError("Lost acknowledgment")
+
+    for _ in range(2):
+        asyncio.run(_runner(tmp_path).run_turn("Try once", execute=fail, request_id="once",
+            prompt_context=RuntimePromptInput(suppress_next_user_message_persistence=True)))
+    assert attempts == ["once"]
+
+
 def test_model_request_is_closed_after_callback_and_copies_actual_definitions(tmp_path):
     definition = {"name": "session_status", "description": "Real registered status",
                   "parameters": {"type": "object", "properties": {}}}

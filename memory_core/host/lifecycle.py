@@ -1281,26 +1281,26 @@ class HostSessionRunner:
         self.last_model_prompt = prompt
         return prompt
 
+    def _append_control(self, events, control, now_ms, *, expected_version=None):
+        appended = []
+        timestamp = timestamp_ms_to_iso(now_ms)
+        if not events:
+            appended.append({"type": "session", "version": 4, "id": self.session.session_id,
+                             "timestamp": timestamp, "cwd": str(self.kit.memory.workspace.root)})
+        appended.append({"type": "custom", "parentId": resolve_message_append_parent(events or appended),
+                         "timestamp": timestamp, **control})
+        self.catalog.append_events(self.session.session_id, appended,
+            updated_at_ms=now_ms, session_key=self.session.session_key, expected_version=expected_version)
+
     def _append_model_snapshot(self, prompt):
         """Append the history owner's genuine model-snapshot control, once."""
         owner = prompt.history_replay
         if owner is None or owner.snapshot_to_append is None:
             return
         snapshot = self.catalog.read_transcript(self.session.session_id)
-        events = list(snapshot.events) if snapshot else []
-        appended = []
-        timestamp = timestamp_ms_to_iso(prompt.now_ms)
-        if not events:
-            header = {"type": "session", "version": 4, "id": self.session.session_id,
-                      "timestamp": timestamp, "cwd": str(self.kit.memory.workspace.root)}
-            appended.append(header)
-            events.append(header)
-        appended.append({"type": "custom", "id": str(uuid4()),
-                         "parentId": resolve_message_append_parent(events),
-                         "timestamp": timestamp, "customType": "model-snapshot",
-                         "data": deepcopy(owner.snapshot_to_append)})
-        self.catalog.append_events(self.session.session_id, appended,
-            updated_at_ms=prompt.now_ms, session_key=self.session.session_key)
+        self._append_control(snapshot.events if snapshot else [],
+            {"id": str(uuid4()), "customType": "model-snapshot", "data": deepcopy(owner.snapshot_to_append)},
+            prompt.now_ms)
         owner.snapshot_to_append = None
 
     async def _produce(self, user_message, execute, execute_flush, turn_id, sender_is_owner,
@@ -1414,6 +1414,13 @@ class HostSessionRunner:
                 raise RuntimeError("Recovering an interrupted publication requires a new persisted user message")
             if pending and self._cancel_requested.is_set():
                 raise asyncio.CancelledError("Interrupted publication recovery was cancelled")
+            if suppress and not skip:
+                # Earlier suppressed turns may only have an assistant record.
+                admitted_ids = (js_trim(f"{turn_id}:user"), js_trim(f"{turn_id}:message:0"))
+                if any(isinstance(event, Mapping) and isinstance(event.get("id"), str)
+                       and js_trim(event["id"]) in admitted_ids
+                       for event in continuation["events"]):
+                    raise RuntimeError("This request was already admitted; no model turn was repeated")
             from memory_core.host.provider_overflow import ProviderTurnExecutor
             if isinstance(execute, ProviderTurnExecutor) and not (prompt_owner is not None and prompt_owner.skip_submission):
                 if prompt_owner is None:
@@ -1466,7 +1473,13 @@ class HostSessionRunner:
                     if self._cancel_requested.is_set():
                         raise RuntimeError("The provider turn was cancelled before publishing recovery")
                     queued_append["admission_compactions"] = checkpoints
-            if not skip and not suppress:
+            if suppress and not skip:
+                # Reserve the ordinary request ID without storing the prompt.
+                # The version check rejects another writer racing the replay check.
+                self._append_control(continuation["events"],
+                    {"id": f"{turn_id}:user", "customType": "host-turn-admission"},
+                    self._clock(), expected_version=continuation["version"])
+            elif not skip:
                 if guarded_admission:
                     if self._cancel_requested.is_set():
                         raise asyncio.CancelledError("Interrupted publication recovery was cancelled")

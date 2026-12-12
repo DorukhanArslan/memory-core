@@ -1142,6 +1142,7 @@ def save_session_memory(
     *,
     session_key: str,
     session_id: str | None = None,
+    incognito: bool = False,
     events: Iterable[object] | None = None,
     session_file: str | os.PathLike[str] | None = None,
     messages: Iterable[object] | None = None,
@@ -1155,11 +1156,14 @@ def save_session_memory(
     slug_generator: SlugGenerator | None = None,
     redactor: Callable[[str], str] | None = None,
     artifact_provenance: MemoryArtifactProvenanceStore | None = None,
-) -> SessionMemoryResult:
+) -> SessionMemoryResult | None:
     """Port of the session-memory hook's save (``saveSessionMemoryNow``, handler.ts).
 
     Call it when the host handles ``/new``, ``/reset`` or an automatic
     rollover (``is_session_memory_trigger``), with the session that is ending.
+
+    Return ``None`` for an incognito key or an entry marked ``incognito=True``, before
+    reading the transcript or opening the workspace.
 
     With ``artifact_provenance``, reserve the projection's trust record before publishing
     the new file, like the upstream hook. A failed write or a filename collision rolls the
@@ -1203,10 +1207,16 @@ def save_session_memory(
     ``OSError`` from the filesystem). Generator failures still fall back to the
     timestamp slug.
     """
-    if sum(item is not None for item in (events, session_file, messages)) > 1:
-        raise ValueError("pass at most one of events, session_file and messages")
+    from memory_core.session_visibility import is_incognito_session_key
+
     if not isinstance(session_key, str):
         raise TypeError("session_key must be a string")
+    if type(incognito) is not bool:
+        raise TypeError("incognito must be a boolean")
+    if incognito or is_incognito_session_key(session_key):
+        return None
+    if sum(item is not None for item in (events, session_file, messages)) > 1:
+        raise ValueError("pass at most one of events, session_file and messages")
     count = resolve_session_memory_message_count(message_count)
     timestamp_ms = time.time_ns() // 1_000_000 if now_ms is None else now_ms
     timestamp = format_local_session_timestamp(timestamp_ms, timezone)

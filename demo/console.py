@@ -319,7 +319,7 @@ class Console:
         )
         self.catalog.retain_transcript(SESSION_KEY, dict(prior.entry), provenance_known=True)
         self.catalog.upsert_session(SESSION_KEY, {**opened.session.entry, "chatType": "direct"})
-        return {"session": opened.session.to_json(), "path": opened.saved.rel_path}
+        return {"session": opened.session.to_json(), "path": opened.saved.rel_path if opened.saved is not None else None}
 
     @operation("session", "Flush context to the journal", "HostKit.request_flush")
     def flush(self, text: str):

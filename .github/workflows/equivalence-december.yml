@@ -38,7 +38,7 @@ jobs:
       - name: Compare all three reset prompts with the pinned source
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
-        run: uv run --frozen pytest -q tests/integration/test_session_reset_prompt_source.py
+        run: uv run --frozen pytest -q tests/integration/test_session_reset_prompt_source.py tests/integration/test_session_memory_reset_source.py
       - name: Test interrupted writes, workspace isolation and redaction
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
@@ -46,12 +46,18 @@ jobs:
           mkdir -p "$RUNNER_TEMP/current-results"
           uv run --frozen pytest -q tests/integration/test_memory_safeguards.py tests/integration/test_bootstrap_workspace_source.py \
             --junitxml="$RUNNER_TEMP/current-results/safeguards.xml"
-      - name: Compare flush cancellation, reopen and foreground compaction
+      - name: Compare flush admission, cancellation, reopen and foreground compaction
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
         run: |
-          uv run --frozen pytest -q tests/integration/test_flush_cancel_reopen.py tests/integration/test_queued_checkpoint_recovery.py \
+          uv run --frozen pytest -q tests/integration/test_flush_trigger_boundaries.py tests/integration/test_flush_cancel_reopen.py tests/integration/test_queued_checkpoint_recovery.py \
             --junitxml="$RUNNER_TEMP/current-results/flush-cancel.xml"
+      - name: Compare heartbeat migration and repeated repair
+        env:
+          OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
+        run: |
+          uv run --frozen pytest -q tests/integration/test_heartbeat_migration_source.py \
+            --junitxml="$RUNNER_TEMP/current-results/heartbeat-migration.xml"
       - name: Compare session history, workspace memory and provider tool output
         run: |
           scratch="$RUNNER_TEMP/openclaw-current"

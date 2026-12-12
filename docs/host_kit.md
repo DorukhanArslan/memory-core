@@ -9,7 +9,7 @@ Use `HostKit` when your application already calls a model. The host authenticate
 | Execute | `kit.dispatcher(turn.session)` | Send each tool result back to the model. |
 | Complete | `kit.after_turn()` | Deliver the reply. Supply the transcript, usage, and actual model context limit. |
 | Flush | `record.flush` | Run the requested maintenance turn. Pass its result or error to `complete()`. |
-| Reset | `kit.on_new_session()` | Save the returned session state. |
+| Reset | `kit.on_new_session()` | Save the returned session state. An incognito reset returns `saved=None` and writes no session note. |
 
 Replace `call_my_llm` in the [host loop](../examples/quickstart.py) with your provider call. To try a local session with a scripted provider, run `python examples/host_session_lifecycle.py` from the checkout.
 

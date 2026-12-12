@@ -479,6 +479,24 @@ def test_flush_complete_twice_raises(tmp_path):
 # --- request_flush: the forced flush (memory-core extension, decision Q6) ---------------------
 
 
+@pytest.mark.parametrize(("key", "flag"), [
+    ("agent:main:main", True),
+    ("agent:main:dashboard:incognito-case", False),
+    ("agent:main:subagent:incognito-case", False),
+    ("agent:main:internal-session-effects:incognito-case", False),
+])
+def test_forced_flush_skips_private_session_before_reading_or_creating_a_note(tmp_path, key, flag):
+    session = SessionState(session_key=key, session_id="private", entry={"incognito": flag})
+
+    def messages():
+        pytest.fail("private transcript was consumed")
+        yield
+
+    kit = _kit(tmp_path)
+    assert kit.request_flush(session, transcript=messages()) is None
+    assert not (tmp_path / TARGET).exists()
+
+
 def test_after_turn_flush_request_carries_the_trigger_reason(tmp_path):
     record = _due(_kit(tmp_path))
 

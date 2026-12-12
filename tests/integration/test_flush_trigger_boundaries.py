@@ -8,6 +8,7 @@ from memory_core.memory_flush import (
     SESSION_TOTAL_TOKENS_VERSION, build_memory_flush_plan, resolve_memory_flush_runtime_accounting,
 )
 
+OWNER = "agent:main:main"
 WINDOW = 128_000
 BYTE_LIMIT = 2048
 # 128,000 context tokens minus a 20,000 reserve and 4,000 early-flush margin.
@@ -37,13 +38,17 @@ def test_flush_admission_at_boundaries(tmp_path, backend, run_openclaw_probe):
         if previous is not None:
             entry["memoryFlush"] = {"kind": "succeeded", "compactionCount": previous}
         cases.append({"name": name, "entry": entry, "bytes": size, "writable": writable})
+    for key, flag in [("agent:main:dashboard:incognito-sample", False), (OWNER, True)]:
+        cases.append({"name": "private-flag" if flag else "private-key", "key": key,
+                      "entry": {"sessionId": "boundary-case", "compactionCount": 2, "incognito": flag},
+                      "writable": True, "bytes": BYTE_LIMIT})
     if backend == "sdk":
         plan = build_memory_flush_plan(workspace_dir=tmp_path, context_window_tokens=WINDOW,
                                       force_flush_transcript_bytes=BYTE_LIMIT, soft_threshold_tokens=4000)
         decisions = {
             case["name"]: resolve_memory_flush_runtime_accounting(
                 entry=case["entry"], plan=plan, context_window_tokens=WINDOW, transcript_byte_size=case["bytes"],
-                memory_flush_writable=case["writable"], session_key="agent:main:main",
+                memory_flush_writable=case["writable"], session_key=case.get("key", OWNER),
             ).decision.should_flush for case in cases
         }
     else:
@@ -51,4 +56,5 @@ def test_flush_admission_at_boundaries(tmp_path, backend, run_openclaw_probe):
         run_openclaw_probe(tmp_path, "src/auto-reply/reply", "openclaw_flush_threshold.probe.ts",
                           FLUSH_CASE_DIR=str(tmp_path))
         decisions = json.loads((tmp_path / "decisions.json").read_bytes())
-    assert decisions == {name: expected for name, *_, expected in CASES}
+    assert decisions == {**{name: expected for name, *_, expected in CASES},
+                         "private-flag": False, "private-key": False}

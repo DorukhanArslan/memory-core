@@ -6,11 +6,12 @@ import re
 import sqlite3
 import time
 from collections.abc import Callable, Iterable, Iterator, Sequence
-from contextlib import closing, contextmanager
+from contextlib import ExitStack, closing, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, Protocol
 
+from memory_core._file_lock import exclusive_file_lock
 from memory_core.bootstrap._js import js_trim
 from memory_core.consolidation.markers import PROMOTION_MARKER_PREFIXES, extract_promotion_markers
 from memory_core.runtime_identity import RuntimeIdentity
@@ -272,6 +273,22 @@ class MemoryEntryOriginLedger:
 
     # -- session tombstones and the index revision fence ---------------------------------
 
+    @contextmanager
+    def guard_session_publication(self, agent_ids: Iterable[str]) -> Iterator[None]:
+        """Order tombstones against recall through the JSON write after the lineage commit.
+
+        A ledger may serve multiple workspaces. Lock each database only once, in path order,
+        even when two agents share it or writers receive the same agents in reverse order.
+        """
+        databases = {self.database_path(agent).resolve() for agent in agent_ids}
+        with ExitStack() as locks:
+            for path in sorted(databases):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                guard = path.with_name(path.name + ".recall.guard")
+                handle = locks.enter_context(guard.open("a+b"))
+                locks.enter_context(exclusive_file_lock(handle))
+            yield
+
     def list_session_tombstones(
         self, agent_id: str, session_ids: Sequence[str] | None = None
     ) -> list[MemorySessionTombstone]:
@@ -313,7 +330,7 @@ class MemoryEntryOriginLedger:
         if not unique:
             return 0
         stamp = int(time.time() * 1000) if created_at is None else created_at
-        with closing(self._open_write(agent_id)) as db:
+        with self.guard_session_publication([agent_id]), closing(self._open_write(agent_id)) as db:
             db.execute(_TOMBSTONE_SCHEMA)
             db.execute(_INDEX_STATE_SCHEMA)
             db.execute("INSERT OR IGNORE INTO memory_index_state (id, revision) VALUES (1, 0)")
@@ -354,7 +371,7 @@ class MemoryEntryOriginLedger:
         """
         unique = list(dict.fromkeys(session_ids))
         stamp = int(time.time() * 1000) if created_at is None else created_at
-        with closing(self._open_write(agent_id)) as db:
+        with self.guard_session_publication([agent_id]), closing(self._open_write(agent_id)) as db:
             db.execute(_TOMBSTONE_SCHEMA)
             db.execute(_INDEX_STATE_SCHEMA)
             db.execute("INSERT OR IGNORE INTO memory_index_state (id, revision) VALUES (1, 0)")

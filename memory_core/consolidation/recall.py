@@ -40,7 +40,7 @@ from memory_core.consolidation.store import (
     phase_signal_store_path,
     read_phase_signal_store,
     read_recall_store,
-    recall_store_lock,
+    memory_workspace_lock,
     recall_store_path,
     truncate_short_term_snippet,
     write_recall_store,
@@ -93,7 +93,6 @@ def is_workspace_contained_path(workspace_dir: Path, relative_path: str) -> bool
     return (root / normalized).resolve().is_relative_to(root)
 
 
-# short-term-promotion-utils.ts at v2026.9.6.
 _SHORT_TERM_PATH_RE = re.compile(r"(?:^|/)memory/(?:[^/]+/)*\d{4}-\d{2}-\d{2}(?:-[^/]+)?\.md")
 _DREAMING_MEMORY_PATH_RE = re.compile(r"(?:^|/)memory/dreaming/")
 _SESSION_CORPUS_PATH_RE = re.compile(
@@ -284,7 +283,7 @@ def record_short_term_recalls(
             session_origin = _session_origin(result)
             if session_origin is not None:
                 source_sessions.setdefault(session_origin["agentId"], set()).add(session_origin["sessionId"])
-    with recall_store_lock(config.workspace_dir):
+    with memory_workspace_lock(config.workspace_dir):
         store = read_recall_store(store_path, now_ms)
         entries = store["entries"]
         if origins is not None and source_sessions:
@@ -562,26 +561,27 @@ def record_short_term_phase_signals(
     if phase not in DREAMING_SIGNAL_PHASES:
         raise ValueError(f"unsupported dreaming phase: {phase}")
     path = phase_signal_store_path(config.workspace_dir)
-    store = read_phase_signal_store(path, now_ms)
-    now_iso = iso_ms(now_ms)
-    changed = 0
-    for key in keys:
-        if not key:
-            continue
-        entry = normalize_phase_signal_entry(key, store["entries"].get(key))
-        if phase == "light":
-            entry["lightHits"] += 1
-            entry["lastLightAt"] = now_iso
-        else:
-            entry["remHits"] += 1
-            entry["lastRemAt"] = now_iso
-        entry["updatedAt"] = now_iso
-        store["entries"][key] = entry
-        changed += 1
-    if changed:
-        store["updatedAt"] = now_iso
-        write_json_atomic(path, store)
-    return changed
+    with memory_workspace_lock(config.workspace_dir):
+        store = read_phase_signal_store(path, now_ms)
+        now_iso = iso_ms(now_ms)
+        changed = 0
+        for key in keys:
+            if not key:
+                continue
+            entry = normalize_phase_signal_entry(key, store["entries"].get(key))
+            if phase == "light":
+                entry["lightHits"] += 1
+                entry["lastLightAt"] = now_iso
+            else:
+                entry["remHits"] += 1
+                entry["lastRemAt"] = now_iso
+            entry["updatedAt"] = now_iso
+            store["entries"][key] = entry
+            changed += 1
+        if changed:
+            store["updatedAt"] = now_iso
+            write_json_atomic(path, store)
+        return changed
 
 
 def undecorate_search_results(results: Iterable[Mapping[str, Any]]) -> list[dict[str, Any]]:

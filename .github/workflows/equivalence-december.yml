@@ -64,6 +64,10 @@ jobs:
         run: |
           uv run --frozen pytest -q tests/integration/test_memory_get_source.py tests/integration/test_search_deadline_source.py tests/integration/test_index_file_source.py \
             --junitxml="$RUNNER_TEMP/current-results/search-boundaries.xml"
+      - name: Compare recall records, origins and repeated forget
+        env:
+          OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
+        run: uv run --frozen pytest -q tests/integration/test_recall_lifecycle_source.py --junitxml="$RUNNER_TEMP/current-results/recall.xml"
       - name: Compare session history, workspace memory and provider tool output
         run: |
           scratch="$RUNNER_TEMP/openclaw-current"

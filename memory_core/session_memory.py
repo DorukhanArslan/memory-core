@@ -93,7 +93,7 @@ from memory_core.bootstrap._js import (
 from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
 from memory_core.memory_write_provenance import MemoryWriteProvenanceObserver
 from memory_core.transcript_tree import select_visible_transcript_events
-from memory_core.workspace import UnsafeMemoryPathError
+from memory_core.memory_paths import UnsafeMemoryPathError
 
 DEFAULT_SESSION_MEMORY_MESSAGE_COUNT = 15
 

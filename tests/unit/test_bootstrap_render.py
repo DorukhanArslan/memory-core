@@ -61,7 +61,7 @@ def test_stable_block_drops_blank_lines_and_adds_guidance_lines():
         OPENCLAW_COMPAT_LAYOUT,
     )
 
-    # buildProjectContextSection (system-prompt-context-files.ts at v2026.9.6).
+    # buildProjectContextSection (system-prompt-context-files.ts).
     assert stable == (
         "# Project Context\n"
         "Loaded project context:\n"
@@ -330,7 +330,7 @@ def _has_lone_surrogate(text: str) -> bool:
 
 
 def test_workspace_context_slices_never_split_a_surrogate_pair(tmp_path: Path):
-    # v2026.9.6 slices head and tail with sliceUtf16Safe, so the budgeted text is already
+    # The formatter uses sliceUtf16Safe for both cuts, so the budgeted text is already
     # well-formed (at the pin a plain slice split the pair and the host saw U+FFFD).
     from memory_core.bootstrap import build_bootstrap_context_files
     from memory_core.live import LiveIdentity
@@ -416,7 +416,7 @@ def test_workspace_context_resolves_char_limits_like_upstream_config(tmp_path: P
 
     root = tmp_path / "workspace"
     root.mkdir()
-    # SOUL.md, not USER.md: USER.md has its own fixed 4000 cap at v2026.9.6.
+    # USER.md has its own 4,000-character cap.
     (root / "SOUL.md").write_text("u" * 25_000, encoding="utf-8")
 
     def user_length(**kwargs):

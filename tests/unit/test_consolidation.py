@@ -47,7 +47,7 @@ def test_public_names_resolve():
 
 
 def test_deep_dreaming_policy_defaults_are_the_tag_deep_defaults():
-    # src/memory-host-sdk/dreaming.ts:22,42-51 at v2026.9.6: dreaming on, minScore 0.75.
+    # src/memory-host-sdk/dreaming.ts:22,42-51: dreaming on, minScore 0.75.
     assert resolve_deep_dreaming_policy() == DeepDreamingPolicy(
         enabled=True,
         limit=10,
@@ -77,7 +77,7 @@ def test_deep_dreaming_policy_reads_full_or_plugin_config_and_falls_back():
 
 
 def test_deep_dreaming_policy_parses_integers_strictly_and_scores_like_number():
-    # Measured with the deepPolicy oracle at v2026.9.6 (dreaming.ts:480-490): integers go through
+    # In the deep phase, integers go through
     # parseStrictNonNegativeInteger / parseStrictPositiveInteger, scores keep normalizeScore.
     def resolve(**deep):
         return resolve_deep_dreaming_policy({"dreaming": {"phases": {"deep": deep}}})
@@ -167,7 +167,7 @@ def test_snippet_caps_count_utf16_code_units(tmp_path: Path):
 
     brain = "\U0001f9e0"
     assert truncate_short_term_snippet(brain * 10 + "a" * 800) == brain * 10 + "a" * 780
-    # truncateUtf16Safe (v2026.9.6): a cut inside a surrogate pair drops the pair.
+    # truncateUtf16Safe: a cut inside a surrogate pair drops the pair.
     assert truncate_short_term_snippet("a" * 799 + brain) == "a" * 799
     assert _format_promoted_snippet_for_memory("x" * 639 + brain + "y", 160) == "x" * 639 + "..."
 
@@ -215,7 +215,7 @@ def test_deep_sweep_applies_a_resolved_policy(tmp_path: Path):
     )
     assert not (tmp_path / "MEMORY.md").exists()
 
-    enabled = sweep({})  # dreaming is on by default at v2026.9.6
+    enabled = sweep({})  # dreaming is on by default
     assert enabled.skip_reason is None
     assert enabled.files_changed == ("MEMORY.md",)
     assert "Move backups to S3 Glacier." in (tmp_path / "MEMORY.md").read_text(encoding="utf-8")

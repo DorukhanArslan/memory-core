@@ -1,31 +1,4 @@
-"""Session corpus entry builder: ``buildSessionEntry`` over host-supplied transcript events.
-
-Port of ``packages/memory-host-sdk/src/host/session-files.ts`` at v2026.9.6
-(``buildSessionEntryInProcess``, ``sanitizeSessionText``, ``splitLongSessionLine``,
-``hashSessionEntrySnapshot``) with ``stripInboundMetadata``
-(``src/auto-reply/reply/strip-inbound-meta.ts``), ``isExecCompletionEvent``
-(``src/infra/heartbeat-events-filter.ts``) and ``resolveSessionResetRecallCutoff``.
-
-Storage (plan decision 4): upstream reads SQLite snapshots; memory-core does not couple to
-that schema, so the host passes the transcript events (or a JSONL text, whose line ordinals
-become ``line_map`` like upstream's archive branch). Deviations, by design:
-
-- Every exported text goes through ``redactSensitiveText(text, {mode: "tools"})`` like upstream
-  (``memory_core.redact.redact_sensitive_text``, a faithful port verified against the real
-  function), so the exact-secret values a host registered with
-  ``memory_core.redact.register_secret_value_for_redaction`` are masked first, as upstream does.
-  ``redact_text`` is a host extension applied to that result; ``apply_default_redaction=False``
-  turns the built-in pass off.
-- ``stripInternalRuntimeContext`` is the memory-core helper of ``replay_history`` (the
-  memory-core and OpenClaw runtime identities), not upstream's full legacy-format stripper.
-- The session key classification (dreaming narrative, cron run) needs the key from the host's
-  store; ``normalizeSessionKeyPreservingOpaquePeerIds`` is approximated by trim + lower-case.
-- String timestamps support JavaScript calendar values, slash month/day/year, short numeric
-  dates and UTC-string dates. Unverified implementation-defined formats fall back to the
-  next timestamp candidate.
-- Not ported: the worker offload, archive/incognito path handling, store classification from
-  files, transcript stats and the cold-storage restore.
-"""
+"""Project session messages into searchable text with source line numbers and trust metadata."""
 
 from __future__ import annotations
 

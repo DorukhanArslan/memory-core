@@ -1,40 +1,6 @@
-"""The upstream callers of the compaction replay decision at v2026.9.6, as decision functions.
+"""Decide whether a model request can proceed or must first reduce its context.
 
-OpenClaw's embedded runner calls ``shouldPreemptivelyCompactBeforePrompt``
-(:func:`memory_core.preemptive_compaction.should_preemptively_compact_before_prompt`) from three
-places, and ``resolveCompactionReplayEligibility``
-(:func:`memory_core.compaction_replay.resolve_compaction_replay_eligibility`) from two more. This
-module ports what those callers decide; the agent loop, the session manager, the logger and the
-provider attempt stay with the host, which supplies their inputs and acts on the returned value.
-
-* :func:`prepare_attempt_prompt_preflight` (``run/attempt-prompt-preflight.ts``
-  ``prepareEmbeddedAttemptPromptPreflight``): the pre-prompt call site. It builds the replay context
-  (model, session, forwarded auth profile, eligibility), runs the decision, skips it when a context
-  engine owns compaction, builds the context-budget record and the operator log line, and, when the
-  provider checkpoint's own window overflows, returns the recovery route with a precheck error and
-  ``skip_prompt_submission``. A raw-history maximum that overflows is only logged
-  (``[context-pressure-diagnostic]``). :class:`CompactionReplayRefreshRequiredError` becomes a
-  ``precheck`` prompt error.
-* :func:`handle_attempt_mid_turn_precheck` (same file, ``handleEmbeddedAttemptMidTurnPrecheck``): the
-  routing of a :class:`~memory_core.tool_result_context_guard.MidTurnPrecheckSignal`. A
-  ``truncate_tool_results_only`` route first tries the persisted tool-result truncation (the host's
-  callable) and is handled in place, or falls back to ``compact_only`` with the precheck error.
-* :mod:`memory_core.tool_result_context_guard` (``tool-result-context-guard.ts``): the mid-turn guard
-  that raises the signal and carries ``getReplay``.
-* :func:`resolve_attempt_compaction_replay_enabled` (``run/attempt-stream-settle.ts``) and
-  :func:`resolve_compaction_session_replay` (``compaction-session-execution.ts``): the eligibility
-  call sites. The settle site passes the prepared ``extraParams`` and transport API key and hands the
-  flag to the preflight; the compaction site additionally fences the history window
-  (``preserveCompactionReplayWindow``) and measures the post-server-compaction window with the same
-  replay context.
-
-Deviations (host-supplied inputs): ``normalizeMessagesForLlmBoundary`` (the unwindowed precheck view)
-and ``sanitizeCompactionReplayMessages`` are host callables; the truncation of the persisted session
-is the host's ``truncate_tool_results``; logging is a ``log(level, message)`` callable (levels
-``debug``/``info``/``warn``); ``Date.now()`` of the budget record is ``now``. The rest of
-``attempt-stream-settle.ts`` and ``compaction-session-execution.ts`` (transport, hooks, the compaction
-runs themselves) is the host's and not ported.
-"""
+A host can truncate persisted tool results when pressure occurs during a turn. If truncation cannot free enough space, the caller can request compaction."""
 
 from __future__ import annotations
 

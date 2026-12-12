@@ -1,11 +1,4 @@
-"""``## Memory Recall``, the memory tools' prompt section.
-
-Port of OpenClaw ``extensions/memory-core/src/memory-tool-contract.ts``
-``buildMemoryPromptSection`` at v2026.9.6. Besides ``memory_search`` and ``memory_get`` the
-section knows the session-history tools: a session hit is a search reference, not a readable
-memory-file path, so the section points the model at ``sessions_search`` / ``sessions_history``
-when the host offers them and says exact history is unavailable when it does not.
-"""
+"""Build the memory instructions that accompany the tools offered to the model."""
 
 from __future__ import annotations
 

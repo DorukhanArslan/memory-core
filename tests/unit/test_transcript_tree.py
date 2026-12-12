@@ -1,8 +1,4 @@
-"""Source-backed port tests for OpenClaw src/config/sessions/transcript-tree.ts.
-
-Fixtures mirror upstream transcript-tree.test.ts: the original leaf navigation
-controls at 4c42815348 and reset/stale-parent behavior at v2026.9.6 (eb377ac59e6).
-"""
+"""Check transcript branch selection and reset boundaries."""
 
 from memory_core.transcript_tree import (
     UNSET,

@@ -100,8 +100,7 @@ def seed_identity(workspace_dir: str | Path) -> None:
     initialize_agent_workspace(
         workspace_dir,
         templates={
-            # Local tool notes live in the AGENTS.md "## Tools" section (OpenClaw v2026.9.6
-            # retired TOOLS.md).
+            # Local tool notes live in the AGENTS.md "## Tools" section.
             "AGENTS.md": (
                 "You are a concise live support agent. "
                 "Verify identity before changing account data.\n\n"

@@ -1,19 +1,4 @@
-"""Consolidation preimages and the DREAMS.md consolidation-history summaries.
-
-Port of OpenClaw v2026.9.6 ``extensions/memory-core/src/dreaming-consolidation-artifacts.ts``
-(``storeMemoryPreimage``, ``appendConsolidationSummary``, ``appendConsolidationSkippedSummary``)
-and the DREAMS.md read/replace helpers of ``dreaming-dreams-file.ts`` they sit on
-(``resolveDreamsPath``, ``readDreamsFile``, ``writeDreamsFileAtomic``, ``updateDreamsFile``).
-
-Differences from upstream, all forced by the package's host-injected design:
-
-- preimages are the JSON file ``memory/.dreams/consolidation-preimages.json`` (upstream: a keyed
-  SQLite plugin-state namespace); the entry shape is ``{createdAt, content, contentHash}``;
-- rotation prunes the origins ledger (:mod:`memory_core.consolidation.origins`) only when the
-  host passes one;
-- the workspace lock the DREAMS.md writers take is the file lock of
-  :func:`memory_core.consolidation.store.memory_workspace_lock` (upstream: a plugin-state lease).
-"""
+"""Keep preimages of consolidated memory files and their DREAMS.md history."""
 
 from __future__ import annotations
 

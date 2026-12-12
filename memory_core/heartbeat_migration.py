@@ -1,41 +1,4 @@
-"""Retire a workspace HEARTBEAT.md: its text into monitor scratch, its ``tasks:`` into jobs.
-
-v2026.9.6 no longer reads HEARTBEAT.md (3e2b3ea4d5e, #112967; 07e3855b465, #113131) and no
-longer parses ``tasks:`` blocks at runtime (b23c7bd0f84, #113165); ``openclaw doctor --fix``
-migrates old workspaces in two steps. This module ports both for a memory-core workspace root and
-a host store (:class:`~memory_core.heartbeat_scratch.HeartbeatScratchStore` for the file
-migration, :class:`~memory_core.automation.AutomationStore` for the task migration; the default
-:class:`~memory_core.automation.FileAutomationStore` is both):
-
-- :func:`migrate_heartbeat_md` (``maybeMigrateHeartbeatFilesToScratch``,
-  ``src/commands/doctor-heartbeat-scratch-migration.ts``): the file is read no-follow with its
-  containment, hard-link, 256 KiB and UTF-8 checks, operator-owned scratch (other content, an
-  explicit unset) is left alone, a snapshot is archived first, the file is claimed by rename
-  and hash-verified, copied into each agent's scratch by compare-and-swap with its source
-  hash, and the claimed original is moved into a private archive directory; any failure rolls
-  the scratch writes back and restores the file; interrupted claims are recovered;
-- :func:`migrate_heartbeat_tasks` (``maybeMigrateHeartbeatTasksToCron``,
-  ``doctor-heartbeat-task-migration.ts``): a valid ``tasks:`` block of the scratch becomes
-  independent automation jobs (``every`` schedule from the interval, ``systemEvent`` payload,
-  stable declaration keys, first run from the legacy task timestamp), refused with the tag's
-  "could not be planned" warning when a job cannot be stored (``assertCronStoreCanPersist``),
-  and the block leaves the scratch in the same compare-and-swap write; a rerun converges;
-- :func:`analyze_legacy_heartbeat_tasks` (``src/commands/heartbeat-task-legacy.ts``): the
-  doctor-only reader of the retired syntax, which also marks the bytes it removes;
-- the read-only doctor health findings (``collectHeartbeatScratchMigrationFindings``,
-  ``collectHeartbeatTaskMigrationFindings``).
-
-The SDK uses ``<root>/.memory-core`` for its state directory by default. Hosts may supply
-their own state directory for migration backups, as in OpenClaw. One call
-migrates the agents sharing one workspace root, and ``retain_source`` (of the migration and
-of its findings) stands for upstream's "a heartbeat owner of this file is disabled".
-FileAutomationStore prepares durable monitor ownership on repair without adding scheduler
-jobs. File migration findings offer a repair bound to the host's store and, for the built-in
-file store, a command that reopens it. The legacy task timestamps come in as
-``legacy_task_state`` and the cleaned map comes back in the result for the host to persist;
-the file store rechecks planned job identities and declarations at the scratch commit.
-Custom stores retain their host-owned write contract. OS error texts are Python's.
-"""
+"""Import a workspace heartbeat checklist and its declared tasks into monitor scratch and scheduled jobs."""
 
 from __future__ import annotations
 
@@ -719,7 +682,7 @@ def heartbeat_md_migration_findings(
 ) -> tuple[HeartbeatMigrationFinding, ...]:
     """Port of ``collectHeartbeatScratchMigrationFindings`` for one agent (read-only).
 
-    A HEARTBEAT.md at ``root`` gives a ``legacy-heartbeat-file`` warning (v2026.9.6 never reads
+    A HEARTBEAT.md at ``root`` gives a ``legacy-heartbeat-file`` warning (the runner does not read
     it); one the migration would refuse gives a ``heartbeat-file-migration-blocked`` error.
     ``retain_source`` is :func:`migrate_heartbeat_md`'s flag (upstream: a heartbeat owner of the
     file is disabled): the file is meant to stay, so a readable one reports nothing

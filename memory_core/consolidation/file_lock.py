@@ -1,28 +1,6 @@
-"""The sidecar file lock of the deep promotion phase (the second of upstream's two locks).
+"""Coordinate deep promotion writers through a sidecar file lock.
 
-Port of the ``withFileLock`` call in ``applyShortTermPromotions``
-(extensions/memory-core/src/short-term-promotion-apply.ts, OpenClaw v2026.9.6) and of the
-sidecar lock contract it uses (``src/plugin-sdk/file-lock.ts`` over ``@openclaw/fs-safe``):
-
-- the lock target is ``<state dir>/locks/memory-promotion-<sha256 of the canonical workspace
-  path>`` (``resolveMemoryPromotionLockTarget``; the directory is created with mode 0700, the
-  workspace path is ``realpath``-ed, falling back to the absolute path);
-- the held lock is the sidecar ``<target>.lock``, created exclusively with mode 0600 and holding
-  ``JSON.stringify({pid, createdAt, starttime?}, null, 2)`` plus a newline, the ownership token
-  (eight tabs and 128 tab/space bits) and a newline;
-- contention retries with the policy of ``MEMORY_WRITE_LOCK_OPTIONS`` (100 retries, factor 1.2,
-  25 ms to 250 ms) and then fails with ``file lock timeout for <target>``;
-- recovery is ``fail-closed``: a sidecar whose owner is provably gone (dead PID, or a PID whose
-  process start time changed) is NOT removed, acquisition fails with
-  ``file lock stale for <target>``; a live or unreadable owner is waited for.
-
-Upstream's other lock, the workspace lock (``withMemoryWorkspaceLock``), is
-:func:`memory_core.consolidation.store.memory_workspace_lock`. The deep phase takes this one
-first and the workspace lock inside it.
-
-The state directory is host-supplied (upstream: ``resolveStateDir()``); memory-core has no
-state directory of its own for this.
-"""
+The promotion writer takes this lock in addition to the workspace lock. Stale-lock handling checks the owner before removing the lock."""
 
 from __future__ import annotations
 

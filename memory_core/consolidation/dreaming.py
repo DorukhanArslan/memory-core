@@ -83,7 +83,7 @@ DEFAULT_PHASE_INGESTION_LIMIT = {"light": 100, "rem": 10}
 def filter_recall_entries_within_lookback(
     *, entries: Sequence[dict[str, Any]], now_ms: int, lookback_days: float,
 ) -> list[dict[str, Any]]:
-    """Phase freshness for persisted ISO dates (dreaming-phases.ts:485-513, v2026.9.6).
+    """Phase freshness for persisted ISO dates (dreaming-phases.ts:485-513).
 
     A recent source day is sufficient even with a stale last recall. Daily-only entries with
     old source days must not become fresh merely because ingestion just observed them.

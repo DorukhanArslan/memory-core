@@ -1,10 +1,4 @@
-"""Offline tests for memory_core.heartbeat_migration (HEARTBEAT.md -> scratch, tasks: -> jobs).
-
-Expected values come from src/commands/doctor-heartbeat-scratch-migration.test.ts and
-doctor-heartbeat-task-migration.test.ts at v2026.9.6; the oracle suite runs the same fixtures
-through the real doctor migrations (heartbeatScratchMigration, heartbeatTaskMigration,
-legacyHeartbeatTasks).
-"""
+"""Check import of heartbeat checklists and declared tasks."""
 
 from __future__ import annotations
 

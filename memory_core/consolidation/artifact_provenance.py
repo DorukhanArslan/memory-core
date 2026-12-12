@@ -1,22 +1,4 @@
-"""Trust records of workspace memory files: which daily notes the flush quarantined.
-
-Port of OpenClaw v2026.9.6 ``src/memory/memory-artifact-provenance.ts``: for each workspace memory
-file (``MEMORY.md``, ``memory.md``, ``USER.md``, ``users/<id>/USER.md`` and ``memory/*.md`` except
-``memory/dreaming/`` and ``memory/.dreams/``) the store holds the hash of the content last written
-by a trusted writer, its origin class (``agent`` or ``untrusted``) and when it was observed.
-:func:`MemoryArtifactProvenanceStore.record_write` keeps ``agent`` only while the file still has
-the content the previous trusted write left; any other writer (or an edit in between) downgrades it
-to ``untrusted``, and that stays sticky across later writes. The promotion apply stage reads the
-records through :meth:`MemoryArtifactProvenanceStore.list` and treats every candidate of an
-``untrusted`` daily file as untrusted (``withDailyFileQuarantine``, see
-:func:`with_daily_file_quarantine`).
-
-Upstream keeps the records in a SQLite-backed plugin-state keyed store
-(``core:memory-artifact-provenance`` / ``workspace-files``, at most 50,000 entries, new keys
-rejected when full). Here the store is a small SQLite file of the host's choosing with the same
-key (``<sha256 of the physical workspace path>:<sha256 of the relative path>``), the same record
-shape and the same rejection of new keys when full; the file format is not shared with OpenClaw.
-"""
+"""Record the writer and trust level for each workspace memory file."""
 
 from __future__ import annotations
 

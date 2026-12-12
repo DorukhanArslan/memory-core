@@ -1,34 +1,4 @@
-"""The memory-entry origins ledger: which sessions a promoted MEMORY.md entry came from.
-
-Port of OpenClaw v2026.9.6 ``extensions/memory-core/src/memory-entry-origins.ts`` and the SQLite
-half of ``packages/memory-host-sdk/src/memory-entry-origins.ts``: the ``memory_entry_origins``
-table (``entry_key, agent_id, session_id`` key; ``session_key``, ``origin_class``,
-``observed_at``), recording, listing and deleting rows, :func:`reserve_memory_entry_origins`
-(a merged or superseding entry inherits the sessions of every parent entry; the returned
-callback rolls the new rows back) and :func:`prune_memory_entry_origins` (drops the rows of keys
-that no longer appear in MEMORY.md, a preimage, the recall store, a DREAMS.md diary or an
-indexed MEMORY chunk).
-
-The ledger is a real SQLite database written through the standard library's ``sqlite3``, with
-upstream's DDL, ``STRICT`` table and conflict rule (``ON CONFLICT DO NOTHING``), so a file written
-by either implementation reads in the other. Where the database lives is the host's decision
-(upstream: one ``openclaw-agent.sqlite`` per agent in the state directory), hence the
-``path_for_agent`` callable. The session tombstones (``memory_session_tombstones``: a forgotten
-session is never ingested again) and the ``memory_index_state`` revision fence (a counter every
-tombstone bumps, so an index rebuild prepared before the forget is rejected at publication, see
-:class:`MemoryIndexRevisionConflictError`) live in the same database. Upstream's agent database
-always carries ``memory_index_state``; here :meth:`MemoryEntryOriginLedger.record_session_tombstones`
-creates it (seeded at revision 0) when the host's index has not. The index publication that consults
-the fence (``publishMemoryDatabaseTables``) is :meth:`SQLiteMemoryStore.reindex` with an
-:class:`IndexRevisionFence`, and the forget flow that writes the tombstones is
-:mod:`memory_core.consolidation.forget` (it uses :meth:`record_session_tombstones_if_lineage_current`,
-upstream's guarded ``marked`` transaction).
-
-Reads never create the database or the table (upstream: ``withOpenClawAgentDatabaseReadOnly`` and
-``tableExists``); recording creates both. A ``memory_index_chunks`` table in the same database is
-read by pruning the way upstream reads the agent index; without it (or without a database) no
-indexed key is retained and pruning proceeds, which upstream does when the database is absent.
-"""
+"""Track the source sessions for each promoted entry in SQLite."""
 
 from __future__ import annotations
 

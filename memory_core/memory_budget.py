@@ -139,7 +139,7 @@ def _take_setext_heading_lines(lines: list[str], entry_marker_re: re.Pattern[str
 
 
 def parse_memory_blocks(content: str, *, identity: RuntimeIdentity | None = None) -> list[MemoryBlock]:
-    """Port of ``parseMemoryBlocks`` (memory-budget.ts at v2026.9.6).
+    """Port of ``parseMemoryBlocks`` (memory-budget.ts).
 
     A block starts at any ATX heading; a ``## Promoted From Short-Term Memory (DATE)`` block counts
     as generated only when its whole body is marker + bullet entries (with ``### Global`` /

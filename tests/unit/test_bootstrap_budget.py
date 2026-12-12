@@ -85,7 +85,7 @@ def test_trim_end_uses_javascript_whitespace():
 
 
 def test_head_and_tail_slices_keep_surrogate_pairs_whole():
-    # v2026.9.6 slices head and tail with sliceUtf16Safe (the pin used a plain slice).
+    # Both cuts preserve UTF-16 boundaries.
     content = "記憶と🧠" * 200
     result = trim_bootstrap_content(content, "IDENTITY.md", 301)
     agents = trim_bootstrap_content("😀" * 2000, "AGENTS.md", 301)
@@ -102,7 +102,7 @@ def test_utf16_helpers_follow_javascript_slice_semantics():
     assert utf16_slice("a😀b", -2) == "\ude00b"
     assert slice_utf16_safe("a😀b", 0, 2) == "a"
     assert slice_utf16_safe("a😀b", 2) == "b"
-    # Reversed bounds give "" at v2026.9.6 (the pin swapped them).
+    # Reversed bounds produce an empty string.
     assert slice_utf16_safe("abc", 2, 1) == ""
     assert truncate_utf16_safe("😀😀", 3) == "😀"
 

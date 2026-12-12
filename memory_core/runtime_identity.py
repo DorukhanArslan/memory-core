@@ -19,7 +19,7 @@ class RuntimeIdentity:
     runtime_event_header: str
     runtime_event_user_prompt: str
     # Intro line under "## Workspace Files (injected)" (OpenClaw
-    # src/agents/system-prompt.ts:1132 at v2026.9.6 names the runtime).
+    # src/agents/system-prompt.ts names the runtime).
     workspace_files_injected_line: str = (
         f"User-editable; {DISPLAY_NAME} loads below as Project Context."
     )

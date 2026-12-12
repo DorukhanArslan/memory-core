@@ -36,7 +36,7 @@ def test_fresh_default_workspace_seeds_only_the_six_role_layout(tmp_path):
 
     result = initialize_agent_workspace(root, now_ms=NOW_MS)
 
-    # v2026.9.6 seeds neither TOOLS.md (669db2968fc) nor HEARTBEAT.md (3e2b3ea4d5e).
+    # Initialization leaves TOOLS.md and HEARTBEAT.md absent.
     assert result.created_files == (
         "AGENTS.md",
         "SOUL.md",

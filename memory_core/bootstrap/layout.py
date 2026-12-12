@@ -48,7 +48,7 @@ TOOLS_FILENAME = "TOOLS.md"
 # memory-core extension (no upstream reference).
 PROACTIVE_PREFERENCES_FILENAME = "PROACTIVE_PREFERENCES.md"
 
-# src/agents/workspace-bootstrap-policy.ts at v2026.9.6.
+# src/agents/workspace-bootstrap-policy.ts.
 WORKSPACE_BOOTSTRAP_FILENAMES = (
     AGENTS_FILENAME,
     SOUL_FILENAME,
@@ -176,7 +176,7 @@ class WorkspaceLayout:
         return relative_path in self.generated_files
 
 
-# CONTEXT_FILE_ORDER, src/agents/system-prompt-context-files.ts at v2026.9.6.
+# CONTEXT_FILE_ORDER, src/agents/system-prompt-context-files.ts.
 _OPENCLAW_RENDER_PRIORITIES = (
     ("agents.md", 10),
     ("soul.md", 20),

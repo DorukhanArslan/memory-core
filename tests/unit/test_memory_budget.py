@@ -9,7 +9,7 @@ from memory_core.memory_budget import (
 
 
 def _promotion_section(date: str, size_chars: int) -> str:
-    # A generated section (heading, marker, one bullet): v2026.9.6 only drops blocks of that shape.
+    # A generated section (heading, marker, one bullet): only a block with that shape qualifies.
     head = f"## Promoted From Short-Term Memory ({date})\n<!-- openclaw-memory-promotion:k-{date} -->\n- "
     return head + "x" * max(0, size_chars - len(head))
 

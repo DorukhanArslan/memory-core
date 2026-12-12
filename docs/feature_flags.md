@@ -1,6 +1,6 @@
 # Configure memory
 
-For local keyword search, set `vector_search=False` before opening the workspace.
+With default settings, the SDK uses the embedding provider supplied by the host. Without one, it uses keyword search. Set `vector_search=False` to select keyword indexing explicitly.
 
 ```python
 from pathlib import Path
@@ -30,7 +30,7 @@ kit = HostKit.open(
 )
 ```
 
-Set `base_url` on the provider to use another compatible endpoint. When vector search is enabled, initialization requires a provider.
+Set `base_url` on the provider to use another compatible endpoint. With explicit `FeatureFlags(vector_search=True)`, opening the workspace requires a provider. If an existing vector index loses its provider in automatic mode, the SDK can search its published words when the workspace, agent and source hashes still match. Refreshing that index requires the provider. Reopen with the provider to resume vector search.
 
 | FeatureFlags field | Default | Effect when enabled |
 | --- | --- | --- |

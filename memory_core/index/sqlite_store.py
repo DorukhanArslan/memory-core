@@ -266,17 +266,19 @@ def read_index_source(file: MemoryFile) -> IndexSourceSnapshot | None:
 def validate_store_config(config: MemoryConfig, embeddings: EmbeddingProvider | None) -> Path:
     """Check everything that makes store construction raise, without side effects.
 
-    Fail closed per the FeatureFlags contract: vector search with no embedding
-    provider raises instead of silently falling back to FTS-only. Returns the
-    resolved store path.
+    Explicit vector search requires a provider. With no flags, the store
+    selects the search mode from the host-supplied provider.
     """
-    if config.effective_flags().vector_search and embeddings is None:
+    if config.flags is not None and config.flags.vector_search and embeddings is None:
         raise ValueError(
             "vector_search is enabled but no embedding provider was given; "
             "pass an embedding provider or disable it via "
             "FeatureFlags(vector_search=False) for FTS-only mode"
         )
     return config.resolved_store_path()
+
+
+_INDEX_AGENT_KEY = "sdk_index_agent"
 
 
 class _UnspecifiedFenceRevision:
@@ -317,6 +319,10 @@ class SQLiteMemoryStore:
         self.path = validate_store_config(config, embeddings)
         self.config = config
         self.flags = config.effective_flags()
+        self._automatic_keywords = config.flags is None and embeddings is None
+        self._verified_keyword_revision: int | None = None
+        if self._automatic_keywords:
+            self.flags = dataclasses.replace(self.flags, vector_search=False)
         self.embeddings = embeddings
         self.embedding_cache_enabled = embedding_cache_enabled
         self._flush_lock = threading.Condition()
@@ -360,6 +366,8 @@ class SQLiteMemoryStore:
             return False
         self._validated_source_selection(workspace, ("memory",), None, False)
         with closing(self.connect()) as db:
+            if self._automatic_keywords and self._has_semantic_index(db):
+                return False
             if self.index_identity(db=db)["status"] != "valid":
                 return False
             # WAL permits checking a pinned FTS hit against its current metadata.
@@ -643,6 +651,10 @@ class SQLiteMemoryStore:
                         db, changes=db.total_changes - changes_before, error=None,
                     )
                 db.execute(
+                    f"INSERT OR REPLACE INTO {MEMORY_INDEX_META_TABLE}(key, value) VALUES (?, ?)",
+                    (_INDEX_AGENT_KEY, normalize_session_agent_id(self.config.agent_id)),
+                )
+                db.execute(
                     f"UPDATE {INDEX_SYNC_TABLE} SET revision=revision+1, "
                     "workspace=?, needs_rebuild=0 WHERE id=1", (prepared.workspace,),
                 )
@@ -721,11 +733,28 @@ class SQLiteMemoryStore:
         Public inspection and all ordinary retrieval gates remain strict. The
         managed owner can use its not-yet-initialized phase for plain status.
         """
+        meta = self.read_index_meta(db=db)
+        provider = self._index_provider()
         identities = self._provider_identities()
+        provider_key = identities[0]["providerKey"]
+        if self._automatic_keywords and isinstance(meta, dict):
+            revision = self._owned_keyword_revision(db)
+            if revision is None:
+                return {"status": "mismatched", "owner": "configuration", "code": "scope",
+                        "reason": "No current keyword index for this workspace and agent"}
+            if (isinstance(meta.get("provider"), str) and meta["provider"] != NO_PROVIDER_ID
+                    and isinstance(meta.get("model"), str) and isinstance(meta.get("providerKey"), str)):
+                if self._verified_keyword_revision != revision:
+                    return {"status": "mismatched", "owner": "configuration", "code": "scope",
+                            "reason": "The published vector index does not match the current memory sources"}
+                # Validate the published namespace for lexical reads. It never authorizes
+                # new vector writes or calls to an unavailable embedding provider.
+                provider = {"id": meta["provider"], "model": meta["model"]}
+                provider_key = meta["providerKey"]
         return resolve_memory_index_identity_state(
-            meta=self.read_index_meta(db=db),
-            provider=self._index_provider(),
-            provider_key=identities[0]["providerKey"],
+            meta=meta,
+            provider=provider,
+            provider_key=provider_key,
             provider_aliases=identities[1:],
             provider_key_known=provider_key_known,
             configured_sources=resolve_configured_sources_for_meta(CONFIGURED_SOURCES),
@@ -758,6 +787,49 @@ class SQLiteMemoryStore:
         if provider is not None and vector_dims:
             meta["vectorDims"] = vector_dims
         return meta
+
+    def _has_semantic_index(self, db: sqlite3.Connection) -> bool:
+        meta = self.read_index_meta(db=db)
+        if isinstance(meta, dict) and meta.get("model") not in (None, FTS_ONLY_MODEL):
+            return True
+        if isinstance(meta, dict) and meta.get("model") == FTS_ONLY_MODEL and meta.get("provider") == NO_PROVIDER_ID:
+            return False
+        return db.execute(
+            f"SELECT 1 FROM {CHUNK_DETAILS_TABLE} WHERE model <> ? LIMIT 1", (FTS_ONLY_MODEL,)
+        ).fetchone() is not None
+
+    def _owned_keyword_revision(self, db: sqlite3.Connection) -> int | None:
+        row = db.execute(
+            f"SELECT revision FROM {INDEX_SYNC_TABLE}, {MEMORY_INDEX_META_TABLE} "
+            "WHERE id=1 AND workspace=? AND needs_rebuild=0 AND key=? AND value=?",
+            (str(Path(self.config.workspace_dir).resolve()), _INDEX_AGENT_KEY,
+             normalize_session_agent_id(self.config.agent_id)),
+        ).fetchone()
+        return row[0] if row else None
+
+    def _verify_keyword_snapshot(self, db: sqlite3.Connection, workspace: MemoryWorkspace) -> None:
+        """Admit lexical reads only from an unchanged publication owned by this caller."""
+        self._verified_keyword_revision = None
+        revision = self._owned_keyword_revision(db)
+        if revision is None or workspace.root.resolve() != Path(self.config.workspace_dir).resolve():
+            return
+        published = {(source, path): digest for source, path, digest in db.execute(
+            f"SELECT source, path, hash FROM {INDEX_SOURCES_TABLE}"
+        )}
+        snapshots = self._read_source_snapshots(workspace)
+        if published == {key: entry.hash for key, entry in snapshots.items()}:
+            self._verified_keyword_revision = revision
+
+    def refresh_on_open(self, workspace: MemoryWorkspace, *, reindex: bool = True) -> None:
+        """Refresh the workspace or open an existing semantic publication for keyword reads."""
+        if self._automatic_keywords:
+            with closing(self.connect()) as db:
+                db.execute("BEGIN")
+                if self._has_semantic_index(db):
+                    self._verify_keyword_snapshot(db, workspace)
+                    return
+        if reindex:
+            self.reindex(workspace)
 
     def reindex(self, workspace: MemoryWorkspace, *, force: bool = False) -> int:
         """Refresh changed sources and return the number of eligible files.
@@ -845,15 +917,28 @@ class SQLiteMemoryStore:
         chunk_tokens, chunk_overlap = next_meta["chunkTokens"], next_meta["chunkOverlap"]
         workspace_root = str(workspace.root.resolve())
         implicit_forget_fence = fence is None and self._uses_row_mutation_revision()
-        with self.connect() as db:
+        with closing(self.connect()) as db:
+            if self._automatic_keywords or self._uses_row_mutation_revision():
+                db.execute("BEGIN")
+            if self._automatic_keywords and self._has_semantic_index(db):
+                self._verify_keyword_snapshot(db, workspace)
+                raise MemoryIndexRequiresFullReindexError(
+                    "Cannot refresh an existing vector index until its embedding provider is available."
+                )
             mutation_generation = None
             if self._uses_row_mutation_revision():
-                db.execute("BEGIN")
                 mutation_generation = self._row_mutation_revision(db=db)
             expected_forget_revision = self._existing_forget_revision(db) if implicit_forget_fence else None
             generation, previous_workspace, needs_rebuild = db.execute(
                 f"SELECT revision, workspace, needs_rebuild FROM {INDEX_SYNC_TABLE} WHERE id = 1"
             ).fetchone()
+            if self._automatic_keywords and previous_workspace is not None:
+                agent = db.execute(
+                    f"SELECT value FROM {MEMORY_INDEX_META_TABLE} WHERE key=?", (_INDEX_AGENT_KEY,)
+                ).fetchone()
+                if (previous_workspace != workspace_root or agent is None
+                        or agent[0] != normalize_session_agent_id(self.config.agent_id)):
+                    raise MemoryIndexRequiresFullReindexError("This index has a different or unknown owner.")
             previous_source_rows = db.execute(
                 f"SELECT source, path, hash, chunk_count, mtime, size FROM {INDEX_SOURCES_TABLE}"
             ).fetchall()

@@ -1112,6 +1112,7 @@ class HostKit:
             session_kind=session.kind,
             run_kind=run_kind,
             context_mode=context_mode,
+            active_project_keys=self._active_project_keys or (),
             context_injection=self._context_injection,
             has_completed_bootstrap_turn=session.completed_bootstrap_turn,
             is_interactive_user_facing=is_interactive_user_facing,

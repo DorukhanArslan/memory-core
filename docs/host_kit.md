@@ -17,4 +17,6 @@ Use `HostSessionRunner` with a persistent `MemorySessionCatalog` to reopen a tra
 
 Managed search reads the last published index. New session messages normally appear after 30 seconds without writes or active turns. A five-minute background check also finds missed updates.
 
+Pass trusted project IDs in `active_project_keys` when you open the kit. A tagged entry in `MEMORY.md` or `USER.md` reaches the prompt only when all its keys are active. Untagged entries remain visible.
+
 For graph-based applications, use the [LangGraph guide](integrations/langgraph.md). For streaming applications, the [live example](../examples/live_streaming.py) shows where the host supplies partial output and records durable facts.

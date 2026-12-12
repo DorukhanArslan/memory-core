@@ -1,35 +1,14 @@
-"""Project Context rendering for injected workspace files.
+"""Render budgeted workspace files and bootstrap instructions in the stable system prompt.
 
-Port of OpenClaw at the parity pin v2026.9.6:
-
-- ``src/agents/system-prompt-context-files.ts``: ``CONTEXT_FILE_ORDER`` (the layout's render
-  priorities), ``prepareContextFilesForPrompt`` (sort by priority, basename, then path; two
-  ``USER.md`` files keep loader order), the heartbeat-prompt block sanitizer and
-  ``buildProjectContextSection`` (``Loaded project context:`` plus the SOUL.md, MEMORY.md and
-  USER.md guidance lines);
-- ``src/agents/system-prompt.ts``: ``buildAgentBootstrapSystemContext`` /
-  ``buildAgentBootstrapSystemPromptSections`` with the prompt lines of
-  ``src/agents/bootstrap-prompt.ts``, the ``## Workspace Files (injected)`` lines and the
-  blank-line filtering of the stable prefix (``lines.filter(Boolean).join("\\n")``,
-  system-prompt.ts:1143).
-
-The tag has no dynamic Project Context: everything renders in the stable block right before
-the prompt cache boundary (the pin's ``# Dynamic Project Context`` for HEARTBEAT.md went with
-the heartbeat monitor scratch). The OpenClaw brand in the Workspace Files line goes through
-:class:`~memory_core.runtime_identity.RuntimeIdentity`.
-
-Not ported: the authenticated personal ``users/<profile-id>/USER.md`` guidance line (no
-personal USER loader in memory-core) and the per-project curated MEMORY.md entry filter
-(``filterProjectScopedCuratedContextFiles``, ``src/agents/project-memory-bootstrap.ts``,
-d41a56fca1f #115438; stage-2 area "short-term recall and promotion"): with no active project
-keys upstream drops MEMORY.md entries annotated with a project, memory-core renders them.
+The host supplies the active project keys. MEMORY.md and USER.md expose a tagged
+entry only when all its keys match. Personal profile loading belongs to the host.
 """
 
 from __future__ import annotations
 
 import re
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import cmp_to_key
 
 from memory_core.bootstrap._js import js_iu_keyword_pattern, js_trim, locale_compare
@@ -143,13 +122,23 @@ class PreparedContextFiles:
 
 
 def prepare_context_files(
-    files: Iterable[ContextFile], layout: WorkspaceLayout = DEFAULT_WORKSPACE_LAYOUT
+    files: Iterable[ContextFile], layout: WorkspaceLayout = DEFAULT_WORKSPACE_LAYOUT,
+    *, active_project_keys: Iterable[str] = (),
 ) -> PreparedContextFiles:
-    """Drop blank paths (system-prompt.ts) and sort (``prepareContextFilesForPrompt``)."""
-    ordered = sort_context_files(
-        (file for file in files if isinstance(file.path, str) and js_trim(file.path)), layout
+    """Select entries visible to the host's active projects, then sort the prompt files."""
+    from memory_core.consolidation.curated_annotations import (
+        filter_curated_project_entries, normalize_project_annotation_key,
     )
-    return PreparedContextFiles(tuple(ordered))
+
+    active = {key for item in active_project_keys if (key := normalize_project_annotation_key(item))}
+    shown = []
+    for file in files:
+        if not isinstance(file.path, str) or not js_trim(file.path):
+            continue
+        if context_file_basename(file.path) in {"memory.md", "user.md"}:
+            file = replace(file, content=filter_curated_project_entries(file.content, active))
+        shown.append(file)
+    return PreparedContextFiles(tuple(sort_context_files(shown, layout)))
 
 
 def build_project_context_lines(files: Sequence[ContextFile]) -> list[str]:
@@ -171,10 +160,11 @@ def build_project_context_lines(files: Sequence[ContextFile]) -> list[str]:
 
 
 def render_project_context(
-    files: Iterable[ContextFile], layout: WorkspaceLayout = DEFAULT_WORKSPACE_LAYOUT
+    files: Iterable[ContextFile], layout: WorkspaceLayout = DEFAULT_WORKSPACE_LAYOUT,
+    *, active_project_keys: Iterable[str] = (),
 ) -> str:
     """Render ``# Project Context`` for already-budgeted context files ("" without files)."""
-    prepared = prepare_context_files(files, layout)
+    prepared = prepare_context_files(files, layout, active_project_keys=active_project_keys)
     return join_prompt_lines(build_project_context_lines(prepared.ordered))
 
 

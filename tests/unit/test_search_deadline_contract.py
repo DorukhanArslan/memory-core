@@ -264,7 +264,7 @@ def test_message_and_copied_properties_do_not_forge_deadline_provenance(tmp_path
     assert result["warning"] == "Memory search is unavailable due to an embedding/provider error."
 
 
-def test_cooldown_expires_at_boundary_and_config_changes_revoke_old_failure(tmp_path):
+def test_cooldown_expires_at_boundary_and_settings_preserve_provider_failure(tmp_path):
     attempts = 0
 
     def perform(**options):
@@ -290,7 +290,21 @@ def test_cooldown_expires_at_boundary_and_config_changes_revoke_old_failure(tmp_
     assert call(config, backend, context)["unavailable"] is True
     backend.perform = lambda **options: [row()]
     changed = replace(config, citation_mode="on")
+    assert call(changed, backend, context)["error"] == "another failure"
+    clock.advance(60_000)
     assert call(changed, backend, context)["results"]
+
+
+def test_provider_failure_stays_private_with_an_explicit_shared_index(tmp_path):
+    def fail(**_):
+        raise RuntimeError("first workspace provider details")
+
+    config, store, context, _ = setup(tmp_path / "first", fail)
+    assert call(config, store, context)["error"] == "first workspace provider details"
+    second = replace(config, workspace_dir=tmp_path / "second", store_path=store.path)
+    independent = Backend(second, lambda **_: [row()])
+    assert call(second, independent, context)["results"]
+    assert call(config, store, context)["error"] == "first workspace provider details"
 
 
 def test_closed_manager_refreshes_once_and_drops_old_partial_generation(tmp_path):

@@ -70,9 +70,6 @@ class _RecordingStore(SQLiteMemoryStore):
 def clock(monkeypatch):
     state = {"now": 5_000_000.0}
     monkeypatch.setattr(memory_search_module, "_now_ms", lambda: state["now"])
-    # Tool payload timing and cooldown ownership both follow Date.now-style
-    # wall time; keep the direct observer and actual executor on one clock.
-    monkeypatch.setattr(memory_search_module.time, "time", lambda: state["now"] / 1000)
     return state
 
 
@@ -280,7 +277,7 @@ def test_cooldown_expires_when_until_is_reached(tmp_path, clock):
     assert memory_search(cfg, store, query="glacier", corpus="memory")["error"] == (
         "provider exploded"
     )
-    clock["now"] += 1  # `until <= Date.now()` expires the entry (tools.ts:88)
+    clock["now"] += 1  # `until <= performance.now()` expires the entry (tools.ts:88)
     assert [hit["path"] for hit in memory_search(cfg, store, query="glacier")["results"]] == [
         "MEMORY.md"
     ]

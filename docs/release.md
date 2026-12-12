@@ -43,3 +43,5 @@ MEMORY_CORE_LIVE_OPENAI=1 uv run --frozen pytest -q tests/integration/test_langg
 ```
 
 The test asks one agent to save a fact and a fresh agent to retrieve it. For the pinned upstream comparison, see [Compatibility](openclaw-2026-12-4.md).
+
+For publication, configure a PyPI trusted publisher for `DorukhanArslan/memory-core`, workflow `publish.yml`, environment `pypi`. Run **Publish tested distributions** from the release commit on `main`. Supply the successful package and full comparison run IDs for that commit. The workflow uploads the same wheel and source archive that package CI installed.

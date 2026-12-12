@@ -1,34 +1,11 @@
-"""Loading and per-run filtering of workspace bootstrap files.
+"""Load workspace files and select the files for a session.
 
-Ports, at the parity pin v2026.9.6:
+Read up to 2 MiB per regular file. Reject final symlinks and hard links. A
+missing file and a failed read have different placeholders. Filter the loaded
+files by session type and bootstrap mode before applying the prompt budget.
 
-- ``loadWorkspaceBootstrapFiles`` (``src/agents/workspace.ts``): the layout's file set in load
-  order; USER.md and MEMORY.md (and the memory-core extension files) are skipped unless the
-  directory lists the exact name, a missing file becomes a ``[MISSING]`` placeholder and any
-  other failed guarded read becomes the content ``[UNREADABLE: <reason>]`` (``missing`` false);
-- the guarded read ``readWorkspaceFileWithGuards`` (``src/agents/workspace-file-read.ts``) with
-  ``openRootFile``'s ``follow-parents-within-root`` policy (``@openclaw/fs-safe`` 0.18.1): a
-  final-component symlink, a non-regular file and a hard-linked file are refused, and the
-  read is bounded to 2 MiB (``src/agents/workspace-bootstrap-read.ts``);
-- ``filterBootstrapFilesForSession`` (``src/agents/workspace.ts``) with the session kind
-  supplied by the host instead of parsed from an OpenClaw session key, including the root
-  MEMORY.md privacy filter for subagent, cron, group and channel sessions
-  (``filterRootMemoryBootstrapFiles``, d06fc25a0c5, #119198);
-- the run pipeline of ``resolveBootstrapFilesForRun`` (``src/agents/bootstrap-files.ts``):
-  configured automatic-memory provenance classification, session filter, completed-BOOTSTRAP filter, lightweight context mode (no bootstrap files at
-  all; the heartbeat monitor scratch is injected by the heartbeat runner), path dedupe;
-- ``resolveBootstrapMode`` (``src/agents/bootstrap-mode.ts``) and the contextInjection decision
-  of ``resolveAttemptBootstrapContext``
-  (``src/agents/embedded-agent-runner/run/attempt-context-engine-helpers.ts``).
-
-Not ported: the ``agent:bootstrap`` hook and ``bootstrap-extra-files`` globs, the per-session
-snapshot cache and the workspace file cache, the authenticated personal
-``users/<profile-id>/USER.md`` overlay (``workspace-personal-bootstrap.ts``; memory-core's
-``user/`` folder is a separate extension), third-party registered memory runtimes,
-remote workspace access, the transient-read retries, and the transcript scan behind
-``hasCompletedBootstrapTurn`` (the host passes that answer in). OS read errors other than
-the ones :func:`read_workspace_bootstrap_file` names get upstream's generic fallback reason
-instead of Node's error text.
+The host supplies the session type, bootstrap completion and any authenticated
+personal profile. This loader reads the local workspace.
 """
 
 from __future__ import annotations

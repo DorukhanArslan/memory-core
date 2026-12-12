@@ -1,10 +1,4 @@
-"""Private helpers shared by the consolidation modules.
-
-Scalar coercion, timestamps, hashing and atomic JSON writes used by the
-short-term recall store, promotion and dreaming ports
-(``extensions/memory-core/src/short-term-promotion.ts`` at OpenClaw pin
-4c42815348). Not part of the public API.
-"""
+"""Coerce values, resolve timestamps, hash entries and write consolidation state atomically."""
 
 from __future__ import annotations
 

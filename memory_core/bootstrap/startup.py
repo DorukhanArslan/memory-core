@@ -1,6 +1,6 @@
 """Startup context for a bare ``/new`` or ``/reset``.
 
-Port of OpenClaw ``src/auto-reply/reply/startup-context.ts`` (pin 4c42815348):
+Port of OpenClaw ``src/auto-reply/reply/startup-context.ts``:
 recent daily memory is quoted as untrusted notes under a fixed prelude. Daily
 discovery is keyed on memory-core's canonical ``memory/YYYY-MM-DD.md``; slugged
 ``memory/YYYY-MM-DD-<slug>.md`` files (up to four per day, newest mtime first)

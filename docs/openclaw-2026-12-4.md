@@ -107,6 +107,8 @@ On a reset, OpenClaw skips capture when the session key is incognito or the endi
 | Consolidate, promote and forget | [Dream phases (6)](../tests/parity/test_dreaming_parity.py) · [Promotion (29)](../tests/unit/test_promotion_ranking_options.py) · [Forget (18)](../tests/unit/test_forget_and_fence.py) · [Budgets (9)](../tests/unit/test_memory_budget.py) | Compare light, REM and deep runs, budgets, source trust, recall backfill and removal of derived entries across retries. |
 | Apply trust and redaction policies | [Trust (7)](../tests/unit/test_turn_trust.py) · [Write policy (5)](../tests/unit/test_host_curation_trust.py) · [Masking (17)](../tests/unit/test_redact_policies.py) | Compare write denial after an untrusted result and pattern-based masking in transcripts and errors. The accepted difference above covers registered tool output on four routes. |
 
+Both archive readers returned the exact JSONL bytes for plain text, a single compressed frame, joined frames and a compressed empty input. Both rejected an interrupted final frame. The source files stayed byte-identical. [Archive comparison](../tests/integration/test_archive_read_source.py)
+
 ## Reference features and release boundaries
 
 | Feature | SDK 0.2.0 evidence and boundary |

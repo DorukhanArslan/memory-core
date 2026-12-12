@@ -284,7 +284,7 @@ def record_short_term_recalls(
             if session_origin is not None:
                 source_sessions.setdefault(session_origin["agentId"], set()).add(session_origin["sessionId"])
     with memory_workspace_lock(config.workspace_dir):
-        store = read_recall_store(store_path, now_ms)
+        store = read_recall_store(store_path, now_ms, for_update=True)
         entries = store["entries"]
         if origins is not None and source_sessions:
             # Revalidate under the lock: a forget can finish while transcripts were being scanned.
@@ -562,7 +562,7 @@ def record_short_term_phase_signals(
         raise ValueError(f"unsupported dreaming phase: {phase}")
     path = phase_signal_store_path(config.workspace_dir)
     with memory_workspace_lock(config.workspace_dir):
-        store = read_phase_signal_store(path, now_ms)
+        store = read_phase_signal_store(path, now_ms, for_update=True)
         now_iso = iso_ms(now_ms)
         changed = 0
         for key in keys:

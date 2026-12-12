@@ -828,9 +828,9 @@ def _forget_workspace_memory(
 
     now_iso = iso_ms(now_ms)
     recall_path = recall_store_path(workspace)
-    recall_store = read_recall_store(recall_path, now_ms)
+    recall_store = read_recall_store(recall_path, now_ms, for_update=True)
     short_term_entries = [(key, value) for key, value in recall_store["entries"].items() if isinstance(value, dict)]
-    phase_signals = read_phase_signal_store(phase_signal_store_path(workspace), now_ms)
+    phase_signals = read_phase_signal_store(phase_signal_store_path(workspace), now_ms, for_update=True)
     ingestion_state = read_session_ingestion_state(workspace)
     backups = read_memory_preimages(workspace)
     provenance_records = artifact_provenance.list(workspace) if artifact_provenance is not None else []

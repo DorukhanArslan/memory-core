@@ -13,6 +13,8 @@ Use `HostKit` when your application already calls a model. The host authenticate
 
 Replace `call_my_llm` in the [host loop](../examples/quickstart.py) with your provider call. To try a local session with a scripted provider, run `python examples/host_session_lifecycle.py` from the checkout.
 
+For event-conditioned reminders, pass an authenticated `IntentAudience` from `memory_core.standing_intents` to `HostSessionRunner.run_turn()`. The model can call `intent` to create, list and cancel reminders. The runner puts matching reminders in the current model request once per eligible firing. A direct `HostKit` host passes the same audience to `before_turn()` and `dispatcher()`, supplies `user_text` and prepends `turn.prepend_context` to this request's user message.
+
 Use `HostSessionRunner` with a persistent `MemorySessionCatalog` to reopen a transcript. Use `ManagedHostSession` when the SDK should manage the catalog and index together. Record sender identity and tool permissions from trusted host data.
 
 Managed search reads the last published index. New session messages normally appear after 30 seconds without writes or active turns. A five-minute background check also finds missed updates.

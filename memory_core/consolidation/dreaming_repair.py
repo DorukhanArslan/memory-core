@@ -1,6 +1,5 @@
 """Repair the canonical recall rows used by a managed deep dreaming sweep."""
 from copy import deepcopy
-import json
 from pathlib import Path
 from memory_core.consolidation._util import iso_ms, write_json_atomic
 from memory_core.consolidation.concepts import _classify_concept_tag_script, derive_concept_tags
@@ -8,22 +7,12 @@ from memory_core.consolidation.light_phase import filter_live_short_term_recall_
 from memory_core.consolidation.recall import MAX_RECALL_DAYS, merge_recent_distinct, normalize_iso_day
 from memory_core.consolidation.store import (
     SHORT_TERM_RECALL_MAX_ENTRIES, _enforce_short_term_recall_store_retention, lock_is_stale, memory_workspace_lock, phase_signal_store_path,
-    promotion_lock_path, recall_store_path,
+    promotion_lock_path, read_store_entries, recall_store_path,
     remove_stale_lock,
 )
 
 
 from memory_core.consolidation.store_normalization import normalize_short_term_recall_store
-
-
-def _read_raw_store(path: Path, name: str) -> dict:
-    try:
-        payload = json.loads(path.read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        return {"entries": {}}
-    if not isinstance(payload, dict) or not isinstance(payload.get("entries"), dict):
-        raise ValueError(f"Short-term {name} store does not contain a readable entries object.")
-    return payload
 
 
 def audit_workspace_recall(workspace: Path, now_ms: int):
@@ -36,7 +25,7 @@ def audit_workspace_recall(workspace: Path, now_ms: int):
         issues.append(ShortTermAuditIssue("warn", code, message, True))
 
     try:
-        raw = _read_raw_store(path, "recall")
+        raw = read_store_entries(path, "recall")
     except (OSError, UnicodeError, ValueError):
         return ShortTermAuditSummary(True, 0, 0, 0, 0, 0, (
             ShortTermAuditIssue("error", "recall-store-unreadable",
@@ -74,7 +63,7 @@ def audit_workspace_recall(workspace: Path, now_ms: int):
 def _prune_phase_signals(workspace: Path, keys: set[str], now_ms: int) -> None:
     path = phase_signal_store_path(workspace)
     # The released prune deletes just the specified rows, leaving phase metadata untouched.
-    signals = _read_raw_store(path, "phase signal")
+    signals = read_store_entries(path, "phase signal")
     if keys.isdisjoint(signals["entries"]):
         return
     for key in keys:
@@ -94,7 +83,7 @@ def repair_workspace_recall(workspace: Path, now_ms: int):
     path = recall_store_path(workspace)
     with memory_workspace_lock(workspace, now_ms=now_ms):
         if path.exists():
-            payload = _read_raw_store(path, "recall")
+            payload = read_store_entries(path, "recall")
             store = normalize_short_term_recall_store(payload, now_ms)
             original = deepcopy(store["entries"])
             invalid = max(0, len(payload.get("entries", {})) - len(original))

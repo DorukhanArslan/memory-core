@@ -442,7 +442,10 @@ def test_host_history_repair_preserves_original_rows_and_derives_model_switch(tm
             {"role": "user", "content": "[Thu 2026-01-01 00:00 UTC] historic prompt", "timestamp": NOW},
             expected_assistant,
             {"role": "toolResult", "toolCallId": identifier, "toolName": "memory_get", "content": [{"type": "text",
-                "text": "aborted" if api == "openai-responses" else "[openclaw] missing tool result in session history; inserted synthetic error result for transcript repair."}],
+                "text": "aborted" if api == "openai-responses" else (
+                    "Tool call interrupted before a result was recorded; its outcome is unknown. "
+                    "Retry only if the operation is read-only or safe to repeat. If it may have had side effects, "
+                    "verify the current state first instead of repeating it.")}],
                 "isError": True, "timestamp": NOW},
             {"role": "user", "content": "[Thu 2026-01-01 00:00 UTC] current prompt", "timestamp": NOW},
         ]

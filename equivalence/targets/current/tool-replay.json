@@ -4,6 +4,7 @@
     "api": "openai-responses",
     "id": "fake-model"
   },
+  "baseUrl": "https://api.openai.com/v1",
   "parameters": {
     "type": "object",
     "properties": {

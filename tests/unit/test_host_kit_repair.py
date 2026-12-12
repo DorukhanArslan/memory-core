@@ -354,7 +354,7 @@ def test_repair_synthetic_row_is_plain_chat_completions(tmp_path):
             "tool_call_id": "call-1",
             "content": DEFAULT_MISSING_TOOL_RESULT_TEXT,
         }
-    assert DEFAULT_MISSING_TOOL_RESULT_TEXT.startswith("[openclaw] missing tool result")
+    assert "its outcome is unknown" in DEFAULT_MISSING_TOOL_RESULT_TEXT
 
 
 def test_repair_rejects_a_row_that_is_not_a_mapping(tmp_path):

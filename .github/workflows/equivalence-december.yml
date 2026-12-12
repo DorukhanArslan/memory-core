@@ -56,7 +56,7 @@ jobs:
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
         run: |
-          uv run --frozen pytest -q tests/integration/test_flush_trigger_boundaries.py tests/integration/test_flush_failure_source.py tests/integration/test_flush_append_source.py tests/integration/test_flush_cancel_reopen.py tests/integration/test_queued_checkpoint_recovery.py \
+          uv run --frozen pytest -q tests/integration/test_flush_trigger_boundaries.py tests/integration/test_flush_failure_source.py tests/integration/test_flush_append_source.py tests/integration/test_flush_cancel_reopen.py tests/integration/test_queued_checkpoint_recovery.py tests/integration/test_compaction_routes_source.py \
             --junitxml="$RUNNER_TEMP/current-results/flush-cancel.xml"
       - name: Compare heartbeat migration, repeated repair and job admission
         env:

@@ -364,7 +364,7 @@ def test_synthetic_results_carry_the_missing_result_reason():
         "isError": True,
     }
     assert isinstance(added["timestamp"], int)
-    assert DEFAULT_MISSING_TOOL_RESULT_TEXT.startswith("[openclaw] missing tool result")
+    assert "its outcome is unknown" in DEFAULT_MISSING_TOOL_RESULT_TEXT
     # The model-facing form: policy drop, and "aborted" for the OpenAI Responses API.
     responses = sanitize_tool_use_result_pairing_for_model(
         [_assistant_tool("call_1"), {"role": "user", "content": "next"}], True

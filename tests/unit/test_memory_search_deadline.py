@@ -13,6 +13,7 @@ from memory_core.index.sqlite_store import SQLiteMemoryStore
 from memory_core.project_name import DISPLAY_NAME
 from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY, MEMORY_CORE_RUNTIME_IDENTITY
 from memory_core.tools.common import format_error_message
+from memory_core.tools.deadline import MemoryToolDeadlineContext
 from memory_core.tools.memory_search import (
     MEMORY_SEARCH_TOOL_COOLDOWN_MS,
     MEMORY_SEARCH_TOOL_TIMEOUT_MS,
@@ -179,15 +180,26 @@ def test_deadline_returns_the_timeout_result_and_abandons_the_search(tmp_path, m
 def test_deadline_with_keyword_hits_returns_them_as_a_partial_result(
     tmp_path, monkeypatch, clock
 ):
-    monkeypatch.setattr(memory_search_module, "_deadline_seconds", lambda ms: 0.05)
+    timers = []
+
+    def schedule(_delay, callback):
+        timers.append(callback)
+        return lambda: timers.remove(callback) if callback in timers else None
+
     provider = _ControlledProvider()
     cfg, store = _vector_store(tmp_path, provider)
-    provider.hang = True
-    try:
-        result = memory_search(cfg, store, query="glacier", corpus="memory")
-    finally:
-        provider.release.set()
-    provider.hang = False
+    embed = provider.embed_query
+
+    def expire_during_embedding(text):
+        # SQLite publishes its lexical matches immediately before it asks for a vector.
+        assert len(timers) == 1
+        timers[0]()
+        return embed(text)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(provider, "embed_query", expire_during_embedding)
+        context = MemorySearchToolContext(execution=MemoryToolDeadlineContext(schedule=schedule))
+        result = memory_search(cfg, store, query="glacier", corpus="memory", context=context)
 
     assert result["partial"] is True
     assert [hit["path"] for hit in result["results"]] == ["MEMORY.md"]

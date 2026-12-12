@@ -1281,16 +1281,19 @@ class HostSessionRunner:
         self.last_model_prompt = prompt
         return prompt
 
-    def _append_control(self, events, control, now_ms, *, expected_version=None):
+    def _append_control(self, events, control, now_ms, *, expected_version=None, checkpoints=()):
         appended = []
         timestamp = timestamp_ms_to_iso(now_ms)
         if not events:
             appended.append({"type": "session", "version": 4, "id": self.session.session_id,
                              "timestamp": timestamp, "cwd": str(self.kit.memory.workspace.root)})
-        appended.append({"type": "custom", "parentId": resolve_message_append_parent(events or appended),
+        appended.extend(checkpoints)
+        parent = checkpoints[-1]["id"] if checkpoints else resolve_message_append_parent(events or appended)
+        appended.append({"type": "custom", "parentId": parent,
                          "timestamp": timestamp, **control})
         self.catalog.append_events(self.session.session_id, appended,
-            updated_at_ms=now_ms, session_key=self.session.session_key, expected_version=expected_version)
+            updated_at_ms=now_ms, session_key=self.session.session_key, expected_version=expected_version,
+            _host_compaction=bool(checkpoints))
 
     def _append_model_snapshot(self, prompt):
         """Append the history owner's genuine model-snapshot control, once."""
@@ -1415,6 +1418,8 @@ class HostSessionRunner:
             if pending and self._cancel_requested.is_set():
                 raise asyncio.CancelledError("Interrupted publication recovery was cancelled")
             if suppress and not skip:
+                # Stage recovery on the same snapshot as the payload-free admission.
+                queued_history = continuation["visibleEvents"]
                 # Earlier suppressed turns may only have an assistant record.
                 admitted_ids = (js_trim(f"{turn_id}:user"), js_trim(f"{turn_id}:message:0"))
                 if any(isinstance(event, Mapping) and isinstance(event.get("id"), str)
@@ -1478,7 +1483,8 @@ class HostSessionRunner:
                 # The version check rejects another writer racing the replay check.
                 self._append_control(continuation["events"],
                     {"id": f"{turn_id}:user", "customType": "host-turn-admission"},
-                    self._clock(), expected_version=continuation["version"])
+                    self._clock(), expected_version=continuation["version"],
+                    checkpoints=queued_append.get("admission_compactions", ()))
             elif not skip:
                 if guarded_admission:
                     if self._cancel_requested.is_set():
@@ -1495,10 +1501,10 @@ class HostSessionRunner:
                 appends.append(saved)
                 if not saved["appended"]:
                     raise RuntimeError("This request was already admitted; no model turn was repeated")
+            if isinstance(execute, ProviderTurnExecutor):
                 for checkpoint in queued_append.get("admission_compactions", ()):
                     execute._emit("compacted", {"firstKeptEntryId": checkpoint["firstKeptEntryId"],
                                                 "summary": checkpoint["summary"]})
-            if isinstance(execute, ProviderTurnExecutor):
                 current = self.catalog.get_session_entry(state.session_key)
                 if current is None or current.get("sessionId") != state.session_id:
                     raise RuntimeError("The current session changed during provider admission")

@@ -22,9 +22,12 @@ from memory_core.session_catalog import MemorySessionCatalog
 @pytest.mark.parametrize("mode", [
     "queued", "internal-restart", "concurrent-writer", "flush-first", "direct",
     "cancel-before-write", "cancel-after-write", "oversized-input", "summary-failure",
+    "suppressed", "suppressed-concurrent",
 ])
 def test_queued_checkpoint_recovery_publishes_with_the_foreground_admission(tmp_path, mode):
     async def exercise():
+        suppressed = mode in {"suppressed", "suppressed-concurrent"}
+        concurrent = mode in {"concurrent-writer", "suppressed-concurrent"}
         seed = inputs()["retained"]
         seed["users"][0] += " Historical orchard record." * 3000
         await drive({"input": seed}, tmp_path, "seed")
@@ -80,7 +83,7 @@ def test_queued_checkpoint_recovery_publishes_with_the_foreground_admission(tmp_
             summaries.append(request)
             if mode == "summary-failure":
                 raise RuntimeError("The summary provider is unavailable")
-            if mode == "concurrent-writer" and len(summaries) == 1:
+            if concurrent and len(summaries) == 1:
                 other = MemorySessionCatalog(db, clock_ms=lambda: clock)
                 other.append_message(
                     sid,
@@ -118,7 +121,9 @@ def test_queued_checkpoint_recovery_publishes_with_the_foreground_admission(tmp_
             execute=ProviderTurnExecutor(model, 16_000, provider, summarize, keep_recent_tokens=512),
             execute_flush=flush if mode in checkpoint_modes else None,
             request_id="new-foreground",
-            prompt_context=None if mode == "direct" else RuntimePromptInput(history_replay=HistoryReplayContext(model)),
+            prompt_context=None if mode == "direct" else RuntimePromptInput(
+                history_replay=HistoryReplayContext(model), suppress_next_user_message_persistence=suppressed,
+            ),
         ))
         if mode.startswith("cancel-"):
             with pytest.raises(asyncio.CancelledError):
@@ -166,23 +171,37 @@ def test_queued_checkpoint_recovery_publishes_with_the_foreground_admission(tmp_
         physical = list(catalog.read_transcript(sid).events)
         visible = catalog.read_continuation(sid, session_key=key)["visibleEvents"]
         assert any(e.get("id") == "external-user" for e in physical)
-        if mode == "concurrent-writer":
+        if concurrent:
             assert catalog.get_session_entry(key).get("compactionCount", 0) == 0
             assert not requests and len(outcome.failures) == 1
-            assert outcome.failures[0].error_type == "SqliteTranscriptMutationConflictError"
+            if suppressed:
+                assert "transcript changed" in outcome.failures[0].message
+            else:
+                assert outcome.failures[0].error_type == "SqliteTranscriptMutationConflictError"
             assert any(e.get("id") == "concurrent" for e in visible)
             assert not any(
                 e.get("type") == "compaction" or e.get("id") == "new-foreground:user" for e in physical
             )
             return
         assert not outcome.failures and len(requests) == 1
-        [current] = [e["message"] for e in visible if e.get("id") == "new-foreground:user"]
-        assert "Continue with the orchard." in current["content"]
-        assert ("Queued orchard note" in current["content"]) == (mode != "direct")
         assert sum(e.get("type") == "compaction" for e in physical) == 1
         assert catalog.get_session_entry(key)["compactionCount"] == 1
         assert outcome.session.entry["compactionCount"] == 1
         assert sum(e.get("customType") == "test-queued-metadata" for e in visible) == 1
-        assert any(e.get("id") == "external-user" for e in visible) == (mode in {"internal-restart", "direct"})
+        assert any(e.get("id") == "external-user" for e in visible) == (mode in {"internal-restart", "direct", "suppressed"})
+        [current] = [e for e in visible if e.get("id") == "new-foreground:user"]
+        if suppressed:
+            assert current["customType"] == "host-turn-admission"
+            assert "Continue with the orchard." not in str(physical)
+            assert "Continue with the orchard." in str(requests[0])
+            retry = await runner.run_turn(
+                foreground, request_id="new-foreground",
+                execute=ProviderTurnExecutor(model, 16_000, provider, summarize, keep_recent_tokens=512),
+                prompt_context=RuntimePromptInput(suppress_next_user_message_persistence=True),
+            )
+            assert "already admitted" in retry.failures[0].message and len(requests) == 1
+        else:
+            assert "Continue with the orchard." in current["message"]["content"]
+            assert ("Queued orchard note" in current["message"]["content"]) == (mode != "direct")
 
     asyncio.run(exercise())

@@ -270,7 +270,7 @@ class ModelPrompt:
 
     def __init__(self, effective_prompt, options, *, tools, workspace_prompt, citations_mode,
                  identity, now_ms, session_version, user_key, session_key=None, history_events=(), session_id=None,
-                 context_window_tokens=None):
+                 context_window_tokens=None, allow_memory_guidance=True):
         self.options, self.identity, self.session_version = options, identity, session_version
         self._tool_result_guard = (ToolResultContextGuard(context_window_tokens=context_window_tokens)
                                    if context_window_tokens is not None and context_window_tokens > 0 else None)
@@ -286,12 +286,18 @@ class ModelPrompt:
         self.history_replay = (HistoryReplay(options.history_replay, session_key=session_key,
             events=history_events, allowed_tool_names=offered, now_ms=now_ms, session_id=session_id)
             if options.history_replay is not None else None)
-        mode = options.citations_mode or citations_mode
-        guidance = build_prompt_section(set(offered), citations_mode=mode)
-        self.memory_guidance = {"toolAvailability": {name: name in offered for name in MEMORY_PROMPT_TOOL_NAMES}, "lines": guidance}
-        self.memory_prompt_calls = [{"arguments": {"available_tools": list(offered), "citations_mode": mode},
-                                     "returnValue": deepcopy(guidance),
-                                     "toolAvailability": deepcopy(self.memory_guidance["toolAvailability"])}]
+        availability = {name: name in offered for name in MEMORY_PROMPT_TOOL_NAMES}
+        guidance = []
+        self.memory_prompt_calls = []
+        if allow_memory_guidance:
+            mode = options.citations_mode or citations_mode
+            guidance = build_prompt_section(set(offered), citations_mode=mode)
+            self.memory_prompt_calls.append({
+                "arguments": {"available_tools": list(offered), "citations_mode": mode},
+                "returnValue": deepcopy(guidance),
+                "toolAvailability": availability.copy(),
+            })
+        self.memory_guidance = {"toolAvailability": availability, "lines": guidance}
         self.system_prompt = "\n".join(guidance)
         if js_trim(workspace_prompt):
             self.system_prompt += ("\n" if self.system_prompt else "") + js_trim(workspace_prompt)

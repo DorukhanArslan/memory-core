@@ -29,7 +29,7 @@ from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenan
 from memory_core.consolidation.file_lock import pid_definitely_dead, process_start_time
 from memory_core.curation import APPEND_DAILY_NOTE, CURATION_OPERATIONS
 from memory_core.host.flush import FlushOutcome, FlushRequest
-from memory_core.host.kit import HostKit, TurnContext
+from memory_core.host.kit import MINIMAL_PROMPT_KINDS, HostKit, TurnContext
 from memory_core.host.recovery_history import recovered_session_messages
 from memory_core.host.session import SessionState, TurnUsage, apply_turn_usage
 from memory_core.memory_write_provenance import _observe_memory_write_entry
@@ -1272,6 +1272,7 @@ class HostSessionRunner:
         version = header.get("version", 4)
         registry = [*context.tools, *(tool.definition for tool in self.extra_tools if tool.definition is not None)]
         prompt = ModelPrompt(effective_prompt, options, tools=registry,
+            allow_memory_guidance=context.session.kind not in MINIMAL_PROMPT_KINDS,
             workspace_prompt="\n\n".join(filter(None, (context.workspace.prompt_text, context.project_memory))), citations_mode=self.kit.memory.config.citation_mode,
             identity=self.kit._identity, now_ms=self._clock(), session_version=version, user_key=user_key,
             session_key=self.session.session_key, session_id=self.session.session_id,

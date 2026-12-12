@@ -71,12 +71,12 @@ def _run_probe(command, cwd, env):
         raise RuntimeError(f"{Path(command[-1]).name} probe failed: {proc.stdout[-1800:]} {proc.stderr[-1200:]}")
 
 
-def _run_native_suite(checkout, node, env, suite_dir, probe):
+def _run_native_suite(checkout, node, env, suite_dir, probe, *options):
     # Vitest discovers specs beside the pinned source. Each run owns its temporary file.
     with tempfile.NamedTemporaryFile(dir=checkout / suite_dir, prefix="memory-comparison-", suffix=".test.ts") as spec:
         spec.write((HERE / probe).read_bytes())
         spec.flush()
-        _run_probe([node, checkout / "node_modules/vitest/vitest.mjs", "run", "--maxWorkers=1", spec.name],
+        _run_probe([node, checkout / "node_modules/vitest/vitest.mjs", "run", "--maxWorkers=1", *options, spec.name],
                    checkout, {**env, "CI": "true", "NO_COLOR": "1"})
 
 

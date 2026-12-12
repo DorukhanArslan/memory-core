@@ -121,14 +121,14 @@ def test_vector_search_enabled_requires_embedding_provider(tmp_path):
     _seed_workspace(tmp_path)
 
     with pytest.raises(ValueError, match="vector_search is enabled"):
-        Memory.from_workspace(tmp_path)
+        Memory.from_workspace(tmp_path, config=MemoryConfig(tmp_path, flags=FeatureFlags(vector_search=True)))
 
 
 def test_missing_embedding_provider_raises_before_creating_any_file(tmp_path):
     workspace = tmp_path / "fresh"
 
     with pytest.raises(ValueError, match="vector_search is enabled"):
-        Memory.from_workspace(workspace)
+        Memory.from_workspace(workspace, config=MemoryConfig(workspace, flags=FeatureFlags(vector_search=True)))
 
     assert not workspace.exists()
 
@@ -137,7 +137,7 @@ def test_missing_embedding_provider_leaves_existing_workspace_untouched(tmp_path
     (tmp_path / "AGENTS.md").write_text("rules\n", encoding="utf-8")
 
     with pytest.raises(ValueError, match="vector_search is enabled"):
-        Memory.from_workspace(tmp_path)
+        Memory.from_workspace(tmp_path, config=MemoryConfig(tmp_path, flags=FeatureFlags(vector_search=True)))
 
     assert sorted(path.name for path in tmp_path.iterdir()) == ["AGENTS.md"]
 
@@ -227,3 +227,35 @@ def test_temporal_decay_disabled_leaves_fts_only_scores_untouched(tmp_path):
     decayed = _score(FeatureFlags(vector_search=False, temporal_decay=True))
 
     assert decayed < plain
+
+
+def test_missing_optional_provider_preserves_vectors_and_refuses_stale_or_foreign_reads(tmp_path):
+    from memory_core.index.sqlite_store import MemoryIndexRequiresFullReindexError
+
+    owner = tmp_path / "owner"
+    _seed_workspace(owner)
+    index = tmp_path / "shared.sqlite"
+    config = MemoryConfig(owner, store_path=index)
+    memory = Memory.from_workspace(owner, config=config, embedding_provider=FakeEmbeddingProvider(), initialize=False)
+    original = memory.store.read_published_index()
+
+    def reopen(root, agent="main"):
+        return Memory.from_workspace(
+            root, config=MemoryConfig(root, agent_id=agent, store_path=index), initialize=False,
+        )
+
+    local = reopen(owner)
+    assert [r["path"] for r in local.search("supervisor approval")["results"]] == ["MEMORY.md"]
+    for root, agent in ((owner, "other"), (tmp_path / "other-owner", "main")):
+        foreign = reopen(root, agent)
+        assert not foreign.store.search("supervisor approval")
+        with pytest.raises(MemoryIndexRequiresFullReindexError):
+            foreign.store.reindex_sources(foreign.workspace, sources=["memory"])
+    (owner / "MEMORY.md").unlink()
+    assert not reopen(owner).store.search("supervisor approval")
+    with pytest.raises(MemoryIndexRequiresFullReindexError):
+        local.store.reindex(local.workspace)
+    assert not local.store.search("supervisor approval")
+    assert original == memory.store.read_published_index()
+    memory.store.reindex(memory.workspace)
+    assert not reopen(owner).store.search("supervisor approval")

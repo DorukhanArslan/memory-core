@@ -329,8 +329,7 @@ class HostKit:
         """Open a workspace: the store, the kit, one :meth:`ensure` and one reindex.
 
         ``options`` are the keyword options of ``__init__``. The store config is checked before
-        anything is written (the default config is hybrid, so pass an embedder or
-        ``FeatureFlags(vector_search=False)``). ``Memory`` is opened without
+        anything is written (explicit vector search requires an embedder). ``Memory`` is opened without
         ``initialize_memory_core_workspace``: its MEMORY.md would count as setup evidence and
         keep BOOTSTRAP.md from being seeded.
         """
@@ -346,7 +345,7 @@ class HostKit:
         )
         kit = cls(memory, **options)
         kit.ensure()
-        memory.store.reindex(memory.workspace)
+        memory.store.refresh_on_open(memory.workspace)
         return kit
 
     @property

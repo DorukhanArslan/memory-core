@@ -50,7 +50,7 @@ jobs:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
         run: |
           mkdir -p "$RUNNER_TEMP/current-results"
-          uv run --frozen pytest -q tests/integration/test_memory_safeguards.py tests/integration/test_bootstrap_workspace_source.py tests/integration/test_session_visibility_source.py \
+          uv run --frozen pytest -q tests/integration/test_memory_safeguards.py tests/integration/test_bootstrap_workspace_source.py tests/integration/test_session_visibility_source.py tests/integration/test_private_index_source.py \
             --junitxml="$RUNNER_TEMP/current-results/safeguards.xml"
       - name: Compare flush admission, cancellation, reopen and foreground compaction
         env:
@@ -68,7 +68,7 @@ jobs:
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
         run: |
-          uv run --frozen pytest -q tests/integration/test_memory_get_source.py tests/integration/test_search_deadline_source.py tests/integration/test_index_file_source.py tests/integration/test_embedding_cache_source.py \
+          uv run --frozen pytest -q tests/integration/test_memory_get_source.py tests/integration/test_search_deadline_source.py tests/integration/test_index_file_source.py tests/integration/test_embedding_cache_source.py tests/integration/test_index_watch_source.py tests/integration/test_index_rebuild_recovery_source.py \
             --junitxml="$RUNNER_TEMP/current-results/search-boundaries.xml"
       - name: Compare recall records, origins and repeated forget
         env:

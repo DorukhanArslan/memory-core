@@ -35,6 +35,12 @@ jobs:
           jq -n --arg version "$version" '{private:true,dependencies:{openclaw:$version}}' > "$scratch/runtime/package.json"
           npm ci --prefix "$scratch/runtime" --ignore-scripts --no-audit --no-fund
           npm pack "openclaw@$version" --pack-destination "$scratch" --ignore-scripts --silent
+      - name: Compare managed dreaming, budgets and source trust
+        env:
+          OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
+        run: |
+          mkdir -p "$RUNNER_TEMP/current-results"
+          uv run --frozen pytest -q tests/integration/test_managed_dreaming_source.py --junitxml="$RUNNER_TEMP/current-results/dreaming.xml"
       - name: Compare all three reset prompts with the pinned source
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream

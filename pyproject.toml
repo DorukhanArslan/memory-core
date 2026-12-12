@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "memory-core"
 dynamic = ["version"]
-description = "memory-core: memory for LLM agents, an unofficial Python port of OpenClaw memory-core"
+description = "Persistent Markdown memory and cited SQLite search for Python agents. An unofficial OpenClaw port."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT AND Unicode-3.0 AND BSD-3-Clause AND SunPro"
@@ -18,6 +18,11 @@ dependencies = [
   "wcmatch>=10.1,<11",
   "bracex>=3.2.2,<4",
 ]
+
+[project.urls]
+Repository = "https://github.com/DorukhanArslan/memory-core"
+Documentation = "https://github.com/DorukhanArslan/memory-core/tree/main/docs"
+Changelog = "https://github.com/DorukhanArslan/memory-core/releases"
 
 [project.optional-dependencies]
 demo = [

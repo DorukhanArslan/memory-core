@@ -4,7 +4,7 @@ Give a Python agent persistent Markdown notes and search them with SQLite. Each 
 
 ## Install
 
-Use Python 3.11 or later. Install from a source checkout.
+Use Python 3.11 or later. From a source checkout, install the package with this command.
 
 ```sh
 python -m pip install .
@@ -46,12 +46,12 @@ The output includes the saved preference and its Markdown line range. The same s
 
 | To | Read |
 | --- | --- |
-| Store notes and read a cited passage | [Use memory](docs/usage.md) |
-| Connect an agent or a LangGraph application | [Agent integration](docs/host_kit.md) |
-| Select keyword or hybrid search | [Configuration](docs/feature_flags.md) |
-| Run the console, tests, or package checks | [Development](docs/release.md) |
-| Check compatibility with OpenClaw v2026.12.4 | [Measured behavior](docs/openclaw-2026-12-4.md) |
+| Store notes and read a cited passage | [Use memory](https://github.com/DorukhanArslan/memory-core/blob/main/docs/usage.md) |
+| Connect an agent or a LangGraph application | [Agent integration](https://github.com/DorukhanArslan/memory-core/blob/main/docs/host_kit.md) |
+| Select keyword or hybrid search | [Configuration](https://github.com/DorukhanArslan/memory-core/blob/main/docs/feature_flags.md) |
+| Run the console, tests, or package checks | [Development](https://github.com/DorukhanArslan/memory-core/blob/main/docs/release.md) |
+| Check compatibility with OpenClaw v2026.12.4 | [Measured behavior](https://github.com/DorukhanArslan/memory-core/blob/main/docs/openclaw-2026-12-4.md) |
 
 ## License
 
-Original SDK code uses the MIT license. The distribution includes notices for the OpenClaw port, Unicode data and V8 math functions. [MIT](LICENSE) · [OpenClaw](LICENSE.openclaw) · [Unicode](LICENSE.unicode) · [V8 and fdlibm](LICENSE.v8)
+Original SDK code uses the MIT license. The distribution includes notices for the OpenClaw port, Unicode data and V8 math functions. [MIT](https://github.com/DorukhanArslan/memory-core/blob/main/LICENSE) · [OpenClaw](https://github.com/DorukhanArslan/memory-core/blob/main/LICENSE.openclaw) · [Unicode](https://github.com/DorukhanArslan/memory-core/blob/main/LICENSE.unicode) · [V8 and fdlibm](LICENSE.v8)

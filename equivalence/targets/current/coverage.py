@@ -33,9 +33,7 @@ SUITES = {
 }
 # Decisions still needed even when every listed suite passes. Remove an entry only
 # when its executable comparison or explicit release boundary is recorded.
-OPEN_BEHAVIORS = (
-    "Restart recipient with the scheduler disabled",
-)
+OPEN_BEHAVIORS: tuple[str, ...] = ()
 
 
 def summarize(junit: Path, suites, missing):

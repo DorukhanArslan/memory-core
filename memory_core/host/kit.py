@@ -9,6 +9,9 @@ docs/host_kit.md for the integration steps.
 
 from __future__ import annotations
 
+import logging
+import sqlite3
+
 import os
 import time
 from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
@@ -80,7 +83,9 @@ from memory_core.runtime_context_prompt import build_runtime_context_system_cont
 from memory_core.runtime_identity import MEMORY_CORE_RUNTIME_IDENTITY, OPENCLAW_COMPAT_RUNTIME_IDENTITY, RuntimeIdentity
 from memory_core.session_catalog import MemorySessionCatalog
 from memory_core.session_memory import SessionMemoryResult, SlugGenerator, save_session_memory
-from memory_core.session_visibility import SessionVisibilityContext
+from memory_core.project_name import STATE_DIRNAME
+from memory_core.standing_intents import IntentAudience, StandingIntentStore, execute_intent, intent_tool_definition, render_standing_intents
+from memory_core.session_visibility import SessionVisibilityContext, is_incognito_session_key, resolve_session_agent_id
 from memory_core.tools.common import MemoryToolError, to_tool_error
 from memory_core.tools.search_factory import create_memory_search_tool, prepare_memory_search_arguments
 from memory_core.tools.memory_get import (
@@ -108,6 +113,9 @@ _CONTEXT_MODES = get_args(BootstrapContextMode)
 _BOOTSTRAP_MODES = get_args(BootstrapMode)
 
 
+_log = logging.getLogger(__name__)
+
+
 @dataclass(frozen=True)
 class TurnContext:
     """What one turn sends the model, and the session state to pass to ``after_turn``.
@@ -126,6 +134,7 @@ class TurnContext:
     memory_recall: tuple[str, ...]
     workspace: WorkspaceContext
     workspace_init: WorkspaceInitResult | None
+    prepend_context: str = ""
 
 
 @dataclass(frozen=True)
@@ -267,6 +276,7 @@ class HostKit:
             artifact_provenance if artifact_provenance is not None else existing_provenance
         )
         self._root = memory.workspace.root
+        self._intents = StandingIntentStore(self._root / STATE_DIRNAME / "standing-intents.sqlite", memory.config.agent_id)
         # The host's sink for the ``memory.recall.*`` events of recorded searches.
         self._on_event = on_event
         self._layout = layout
@@ -383,16 +393,40 @@ class HostKit:
             now_ms=self._clock(),
         )
 
-    def tools(self, *, dated_daily_notes: bool = False) -> list[dict[str, Any]]:
+    def tools(self, *, dated_daily_notes: bool = False, intent_audience: IntentAudience | None = None) -> list[dict[str, Any]]:
         """Provider-neutral ``{"name", "description", "parameters"}`` specs of the kit's tools.
 
-        List the read tools followed by the curation tools enabled for this host.
+        List the read and curation tools. Offer standing intents when the host supplies the current audience.
         """
         return [
             memory_search_tool_definition(),
             memory_get_tool_definition(),
+            *([intent_tool_definition()] if intent_audience is not None else []),
             *self._curator.tool_definitions(dated_daily_notes=dated_daily_notes),
         ]
+
+    def _intent_audience(self, session, audience):
+        if audience is None or session.entry.get("incognito") or is_incognito_session_key(session.session_key):
+            return None
+        if not isinstance(audience, IntentAudience):
+            raise TypeError("intent_audience must be an authenticated IntentAudience")
+        if resolve_session_agent_id(session.session_key, self._memory.config.agent_id) != self._memory.config.agent_id:
+            return None
+        return audience
+
+    def matching_reminders(self, session, user_text, audience):
+        audience = self._intent_audience(session, audience)
+        if not audience or not user_text:
+            return ""
+        if session.kind in {"cron", "heartbeat", "subagent"}:
+            return ""
+        if audience.provider != "webchat" and not audience.conversation_id:
+            return ""
+        try:
+            return render_standing_intents(self._intents.match(user_text, audience, self._clock()))
+        except (OSError, sqlite3.Error, ValueError):
+            _log.warning("Standing intent matching failed for the current turn", exc_info=True)
+            return ""
 
     def dispatch(
         self,
@@ -402,6 +436,7 @@ class HostKit:
         session: SessionState,
         write_provenance: MemoryWriteProvenanceObserver | None = None,
         dated_daily_notes: bool = False,
+        intent_audience: IntentAudience | None = None,
     ) -> dict[str, Any]:
         """Run one tool call of the model and return the payload to send back verbatim.
 
@@ -419,9 +454,12 @@ class HostKit:
             args = read_tool_call(name, arguments)
         except ToolCallRefused as refused:
             return refused.payload
-        if name not in {tool["name"] for tool in self.tools(dated_daily_notes=dated_daily_notes)}:
+        audience = self._intent_audience(session, intent_audience)
+        if name not in {tool["name"] for tool in self.tools(dated_daily_notes=dated_daily_notes, intent_audience=audience)}:
             return tool_error(name, f"tool {name} is not available")
         try:
+            if name == "intent":
+                return execute_intent(self._intents, args, audience, session.session_id, self._clock())
             if name == MEMORY_SEARCH_TOOL_NAME:
                 return self._memory_search(prepare_memory_search_arguments(args), session)
             if name == MEMORY_GET_TOOL_NAME:
@@ -434,7 +472,8 @@ class HostKit:
             return to_tool_error(error, tool=name)
 
     def dispatcher(
-        self, session: SessionState, *, write_provenance: MemoryWriteProvenanceObserver | None = None
+        self, session: SessionState, *, write_provenance: MemoryWriteProvenanceObserver | None = None,
+        intent_audience: IntentAudience | None = None,
     ) -> Callable[[str, Mapping[str, Any] | str | None], dict[str, Any]]:
         """:meth:`dispatch` bound to ``session``: ``FlushRequest.dispatch``'s two-argument shape.
 
@@ -447,6 +486,8 @@ class HostKit:
             raise TypeError("session must be a SessionState")
 
         def run_tool(name: str, arguments: Mapping[str, Any] | str | None) -> dict[str, Any]:
+            if intent_audience is not None:
+                return self.dispatch(name, arguments, session=session, write_provenance=write_provenance, intent_audience=intent_audience)
             if write_provenance is None:
                 return self.dispatch(name, arguments, session=session)
             return self.dispatch(name, arguments, session=session, write_provenance=write_provenance)
@@ -495,6 +536,8 @@ class HostKit:
         offer_tools: bool = True,
         ensure: bool = True,
         dated_daily_notes: bool = False,
+        intent_audience: IntentAudience | None = None,
+        user_text: str | None = None,
     ) -> TurnContext:
         """The system prompt, runtime block and tools of one turn.
 
@@ -516,7 +559,9 @@ class HostKit:
             context_mode=context_mode,
             has_bootstrap_file_access=has_bootstrap_file_access,
         )
-        tools = tuple(self.tools(dated_daily_notes=dated_daily_notes)) if offer_tools else ()
+        audience = self._intent_audience(session, intent_audience) if run_kind in (None, "default") else None
+        tools = tuple(self.tools(dated_daily_notes=dated_daily_notes, intent_audience=audience)) if offer_tools else ()
+        reminders = self.matching_reminders(session, user_text, audience)
         memory_recall = (
             ()
             if session.kind in MINIMAL_PROMPT_KINDS
@@ -554,6 +599,7 @@ class HostKit:
             memory_recall=memory_recall,
             workspace=workspace,
             workspace_init=workspace_init,
+            prepend_context=reminders,
         )
 
     def repair_tool_calls(

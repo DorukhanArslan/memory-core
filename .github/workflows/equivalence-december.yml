@@ -70,6 +70,10 @@ jobs:
         run: |
           uv run --frozen pytest -q tests/integration/test_memory_get_source.py tests/integration/test_search_deadline_source.py tests/integration/test_index_file_source.py tests/integration/test_embedding_cache_source.py tests/integration/test_provider_selection_source.py tests/integration/test_index_watch_source.py tests/integration/test_index_rebuild_recovery_source.py \
             --junitxml="$RUNNER_TEMP/current-results/search-boundaries.xml"
+      - name: Compare event-conditioned reminder lifecycle
+        env:
+          OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
+        run: uv run --frozen pytest -q tests/integration/test_standing_intents_source.py --junitxml="$RUNNER_TEMP/current-results/intents.xml"
       - name: Compare recall records, origins and repeated forget
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream

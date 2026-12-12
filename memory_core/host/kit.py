@@ -593,7 +593,7 @@ class HostKit:
     ) -> TurnRecord:
         """Record a completed turn and decide the memory flush.
 
-        Upstream v2026.9.6 decides the flush after a delivered reply, in session maintenance
+        OpenClaw decides the flush after a delivered reply in session maintenance
         (src/auto-reply/reply/agent-runner-result-complete.ts:288, agent-runner-maintenance.ts),
         with ``promptForEstimate: ""`` (src/agents/session-maintenance/run.ts:218-232).
         Fresh totals do not read transcript usage when that estimate is empty. Stale totals
@@ -740,15 +740,15 @@ class HostKit:
 
         Upstream has no forced flush; this serves a host action such as the Lab's ``/flush``.
         It leaves the token snapshot alone and keeps the guards a forced run must not skip:
-        heartbeat sessions never flush, and a compaction cycle that already flushed (or failed
+        incognito and heartbeat sessions never flush, and a compaction cycle that already flushed (or failed
         three times) returns ``None`` (``has_already_flushed_for_current_compaction``). Otherwise
         it is the request ``after_turn`` builds for a due flush, with reason ``forced``. A target
         that cannot be created raises (``UnsafeMemoryPathError``, ``OSError``) and records
         nothing. ``assert_current`` has the same cancellation checks as :meth:`after_turn`.
         """
-        if session.kind == "heartbeat" or has_already_flushed_for_current_compaction(
-            dict(session.entry)
-        ):
+        if resolve_memory_flush_runtime_skip(
+            entry=session.entry, session_key=session.session_key, is_heartbeat=session.kind == "heartbeat",
+        ) or has_already_flushed_for_current_compaction(dict(session.entry)):
             return None
         plan = self._flush_plan(DEFAULT_CONTEXT_WINDOW_TOKENS)
         if plan is None:

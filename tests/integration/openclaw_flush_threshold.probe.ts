@@ -7,14 +7,17 @@ import { runMemoryFlushIfNeeded } from "./agent-runner-memory.js";
 import { createTestFollowupRun, installAgentRunnerMemoryFixture, withTestModelContextTokens } from "./agent-runner.test-fixtures.js";
 import { createMockReplyOperation } from "./test-helpers.js";
 
-const input = vi.hoisted(() => ({ bytes: 0, writable: true }));
+const input = vi.hoisted(() => ({ bytes: 0, writable: true, privateSession: false }));
 vi.mock("./agent-runner-memory-runtime.js", async importOriginal => ({
   ...await importOriginal<typeof import("./agent-runner-memory-runtime.js")>(),
   resolveMemoryFlushSandbox: async () => ({ writable: input.writable }),
 }));
 vi.mock("./agent-runner-memory-transcript-context.js", async importOriginal => ({
   ...await importOriginal<typeof import("./agent-runner-memory-transcript-context.js")>(),
-  readSessionLogSnapshot: async () => ({ byteSize: input.bytes }),
+  readSessionLogSnapshot: async () => {
+    if (input.privateSession) throw new Error("private transcript was read");
+    return { byteSize: input.bytes };
+  },
   estimateContextTokensFromSessionTranscript: async () => undefined,
 }));
 
@@ -34,16 +37,18 @@ it("observes whether the private flush starts on the supplied runtime snapshot",
       prompt: "Save a durable note.", systemPrompt: "Use the daily note.", relativePath: "memory/2026-12-12.md",
     }));
     for (const row of fixture.cases) {
-      Object.assign(input, { bytes: row.bytes, writable: row.writable });
-      const { replyOperation } = createMockReplyOperation({ key, sessionId: row.entry.sessionId });
+      const sessionKey = row.key ?? key;
+      Object.assign(input, { bytes: row.bytes, writable: row.writable, privateSession: !!row.key });
+      const { replyOperation } = createMockReplyOperation({ key: sessionKey, sessionId: row.entry.sessionId });
       vi.spyOn(replyOperation, "setPhase").mockImplementation(phase => {
         expect(phase).toBe("memory_flushing");
         throw admitted;
       });
       try {
         const result = await runMemoryFlushIfNeeded({
-          cfg, followupRun, defaultModel, sessionEntry: row.entry, sessionKey: key,
-          sessionStore: { [key]: row.entry }, promptForEstimate: "", replyOperation,
+          cfg, followupRun: createTestFollowupRun({ sessionId: row.entry.sessionId, sessionKey }),
+          defaultModel, sessionEntry: row.entry, sessionKey,
+          sessionStore: { [sessionKey]: row.entry }, promptForEstimate: "", replyOperation,
         });
         expect(result.outcome).toBe("skipped");
         decisions[row.name] = false;

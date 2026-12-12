@@ -34,10 +34,17 @@ def _sdk_phase(root, phase):
         catalog.upsert_session(f["key"], {
             "sessionId": f["id"], "compactionCount": f["cycle"], "memoryFlush": f["prior"],
         })
+    def read_daily(args):
+        assert args == {"path": f["day"]}
+        return {"content": [{"type": "text", "text": (workspace / f["day"]).read_text()}]}
+
     runner = HostSessionRunner.open(
         workspace, catalog=catalog, session=SessionState.new(session_key=f["key"], session_id=f["id"]),
         config=MemoryConfig(workspace_dir=workspace, flags=FeatureFlags(vector_search=False)),
         now_ms=lambda: NOW,
+        flush_read_tool={"name": "read", "description": "Read the daily note.",
+                         "inputSchema": {"type": "object", "properties": {"path": {"type": "string"}}}},
+        flush_read_dispatch=read_daily,
     )
 
     async def model(turn):
@@ -85,6 +92,13 @@ def _sdk_phase(root, phase):
     }
 
     async def retry(turn):
+        if f["afterWrite"]:
+            args = {"path": f["day"]}
+            turn.record_message({"role": "assistant", "content": [
+                {"type": "toolCall", "id": "check", "name": "read", "arguments": args},
+            ]})
+            receipt = await turn.dispatch_async("check", "read", args)
+            assert f["line"].strip() in json.dumps(receipt, ensure_ascii=False)
         turn.record_message({"role": "assistant", "content": [{"type": "text", "text": "NO_REPLY"}]})
 
     result = asyncio.run(runner.run_turn("Continue.", execute=model, execute_flush=retry))

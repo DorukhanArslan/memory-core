@@ -411,7 +411,7 @@ def record_automation_job_run(
     ended = started_at_ms if ended_at_ms is None else ended_at_ms
     state = dict(job.runtime_state)
     preserved = job.next_run_at_ms
-    for key in ("forcePreservedNextRunAtMs", "pacedNextRunAtMs", "runningReceiptId", "runningScheduleChangeId",
+    for key in ("forcePreservedNextRunAtMs", "pacedNextRunAtMs", "runningReceiptId", "runningReceiptSessionKey", "runningScheduleChangeId",
                 "lastError", "lastErrorReason", "lastDiagnostics", "lastDiagnosticSummary"):
         state.pop(key, None)
     state.update(lastRunStatus=status, lastStatus=status, lastDurationMs=max(0, ended - started_at_ms),
@@ -885,8 +885,10 @@ class FileAutomationStore:
                     return "already-running"
                 if not is_job_due(job, now_ms, forced=forced):
                     return "not-due"
-                claimed = replace(job, running_at_ms=now_ms,
-                                  runtime_state={**job.runtime_state, "runningReceiptId": str(uuid.uuid4())})
+                reservation = {**job.runtime_state, "runningReceiptId": str(uuid.uuid4())}
+                if session_key is not None:
+                    reservation["runningReceiptSessionKey"] = session_key
+                claimed = replace(job, running_at_ms=now_ms, runtime_state=reservation)
                 data["jobs"][index] = claimed.to_json()
                 self._save(data)
                 return claimed
@@ -924,10 +926,58 @@ class FileAutomationStore:
             state["lastDeliveryStatus"] = "unknown"
         if reply.status == "ok" and reply.result and reply.result["outcome"] != "no_change":
             state["lastMeaningfulResult"] = {**reply.result, "atMs": ended_at_ms}
-        return self.complete_claimed_job(claim, replace(completed, runtime_state=state))
+        return self._complete_claim(claim, replace(completed, runtime_state=state), reply=reply)
 
     def complete_claimed_job(self, claim: AutomationJob, completed: AutomationJob) -> bool:
         """Commit a matching durable reservation while preserving independent edits/removal."""
+        return self._complete_claim(claim, completed, reply=None)
+
+    def list_session_job_runs(self, agent_id: str, session_key: str, job_id: str, *,
+                              limit: int = 50, offset: int = 0) -> list[dict[str, Any]]:
+        """Read a session's finished runs, most recent first."""
+        if type(limit) is not int or type(offset) is not int or not 1 <= limit <= 200 or offset < 0:
+            raise ValueError("Expected a limit between 1 and 200 and a nonnegative offset")
+        with self._locked() as data:
+            history = self._history(data)
+            visible = [row for row in history if row.get("agentId") == agent_id
+                       and row.get("sessionKey") == session_key and row.get("jobId") == job_id]
+            visible.sort(key=lambda row: (row["ts"], row["runAtMs"], row["runId"]), reverse=True)
+            return visible[offset:offset + limit]
+
+    def maintain_job_history(self, now_ms: int) -> int:
+        """Expire finished runs after seven days and keep at most 2,000 per job."""
+        if not _as_safe_integer_in_range(now_ms, 0, _MAX_DATE_TIMESTAMP_MS):
+            raise ValueError("Expected a valid history maintenance timestamp")
+        with self._locked() as data:
+            rows = self._history(data)
+            cutoff = now_ms - 7 * 86_400_000
+            counts: dict[tuple[str, str], int] = {}
+            retained = []
+            for row in sorted(rows, key=lambda r: (r["ts"], r["runAtMs"], r["runId"]), reverse=True):
+                owner = row["agentId"], row["jobId"]
+                count = counts.get(owner, 0)
+                if row["ts"] > cutoff and count < 2000:
+                    retained.append(row)
+                    counts[owner] = count + 1
+            removed = len(rows) - len(retained)
+            if removed:
+                data["runHistory"] = retained
+                self._save(data)
+            return removed
+
+    @staticmethod
+    def _history(data: dict[str, Any]) -> list[dict[str, Any]]:
+        rows = data.setdefault("runHistory", [])
+        if not isinstance(rows, list) or not all(
+            isinstance(row, dict)
+            and all(isinstance(row.get(key), str) and row[key] for key in ("agentId", "jobId", "runId", "sessionKey"))
+            and all(_as_safe_integer_in_range(row.get(key), 0, _MAX_DATE_TIMESTAMP_MS) for key in ("ts", "runAtMs"))
+            for row in rows
+        ):
+            raise ValueError("Invalid automation run history")
+        return rows
+
+    def _complete_claim(self, claim: AutomationJob, completed: AutomationJob, *, reply: AutomationReply | None) -> bool:
         receipt = claim.runtime_state.get("runningReceiptId")
         if not isinstance(receipt, str) or not receipt or (completed.id, completed.agent_id) != (claim.id, claim.agent_id):
             return False
@@ -938,6 +988,29 @@ class FileAutomationStore:
                 current = AutomationJob.from_json(row)
                 if current.agent_id != claim.agent_id or current.runtime_state.get("runningReceiptId") != receipt:
                     return False
+                session_key = current.runtime_state.get("runningReceiptSessionKey")
+                # A reservation created before receipts stored the owner explicitly
+                # can be attributed only if both persisted targets still agree.
+                if session_key is None and current.agent_turn and current.session_target == claim.session_target:
+                    candidate = current.options.get("sessionKey")
+                    if isinstance(candidate, str) and current.session_target == f"session:{candidate}":
+                        session_key = candidate
+                if (session_key is not None and current.running_at_ms is not None and completed.updated_at_ms is not None
+                        and completed.runtime_state.get("lastRunStatus") in {"ok", "skipped", "error"}):
+                    state = completed.runtime_state
+                    history = self._history(data)
+                    record = {
+                        "action": "finished", "jobId": current.id, "runId": receipt, "agentId": current.agent_id,
+                        "sessionKey": session_key, "runAtMs": current.running_at_ms, "ts": completed.updated_at_ms,
+                        "durationMs": state.get("lastDurationMs"), "status": state.get("lastRunStatus"),
+                        "error": state.get("lastError"), "summary": reply.summary if reply else None,
+                        "result": dict(reply.result) if reply and reply.result else None,
+                        "delivered": state.get("lastDelivered"),
+                        "deliveryStatus": state.get("lastDeliveryStatus"), "deliveryError": state.get("lastDeliveryError"),
+                        "deliverySuppressionReason": state.get("deliverySuppressionReason"),
+                        "nextRunAtMs": completed.next_run_at_ms,
+                    }
+                    history.append({key: value for key, value in record.items() if value is not None})
                 if current == claim:
                     if ((current.calendar_schedule or {}).get("kind") == "at"
                             and current.options.get("deleteAfterRun") is True and not completed.enabled
@@ -949,7 +1022,7 @@ class FileAutomationStore:
                     # The latest edit still owns the future slot. Merge only
                     # the finished invocation's outcome and release our reservation.
                     state = dict(current.runtime_state)
-                    for key in ("runningReceiptId", "lastError", "lastDelivered", "lastDeliveryError",
+                    for key in ("runningReceiptId", "runningReceiptSessionKey", "lastError", "lastDelivered", "lastDeliveryError",
                                 "deliverySuppressionReason", "failureAlertIncident"):
                         state.pop(key, None)
                     state.update({key: val for key, val in completed.runtime_state.items()

@@ -62,7 +62,7 @@ jobs:
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
         run: |
-          uv run --frozen pytest -q tests/integration/test_heartbeat_migration_source.py tests/integration/test_heartbeat_due_source.py tests/integration/test_automation_result_source.py \
+          uv run --frozen pytest -q tests/integration/test_heartbeat_migration_source.py tests/integration/test_heartbeat_due_source.py tests/integration/test_automation_result_source.py tests/integration/test_ordinary_job_history_source.py \
             --junitxml="$RUNNER_TEMP/current-results/heartbeat-migration.xml"
       - name: Compare memory reads, search deadlines and published index rows
         env:

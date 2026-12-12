@@ -101,3 +101,34 @@ def test_managed_turn_gates_and_published_phases(tmp_path, run_openclaw_probe):
     assert not observed["untrusted"]["signals"]
     assert all(FACT not in (text or "") for path, text in observed["untrusted"]["files"].items()
                if path != f"memory/{DAY}.md")
+
+
+def test_cron_dispatch_rejection_is_local_to_each_workspace(tmp_path, caplog):
+    targets = [workspace(tmp_path / name) for name in ("rejected", "partial", "accepted")]
+    # The middle workspace also fails its REM report. Count that workspace only once.
+    reports = tmp_path / "partial" / "memory" / "dreaming"
+    reports.mkdir()
+    (reports / "rem").write_text("occupied")
+    submissions = []
+
+    def submit(job):
+        submissions.append(job)
+        if len(submissions) <= 2:
+            raise RuntimeError("queue full")
+
+    caplog.set_level("INFO", logger="memory_core.consolidation.managed_dreaming")
+    result = run_managed_dreaming_turn(
+        trigger="cron", cleaned_body=DREAMING_EVENT_TEXT, workspaces=targets, now_ms=lambda: NOW,
+        options=ManagedDreamingOptions(separate_reports=True), submit_narrative=submit,
+        complete=lambda request: {"text": "A new diary entry."},
+    )
+    assert result == {"handled": True, "reason": "memory-core: short-term dreaming processed"}
+    assert "failed=2, degraded=0, narrativesPending=1" in caplog.text
+    assert len(submissions) == 3
+    assert submissions[-1]() == "completed"
+    for target in targets:
+        root = target.config.workspace_dir
+        assert (root / "memory" / "dreaming" / "light" / f"{DAY}.md").is_file()
+        diary = root / "DREAMS.md"
+        published = diary.is_file() and "A new diary entry." in diary.read_text()
+        assert published == (root.name == "accepted")

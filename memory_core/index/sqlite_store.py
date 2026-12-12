@@ -1159,6 +1159,9 @@ class SQLiteMemoryStore:
         embeddings: list[list[float]] = []
         chunk_refs: list[dict] = []
         if provider is not None:
+            def document_text(item):
+                return document_prefix + chunks[item["index"]].text
+
             def accept_generated(batch, generated, candidate):
                 nonlocal active_dimensions
                 try:
@@ -1213,7 +1216,9 @@ class SQLiteMemoryStore:
             if (entry.source == "memory"):
                 source_chunks = attach_memory_headings(source_chunks, entry.text, chunk_tokens)
             if provider is not None:
-                source_chunks = enforce_embedding_max_input_tokens(embedding_provider, source_chunks)
+                source_chunks = enforce_embedding_max_input_tokens(
+                    embedding_provider, source_chunks, document_prefix=document_prefix,
+                )
             source_refs = [_chunk_publication_fields(chunk, entry, next_meta["model"]) for chunk in source_chunks]
             if (not rebuild and source_chunks
                     and entry.kind != "multimodal" and previous_counts.get(key)):
@@ -1264,15 +1269,11 @@ class SQLiteMemoryStore:
                 embeddings[source_offset:source_offset + len(source_chunks)] = collected["embeddings"]
                 source_missing = [{**item, "index": source_offset + item["index"]}
                                   for item in collected["missing"]]
-                batches = build_memory_embedding_batches(
-                    source_missing, lambda item: chunks[item["index"]].text,
-                )
+                batches = build_memory_embedding_batches(source_missing, document_text)
                 for batch in batches:
                     run_memory_embedding_batch_retry_with_split(
                         batch,
-                        lambda items: embedding_provider.embed_documents(
-                            [document_prefix + chunks[item["index"]].text for item in items]
-                        ),
+                        lambda items: embedding_provider.embed_documents([document_text(item) for item in items]),
                         on_success=lambda items, values: accept_generated(items, values, entry),
                     )
 

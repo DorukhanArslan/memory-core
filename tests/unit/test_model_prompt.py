@@ -32,12 +32,12 @@ def test_model_tool_json_renders_integer_limits_and_nonfinite_values():
     )
 
 
-def _runner(tmp_path, *, tools=(), timezone="UTC", time_format="24", source_policy=None):
+def _runner(tmp_path, *, tools=(), timezone="UTC", time_format="24", source_policy=None, kind="main"):
     catalog = MemorySessionCatalog(tmp_path / "catalog.sqlite", clock_ms=lambda: NOW,
                                    )
     config = MemoryConfig(workspace_dir=tmp_path / "workspace", flags=FeatureFlags(vector_search=False, temporal_decay=False))
     return HostSessionRunner.open(config.workspace_dir, catalog=catalog,
-        session=SessionState.new(session_key=KEY, session_id=SESSION), config=config,
+        session=SessionState.new(session_key=KEY, session_id=SESSION, kind=kind), config=config,
         extra_tools=tools, identity=IDENTITY, seed_bootstrap=False, now_ms=lambda: NOW,
         timezone=timezone, time_format=time_format, source_policy=source_policy)
 
@@ -93,6 +93,23 @@ def test_responses_checkpoint_and_tool_result_reopen_under_their_original_route(
 def _reply(turn):
     turn.record_message({"role": "assistant", "content": [{"type": "text", "text": "Done."}]})
     return HostModelResult()
+
+
+@pytest.mark.parametrize("kind", ["main", "subagent", "cron"])
+def test_model_request_respects_session_recall_policy_with_memory_tools(tmp_path, kind):
+    runner = _runner(tmp_path, kind=kind)
+
+    async def model(turn):
+        request = turn.model_request()
+        assert "memory_search" in {tool["name"] for tool in request["tools"]}
+        assert ("## Memory Recall" in request["systemPrompt"]) == (kind == "main")
+        assert turn.model_prompt.memory_guidance["lines"] == list(turn.context.memory_recall)
+        assert bool(turn.model_prompt.memory_prompt_calls) == (kind == "main")
+        return _reply(turn)
+
+    for options in (None, RuntimePromptInput()):
+        result = asyncio.run(runner.run_turn("Check the notes.", execute=model, prompt_context=options))
+        assert result.ready, result.failures
 
 
 def test_host_request_keeps_transient_data_out_of_durable_and_later_turn(tmp_path):
@@ -191,6 +208,52 @@ def test_runtime_only_event_has_no_source_user_key_and_blank_submission_skips_mo
         assert runner.catalog.read_transcript(SESSION).events == before
 
     asyncio.run(scenario())
+
+
+def test_suppressed_user_replay_cannot_repeat_a_tool_after_reopen(tmp_path):
+    calls = []
+
+    def notify(identifier, arguments):
+        calls.append(identifier)
+        return {"status": "delivered"}
+
+    tools = (TurnTool("notify", notify),)
+    suppressed = RuntimePromptInput(suppress_next_user_message_persistence=True)
+
+    async def model(turn):
+        turn.record_message({"role": "assistant", "content": [
+            {"type": "toolCall", "id": "delivery", "name": "notify", "arguments": {}}]})
+        turn.dispatch("delivery", "notify", {})
+        return _reply(turn)
+
+    async def run(text, request_id, prompt=suppressed):
+        return await _runner(tmp_path, tools=tools).run_turn(
+            text, request_id=request_id, execute=model, prompt_context=prompt)
+
+    assert asyncio.run(run("", "first")).ready
+    assert asyncio.run(run("transient-only", "first")).ready
+    assert asyncio.run(run("next", "second", RuntimePromptInput())).ready
+    replay = asyncio.run(run("transient-only", "first"))
+    assert len(calls) == 2
+    assert not replay.transcript_committed and "already admitted" in replay.failures[0].message
+    assert not asyncio.run(run("next", "second")).transcript_committed
+    assert not asyncio.run(run("transient-only", "first", RuntimePromptInput())).transcript_committed
+    assert len(calls) == 2
+    catalog = _runner(tmp_path).catalog
+    assert "transient-only" not in str(catalog.read_transcript(SESSION).events)
+
+
+def test_suppressed_request_is_admitted_even_if_model_fails_before_reply(tmp_path):
+    attempts = []
+
+    async def fail(turn):
+        attempts.append(turn.turn_id)
+        raise RuntimeError("Lost acknowledgment")
+
+    for _ in range(2):
+        asyncio.run(_runner(tmp_path).run_turn("Try once", execute=fail, request_id="once",
+            prompt_context=RuntimePromptInput(suppress_next_user_message_persistence=True)))
+    assert attempts == ["once"]
 
 
 def test_model_request_is_closed_after_callback_and_copies_actual_definitions(tmp_path):

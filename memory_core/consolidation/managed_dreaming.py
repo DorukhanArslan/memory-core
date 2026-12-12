@@ -174,7 +174,7 @@ def run_managed_dreaming_turn(
         now = now_ms() if now_ms else time.time_ns() // 1_000_000
         prepared = []
         inputs = []
-        phase_failed = False
+        workspace_failed = False
         def failed_phase(phase, error):
             logger.error("%s dreaming failed for workspace %s: %s", phase, root, error)
             if on_event:
@@ -197,7 +197,7 @@ def run_managed_dreaming_turn(
                                               identity=identity, ingestion=source, origins=target.origins, on_event=on_event)
             except Exception as error:
                 failed_phase(phase, error)
-                phase_failed = True
+                workspace_failed = True
                 break
             inputs.append((phase, limit, phase_options, result))
 
@@ -208,23 +208,28 @@ def run_managed_dreaming_turn(
                                                 ingestion_result=result)
             except Exception as error:
                 failed_phase(phase, error)
-                phase_failed = True
+                workspace_failed = True
                 break
             if report.narrative is not None:
                 prepared.append(report.narrative)
-        if phase_failed:
-            failed += 1
-        else:
+        if not workspace_failed:
             try:
                 deep = _run_deep(target, options, owner, ids, complete, now, identity, state_dir, on_event, stats)
                 if deep is not None:
                     prepared.append(deep)
             except Exception as error:
-                failed += 1
+                workspace_failed = True
                 failed_phase("deep", error)
         if prepared:
-            status = combine_dream_narratives(prepared).publish(root, owner, complete, now, options.timezone, dispatch)
-            narratives[status] += 1
+            try:
+                status = combine_dream_narratives(prepared).publish(root, owner, complete, now, options.timezone, dispatch)
+            except Exception as error:
+                workspace_failed = True
+                logger.error("Dream diary publication failed for workspace %s: %s", root, type(error).__name__)
+            else:
+                narratives[status] += 1
+        if workspace_failed:
+            failed += 1
     summary = (f"memory-core: dreaming promotion complete (workspaces={len(by_root)}, candidates={stats['candidates']}, "
                f"applied={stats['applied']}, failed={failed}, degraded={narratives['degraded']}, "
                f"narrativesPending={narratives['pending']}).")

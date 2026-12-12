@@ -150,6 +150,35 @@ def test_changes_during_callback_are_delivered_by_a_later_nonoverlapping_pass(tm
         watcher.close()
 
 
+def test_stat_watcher_does_not_require_selectable_pipes(tmp_path, monkeypatch):
+    with _watch(tmp_path, stat_backend=True, monkeypatch=monkeypatch) as (watcher, calls, _, _):
+        assert watcher._pipe is None
+        (tmp_path / "MEMORY.md").write_text("polled")
+        assert calls.get(timeout=4) == {"MEMORY.md": "polled"}
+
+
+def test_inotify_above_select_descriptor_limit(tmp_path, monkeypatch):
+    fcntl = pytest.importorskip("fcntl")
+    resource = pytest.importorskip("resource")
+    if not module.sys.platform.startswith("linux") or resource.getrlimit(resource.RLIMIT_NOFILE)[0] <= 1024:
+        pytest.skip("Requires Linux with a descriptor above the select limit")
+    original = module._Inotify
+
+    def high_descriptor():
+        backend = original()
+        descriptor = fcntl.fcntl(backend.fd, fcntl.F_DUPFD_CLOEXEC, 1024)
+        os.close(backend.fd)
+        backend.fd = descriptor
+        return backend
+
+    monkeypatch.setattr(module, "_Inotify", high_descriptor)
+    with _watch(tmp_path) as (watcher, calls, _, errors):
+        assert watcher.status()["backend"] == "inotify"
+        (tmp_path / "MEMORY.md").write_text("delivered")
+        assert calls.get(timeout=4) == {"MEMORY.md": "delivered"}
+        assert not errors
+
+
 def test_close_cancels_pending_debounce_and_releases_thread_and_descriptors(tmp_path):
     root = tmp_path / "workspace"
     root.mkdir()
@@ -157,7 +186,7 @@ def test_close_cancels_pending_debounce_and_releases_thread_and_descriptors(tmp_
     watcher = MemoryFileWatcher(root, on_dirty=dirty.set, on_change=changed.set,
                                 debounce_ms=500, poll_interval_ms=10, settle_ms=30)
     watcher.start()
-    descriptors = list(watcher._pipe)
+    descriptors = list(watcher._pipe or ())
     if watcher._backend is not None:
         descriptors.append(watcher._backend.fd)
     (root / "MEMORY.md").write_text("queued")

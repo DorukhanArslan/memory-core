@@ -18,6 +18,7 @@ from __future__ import annotations
 import hashlib
 import re
 from collections.abc import Callable, Iterable, Mapping
+from contextlib import ExitStack
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -283,11 +284,12 @@ def record_short_term_recalls(
             session_origin = _session_origin(result)
             if session_origin is not None:
                 source_sessions.setdefault(session_origin["agentId"], set()).add(session_origin["sessionId"])
-    with memory_workspace_lock(config.workspace_dir):
+    with memory_workspace_lock(config.workspace_dir), ExitStack() as publication:
         store = read_recall_store(store_path, now_ms, for_update=True)
         entries = store["entries"]
         if origins is not None and source_sessions:
-            # Revalidate under the lock: a forget can finish while transcripts were being scanned.
+            publication.enter_context(origins.guard_session_publication(source_sessions))
+            # A forget can finish while transcripts are being scanned.
             forgotten = {
                 agent: {t.session_id for t in origins.list_session_tombstones(agent, sorted(ids))}
                 for agent, ids in source_sessions.items()
@@ -471,6 +473,8 @@ def record_short_term_recalls(
                 origins.record(agent, [row for row in origin_rows if row.agent_id == agent])
         store["updatedAt"] = now_iso
         write_recall_store(store_path, store)
+        # Host callbacks can submit another operation on the same ledger.
+        publication.close()
         if on_event is not None and signal_type != "grounded":
             on_event(
                 build_recall_recorded_event(

@@ -389,7 +389,8 @@ def run_short_term_promotion(
     model the model also plans a MEMORY.md rewrite *before* the locks are taken, and under the
     locks the plan is re-checked (same candidates, MEMORY.md unchanged), applied, preimaged
     (``memory/.dreams/consolidation-preimages.json``), committed and summarized in DREAMS.md. Any
-    failed step falls back to the deterministic append below, so no eligible candidate is lost.
+    failed step falls back to the deterministic append below. With active consolidation, the
+    stricter of the promotion and model limits applies to both the rewrite and the fallback.
     """
     from memory_core.consolidation.llm_consolidation import plan_deep_consolidation
 
@@ -438,6 +439,9 @@ def run_short_term_promotion(
         )
     preplan: _PrePlan | None = None
     if active is not None:
+        memory_file_max_chars = min(memory_file_max_chars, active.options.memory_file_max_chars)
+        max_promoted_snippet_tokens = min(max_promoted_snippet_tokens, active.options.max_promoted_snippet_tokens)
+        max_prior_entry_loss_fraction = min(max_prior_entry_loss_fraction, active.options.max_prior_entry_loss_fraction)
         preplan = _plan_before_lock(
             config=config,
             consolidation=active,

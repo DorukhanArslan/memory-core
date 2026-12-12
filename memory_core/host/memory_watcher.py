@@ -246,10 +246,8 @@ class MemoryFileWatcher:
                 if not isinstance(error, NotImplementedError):
                     self._startup_errors.append(error)
             try:
-                self._pipe = os.pipe()
-                for descriptor in self._pipe:
-                    os.set_blocking(descriptor, False)
-                    os.set_inheritable(descriptor, False)
+                if self._backend is not None:
+                    self._pipe = os.pipe2(os.O_NONBLOCK | os.O_CLOEXEC)
                 self._thread = threading.Thread(target=self._run, name="memory-file-watcher", daemon=True)
                 self._thread.start()
             except BaseException:
@@ -458,6 +456,11 @@ class MemoryFileWatcher:
         try:
             for error in self._startup_errors:
                 self._unavailable(error)
+            if self._backend is not None:
+                # Only the Linux inotify backend needs a second descriptor for shutdown.
+                poller = select.poll()
+                poller.register(self._pipe[0], select.POLLIN)
+                poller.register(self._backend.fd, select.POLLIN)
             while not self._stop.is_set():
                 now = time.monotonic()
                 backend = self._backend
@@ -465,13 +468,13 @@ class MemoryFileWatcher:
                 initial = False
                 overflow = False
                 timeout = max(0, min(self._poll, (deadline - now) if deadline is not None else self._poll))
-                descriptors = [self._pipe[0]] if self._pipe is not None else []
-                if backend is not None:
-                    descriptors.append(backend.fd)
-                ready, _, _ = select.select(descriptors, [], [], 0 if scan else timeout)
+                if backend is None:
+                    self._stop.wait(0 if scan else timeout)
+                else:
+                    ready = poller.poll(0 if scan else math.ceil(timeout * 1000))
                 if self._stop.is_set():
                     break
-                if backend is not None and backend.fd in ready:
+                if backend is not None and ready:
                     try:
                         paths, overflow = backend.read()
                         scan = scan or overflow or any(self._candidate(path, directory) for path, directory in paths.items())

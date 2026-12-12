@@ -86,8 +86,8 @@ def test_real_provider_cap_fragments_keep_entry_provenance_annotations_and_canon
     provider = Provider()
     fragments = []
 
-    def observe(actual_provider, chunks):
-        result = enforce_embedding_max_input_tokens(actual_provider, chunks)
+    def observe(actual_provider, chunks, **limits):
+        result = enforce_embedding_max_input_tokens(actual_provider, chunks, **limits)
         fragments.extend(asdict(chunk) for chunk in result)
         return result
 

@@ -29,7 +29,7 @@ from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenan
 from memory_core.consolidation.file_lock import pid_definitely_dead, process_start_time
 from memory_core.curation import APPEND_DAILY_NOTE, CURATION_OPERATIONS
 from memory_core.host.flush import FlushOutcome, FlushRequest
-from memory_core.host.kit import HostKit, TurnContext
+from memory_core.host.kit import MINIMAL_PROMPT_KINDS, HostKit, TurnContext
 from memory_core.host.recovery_history import recovered_session_messages
 from memory_core.host.session import SessionState, TurnUsage, apply_turn_usage
 from memory_core.memory_write_provenance import _observe_memory_write_entry
@@ -39,6 +39,7 @@ from memory_core.queued_user import merge_text as merge_queued_user_text, traili
 from memory_core.responses_converter import build_responses_transport_input
 from memory_core.responses_egress import OPENAI_RESPONSES_APIS
 from memory_core.session_catalog import MemorySessionCatalog, normalize_session_agent_id
+from memory_core.session_entry import _collect_raw_session_text
 from memory_core.session_transcript_append import message_idempotency_key, resolve_message_append_parent, timestamp_ms_to_iso
 from memory_core.transcript_tree import select_visible_transcript_events
 from memory_core.standing_intents import IntentAudience
@@ -1271,6 +1272,7 @@ class HostSessionRunner:
         version = header.get("version", 4)
         registry = [*context.tools, *(tool.definition for tool in self.extra_tools if tool.definition is not None)]
         prompt = ModelPrompt(effective_prompt, options, tools=registry,
+            allow_memory_guidance=context.session.kind not in MINIMAL_PROMPT_KINDS,
             workspace_prompt="\n\n".join(filter(None, (context.workspace.prompt_text, context.project_memory))), citations_mode=self.kit.memory.config.citation_mode,
             identity=self.kit._identity, now_ms=self._clock(), session_version=version, user_key=user_key,
             session_key=self.session.session_key, session_id=self.session.session_id,
@@ -1279,26 +1281,29 @@ class HostSessionRunner:
         self.last_model_prompt = prompt
         return prompt
 
+    def _append_control(self, events, control, now_ms, *, expected_version=None, checkpoints=()):
+        appended = []
+        timestamp = timestamp_ms_to_iso(now_ms)
+        if not events:
+            appended.append({"type": "session", "version": 4, "id": self.session.session_id,
+                             "timestamp": timestamp, "cwd": str(self.kit.memory.workspace.root)})
+        appended.extend(checkpoints)
+        parent = checkpoints[-1]["id"] if checkpoints else resolve_message_append_parent(events or appended)
+        appended.append({"type": "custom", "parentId": parent,
+                         "timestamp": timestamp, **control})
+        self.catalog.append_events(self.session.session_id, appended,
+            updated_at_ms=now_ms, session_key=self.session.session_key, expected_version=expected_version,
+            _host_compaction=bool(checkpoints))
+
     def _append_model_snapshot(self, prompt):
         """Append the history owner's genuine model-snapshot control, once."""
         owner = prompt.history_replay
         if owner is None or owner.snapshot_to_append is None:
             return
         snapshot = self.catalog.read_transcript(self.session.session_id)
-        events = list(snapshot.events) if snapshot else []
-        appended = []
-        timestamp = timestamp_ms_to_iso(prompt.now_ms)
-        if not events:
-            header = {"type": "session", "version": 4, "id": self.session.session_id,
-                      "timestamp": timestamp, "cwd": str(self.kit.memory.workspace.root)}
-            appended.append(header)
-            events.append(header)
-        appended.append({"type": "custom", "id": str(uuid4()),
-                         "parentId": resolve_message_append_parent(events),
-                         "timestamp": timestamp, "customType": "model-snapshot",
-                         "data": deepcopy(owner.snapshot_to_append)})
-        self.catalog.append_events(self.session.session_id, appended,
-            updated_at_ms=prompt.now_ms, session_key=self.session.session_key)
+        self._append_control(snapshot.events if snapshot else [],
+            {"id": str(uuid4()), "customType": "model-snapshot", "data": deepcopy(owner.snapshot_to_append)},
+            prompt.now_ms)
         owner.snapshot_to_append = None
 
     async def _produce(self, user_message, execute, execute_flush, turn_id, sender_is_owner,
@@ -1412,6 +1417,15 @@ class HostSessionRunner:
                 raise RuntimeError("Recovering an interrupted publication requires a new persisted user message")
             if pending and self._cancel_requested.is_set():
                 raise asyncio.CancelledError("Interrupted publication recovery was cancelled")
+            if suppress and not skip:
+                # Stage recovery on the same snapshot as the payload-free admission.
+                queued_history = continuation["visibleEvents"]
+                # Earlier suppressed turns may only have an assistant record.
+                admitted_ids = (js_trim(f"{turn_id}:user"), js_trim(f"{turn_id}:message:0"))
+                if any(isinstance(event, Mapping) and isinstance(event.get("id"), str)
+                       and js_trim(event["id"]) in admitted_ids
+                       for event in continuation["events"]):
+                    raise RuntimeError("This request was already admitted; no model turn was repeated")
             from memory_core.host.provider_overflow import ProviderTurnExecutor
             if isinstance(execute, ProviderTurnExecutor) and not (prompt_owner is not None and prompt_owner.skip_submission):
                 if prompt_owner is None:
@@ -1455,13 +1469,28 @@ class HostSessionRunner:
                     prior = self.catalog.read_continuation(state.session_id, session_key=state.session_key)
                     execute._emit("terminal", {"kind":"precheck","text":None})
                     failures.append(_failure("precheck", preflight.prompt_error or RuntimeError("Preflight skipped the provider request")))
-                    return HostTurnOutcome(turn_id, state, tuple(prior["llmMessages"]), (), (), False, False,
-                                           "not-run", tuple(failures), memory_publication=capture.memory_publication)
+                    # The private checkpoint can commit before foreground admission fails.
+                    return HostTurnOutcome(turn_id, state, tuple(prior["llmMessages"]), (), tuple(receipts),
+                        False, _memory_wrote(receipts, flush_outcome), "not-run", tuple(failures), flush_outcome,
+                        memory_publication=_memory_publication(receipts, flush_outcome,
+                                                               inherited=capture.memory_publication))
                 if checkpoints:
                     if self._cancel_requested.is_set():
                         raise RuntimeError("The provider turn was cancelled before publishing recovery")
                     queued_append["admission_compactions"] = checkpoints
-            if not skip and not suppress:
+            if suppress and not skip:
+                # Reserve the ordinary request ID without storing the prompt.
+                # The version check rejects another writer racing the replay check.
+                self._append_control(continuation["events"],
+                    {"id": f"{turn_id}:user", "customType": "host-turn-admission"},
+                    self._clock(), expected_version=continuation["version"],
+                    checkpoints=queued_append.get("admission_compactions", ()))
+                if guarded_admission and queued_append.get("admission_compactions"):
+                    # The catalog clears this field as part of the compaction commit.
+                    # Keep the original snapshot for all other admission checks.
+                    auxiliary = dict(auxiliary)
+                    auxiliary.pop("lastOutputTokens", None)
+            elif not skip:
                 if guarded_admission:
                     if self._cancel_requested.is_set():
                         raise asyncio.CancelledError("Interrupted publication recovery was cancelled")
@@ -1477,10 +1506,10 @@ class HostSessionRunner:
                 appends.append(saved)
                 if not saved["appended"]:
                     raise RuntimeError("This request was already admitted; no model turn was repeated")
+            if isinstance(execute, ProviderTurnExecutor):
                 for checkpoint in queued_append.get("admission_compactions", ()):
                     execute._emit("compacted", {"firstKeptEntryId": checkpoint["firstKeptEntryId"],
                                                 "summary": checkpoint["summary"]})
-            if isinstance(execute, ProviderTurnExecutor):
                 current = self.catalog.get_session_entry(state.session_key)
                 if current is None or current.get("sessionId") != state.session_id:
                     raise RuntimeError("The current session changed during provider admission")
@@ -1499,14 +1528,21 @@ class HostSessionRunner:
             if suppress and not skip:
                 model_messages = [*model_messages, deepcopy(user)]
                 projection_messages = [*projection_messages, deepcopy(user)]
-            if intent_audience is not None and not skip and not suppress and isinstance(user.get("content"), str):
-                prefix = self.kit.matching_reminders(state, user["content"], intent_audience)
+            if intent_audience is not None and not skip and not suppress:
+                content = user.get("content")
+                prefix = self.kit.matching_reminders(state, _collect_raw_session_text(content), intent_audience)
                 if prefix:
                     context = replace(context, prepend_context=prefix)
-                    if prompt_owner is None:
-                        prompt_owner = self._prepare_model_prompt(user["content"], RuntimePromptInput(),
-                            context, turn_id, context_window_tokens)
-                    prompt_owner.model_prompt = prefix + "\n\n" + prompt_owner.model_prompt
+                    if isinstance(content, str):
+                        if prompt_owner is None:
+                            prompt_owner = self._prepare_model_prompt(content, RuntimePromptInput(),
+                                context, turn_id, context_window_tokens)
+                        prompt_owner.model_prompt = prefix + "\n\n" + prompt_owner.model_prompt
+                    else:
+                        # Prepend to the model projection only, retaining the admitted media blocks.
+                        current = projection_messages[-1]
+                        blocks = [{"type": "text", "text": prefix + "\n\n"}, *current["content"]]
+                        projection_messages = [*projection_messages[:-1], {**current, "content": blocks}]
             if prompt_owner is not None and not skip:
                 prompt_owner.bind_current_user(projection_messages[-1], len(projection_messages) - 1,
                     prior_messages=projection_messages[:-1])

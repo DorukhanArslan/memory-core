@@ -13,7 +13,7 @@ from equivalence.targets.current.compare import PIN, _run_native_suite
 from memory_core import FeatureFlags, HostKit, Memory, MemoryConfig, SessionState
 from memory_core.bootstrap import (
     build_bootstrap_context_files, build_bootstrap_injection_stats, build_startup_context,
-    filter_bootstrap_files_for_session, load_workspace_bootstrap_files,
+    build_workspace_context, filter_bootstrap_files_for_session, load_workspace_bootstrap_files,
 )
 
 CASES = [
@@ -77,6 +77,26 @@ def project_prompts(root):
     return observed
 
 
+def check_project_visibility_before_truncation(root):
+    root.mkdir()
+    for name in ("MEMORY.md", "USER.md"):
+        (root / name).write_text(
+            f"- Private {name} " + "a" * 600 + " <!-- project: Example.org/Alpha --> "
+            + "b" * 600 + f" private tail\n- Shared {name}\n"
+        )
+    hidden = build_workspace_context(root, max_chars=300, path_style="relative")
+    visible = build_workspace_context(
+        root, max_chars=300, path_style="relative", active_project_keys=iter(["example.org/Alpha"])
+    )
+    for name in ("MEMORY.md", "USER.md"):
+        assert f"Private {name}" not in hidden.prompt_text
+        assert f"Shared {name}" in hidden.prompt_text
+        assert f"Private {name}" in visible.prompt_text
+    assert "private tail" not in hidden.prompt_text
+    assert not hidden.truncated
+    assert visible.truncated
+
+
 def test_workspace_files_for_six_session_and_budget_cases(tmp_path):
     root = tmp_path / "workspace"
     root.mkdir()
@@ -93,6 +113,7 @@ def test_workspace_files_for_six_session_and_budget_cases(tmp_path):
         target.write_text(body, encoding="utf-8")
     sdk = observe(root)
     sdk["projects"] = project_prompts(tmp_path / "projects")
+    check_project_visibility_before_truncation(tmp_path / "truncated")
     assert any("Private project note." in f["content"] for f in sdk["main"]["context"])
     for key in ("group", "channel", "child", "scheduled"):
         assert "MEMORY.md" not in sdk[key]["selected"]
@@ -111,5 +132,7 @@ def test_workspace_files_for_six_session_and_budget_cases(tmp_path):
     _run_native_suite(Path(checkout), node, env, "src/agents",
                       Path(__file__).with_name("openclaw_bootstrap_workspace.probe.ts"), "--pool=forks")
     native = json.loads((tmp_path / "result.json").read_bytes())
+    # OpenClaw budgets the text before checking its project marker. The SDK checks the whole entry.
+    assert native["truncatedPrivateEntries"] == ["MEMORY.md", "USER.md"]
     for case in sdk:
         assert sdk[case] == native[case], case

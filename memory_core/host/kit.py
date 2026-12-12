@@ -577,7 +577,7 @@ class HostKit:
         project_memory = ""
         if (self._active_project_keys and allow_project_recall and context_mode == "full"
                 and session.kind in {"main", "direct"} and not is_incognito_session_key(session.session_key)
-                and resolve_session_agent_id(session.session_key) == self._memory.config.agent_id
+                and resolve_session_agent_id(session.session_key, self._memory.config.agent_id) == self._memory.config.agent_id
                 and self._memory.store.flags.memory and offer_tools
                 and (self._source_policy is None or "memory" in self._source_policy.get("searchSources", ()))):
             from memory_core.host.project_recall import prepare_project_memory

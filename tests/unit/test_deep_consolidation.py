@@ -80,10 +80,10 @@ def _deep(config, store, *, consolidation=None, **extra):
     )
 
 
-def _consolidation(model, *, enabled=True) -> DeepConsolidation:
+def _consolidation(model, *, enabled=True, **limits) -> DeepConsolidation:
     return DeepConsolidation(
         model=model,
-        options=LlmConsolidationOptions(enabled=enabled),
+        options=LlmConsolidationOptions(enabled=enabled, **limits),
         logger=logging.getLogger("unit-deep-consolidation"),
     )
 
@@ -146,6 +146,48 @@ def test_rejected_plan_falls_back_to_the_deterministic_section(tmp_path: Path) -
     assert "## Promoted From Short-Term Memory (2026-05-26)" in memory
     assert not (config.workspace_dir / "DREAMS.md").exists()
     assert read_memory_preimages(config.workspace_dir) == []
+
+
+def test_deep_file_limit_also_blocks_oversized_fallback(tmp_path):
+    config, store = _workspace(tmp_path)
+    deep = _consolidation(_added, memory_file_max_chars=10)
+    result = _deep(config, store, consolidation=deep)
+    assert (config.workspace_dir / "MEMORY.md").read_text() == MEMORY
+    assert result.promotion.rejected_candidates[0].category == "memory budget"
+    assert not result.promotion.applied_candidates
+    assert read_memory_preimages(config.workspace_dir) == []
+    retry = _deep(config, store, consolidation=_consolidation(_added))
+    assert retry.promotion.consolidation.added == 1
+
+
+def test_deep_snippet_limit_bounds_the_prompt_and_the_committed_entry(tmp_path):
+    config, store = _workspace(tmp_path)
+    requests = []
+
+    def model(request):
+        requests.append(json.loads(request.message)["candidates"][0])
+        return _added(request)
+
+    result = _deep(config, store, consolidation=_consolidation(model, max_promoted_snippet_tokens=1))
+    assert len(requests[0]["text"]) <= 4
+    assert requests[0]["resultEntry"].startswith("- Move Source: ")
+    assert requests[0]["resultEntry"] in result.promotion.consolidation.content
+
+
+@pytest.mark.parametrize("loss_limit, entry_count, merged", [(0, 4, False), (0.25, 4, True), (1, 3, False)])
+def test_deep_loss_limit_controls_replacement_of_prior_entries(tmp_path, loss_limit, entry_count, merged):
+    prior = "- Move backups to S3 Glacier."
+    memory = f"# Memory\n\n{prior}\n" + "".join(f"- Fact {i}.\n" for i in range(1, entry_count))
+    config, store = _workspace(tmp_path, memory=memory)
+
+    def model(request):
+        return json.dumps({"operations": [
+            {"candidateKey": KEY, "action": "merged", "priorEntries": [prior]}
+        ]})
+
+    result = _deep(config, store, consolidation=_consolidation(model, max_prior_entry_loss_fraction=loss_limit))
+    assert (result.promotion.consolidation is not None) is merged
+    assert (prior in (config.workspace_dir / "MEMORY.md").read_text().splitlines()) is not merged
 
 
 def test_memory_changed_during_planning_skips_with_a_history_note(tmp_path: Path) -> None:

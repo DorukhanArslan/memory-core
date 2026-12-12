@@ -53,3 +53,35 @@ it("publishes only the memory hits available at the deadline and allows a retry"
   }
   await fs.writeFile(path.join(process.env.SEARCH_CASE_DIR!, "search.json"), JSON.stringify(outputs));
 }, 120_000);
+
+it("retains an ordinary provider error for one elapsed minute across settings changes", async () => {
+  resetMemoryToolMockState();
+  vi.useFakeTimers();
+  const results = [];
+  let attempts = 0;
+  try {
+    setMemorySearchImpl(async () => {
+      if (++attempts === 1) throw new Error("provider unavailable");
+      return [hit("memory/recovered.md")];
+    });
+    const tool = (agentId: string, citations: "on" | "off") => createMemorySearchToolOrThrow({
+      agentId, config: { agents: { entries: { main: {}, other: {} } }, memory: { citations } },
+    });
+    const search = async (t: ReturnType<typeof tool>) => {
+      const result = (await t.execute("retry", { query: "captured", corpus: "memory" })).details;
+      results.push({ error: result.error ?? null, paths: result.results.map(hit => hit.path), attempts });
+    };
+    await search(tool("main", "off"));
+    const changed = tool("main", "on");
+    await search(changed);
+    await search(tool("other", "off"));
+    vi.setSystemTime(new Date(Date.now() + 24 * 60 * 60 * 1000));
+    await vi.advanceTimersByTimeAsync(59_999);
+    await search(changed);
+    await vi.advanceTimersByTimeAsync(1);
+    await search(changed);
+  } finally {
+    vi.useRealTimers();
+  }
+  await fs.writeFile(path.join(process.env.SEARCH_CASE_DIR!, "provider.json"), JSON.stringify(results));
+});

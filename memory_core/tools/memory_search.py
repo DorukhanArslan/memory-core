@@ -21,8 +21,7 @@ searches supplements). Upstream keys the cooldown by
 ``agentId ?? agentSessionKey ?? "default"``, and an agent there owns exactly
 one workspace and one index. memory-core hosts open many stores with the default
 ``agent_id`` (one per workspace or subject), so the key is that upstream value
-scoped by the store's resolved path (documented deviation,
-:func:`memory_search_tool_cooldown_key`).
+scoped by the workspace and index paths. See :func:`memory_search_tool_cooldown_key`.
 
 An index whose stored identity is missing or no longer matches the store's
 provider/model/settings returns the paused result (no cooldown) until
@@ -32,14 +31,12 @@ provider/model/settings returns the paused result (no cooldown) until
 from __future__ import annotations
 
 import copy
-import hashlib
-import json
 import re
 import threading
 import time
 from collections.abc import Callable, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import asdict, dataclass, replace
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -350,12 +347,12 @@ def build_paused_memory_index_unavailable_result(
 
 # Process-wide cooldowns (tools.ts memorySearchToolCooldowns): the failure that paused the
 # store, so a repeated call reports the same error, code and deadline provenance.
-_cooldowns: dict[str, tuple[float, CorpusFailure, str | None]] = {}
+_cooldowns: dict[str, tuple[float, CorpusFailure]] = {}
 _cooldowns_lock = threading.Lock()
 
 
 def _now_ms() -> float:
-    return time.time() * 1000
+    return time.monotonic() * 1000
 
 
 def resolve_memory_search_tool_cooldown_key(
@@ -374,15 +371,9 @@ def memory_search_tool_cooldown_key(
 ) -> str:
     """The cooldown key ``memory_search`` reads and records for ``store``.
 
-    Deviation from tools.ts, which keys by agent alone (and by the runtime
-    configuration): upstream's agent stands for one workspace and one index, while
-    memory-core keeps one index per store path, and every ``Memory.from_workspace()``
-    store defaults to ``agent_id="main"``. Keying by agent alone would let one
-    workspace's provider error or timeout pause every other workspace in the process.
-    The key is the store's resolved path (``config.resolved_store_path()`` for a
-    store object without ``path``), a NUL separator, then
-    :func:`resolve_memory_search_tool_cooldown_key`; stores that open the same
-    index file share a cooldown.
+    An OpenClaw agent owns one workspace and index. A Python process can
+    host several workspaces with the same agent ID or an explicit index path.
+    Keep provider errors private to their workspace, index and agent.
     """
     store_path = getattr(store, "path", None)
     if store_path is None:
@@ -390,11 +381,11 @@ def memory_search_tool_cooldown_key(
     agent_key = resolve_memory_search_tool_cooldown_key(
         agent_id=config.agent_id, agent_session_key=agent_session_key
     )
-    return f"{Path(store_path).resolve()}\0{agent_key}"
+    return f"{Path(config.workspace_dir).resolve()}\0{Path(store_path).resolve()}\0{agent_key}"
 
 
 def read_memory_search_tool_cooldown_failure(
-    key: str, *, config_key: str | None = None,
+    key: str, *,
     now_ms: float | Callable[[], float] | None = None,
 ) -> CorpusFailure | None:
     """The failure of an active cooldown for ``key``, dropping it once expired."""
@@ -402,11 +393,9 @@ def read_memory_search_tool_cooldown_failure(
         entry = _cooldowns.get(key)
         if entry is None:
             return None
-        until, failure, recorded_config = entry
+        until, failure = entry
         now = now_ms() if callable(now_ms) else now_ms if now_ms is not None else _now_ms()
-        if (until <= now
-                or (config_key is not None and recorded_config is not None
-                    and config_key != recorded_config)):
+        if until <= now:
             del _cooldowns[key]
             return None
         return failure
@@ -428,7 +417,7 @@ def memory_search_tool_cooldown_remaining(key: str) -> tuple[float, str] | None:
         entry = _cooldowns.get(key)
         if entry is None:
             return None
-        until, failure, _ = entry
+        until, failure = entry
         remaining = until - _now_ms()
         if remaining <= 0:
             del _cooldowns[key]
@@ -438,7 +427,7 @@ def memory_search_tool_cooldown_remaining(key: str) -> tuple[float, str] | None:
 
 def record_memory_search_tool_cooldown(
     key: str, error: str, *, deadline: bool = False, code: str | None = None,
-    config_key: str | None = None, now_ms: float | None = None,
+    now_ms: float | None = None,
 ) -> None:
     """Pause primary memory for a backend failure. A search deadline permits a new attempt."""
     if deadline:
@@ -447,7 +436,6 @@ def record_memory_search_tool_cooldown(
         _cooldowns[key] = (
             (now_ms if now_ms is not None else _now_ms()) + MEMORY_SEARCH_TOOL_COOLDOWN_MS,
             CorpusFailure(error=error, deadline=deadline, code=code),
-            config_key,
         )
 
 
@@ -465,7 +453,7 @@ def _deadline_seconds(timeout_ms: int) -> float:
 def _search_execution(context: MemorySearchToolContext) -> MemoryToolDeadlineContext:
     if context.execution is not None:
         return context.execution
-    execution = MemoryToolDeadlineContext()
+    execution = MemoryToolDeadlineContext(clock=_now_ms)
     return replace(execution, schedule=lambda delay, callback: execution.schedule(
         _deadline_seconds(delay) * 1000, callback,
     ))
@@ -609,10 +597,10 @@ def execute_memory_search_tool(
 ) -> dict:
     """Run ``memory_search`` on raw tool-call params (the model's arguments).
 
-    The cooldown key is :func:`memory_search_tool_cooldown_key`: the store's
-    resolved path plus ``config.agent_id`` (upstream's resolved session agent
+    The cooldown key is :func:`memory_search_tool_cooldown_key`: the workspace and
+    index paths plus ``config.agent_id`` (upstream's resolved session agent
     id), falling back to ``agent_session_key`` and then ``"default"``. Only
-    stores that open the same index file with the same agent id share it.
+    stores for the same workspace, index and agent share it.
     """
     context = context or MemorySearchToolContext()
     enabled = context.enabled() if callable(context.enabled) else context.enabled
@@ -662,7 +650,7 @@ def execute_memory_search_tool(
             record_memory_search_tool_cooldown(
                 memory_search_tool_cooldown_key(config, store, agent_session_key=agent_session_key),
                 format_error_message(error), deadline=deadline, code=error_code(error),
-                config_key=_search_configuration_key(config, store, context), now_ms=context.clock(),
+                now_ms=execution.clock(),
             )
         return build_memory_search_unavailable_result(
             format_error_message(error), agent_id=config.agent_id, deadline=deadline,
@@ -728,36 +716,6 @@ def _failure_attempt(corpus: str, failure: CorpusFailure, value: Any = None) -> 
         code=failure.code,
         deadline=failure.deadline,
     )
-
-
-def _search_configuration_key(
-    config: MemoryConfig, store: SQLiteMemoryStore, context: MemorySearchToolContext | None = None,
-) -> str:
-    """Bind a failure to its actual configuration and provider identity.
-
-    The store path remains part of the cooldown ownership key. Status counters
-    are deliberately absent: a changing hit count is not a config revision.
-    """
-    identities = getattr(store, "_provider_identities", None)
-    if callable(identities):
-        provider: Any = identities()
-    else:
-        embeddings = store.embeddings
-        metadata = getattr(embeddings, "cache_key_data", None)
-        provider = {
-            "provider": getattr(embeddings, "provider_id", None),
-            "model": getattr(embeddings, "model", None),
-            "settings": metadata() if callable(metadata) else metadata,
-        }
-    encoded = json.dumps(
-        {"config": asdict(config), "provider": provider,
-         "sourcePolicy": context.source_policy if context is not None else None,
-         "visibilityPolicy": asdict(context.session_visibility.policy)
-         if context is not None and context.session_visibility is not None else None},
-        sort_keys=True, default=str,
-        ensure_ascii=True, separators=(",", ":"),
-    )
-    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
 
 def _read_manager_status(
@@ -948,11 +906,10 @@ def _run_memory_search_tool(
     )
     searches_memory = requested_corpus != "wiki"
     searches_wiki = requested_corpus in {"wiki", "all"}
-    configuration_key = _search_configuration_key(config, store, context) if searches_memory else ""
     initial_owner = _store_owner(config, store)
     cooldown = (
         read_memory_search_tool_cooldown_failure(
-            cooldown_key, config_key=configuration_key, now_ms=context.clock,
+            cooldown_key, now_ms=execution.clock,
         ) if searches_memory else None
     )
     max_results = (
@@ -1178,7 +1135,7 @@ def _run_memory_search_tool(
                 max_results=max_results,
                 min_score=min_score,
                 cooldown_key=cooldown_key,
-                configuration_key=configuration_key,
+                clock=execution.clock,
                 runtime_identity=runtime_identity,
                 active_project_keys=active_project_keys,
                 context=context,
@@ -1305,7 +1262,7 @@ def _settle_memory_attempt(
     max_results: int,
     min_score: float,
     cooldown_key: str,
-    configuration_key: str,
+    clock: Callable[[], float],
     runtime_identity: RuntimeIdentity,
     active_project_keys: Sequence[str] | None = None,
     context: MemorySearchToolContext,
@@ -1360,7 +1317,7 @@ def _settle_memory_attempt(
             )
     record_memory_search_tool_cooldown(
         cooldown_key, outcome.error or "", deadline=outcome.deadline, code=outcome.code,
-        config_key=configuration_key, now_ms=context.clock(),
+        now_ms=clock(),
     )
     return CorpusAttempt(
         corpus="memory",

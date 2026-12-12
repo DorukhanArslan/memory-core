@@ -44,6 +44,7 @@ from memory_core.consolidation.daily_ingestion import (
     daily_ingestion_lookback_days,
     ingest_daily_memory_signals,
 )
+from memory_core.consolidation.dream_narrative import DreamNarrative
 from memory_core.consolidation.rem_phase import RemDreamingOptions, prepare_rem_phase
 from memory_core.consolidation.light_phase import LightDreamingOptions, prepare_light_phase
 from memory_core.consolidation.llm_consolidation import DeepConsolidation
@@ -51,6 +52,7 @@ from memory_core.consolidation.origins import MemoryEntryOriginLedger
 from memory_core.consolidation.policy import DeepDreamingPolicy
 from memory_core.consolidation.promotion import (
     MemoryPromotionRun,
+    format_memory_dreaming_day,
     PromotionCandidate,
     ReindexableStore,
     rank_short_term_promotion_candidates,
@@ -140,9 +142,10 @@ class DreamingSweepResult:
     session_ingestion: SessionIngestionCollection | None = None
     light_entries: tuple[dict[str, Any], ...] = ()
     narrative_status: str | None = None
+    narrative: DreamNarrative | None = None
 
 
-def _ingest_phase_signals(
+def ingest_phase_signals(
     *, config: MemoryConfig, phase: str, now_ms: int, timezone: str, identity: RuntimeIdentity,
     ingestion: DreamingIngestion | None, origins: MemoryEntryOriginLedger | None,
     on_event: Callable[[dict[str, Any]], None] | None,
@@ -179,6 +182,42 @@ def _ingest_phase_signals(
                 on_event=on_event,
             )
     return daily_result, session_result, lookback
+
+
+def publish_dreaming_phase(*, config, phase, now_ms, timezone, limit, options, ingestion_result,
+                           on_event=None, agent_id=None, dispatch_narrative=None):
+    """Select live evidence and publish one phase from an already completed ingestion."""
+    daily_result, session_result, lookback = ingestion_result
+    if isinstance(options, LightDreamingOptions):
+        diary = []
+        entries, changed, recorded = prepare_light_phase(
+            config=config, now_ms=now_ms, timezone=timezone, limit=limit,
+            lookback_days=lookback, options=options, on_event=on_event, recent_diary=diary,
+        )
+        snippets = tuple(e["snippet"] for e in entries if e["snippet"])
+        narrative = DreamNarrative(
+            snippets, tuple(k for e in entries for k in e["sourceEntryKeys"]),
+            themes=tuple(dict.fromkeys(t for e in entries for t in e["conceptTags"] if t)),
+            day=format_memory_dreaming_day(now_ms, timezone), recent_diary=tuple(diary),
+            model=options.model,
+        ) if snippets else None
+    else:
+        entries = []
+        changed, recorded, narrative = prepare_rem_phase(
+            config=config, now_ms=now_ms, timezone=timezone, limit=limit, lookback_days=lookback,
+            options=options, on_event=on_event,
+        )
+    status = "skipped" if isinstance(options, RemDreamingOptions) or options.complete is not None else None
+    if narrative is not None and options.complete is not None:
+        status = narrative.publish(config.workspace_dir, agent_id, options.complete, now_ms,
+                                   timezone, dispatch_narrative)
+        if status in {"completed", "degraded"} and (config.workspace_dir / DREAMS_FILE_NAME).is_file():
+            changed.append(DREAMS_FILE_NAME)
+    return DreamingSweepResult(
+        phase=phase, candidates=(), light_entries=tuple(entries), narrative=narrative,
+        narrative_status=status, phase_signals_recorded=recorded, files_changed=tuple(changed),
+        daily_ingestion=daily_result, session_ingestion=session_result,
+    )
 
 
 def run_dreaming_sweep(
@@ -246,49 +285,15 @@ def run_dreaming_sweep(
         ingestion = replace(ingestion or DreamingIngestion(), limit=limit)
 
     try:
-        daily_result, session_result, lookback = _ingest_phase_signals(
+        daily_result, session_result, lookback = ingest_phase_signals(
             config=config, phase=phase, now_ms=now_ms, timezone=timezone, identity=identity,
             ingestion=ingestion, origins=origins, on_event=on_event,
         )
-        if light_options is not None:
-            diary = []
-            entries, changed, recorded = prepare_light_phase(
-                config=config, now_ms=now_ms, timezone=timezone, limit=limit,
-                lookback_days=lookback, options=light_options, on_event=on_event, recent_diary=diary,
-            )
-            status = None
-            if light_options.complete is not None:
-                from memory_core.consolidation.dream_narrative import run_dream_narrative
-                from memory_core.consolidation.promotion import format_memory_dreaming_day
-
-                snippets = [e["snippet"] for e in entries if e["snippet"]]
-                status = "skipped"
-                if snippets:
-                    def narrate():
-                        return run_dream_narrative(
-                            workspace_dir=config.workspace_dir, agent_id=agent_id, complete=light_options.complete,
-                            model=light_options.model, snippets=snippets, day=format_memory_dreaming_day(now_ms, timezone),
-                            themes=list(dict.fromkeys(t for e in entries for t in e["conceptTags"] if t)),
-                            source_entry_keys=[k for e in entries for k in e["sourceEntryKeys"]],
-                            recent_diary=diary, now_ms=now_ms, timezone=timezone,
-                        )
-                    status = dispatch_narrative(narrate) if dispatch_narrative else narrate()
-                    if status in {"completed", "degraded"} and (config.workspace_dir / DREAMS_FILE_NAME).is_file():
-                        changed.append(DREAMS_FILE_NAME)
-            return DreamingSweepResult(
-                phase=phase, candidates=(), light_entries=tuple(entries), narrative_status=status,
-                phase_signals_recorded=recorded, files_changed=tuple(changed),
-                daily_ingestion=daily_result, session_ingestion=session_result,
-            )
-        if rem_options is not None:
-            changed, recorded, status = prepare_rem_phase(
-                config=config, now_ms=now_ms, timezone=timezone, limit=limit, lookback_days=lookback,
-                options=rem_options, agent_id=agent_id, on_event=on_event, dispatch_narrative=dispatch_narrative,
-            )
-            return DreamingSweepResult(
-                phase=phase, candidates=(), phase_signals_recorded=recorded, files_changed=tuple(changed),
-                daily_ingestion=daily_result, session_ingestion=session_result, narrative_status=status,
-            )
+        if options is not None:
+            return publish_dreaming_phase(config=config, phase=phase, now_ms=now_ms, timezone=timezone,
+                                          limit=limit, options=options, on_event=on_event, agent_id=agent_id,
+                                          ingestion_result=(daily_result, session_result, lookback),
+                                          dispatch_narrative=dispatch_narrative)
     except Exception as error:
         if options is not None and on_event is not None:
             try:

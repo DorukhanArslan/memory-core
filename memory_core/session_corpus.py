@@ -490,7 +490,7 @@ class MemoryCoreSessionCorpus:
         }
 
     def _is_heartbeat_row(self, raw_text: str, role: str) -> bool:
-        # Checks run on normalizeSessionText output (sanitizeSessionText at v2026.9.6), so
+        # Checks run on normalizeSessionText output (sanitizeSessionText), so
         # a heartbeat prompt followed by a newline and more text no longer matches.
         normalized = _normalize_session_text(raw_text)
         if role == "user" and is_heartbeat_user_message(

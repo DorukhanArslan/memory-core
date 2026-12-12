@@ -1,34 +1,6 @@
-"""Dreaming daily ingestion: the daily notes become ``daily`` recall signals.
+"""Read dated notes and record their claims as daily recall signals.
 
-Port of the daily half of ``extensions/memory-core/src/dreaming-phases.ts`` (OpenClaw v2026.9.6)
-and of ``dreaming-ingestion-state.ts``:
-
-- :func:`build_daily_ingestion_results` (``buildDailyIngestionResults``): the heading-aware
-  chunker of one daily note (``buildDailySnippetChunks``: bullet lists keep their ancestors and
-  continuation lines, loose paragraphs chunk up to four lines and 280 characters, managed Light and
-  REM sleep blocks are stripped first) with the file's trust record
-  (``resolveDailyFileProvenance``: an ``untrusted`` flush record is sticky, a record that matches the
-  file's hash keeps its origin class, anything else is the owner's ``agent``);
-- :func:`collect_daily_ingestion_batches` (``collectDailyIngestionBatches``): the dated files of the
-  last ``lookback`` days, newest first, skipped while their ``(mtime, size)`` fingerprint and the
-  dreaming day they were last ingested on are unchanged, under a per-sweep cap of
-  ``max(20, 4 * limit)`` snippets;
-- :func:`ingest_daily_memory_signals` (``ingestDailyMemorySignals``): records each batch as a
-  ``daily`` signal (query ``__dreaming_daily__:<day>``) and stores the checkpoint;
-- :func:`seed_historical_daily_memory_signals` (``seedHistoricalDailyMemorySignals``): the same for
-  explicit files, with the ``dedupeByQueryPerDay`` rule.
-
-The trust records come from the host's :class:`~memory_core.consolidation.artifact_provenance.MemoryArtifactProvenanceStore`
-(written by the flush, see :mod:`memory_core.memory_write_provenance`); without one every note is
-the owner's.
-
-Deviations: upstream keeps the checkpoint in SQLite plugin state and holds its workspace lock
-(``withMemoryWorkspaceLock``) around the whole ingestion; here the checkpoint is
-``memory/.dreams/daily-ingestion.json`` (the legacy file name of the file-era store, written
-atomically), the whole ingestion holds one per-workspace ingestion lock, and each batch is recorded
-under the recall store's own lock. Dates use the host's timezone setting only for the ingestion
-dreaming day, like upstream.
-"""
+Claims retain their source path, line range and trust class so later promotion and forget can trace them."""
 
 from __future__ import annotations
 

@@ -1,24 +1,4 @@
-"""The mid-turn tool-result context guard at v2026.9.6 (``tool-result-context-guard.ts``).
-
-``installToolResultContextGuard`` wraps an agent's ``transformContext``: every tool-loop iteration
-it caps each tool result to the context share, and, once a tool result newer than the pre-prompt
-fence exists, asks ``shouldPreemptivelyCompactBeforePrompt`` (with the prompt already inside the
-messages, hence ``prompt=""``) whether the next model call would overflow. When it would, the guard
-raises :class:`MidTurnPrecheckSignal` carrying the measured budget, and the attempt runner routes
-the signal into overflow recovery (:mod:`memory_core.attempt_preflight`,
-:func:`memory_core.overflow_recovery.decide_provider_overflow_recovery`).
-
-There is no agent loop here: :class:`ToolResultContextGuard` is the wrapped function's state and
-decision, the host calls :meth:`ToolResultContextGuard.transform_context` from its own
-``transformContext`` (after any transform of its own) and lets the signal propagate. Also ported from
-``tool-result-char-estimator.ts`` (the guard's character weights), ``tool-result-limits.ts``
-(``resolveToolResultContextMaxChars``), ``context-truncation-notice.ts`` and ``midturn-precheck.ts``.
-
-Deviations: the agent is not wrapped (the host owns ``transformContext``), the per-block
-``prepareToolResultTextChars`` memo and the ``WeakMap`` caches are dropped (pure caches), and
-``installContextEngineLoopHook`` of the same upstream file (context-engine ``afterTurn`` and
-``assemble`` per iteration) is not ported.
-"""
+"""Check the context budget after a tool returns and before the next model request."""
 
 from __future__ import annotations
 

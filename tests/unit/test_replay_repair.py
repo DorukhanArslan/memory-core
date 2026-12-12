@@ -1,7 +1,4 @@
-"""memory_core.replay_repair: the tool-call replay repair of OpenClaw v2026.9.6.
-
-Cases follow upstream's src/agents/session-transcript-repair.test.ts where they apply.
-"""
+"""Check pairing, repair and rejection of tool history."""
 
 from memory_core._transcript_repair_constants import (
     DEFAULT_MISSING_TOOL_RESULT_TEXT,
@@ -74,7 +71,7 @@ def test_repair_tool_use_result_pairing_drops_orphan_and_duplicate_results():
     assert [message["role"] for message in result.messages] == ["user", "assistant", "toolResult"]
     assert result.messages[2]["content"] == [{"type": "text", "text": "first"}]
     assert result.dropped_orphan_count == 1
-    # v2026.9.6 counts a second result of a call within its frame (the pin-era port gave 0).
+    # Count a second result for the same call in its frame.
     assert result.dropped_duplicate_count == 1
     assert result.discarded == [messages[1], messages[4]]
 

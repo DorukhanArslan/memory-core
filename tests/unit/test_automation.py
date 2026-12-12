@@ -1,9 +1,4 @@
-"""Offline tests for memory_core.automation (job schedule, due selection, scheduled tasks, store).
-
-Anchors and cadences follow src/commands/doctor-heartbeat-task-migration.test.ts at v2026.9.6
-(nowMs 2e12, 1 h and 2 h tasks); tests/integration/test_openclaw_ts_oracle.py
-(automationJobSchedule) compares the schedule math with the real computeJobNextRunAtMs.
-"""
+"""Check job scheduling, due selection and persisted task state."""
 
 from __future__ import annotations
 

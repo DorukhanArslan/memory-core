@@ -1,9 +1,4 @@
-"""Offline tests for memory_core.heartbeat_scratch and the scratch side of FileAutomationStore.
-
-Expected values come from src/cron/scratch-store.test.ts and src/cron/scratch-contract.ts at
-v2026.9.6; tests/integration/test_openclaw_ts_oracle.py (heartbeatScratchContract) runs the
-same sequence against the real TypeScript store.
-"""
+"""Check ownership and persistence of monitor scratch."""
 
 from __future__ import annotations
 

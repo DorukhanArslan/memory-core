@@ -1,34 +1,6 @@
-"""Heartbeat monitor scratch: the per-agent checklist that replaced HEARTBEAT.md.
+"""Read and update the checklist owned by an agent’s heartbeat monitor.
 
-v2026.9.6 keeps an agent's heartbeat instructions as the private scratch of its system-owned
-heartbeat automation job, in the shared state database (3e2b3ea4d5e, #112967; the runtime
-fallback to HEARTBEAT.md went in 07e3855b465, #113131). This module ports the observable part
-of that storage contract:
-
-- ``src/cron/scratch-contract.ts``: :data:`CRON_JOB_SCRATCH_MAX_BYTES` (256 KiB of UTF-8) and
-  :func:`assert_heartbeat_scratch_content` (``assertCronJobScratchContent``);
-- ``src/cron/scratch-store.ts``: the value shapes (``CronJobScratchState``: a revision plus
-  optional content; an unset leaves a revision tombstone so a stale compare-and-swap writer
-  cannot resurrect old content), the write rule of ``writeCronJobScratch`` (content check,
-  compare-and-swap on ``expected_revision``, no-op unset of an absent row, full-row replace
-  that keeps a trimmed ``source_sha256`` only with content) as the pure
-  :func:`apply_heartbeat_scratch_write`, the guarded delete of ``deleteCronJobScratch``
-  (:func:`apply_heartbeat_scratch_delete`) and ``hashCronScratchSource``.
-
-Strings follow Node's UTF-8 conversion: sizes and hashes count a lone surrogate as U+FFFD
-(``Buffer.byteLength``, ``createHash().update(content, "utf8")``), and the stored content is
-the well-formed text, as the SQLite binding writes it, while the write result echoes the content
-as passed (``writeCronJobScratch`` returns ``params.content``).
-
-The host owns storage. :class:`HeartbeatScratchStore` is the small interface memory-core's
-heartbeat helpers read and write through; :class:`memory_core.automation.FileAutomationStore` is
-the default file-backed implementation under ``<root>/.memory-core/``. Its legacy default keeps
-agent-keyed scratch until the host explicitly enrolls a monitor. The optional
-:class:`OwnedHeartbeatScratchStore` interface adds durable job-keyed scratch, monitor lookup and
-an atomic owner/generation-plus-revision guard. Enrollment remains sticky across reopen and
-removal; reads never enroll. The file format differs from upstream's shared SQLite state and
-does not execute monitor cadence or a scheduler.
-"""
+A checklist can contain at most 256 KiB of UTF-8 text. Revisions guard concurrent updates. FileAutomationStore provides the default storage."""
 
 from __future__ import annotations
 

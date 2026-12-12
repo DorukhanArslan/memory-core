@@ -1,11 +1,4 @@
-"""Offline tests for memory_core.heartbeat (v2026.9.6 shape: monitor scratch, NO_REPLY).
-
-Expected values come from upstream tests at pin 4c42815348 (src/auto-reply/heartbeat.test.ts,
-src/cli/cli-utils.test.ts) and at v2026.9.6 (src/auto-reply/tokens.test.ts,
-src/infra/heartbeat-runner.returns-default-unset.test.ts,
-src/infra/heartbeat-runner.tool-response.test.ts); the oracle suite compares the same inputs
-against the real TypeScript functions.
-"""
+"""Check heartbeat inputs and delivery of quiet replies, alerts and errors."""
 
 import pytest
 

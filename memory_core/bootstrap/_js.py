@@ -156,7 +156,7 @@ def _is_low_surrogate(unit: int) -> bool:
 
 
 def slice_utf16_safe(value: str, start: int, end: int | None = None) -> str:
-    """Port of normalization-core ``sliceUtf16Safe`` (utf16-slice.ts at v2026.9.6).
+    """Port of normalization-core ``sliceUtf16Safe`` (utf16-slice.ts).
 
     Reversed bounds give ``""`` (the pin swapped them); a bound that would split a surrogate
     pair moves inward.

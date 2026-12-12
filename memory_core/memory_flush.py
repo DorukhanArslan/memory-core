@@ -1,24 +1,4 @@
-"""OpenClaw pre-compaction memory flush: plan, runtime gate and session-entry state.
-
-Ported from OpenClaw v2026.9.6 (``eb377ac59e6``):
-
-- ``extensions/memory-core/src/flush-plan.ts`` ``buildMemoryFlushPlan``: the daily target,
-  the prompts and the thresholds. The prompts, hints and defaults are script-extracted
-  (``memory_core/_memory_flush_constants.py``). The reserve floor and the soft threshold derive
-  from the context window (6b6f1969c11 #130072); the prompt/systemPrompt overrides
-  (edecdbd05ef #111527) and the ``reserveTokensFloor`` knob (783a5d21cfc #111382) are gone.
-- ``src/auto-reply/reply/memory-flush.ts``: ``resolveCompactionThreshold``,
-  ``shouldRunMemoryFlush`` with a precomputed ``threshold`` (084d51d0c7b #152268) and the
-  same-cycle guard on ``entry.memoryFlush.compactionCount`` (8ee1d046d33 #115299).
-- ``src/auto-reply/reply/agent-runner-memory.ts`` ``runMemoryFlushIfNeeded``: the flush
-  threshold, the transcript-size force path, the runtime skips and the ``memoryFlush``
-  success/failure state.
-- ``src/auto-reply/reply/memory-flush-session.ts`` ``ensureMemoryFlushTargetFile``: the empty
-  target file created before the flush run.
-
-The host supplies the context window, the token snapshot and the transcript size; memory-core
-decides. Writes stay append-only to ``memory/YYYY-MM-DD.md`` (``memory_core.memory_paths``).
-"""
+"""Decide when to flush memory before compaction and track the result in session state."""
 
 from __future__ import annotations
 
@@ -242,7 +222,7 @@ def build_memory_flush_plan(
     context_window_tokens: Any = None,
     time_format: str = DEFAULT_TIME_FORMAT,
 ) -> MemoryFlushPlan:
-    """Port of ``buildMemoryFlushPlan`` (extensions/memory-core/src/flush-plan.ts, v2026.9.6).
+    """Port of ``buildMemoryFlushPlan`` (extensions/memory-core/src/flush-plan.ts).
 
     ``soft_threshold_tokens`` and ``force_flush_transcript_bytes`` correspond to
     ``agents.defaults.compaction.memoryFlush`` config keys. The host uses its ordinary model selection. With a
@@ -396,7 +376,7 @@ def should_run_memory_flush(
     threshold: int | float,
     token_count: int | float | None = None,
 ) -> bool:
-    """Port of ``shouldRunMemoryFlush`` (memory-flush.ts, v2026.9.6).
+    """Port of ``shouldRunMemoryFlush`` (memory-flush.ts).
 
     ``token_count`` is a fresh projected snapshot that wins over the entry's total.
     """
@@ -415,7 +395,7 @@ def _token_threshold_reached(total_tokens: int | float | None, threshold: int | 
 
 
 def has_already_flushed_for_current_compaction(entry: dict[str, Any]) -> bool:
-    """Port of ``hasAlreadyFlushedForCurrentCompaction`` (memory-flush.ts, v2026.9.6).
+    """Port of ``hasAlreadyFlushedForCurrentCompaction`` (memory-flush.ts).
 
     Reads ``entry.memoryFlush.compactionCount`` (8ee1d046d33 #115299); the pre-tag flat
     ``memoryFlushCompactionCount`` field is not read (upstream projects it into

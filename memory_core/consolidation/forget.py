@@ -1,44 +1,8 @@
-"""Memory forget: purge what a set of sessions left in memory, and tombstone them.
+"""Preview or commit removal of memory derived from selected sessions.
 
-Port of ``forgetMemoryEntries`` and its helpers (OpenClaw v2026.9.6:
-``extensions/memory-core/src/memory-forget.ts``, ``memory-forget-index-sources.ts``,
-``memory-forget-curated-writes.ts``, ``memory-forget-report.ts``, ``memory-session-tombstones.ts`` and
-``resolveMemorySessionTargets`` of ``src/plugin-sdk/memory-core-host-engine-sessions.ts``).
+Session tombstones prevent stale writers from restoring removed evidence.
 
-``forget_memory_entries`` selects sessions (ids or session keys, hook sources, participants, a
-``since`` date), then:
-
-1. plans the purge: the origin rows of the selected sessions name the promoted MEMORY.md entries to
-   delete whole (an entry that other sessions also contributed to is reported as ``mixedLineage`` and
-   deleted whole all the same); the session corpus lines that point at the sessions, the memory
-   files' sections that mention them (headings and ``Session ID:`` rows), the recall entries whose
-   path or snippet reference them, their phase signals, the session-ingestion checkpoints and
-   seen-message scopes, the consolidation preimages (rewritten, their hash recomputed) and the index
-   chunks and sources of every rewritten file (and of the sessions' own transcripts);
-2. (``dry_run=False``) writes the tombstones and fences the index in one guarded transaction
-   (:meth:`~memory_core.consolidation.origins.MemoryEntryOriginLedger.record_session_tombstones_if_lineage_current`:
-   a lineage that changed since the plan makes the flow plan again), purges the index, then the phase
-   signals, the recall store, the session-ingestion checkpoint and the preimages, commits the file
-   rewrites (each checked against the content it was planned on) and finally deletes the origin rows;
-   a tombstone is a promise that survives a failed purge, so a retry finishes the job. Everything runs
-   under the workspace lock. Tombstoned sessions are never ingested again
-   (:mod:`memory_core.consolidation.session_ingestion`), their recalls are dropped
-   (:func:`~memory_core.consolidation.recall.record_short_term_recalls`) and a rebuild of the index
-   that started before the forget fails at publication (``SQLiteMemoryStore.reindex`` with a
-   ``revision_fence``).
-
-The result is a :class:`MemoryForgetReport` (``to_json`` has upstream's field names). Deviations, each
-forced by the package's host-injected design: the host supplies the session facts
-(``instances`` and ``archives`` for the selectors, ``corpus_entries`` for the transcripts to
-inspect: ``curatedWrites``, the excluded sessions); the state upstream keeps in SQLite plugin state is
-the JSON files of this package; the index is the package's :class:`SQLiteMemoryStore` (chunks, a path
-table, FTS, private source state and the persistent embedding cache). The reference implementation clears the
-whole embedding cache for a selected session forget because cached vectors carry no source lineage;
-the same policy applies here, including cache-only rows from an uncompleted index publication.
-There is no separate vector table, so ``vectorRows`` remains 0, and chunk provenance cannot select
-system-origin chunks; the origin ledger check before the index purge is a second read, not one transaction with it;
-the memory files are listed with the package's ``list_memory_files`` plus the DREAMS files.
-"""
+Forget records the tombstone before purging. Retry completes an interrupted purge. A session forget clears cached embeddings because cache rows have no source lineage. Hosts supply session and archive identities."""
 
 from __future__ import annotations
 

@@ -1,38 +1,6 @@
-"""The ``Current time:`` prompt line, with one host time format for every caller.
+"""Format the current-time prompt line using the host time zone.
 
-Ported from OpenClaw v2026.9.6 (``eb377ac59e6``): ``src/agents/current-time.ts``
-(``resolveCronStyleNow``, ``appendCronStyleCurrentTimeLine``) and the parts of
-``src/agents/date-time.ts`` they use (``resolveUserTimezone``, ``resolveUserTimeFormat``,
-``formatUserTime``), plus ``resolveDateTimestampMs``
-(``packages/normalization-core/src/number-coercion.ts``). Upstream builds every such line
-through ``resolveCronStyleNow``, among them the memory flush prompt
-(``extensions/memory-core/src/flush-plan.ts``), the heartbeat Body
-(``src/infra/heartbeat-runner-run.ts:78``) and the bare ``/new`` / ``/reset`` prompt
-(``src/auto-reply/reply/session-reset-prompt.ts``). memory-core builds them all through
-:func:`format_current_time_line`: ``memory_core.memory_flush.build_memory_flush_plan``,
-``memory_core.heartbeat.prepare_heartbeat_turn`` and
-``memory_core.bootstrap.startup.build_bare_session_reset_prompt`` call it.
-
-Host time format (documented deviation; this is the one place that describes it). Since
-edecdbd05ef (#111527) ``resolveCronStyleNow`` ignores the ``agents.defaults.timeFormat``
-config and calls ``resolveUserTimeFormat(undefined)``, which detects the host OS's 12/24-hour
-setting once per process (date-time.ts:42-51 and ``detectSystemTimeFormat``, :184-228: macOS
-``defaults read -g AppleICUForce24HourTime``, Windows ``ShortTimePattern``, else ``Intl``
-``hour12``). memory-core does not probe the OS. The host passes its format as ``time_format``
-(:data:`TimeFormat`, ``"12"`` or ``"24"``, default :data:`DEFAULT_TIME_FORMAT` ``"24"``) and
-every current-time line takes that one value: ``build_memory_flush_plan``,
-``build_memory_flush_plan_from_config``, ``prepare_heartbeat_turn``,
-``build_bare_session_reset_prompt`` and ``resolve_bare_session_reset_prompt_state`` accept
-``time_format`` and pass it here unchanged. ``"auto"`` is refused (``ValueError``), because
-memory-core cannot know the host's setting. The oracle ops ``flushPlan`` and
-``heartbeatRunPrompt`` report the tag's detected format (``hostTimeFormat``) and the Python
-side passes it on, so both compare the full line.
-
-Other deviations: a blank or ``Intl``-invalid zone falls back to UTC unless the caller
-supplies the explicit ``host_timezone`` seam; upstream detects that host zone. Zones
-resolve through ``zoneinfo`` (IANA names) or as ECMA-402 offsets
-(``+03:00``). Gregorian cycles extend calendar formatting across the JavaScript Date range.
-"""
+The host supplies a 12- or 24-hour clock. The default is 24 hours. An invalid user zone falls back to the host zone when supplied, or UTC. Flush, heartbeat and reset prompts use the same formatter."""
 
 from __future__ import annotations
 

@@ -16,7 +16,7 @@ from memory_core.bootstrap import (
     resolve_context_injection,
 )
 
-# src/agents/workspace-bootstrap-policy.ts WORKSPACE_BOOTSTRAP_FILENAMES at v2026.9.6.
+# src/agents/workspace-bootstrap-policy.ts WORKSPACE_BOOTSTRAP_FILENAMES.
 TAG_ORDER = [
     "AGENTS.md",
     "SOUL.md",

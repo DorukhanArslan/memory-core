@@ -1,23 +1,4 @@
-"""Transcript rewrite at v2026.9.6: branch from the first rewritten message and re-append the suffix.
-
-Ports ``rewriteTranscriptEntriesInSessionManager``
-(``src/agents/embedded-agent-runner/transcript-rewrite.ts``) over :class:`TranscriptSessionManager`,
-an in-memory port of the parts of upstream's ``SessionManager`` the rewrite drives: the entry
-navigation (``session-entry-navigation.ts``: ``byId``, opaque leaf controls, logical parents,
-reset-boundary crossing, labels, ``getBranch``), the append methods (``session-manager-entries.ts``),
-``branch``/``resetLeaf``/``branchWithSummary``, ``appendLeafControl`` and
-``prepareTranscriptRewrite`` with its commit (``session-manager.ts``).
-
-The in-memory transcript has these boundaries:
-
-* no persistence target: no SQLite store, bounded-context views, mutation fences, write admission
-  or sidecar "pending input" relocation (``withSessionPendingInputRelocation`` is a pass-through
-  when no pending input owns the entry, which is the in-memory case);
-* ``appendMessage`` does not apply assistant delivery directives (``applyAssistantDeliveryDirectives``
-  strips reply/audio/TTS tags in place). A host that needs that passes ``prepare_message``;
-* the rewrite is synchronous (upstream awaits the async metadata appends);
-* ids are random UUIDs and timestamps ISO strings, as upstream.
-"""
+"""Rewrite the active transcript branch and preserve valid replay checkpoints."""
 
 from __future__ import annotations
 

@@ -512,7 +512,7 @@ def test_temporal_decay_affects_store_search_order(tmp_path: Path):
 
 def test_undated_and_session_style_notes_are_searchable_and_evergreen(tmp_path: Path):
     # Recursive memory/**/*.md discovery (OpenClaw listMemoryFiles) makes these
-    # files searchable; temporal-decay.ts (DATED_MEMORY_PATH_RE, v2026.9.6) dates any
+    # files searchable; temporal-decay.ts (DATED_MEMORY_PATH_RE) dates any
     # memory/**/YYYY-MM-DD[-suffix].md file, so only the undated topic note is evergreen.
     (tmp_path / "memory" / "topics").mkdir(parents=True)
     for relative in (

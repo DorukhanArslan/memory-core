@@ -227,7 +227,7 @@ def test_open_with_a_bad_store_config_creates_nothing(tmp_path):
     root = tmp_path / "ws"
 
     with pytest.raises(ValueError, match="vector_search is enabled"):
-        HostKit.open(root)
+        HostKit.open(root, config=MemoryConfig(root, flags=FeatureFlags(vector_search=True)))
 
     assert not root.exists()
 

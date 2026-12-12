@@ -427,13 +427,7 @@ class SubjectMemory:
         if config is not None:
             resolved_config = _rebase_config_onto_subject(config, workspace)
         else:
-            default_flags = (
-                None if embedding_provider is not None else FeatureFlags(vector_search=False)
-            )
-            resolved_config = MemoryConfig(
-                workspace_dir=workspace,
-                flags=flags if flags is not None else default_flags,
-            )
+            resolved_config = MemoryConfig(workspace_dir=workspace, flags=flags)
         memory = Memory.from_workspace(
             workspace,
             embedding_provider=embedding_provider,

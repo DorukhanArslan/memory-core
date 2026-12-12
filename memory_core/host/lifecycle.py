@@ -1485,6 +1485,11 @@ class HostSessionRunner:
                     {"id": f"{turn_id}:user", "customType": "host-turn-admission"},
                     self._clock(), expected_version=continuation["version"],
                     checkpoints=queued_append.get("admission_compactions", ()))
+                if guarded_admission and queued_append.get("admission_compactions"):
+                    # The catalog clears this field as part of the compaction commit.
+                    # Keep the original snapshot for all other admission checks.
+                    auxiliary = dict(auxiliary)
+                    auxiliary.pop("lastOutputTokens", None)
             elif not skip:
                 if guarded_admission:
                     if self._cancel_requested.is_set():

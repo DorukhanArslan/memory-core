@@ -22,11 +22,13 @@ from memory_core.session_catalog import MemorySessionCatalog
 @pytest.mark.parametrize("mode", [
     "queued", "internal-restart", "concurrent-writer", "flush-first", "direct",
     "cancel-before-write", "cancel-after-write", "oversized-input", "summary-failure",
-    "suppressed", "suppressed-concurrent",
+    "suppressed", "suppressed-concurrent", "suppressed-guarded", "suppressed-guarded-write",
+    "suppressed-guarded-conflict",
 ])
 def test_queued_checkpoint_recovery_publishes_with_the_foreground_admission(tmp_path, mode):
     async def exercise():
-        suppressed = mode in {"suppressed", "suppressed-concurrent"}
+        suppressed = mode.startswith("suppressed")
+        guarded = mode.startswith("suppressed-guarded")
         concurrent = mode in {"concurrent-writer", "suppressed-concurrent"}
         seed = inputs()["retained"]
         seed["users"][0] += " Historical orchard record." * 3000
@@ -61,6 +63,7 @@ def test_queued_checkpoint_recovery_publishes_with_the_foreground_admission(tmp_
                 flags=FeatureFlags(vector_search=False),
             ),
             seed_bootstrap=False,
+            interrupted_publication="openclaw" if guarded else "require-acknowledgment",
             now_ms=lambda: clock,
         )
         requests, summaries = [], []
@@ -83,6 +86,11 @@ def test_queued_checkpoint_recovery_publishes_with_the_foreground_admission(tmp_
             summaries.append(request)
             if mode == "summary-failure":
                 raise RuntimeError("The summary provider is unavailable")
+            if mode == "suppressed-guarded-conflict":
+                other = MemorySessionCatalog(db, clock_ms=lambda: clock)
+                entry = other.get_session_entry(key)
+                entry["sdkHostLifecycle"]["lastTurnId"] = "independent-owner"
+                other.upsert_session(key, entry)
             if concurrent and len(summaries) == 1:
                 other = MemorySessionCatalog(db, clock_ms=lambda: clock)
                 other.append_message(
@@ -101,11 +109,12 @@ def test_queued_checkpoint_recovery_publishes_with_the_foreground_admission(tmp_
                 "sourceTool": "main_session_restart_recovery",
             }
         checkpoints = []
-        checkpoint_modes = {"flush-first", "direct", "cancel-before-write", "cancel-after-write", "summary-failure"}
+        checkpoint_modes = {"flush-first", "direct", "cancel-before-write", "cancel-after-write",
+                            "summary-failure", "suppressed-guarded-write"}
 
         async def flush(turn):
             checkpoints.append(turn.flush_request.target)
-            if mode in {"cancel-after-write", "summary-failure"}:
+            if mode in {"cancel-after-write", "summary-failure", "suppressed-guarded-write"}:
                 args = {"path": turn.flush_request.target, "content": "Birch uses port 8421.\n"}
                 turn.record_message({"role": "assistant", "content": [
                     {"type": "toolCall", "name": "write", "id": "save", "arguments": args},
@@ -167,6 +176,13 @@ def test_queued_checkpoint_recovery_publishes_with_the_foreground_admission(tmp_
             return
         if mode in {"flush-first", "direct"}:
             assert len(checkpoints) == 1
+        if mode == "suppressed-guarded-write":
+            assert len(checkpoints) == 1 and outcome.memory_writes_committed
+            assert (workspace / checkpoints[0]).read_bytes() == b"Birch uses port 8421.\n"
+        if mode == "suppressed-guarded-conflict":
+            assert not requests and "state changed before runtime admission" in outcome.failures[0].message
+            assert catalog.get_session_entry(key)["sdkHostLifecycle"]["lastTurnId"] == "independent-owner"
+            return
         assert summaries
         physical = list(catalog.read_transcript(sid).events)
         visible = catalog.read_continuation(sid, session_key=key)["visibleEvents"]
@@ -188,7 +204,7 @@ def test_queued_checkpoint_recovery_publishes_with_the_foreground_admission(tmp_
         assert catalog.get_session_entry(key)["compactionCount"] == 1
         assert outcome.session.entry["compactionCount"] == 1
         assert sum(e.get("customType") == "test-queued-metadata" for e in visible) == 1
-        assert any(e.get("id") == "external-user" for e in visible) == (mode in {"internal-restart", "direct", "suppressed"})
+        assert any(e.get("id") == "external-user" for e in visible) == (suppressed or mode in {"internal-restart", "direct"})
         [current] = [e for e in visible if e.get("id") == "new-foreground:user"]
         if suppressed:
             assert current["customType"] == "host-turn-admission"

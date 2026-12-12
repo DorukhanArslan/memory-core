@@ -1,19 +1,4 @@
-"""Prompt projection of tool results at v2026.9.6: cache-TTL pruning, frozen keys, replay.
-
-Ports the projection half of ``src/agents/embedded-agent-runner/tool-result-truncation.ts`` and
-``session-prompt-state.ts``: the per-session :class:`ToolResultPromptProjectionState`
-(``replacements``, ``frozen``, ``ambiguousBaseKeys``, ``sourceHashByKey``, ``restoredCacheTtl``),
-the key resolution (``getToolResultProjectionKeys``), ``projectToolResultBranch`` (private
-upstream, reached through the exported functions below), cache-TTL pruning
-(``pruneExpiredCacheTtlToolResults``), the transcript marker (``restoreCacheTtlToolResultProjections``,
-``serializeCacheTtlToolResultProjections``, ``persistToolResultProjections``), reconciliation after
-a canonical rewrite (``reconcileToolResultPromptProjectionState``) and the projecting variant of
-``truncateOversizedToolResultsInMessages``. The budget and plan code stays in
-:mod:`memory_core.preemptive_compaction` and :mod:`memory_core._tool_result_budget`.
-
-Deviation: upstream stores the projection key on the message object as a symbol property;
-here it is the ``projection_key`` attribute of :class:`~memory_core.preemptive_compaction.ProjectedMessage`.
-"""
+"""Prepare tool results for the prompt, including replay and cache pruning."""
 
 from __future__ import annotations
 

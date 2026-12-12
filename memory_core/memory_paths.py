@@ -22,7 +22,7 @@ SESSION_CORPUS_FILE_RE = re.compile(rf"{_DAILY_DATE_PATTERN}\.(?:md|txt)")
 # OpenClaw temporal-decay.ts DATED_MEMORY_PATH_RE
 # (`/(?:^|\/)memory\/(?:[^/]+\/)*(\d{4})-(\d{2})-(\d{2})(?:-[^/]+)?\.md$/`), used with ``search``. JS
 # `$` without the m flag only matches at the end of input, hence ``\Z``.
-# v2026.9.6 widens it to dated files in subdirectories and with a suffix
+# Dated files can appear in subdirectories and can have a suffix
 # (`memory/a/2026-05-03-notes.md`).
 DATED_MEMORY_PATH_SEARCH_RE = re.compile(
     rf"(?:^|/)memory/(?:[^/]+/)*{_DAILY_DATE_PATTERN}(?:-[^/]+)?\.md\Z"

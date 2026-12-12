@@ -10,7 +10,7 @@ from typing import Any, Literal
 from memory_core.bootstrap._js import locale_sort_key
 from memory_core.consolidation._util import iso_ms, js_to_fixed, parse_ms, write_json_atomic
 from memory_core.consolidation.concepts import _normalize_concept_token
-from memory_core.consolidation.dream_narrative import run_rem_narrative
+from memory_core.consolidation.dream_narrative import DreamNarrative
 from memory_core.consolidation.light_phase import (
     dedupe_dreaming_entries, entry_average_score, filter_live_short_term_recall_entries,
     publish_daily_dreaming_phase_block,
@@ -114,7 +114,7 @@ def _update_signals(workspace: Path, keys, now_ms, now_iso, *, considered):
 
 
 def prepare_rem_phase(*, config, now_ms, timezone, limit, lookback_days, options: RemDreamingOptions,
-                      agent_id=None, on_event=None, dispatch_narrative=None):
+                      on_event=None):
     from memory_core.consolidation.dreaming import filter_recall_entries_within_lookback
 
     workspace = config.workspace_dir
@@ -147,18 +147,7 @@ def prepare_rem_phase(*, config, now_ms, timezone, limit, lookback_days, options
         if staged or truths:
             changed.append(phase_signal_store_path(workspace).relative_to(workspace).as_posix())
 
-    status = "skipped"
-    if options.complete is not None and entries:
-        snippets = [snippet for _, snippet, _, _ in truths] or [e["snippet"] for e in entries[:8] if e["snippet"]]
-        def narrate():
-            return run_rem_narrative(
-                workspace_dir=workspace, agent_id=agent_id, complete=options.complete, model=options.model,
-                snippets=snippets, themes=themes, source_entry_keys=[e["key"] for e in entries],
-                now_ms=now_ms, timezone=timezone,
-            )
-
-        if snippets:
-            status = dispatch_narrative(narrate) if dispatch_narrative else narrate()
-        if status in ("completed", "degraded") and (workspace / "DREAMS.md").is_file():
-            changed.append("DREAMS.md")
-    return changed, recorded, status
+    snippets = [snippet for _, snippet, _, _ in truths] or [e["snippet"] for e in entries[:8] if e["snippet"]]
+    narrative = DreamNarrative(tuple(snippets), tuple(e["key"] for e in entries),
+                               themes=tuple(themes), model=options.model) if snippets else None
+    return changed, recorded, narrative

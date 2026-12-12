@@ -35,6 +35,12 @@ jobs:
           jq -n --arg version "$version" '{private:true,dependencies:{openclaw:$version}}' > "$scratch/runtime/package.json"
           npm ci --prefix "$scratch/runtime" --ignore-scripts --no-audit --no-fund
           npm pack "openclaw@$version" --pack-destination "$scratch" --ignore-scripts --silent
+      - name: Compare managed dreaming, budgets and source trust
+        env:
+          OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
+        run: |
+          mkdir -p "$RUNNER_TEMP/current-results"
+          uv run --frozen pytest -q tests/integration/test_managed_dreaming_source.py --junitxml="$RUNNER_TEMP/current-results/dreaming.xml"
       - name: Compare all three reset prompts with the pinned source
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
@@ -44,7 +50,7 @@ jobs:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
         run: |
           mkdir -p "$RUNNER_TEMP/current-results"
-          uv run --frozen pytest -q tests/integration/test_memory_safeguards.py tests/integration/test_bootstrap_workspace_source.py tests/integration/test_session_visibility_source.py \
+          uv run --frozen pytest -q tests/integration/test_memory_safeguards.py tests/integration/test_bootstrap_workspace_source.py tests/integration/test_session_visibility_source.py tests/integration/test_private_index_source.py \
             --junitxml="$RUNNER_TEMP/current-results/safeguards.xml"
       - name: Compare flush admission, cancellation, reopen and foreground compaction
         env:
@@ -62,7 +68,7 @@ jobs:
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
         run: |
-          uv run --frozen pytest -q tests/integration/test_memory_get_source.py tests/integration/test_search_deadline_source.py tests/integration/test_index_file_source.py tests/integration/test_embedding_cache_source.py tests/integration/test_provider_selection_source.py \
+          uv run --frozen pytest -q tests/integration/test_memory_get_source.py tests/integration/test_search_deadline_source.py tests/integration/test_index_file_source.py tests/integration/test_embedding_cache_source.py tests/integration/test_provider_selection_source.py tests/integration/test_index_watch_source.py tests/integration/test_index_rebuild_recovery_source.py \
             --junitxml="$RUNNER_TEMP/current-results/search-boundaries.xml"
       - name: Compare recall records, origins and repeated forget
         env:

@@ -1,20 +1,6 @@
-"""Tool-call replay repair of OpenClaw v2026.9.6 (src/agents/session-transcript-repair.ts).
+"""Prepare tool calls and results for replay.
 
-``sanitize_tool_call_inputs`` ports ``sanitizeToolCallInputs`` (over ``repairToolCallInputs``),
-the first step of upstream's model replay: tool-call blocks without an id, without input or with
-a name that is not allowed are dropped, names are trimmed, a finalized Responses call loses its
-``partialJson`` scratch field, and an assistant message left without content is dropped.
-``repair_tool_use_result_pairing`` ports ``repairToolUseResultPairing`` over the classifier of
-packages/agent-core/src/harness/session/tool-result-pairing.ts (``classifyToolUseResultPairing``):
-each assistant turn with tool calls is a frame, its calls are occurrences paired with results by
-provider id and order (a provider may reuse an id on later turns), results displaced after a
-user turn or into a later frame move back to the one unresolved occurrence that can own them, a
-later real result replaces a synthetic one, orphans and duplicates are dropped, and each call of
-a non-failed turn without a result gets a synthetic error result. Messages are upstream's
-``AgentMessage`` dicts (``role`` ``assistant`` with ``toolCall`` content blocks, ``toolResult``
-with ``toolCallId``); nothing here reads a host's chat-completions rows (the host kit maps them,
-memory_core/host/tool_calls.py).
-"""
+Match results to call occurrences. Preserve completed calls and repair interrupted history according to the selected provider policy."""
 
 from __future__ import annotations
 

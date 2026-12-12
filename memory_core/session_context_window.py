@@ -1,15 +1,4 @@
-"""Session context window at v2026.9.6: the reset boundary and its kept tail.
-
-Ports ``iterateSessionContextEntries`` / ``resolveSessionContextWindow``
-(``packages/agent-core/src/harness/session/session.ts``) and ``selectResetKeptEntries``
-(``.../session/tool-result-pairing.ts``). A reset boundary keeps the entries after its
-``firstKeptEntryId`` only where they are user or assistant messages or tool results that a
-retained tool call owns; a compaction boundary keeps every message-like entry from
-``firstKeptEntryId`` on.
-
-Entries are the plain mappings of a session branch (``type``, ``id``, ``message`` ...). Selection
-is by object identity, as upstream's ``Set`` of entries and of tool-result messages is.
-"""
+"""Find the reset boundary and retained messages in a session."""
 
 from __future__ import annotations
 

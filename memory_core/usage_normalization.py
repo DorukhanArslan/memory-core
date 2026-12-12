@@ -1,15 +1,4 @@
-"""Token usage normalization (src/agents/usage.ts, v2026.9.6).
-
-Ported: ``normalizeUsage`` (provider aliases, nested ``*_details`` objects, cache subtraction
-from provider input totals, the context usage snapshot, cost totals) and ``hasNonzeroUsage``.
-The result is a plain dict that holds only the keys upstream sets to a value, so a key upstream
-leaves ``undefined`` is absent here.
-
-JavaScript distinctions kept on purpose: ``??`` skips ``null`` and ``undefined`` alike, while a
-``!== undefined`` check treats a JSON ``null`` as present; ``Number.isFinite`` rejects strings and
-booleans (no coercion); an optional chain over a non-object (string, number, array) reads
-``undefined``.
-"""
+"""Normalize model token usage for runtime accounting."""
 
 from __future__ import annotations
 

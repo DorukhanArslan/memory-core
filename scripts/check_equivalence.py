@@ -21,7 +21,9 @@ def main() -> int:
     parser.add_argument("--reference", type=Path, required=True,
                         help="Unmodified Git checkout at the exact pinned OpenClaw commit.")
     parser.add_argument("--node", type=Path, required=True, help="Supported Node executable.")
-    parser.add_argument("--smoke", action="store_true",
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--full", action="store_true", help="Run the complete release scope (default).")
+    mode.add_argument("--smoke", action="store_true",
                         help="Compare registered cases only; does not establish full equivalence.")
     parser.add_argument("--release-runtime", type=Path, default=ROOT / ".reference/release-runtime",
                         help="Prepared release runtime. For December, provide the installed node_modules/openclaw directory.")

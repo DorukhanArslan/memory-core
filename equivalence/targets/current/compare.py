@@ -12,6 +12,7 @@ import tempfile
 
 from equivalence.harness import ROOT, _command, _same_json, _validate_reference
 from equivalence.harness import check_sdk
+from equivalence.targets.current.coverage import run_release_suites
 
 HERE = Path(__file__).resolve().parent
 PIN = json.loads((ROOT / "equivalence/reference.json").read_bytes())
@@ -279,7 +280,14 @@ def run(checkout, node, package, archive, report, *, smoke):
               "toolSurfaces": {"openclaw": native_tools, "sdk": sdk_tools},
               "scope": "session history, restart, compaction, workspace files, keyword, vector and hybrid search, citations, forget during refresh, repair, promotion, provider tool redaction and background session indexing", "fullScopePassed": False,
               "observations": cases}
+    expected = output["providerToolResultsMasked"]["sdk"] and all(
+        row["status"] in {"matched", "expectedDeviation"} for row in cases.values())
+    if not smoke:
+        output["releaseCoverage"] = run_release_suites(checkout, node)
+        if check_sdk() != sdk:
+            raise ValueError("The SDK or comparison code changed during release tests")
+        output["fullScopePassed"] = expected and output["releaseCoverage"]["passed"]
     report.parent.mkdir(parents=True, exist_ok=True)
     report.write_text(json.dumps(output, indent=2, ensure_ascii=True, allow_nan=False) + "\n")
     print(json.dumps({key: value["status"] for key, value in cases.items()}))
-    return 0 if smoke and output["providerToolResultsMasked"]["sdk"] and all(row["status"] in {"matched", "expectedDeviation"} for row in cases.values()) else 1
+    return 0 if (expected if smoke else output["fullScopePassed"]) else 1

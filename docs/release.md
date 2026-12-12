@@ -13,7 +13,7 @@ uv run --frozen python scripts/check_distribution.py
 
 The distribution check builds the wheel and source archive. It installs each package in a clean environment and tests a consumer outside the checkout.
 
-The **Current OpenClaw memory comparison** workflow also tests interrupted writes, workspace isolation, and secret masking against the pinned release. Download the test results from the workflow artifacts.
+The **Current OpenClaw memory comparison** workflow also tests interrupted writes, workspace isolation, and secret masking against the pinned release. Download the test results from the workflow artifacts. For a release, run the comparison command with `--full` in place of `--smoke`. The JSON report lists every required suite and case. A missing suite, skipped case, failed assertion or open release behavior keeps the gate closed.
 
 ## Publish 0.2.0
 

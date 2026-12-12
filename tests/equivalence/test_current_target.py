@@ -26,6 +26,7 @@ def test_bounded_comparisons_retain_differences_and_do_not_score_full_parity(tmp
     monkeypatch.setattr(compare, "_command", lambda *args, **kwargs: compare.PIN["tagObject"])
     monkeypatch.setattr(compare, "verify_package", lambda *args: None)
     monkeypatch.setattr(compare, "check_sdk", lambda: {"commit": "sdk"})
+    monkeypatch.setattr(compare, "run_release_suites", lambda *_: {"passed": False, "open": ["fixture"]})
 
     def observe(*args, native):
         rows = {name: ["child result"] if not different or native else [] for name in compare.OBSERVATIONS}
@@ -40,6 +41,10 @@ def test_bounded_comparisons_retain_differences_and_do_not_score_full_parity(tmp
     assert compare.run(tmp_path, tmp_path, tmp_path, tmp_path, report, smoke=smoke) == code
     result = json.loads(report.read_text())
     assert result["fullScopePassed"] is False
+    if not smoke and not different:
+        monkeypatch.setattr(compare, "run_release_suites", lambda *_: {"passed": True, "open": []})
+        assert compare.run(tmp_path, tmp_path, tmp_path, tmp_path, report, smoke=False) == 0
+        assert json.loads(report.read_bytes())["fullScopePassed"] is True
     assert all(result["observations"][name]["status"] == "expectedDeviation" for name in compare.REDACTION_ROUTES)
     sample = result["observations"]["restartAdmission"]
     assert sample["openclaw"] == ["child result"]
@@ -179,3 +184,17 @@ def test_vector_and_hybrid_retrieval_rank_cite_and_reopen(tmp_path):
         hit, = rows[mode + "Dated"]
         assert hit["path"] == "memory/2026-01-01.md"
         assert hit["score"] == score  # Admitted before decay at a minimum relevance of 0.65.
+
+
+def test_release_coverage_requires_each_registered_case_to_pass(tmp_path):
+    from equivalence.targets.current.coverage import summarize
+
+    report = tmp_path / "junit.xml"
+    report.write_text('<testsuites><testsuite><testcase classname="tests.integration.test_sample" name="one"/>'
+                      '<testcase classname="tests.integration.test_sample" name="two"><skipped/></testcase>'
+                      '</testsuite></testsuites>')
+    result = summarize(report, {"group": ("sample", "absent")}, ["absent"])["group"]
+    assert not result["passed"] and result["missing"] == ["absent"]
+    assert [case["status"] for case in result["suites"]["sample"]] == ["passed", "skipped"]
+    report.write_text(report.read_text().replace("<skipped/>", ""))
+    assert summarize(report, {"group": ("sample",)}, [])["group"]["passed"]

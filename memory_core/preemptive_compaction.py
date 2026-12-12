@@ -150,6 +150,41 @@ def estimate_string_token_pressure(text: str, chars_per_token: int = ESTIMATED_C
     return math.ceil(estimate_string_chars(text) / chars_per_token)
 
 
+_DENSE_RUN = re.compile(r"[A-Za-z0-9+/_=-]{16,}|\b[0-9]+\b|[{}\[\]:,]", re.ASCII)
+_DENSE_PART = re.compile(r"[A-Za-z]+|[0-9]{1,3}|[^A-Za-z0-9]")
+
+
+def _fresh_token_pressure(text: str) -> int:
+    """Estimate fresh request text, including numeric, encoded and JSON boundaries."""
+    chars = estimate_string_chars(text)
+    for match in _DENSE_RUN.finditer(text):
+        run = match[0]
+        if run.isdigit():
+            tokens = (len(run) + 2) // 3
+        elif len(run) == 1:
+            tokens = 1
+        elif len(run) >= 64 or (any(c.isalpha() for c in run) and any(c.isdigit() for c in run)):
+            tokens = sum((len(part[0]) + 3) // 4 for part in _DENSE_PART.finditer(run))
+        else:
+            continue
+        chars += max(0, 4 * tokens - len(run))
+    return (chars + 3) // 4
+
+
+def fixed_and_pending_request_tokens(system_prompt, tools, prompt):
+    """Measure fixed instructions and the pending text with the same buffered estimator."""
+    fixed = MESSAGE_BOUNDARY_OVERHEAD_TOKENS
+    if system_prompt and js_trim(system_prompt):
+        fixed += MESSAGE_BOUNDARY_OVERHEAD_TOKENS + _fresh_token_pressure(system_prompt)
+    if tools:
+        schemas = [{key: tool[key] for key in ("name", "description", "parameters") if key in tool}
+                   for tool in tools]
+        fixed += _fresh_token_pressure(js_json_stringify(schemas))
+    fixed_tokens = math.ceil(fixed * SAFETY_MARGIN)
+    pending = math.ceil((fixed + _fresh_token_pressure(prompt)) * SAFETY_MARGIN) - fixed_tokens
+    return fixed_tokens, pending
+
+
 def _serialize_json_payload(value: Any) -> str | None:
     try:
         return json.dumps(value, ensure_ascii=False, separators=(",", ":"))

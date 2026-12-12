@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Awaitable, Callable, Mapping
 from copy import deepcopy
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 import json
 from typing import Any
 
@@ -25,6 +25,7 @@ from memory_core.host.session import TurnUsage
 from memory_core.overflow_recovery import decide_provider_overflow_recovery, resolve_context_overflow_error
 from memory_core.preemptive_compaction import (
     RECOVERY_MIN_KEEP_CHARS,
+    fixed_and_pending_request_tokens,
     SessionToolResultTruncationResult,
     estimate_llm_boundary_token_pressure,
     build_tool_result_replacement_plan,
@@ -281,6 +282,7 @@ class ProviderTurnExecutor:
                   else _RecoverySession(runner, session, turn_id))
         if offered_tools is None:
             offered_tools = runner.kit.tools() + [t.definition for t in runner.extra_tools if t.definition]
+        fixed, pending = fixed_and_pending_request_tokens(system_prompt, offered_tools, prompt)
         allowed = self._replay_tool_names(runner, offered_tools)
         staged = branch.checkpoints if isinstance(branch, _QueuedAdmissionRecovery) else []
         attempts = 0
@@ -302,8 +304,11 @@ class ProviderTurnExecutor:
                 attempt_compaction_count=0,
                 preflight_route=preflight.preflight_recovery.route,
                 prompt_error_source=preflight.prompt_error_source,
+                fixed_request_tokens=fixed, pending_input_tokens=pending,
             )
             if not decision.should_compact:
+                if decision.user_visible_error_text:
+                    preflight = replace(preflight, prompt_error=RuntimeError(decision.user_visible_error_text))
                 return preflight, staged
             if before_compaction is not None:
                 session = await before_compaction(current)
@@ -496,7 +501,9 @@ class ProviderTurnExecutor:
                     raise failure
                 turn.record_message(assistant)
                 raise RuntimeError(assistant.get("errorMessage") or "The provider turn failed")
+            fixed, pending = fixed_and_pending_request_tokens(request["systemPrompt"], request["tools"], foreground)
             args = dict(
+                fixed_request_tokens=fixed, pending_input_tokens=pending,
                 error_text=error.text,
                 context_tokens=budget,
                 overflow_compaction_attempts=attempts,

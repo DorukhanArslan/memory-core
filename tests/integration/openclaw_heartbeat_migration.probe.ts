@@ -13,7 +13,7 @@ it("reads the migrated monitor and task from the cron store", async () => {
   vi.stubEnv("OPENCLAW_STATE_DIR", path.join(root, "state"));
   vi.spyOn(Date, "now").mockReturnValue(f.now);
   try {
-    const cfg = { agents: { defaults: { heartbeat: { every: "30m" } }, entries: { main: { workspace } } } };
+    const cfg = { agents: { defaults: { heartbeat: { every: f.minutes + "m" } }, entries: { main: { workspace } } } };
     const retired = await retireHeartbeatWithDoctor(cfg);
     const storePath = resolveCronJobsStorePathFromConfig(retired);
     const jobs = (await loadCronJobsStore(storePath)).jobs;
@@ -25,6 +25,12 @@ it("reads the migrated monitor and task from the cron store", async () => {
     const reopened = (await loadCronJobsStore(resolveCronJobsStorePathFromConfig(rerun))).jobs;
     expect(reopened).toEqual(jobs);
     expect(readCronJobScratchState(storePath, monitor!.id).scratch).toEqual(scratch);
+    const pending = jobs.map(job => job.id === monitor!.id ? {...job, state: {
+      ...job.state, queuedAtMs: f.now + 1, nextRunAtMs: f.now + 1,
+    }} : job);
+    await saveCronJobsStore(storePath, {version: 1, jobs: pending});
+    await retireHeartbeatWithDoctor(retired);
+    expect((await loadCronJobsStore(storePath)).jobs).toEqual(pending);
     const edited = jobs.map(job => {
       const copy = structuredClone(job);
       copy.name = "Edited " + copy.name;

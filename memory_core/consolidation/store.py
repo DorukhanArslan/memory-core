@@ -1,7 +1,7 @@
 """Short-term recall store, phase-signal store and promotion lock.
 
 Workspace JSON contract of ``extensions/memory-core/src/short-term-promotion.ts``
-(OpenClaw pin 4c42815348): recall entries live in
+stores recall entries in
 ``memory/.dreams/short-term-recall.json``, dreaming phase signals in
 ``memory/.dreams/phase-signals.json`` and the promotion lock in
 ``memory/.dreams/short-term-promotion.lock``.

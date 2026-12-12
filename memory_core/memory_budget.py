@@ -1,7 +1,6 @@
 """Bounded MEMORY.md compaction for promotion writes.
 
-Port of ``extensions/memory-core/src/memory-budget.ts`` at OpenClaw pin
-4c42815348: ``parseMemoryBlocks`` (module-private upstream, observable through
+Port of ``extensions/memory-core/src/memory-budget.ts``: ``parseMemoryBlocks`` (module-private upstream, observable through
 ``compactMemoryForBudget``), ``compactMemoryForBudget`` and
 ``DEFAULT_MEMORY_FILE_MAX_CHARS``.
 

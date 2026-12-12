@@ -30,9 +30,7 @@ class MemoryConfig:
     citation_mode: str = "auto"
     memory_get_max_chars: int = 12_000
     memory_get_default_lines: int = 120
-    # The defaults are the tag's fixed hybrid weights and its on-by-default MMR and temporal
-    # decay (OpenClaw 783a5d21cfc, c37b53868d1, 28630a9a650). Upstream has no knob for them;
-    # memory-core keeps the knobs (decision of 2026-10-04: defaults change, configurability stays).
+    # Hosts can override the search weights and reranking policy.
     vector_weight: float = 0.7
     text_weight: float = 0.3
     mmr_enabled: bool = True
@@ -53,9 +51,6 @@ class MemoryConfig:
     embedding_input_format: EmbeddingInputFormat | None = None
     embedding_query_instruction: str | None = None
 
-    def __post_init__(self) -> None:
-        pass
-
     def effective_flags(self) -> FeatureFlags:
         """Resolve feature flags; explicit `flags` wins over legacy booleans."""
         if self.flags is not None:
@@ -66,18 +61,7 @@ class MemoryConfig:
         )
 
     def resolved_store_path(self) -> Path:
-        """Where the SQLite memory index lives.
-
-        Documented deviation (decision Q15): ``store_path`` stays configurable
-        and defaults to ``<workspace>/.memory-core/<agent_id>.sqlite``. OpenClaw at
-        pin 4c428153 ignores ``memorySearch.store.path`` and always keeps the
-        index in the per-agent state database
-        ``<stateDir>/agents/<agentId>/agent/openclaw-agent.sqlite``
-        (``src/state/openclaw-agent-db.paths.ts`` resolveOpenClawAgentSqlitePath).
-        Hosts embed memory-core next to their own storage, so the path is theirs to
-        choose; the stored index identity still pauses search when a store is
-        reopened with another provider, model or settings.
-        """
+        """Return the configured index path or the workspace path for this agent."""
         if self.store_path is not None:
             return self.store_path
         if not SAFE_AGENT_ID_RE.match(self.agent_id):

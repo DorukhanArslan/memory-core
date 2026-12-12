@@ -1,8 +1,7 @@
 """Manual light / REM / deep dreaming sweeps over the short-term recall store.
 
 Simplified port of the phase sweeps in
-``extensions/memory-core/src/dreaming-phases.ts`` and ``dreaming.ts`` (OpenClaw
-pin 4c42815348):
+``extensions/memory-core/src/dreaming-phases.ts`` and ``dreaming.ts``:
 
 - ``light`` and ``rem`` rank recent recall/daily/grounded entries without interactive-query
   gates and record a

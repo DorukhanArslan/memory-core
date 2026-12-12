@@ -1,10 +1,4 @@
-"""Concept tags for short-term recall entries.
-
-Port of ``extensions/memory-core/src/concept-vocabulary.ts`` (``deriveConceptTags``,
-its stop-word sets, protected glossary and script classification) at OpenClaw
-pin 4c42815348. The oracle operation ``deriveConceptTags`` compares these tags
-with the real TypeScript function.
-"""
+"""Derive concept tags for short-term recall entries."""
 
 from __future__ import annotations
 

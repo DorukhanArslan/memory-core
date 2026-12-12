@@ -1,29 +1,10 @@
-"""Scored memory consolidation: short-term recall, promotion, dreaming, audit.
+"""Record recalls, run dreaming phases and promote entries to MEMORY.md.
 
-Port of the OpenClaw memory-core consolidation pipeline
-(``extensions/memory-core/src/short-term-promotion.ts``, ``concept-vocabulary.ts``,
-``memory-budget.ts`` via :mod:`memory_core.memory_budget`, the deep-phase config of
-``src/memory-host-sdk/dreaming.ts`` and a simplified ``dreaming-phases.ts``) at
-pin 4c42815348. It is the package's scored consolidation mode:
-
-1. hosts record ``memory_search`` hits (:func:`record_short_term_recalls`) as
-   recall signals in ``memory/.dreams/short-term-recall.json``
-   (``signal_type="daily"`` counts a daily signal, the kind upstream's light
-   dreaming phase records);
-2. a dreaming sweep (:func:`run_dreaming_sweep`) adds light/REM phase signals,
-   and the deep phase or a direct :func:`run_short_term_promotion` call
-   promotes the entries that pass the score, signal, diversity and age gates
-   into a dated ``## Promoted From Short-Term Memory`` section of MEMORY.md;
-3. :func:`audit_short_term_promotion_artifacts` and
-   :func:`repair_short_term_promotion_artifacts` inspect and fix the stores.
-
-Nothing here runs on its own: there is no scheduler. The scored deep policy is enabled
-by default (:data:`DEFAULT_DEEP_DREAMING_ENABLED`); an explicitly disabled
-:class:`DeepDreamingPolicy` prevents deep promotion. The separate LLM
-consolidation option is off by default and requires a host-supplied model. The
-module knows no web framework, UI or LLM client; the opt-in LLM consolidation step
-(:mod:`~memory_core.consolidation.llm_consolidation`) takes a host-injected model callable. Evidence per behaviour lives in
-equivalence/fixtures/historical/parity_matrix.md.
+The host calls record_short_term_recalls and schedules run_dreaming_sweep.
+Light and REM record phase signals. Deep promotion applies the score,
+signal, age and diversity thresholds. The audit and repair functions
+inspect the stored records. Optional LLM consolidation uses a model supplied
+by the host.
 """
 
 from memory_core.consolidation.session_repair import audit_dreaming_artifacts, repair_dreaming_artifacts

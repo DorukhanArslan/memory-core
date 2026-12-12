@@ -331,6 +331,7 @@ class HostTurn:
     def _restore_provider_context(self, continuation):
         """Switch the active request to the newly committed branch while retaining admitted tool IDs."""
         with self._guard:
+            self.session = _adopt_provider_compaction(self.session, continuation["instanceEntry"])
             owner = self._model_prompt
             messages, projection = self._runner._session_messages(continuation, responses=self._responses)
             self._messages = deepcopy(messages)
@@ -834,7 +835,7 @@ class HostSessionRunner:
         return recovered_session_messages(continuation, {record["turnId"] for record in records},
             now_ms=self._clock(), responses=responses)
 
-    def _ensure_memory_intent(self, state: SessionState, *, turn_id: str) -> None:
+    def _ensure_memory_intent(self, state: SessionState, *, turn_id: str, runtime_admission=None) -> None:
         """Record custody before the first owned memory producer may mutate."""
         with self._intent_guard:
             ledger = self.kit.memory.store.artifact_provenance
@@ -845,7 +846,7 @@ class HostSessionRunner:
             self._assert_identity()
             self._persist(state, needs_index=True, turn_id=turn_id,
                 pending_memory_publication=_publication_marker(turn_id, self.kit, stage="intent"),
-                index_scope="memory", active_writer=True)
+                index_scope="memory", active_writer=True, runtime_admission=runtime_admission)
             self._intent_turn_id = turn_id
 
     def _load(self) -> tuple[SessionState, dict[str, Any], bool]:
@@ -1128,20 +1129,23 @@ class HostSessionRunner:
         """Optional host transport acknowledgment, still inside foreground custody."""
         return None
 
-    async def _run_after_turn(self, state, *, result, messages, continuation, trust,
+    async def _run_after_turn(self, state, **options):
+        return await self._run_flush(state, **options)
+
+    async def _run_flush(self, state, *, result, messages, continuation, trust,
                               turn_id, execute_flush, context_window_tokens, capture,
-                              receipts, failures, usage_applied: bool = False):
+                              receipts, failures, usage_applied: bool = False, prompt_for_estimate="", runtime_admission=None):
         """Run the real maintenance path; managed background owners reuse this custody."""
         def assert_flush_current() -> None:
             self._assert_maintenance_current()
-            self._ensure_memory_intent(state, turn_id=turn_id)
+            self._ensure_memory_intent(state, turn_id=turn_id, runtime_admission=runtime_admission)
 
         try:
             options = dict(transcript=messages, context_window_tokens=context_window_tokens,
                 transcript_events=continuation["visibleEvents"],
                 untrusted_turn=lambda: trust.resolve_origin_class() == "untrusted",
                 assert_current=assert_flush_current)
-            record = (await self._blocking(lambda: self.kit.prepare_flush(state, **options)) if usage_applied else
+            record = (await self._blocking(lambda: self.kit.prepare_flush(state, prompt_for_estimate=prompt_for_estimate, **options)) if usage_applied else
                       self.kit.after_turn(state, usage=result.usage, **options))
         except (asyncio.CancelledError, Exception):
             # The visible model finished before optional maintenance was
@@ -1333,6 +1337,7 @@ class HostSessionRunner:
                 published = await self._blocking(self._refresh_index, True)
                 if not guarded_admission:
                     self._persist(state, needs_index=not published, turn_id=turn_id)
+                    auxiliary = self.catalog.get_session_entry(state.session_key)[_STATE]
             phase = "before-turn"
             dated_daily_notes = self.interrupted_publication == "openclaw"
             context = self.kit.before_turn(state, dated_daily_notes=dated_daily_notes)
@@ -1382,9 +1387,40 @@ class HostSessionRunner:
             if isinstance(execute, ProviderTurnExecutor) and not (prompt_owner is not None and prompt_owner.skip_submission):
                 if prompt_owner is None:
                     prompt_owner = self._prepare_model_prompt(user["content"], RuntimePromptInput(), context, turn_id)
+                async def checkpoint_before_compaction(snapshot):
+                    nonlocal state, auxiliary, flush_outcome
+                    self._assert_maintenance_current()
+                    # A required checkpoint runs under the foreground owner, even
+                    # when the host schedules ordinary post-turn work in the background.
+                    try:
+                        state = await self._run_flush(state, result=None, messages=snapshot["context"]["messages"],
+                            continuation=snapshot, trust=trust, turn_id=turn_id, execute_flush=execute_flush,
+                            context_window_tokens=execute.context_window_tokens, capture=capture,
+                            receipts=receipts, failures=failures, usage_applied=True,
+                            prompt_for_estimate=user["content"], runtime_admission=auxiliary)
+                    finally:
+                        state = capture.state
+                        flush_outcome = capture.flush
+                        if self._intent_turn_id == turn_id:
+                            # Commit the private write and its cycle independently of the pending user.
+                            self._persist(state, needs_index=True, turn_id=turn_id,
+                                pending_memory_publication=_pending_publication(receipts, turn_id, self.kit),
+                                index_scope="memory", expected_pending_turn_id=turn_id)
+                            current = self.catalog.get_session_entry(state.session_key)
+                            auxiliary = current[_STATE]
+                            self._intent_turn_id = None
+                    self._assert_maintenance_current()
+                    if flush_outcome and flush_outcome.cancelled:
+                        raise asyncio.CancelledError("Pre-compaction checkpoint was cancelled")
+                    if _memory_publication(receipts, flush_outcome) == "uncertain":
+                        raise RuntimeError("Reconcile the checkpoint write before compacting")
+                    return state
+
                 preflight, checkpoints = await execute.prepare_admission(
                     self, state, turn_id, user["content"], prompt_owner.system_prompt, queued_history=queued_history,
                     offered_tools=prompt_owner.tools,
+                    # An interrupted write retains custody until the new user is admitted atomically.
+                    before_compaction=checkpoint_before_compaction if execute_flush is not None and not interrupted else None,
                 )
                 if preflight.skip_prompt_submission:
                     prior = self.catalog.read_continuation(state.session_id, session_key=state.session_key)
@@ -1415,6 +1451,12 @@ class HostSessionRunner:
                 for checkpoint in queued_append.get("admission_compactions", ()):
                     execute._emit("compacted", {"firstKeptEntryId": checkpoint["firstKeptEntryId"],
                                                 "summary": checkpoint["summary"]})
+            if isinstance(execute, ProviderTurnExecutor):
+                current = self.catalog.get_session_entry(state.session_key)
+                if current is None or current.get("sessionId") != state.session_id:
+                    raise RuntimeError("The current session changed during provider admission")
+                state = _adopt_provider_compaction(state, current)
+                capture.state = state
             accepted = True
             capture.accepted = True
             capture.memory_publication = "none"
@@ -1447,6 +1489,8 @@ class HostSessionRunner:
                 await turn._close_and_join()
                 appends.extend(turn._appends)
                 receipts.extend(deepcopy(turn._receipts))
+                state = turn.session
+                capture.state = state
                 messages = turn.messages
                 capture.messages = messages
             phase = "after-turn"
@@ -1491,6 +1535,14 @@ class HostSessionRunner:
             payloads=tuple(deepcopy(result.payloads)),
             memory_publication=_memory_publication(receipts, flush_outcome,
                                                    inherited=capture.memory_publication))
+
+
+def _adopt_provider_compaction(state, entry):
+    count = entry.get("compactionCount") or 0
+    if count <= (state.entry.get("compactionCount") or 0):
+        return state
+    updated = state.after_compaction()
+    return replace(updated, entry={**updated.entry, "compactionCount": count})
 
 
 def _restart_resumes_child_result(incoming: object, previous: object) -> bool:

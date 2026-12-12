@@ -78,7 +78,7 @@ class _RecoverySession:
             self.session.session_id, session_key=self.session.session_key
         )
 
-    def commit(self, snapshot, additions):
+    def commit(self, snapshot, additions, *, compacted=False):
         if self.runner._cancel_requested.is_set():
             raise RuntimeError("The provider turn was cancelled before publishing recovery")
         self.runner.catalog.append_events(
@@ -86,6 +86,7 @@ class _RecoverySession:
             additions,
             session_key=self.session.session_key,
             expected_version=snapshot["version"],
+            _host_compaction=compacted,
             updated_at_ms=self.runner._clock(),
         )
         if self.restore is not None:
@@ -103,7 +104,7 @@ class _QueuedAdmissionRecovery:
     def read(self):
         return {"visibleEvents": self.entries, "context": build_session_context(self.entries)}
 
-    def commit(self, _snapshot, additions):
+    def commit(self, _snapshot, additions, *, compacted=False):
         self.entries.extend(additions)
         self.checkpoints.extend(additions)
 
@@ -241,7 +242,7 @@ class ProviderTurnExecutor:
         self._emit("preflight", {"route": route, "admitted": not state.skip_prompt_submission})
         return state
 
-    async def prepare_admission(self, runner, session, turn_id, prompt, system_prompt, *, queued_history=None, offered_tools=None):
+    async def prepare_admission(self, runner, session, turn_id, prompt, system_prompt, *, queued_history=None, offered_tools=None, before_compaction=None):
         branch = (_QueuedAdmissionRecovery(turn_id, list(queued_history)) if queued_history is not None
                   else _RecoverySession(runner, session, turn_id))
         if offered_tools is None:
@@ -270,6 +271,11 @@ class ProviderTurnExecutor:
             )
             if not decision.should_compact:
                 return preflight, staged
+            if before_compaction is not None:
+                session = await before_compaction(current)
+                before_compaction = None
+                # A private checkpoint can change pressure or withdraw admission.
+                continue
             attempts = decision.next_overflow_compaction_attempts
             self._emit("compaction-attempt", {"attempt": attempts})
             ok, _reason = await self._compact(
@@ -373,7 +379,7 @@ class ProviderTurnExecutor:
             metadata={"runId": session.turn_id},
         )
         [entry] = [e for e in manager.get_persisted_entries() if e.get("id") == manager.get_leaf_id()]
-        session.commit(snapshot, [entry])
+        session.commit(snapshot, [entry], compacted=True)
         if not isinstance(session, _QueuedAdmissionRecovery):
             self._emit("compacted", {"firstKeptEntryId": first, "summary": summary})
         return True, None

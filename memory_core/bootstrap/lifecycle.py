@@ -1,42 +1,10 @@
-"""Workspace seeding, setup state and the BOOTSTRAP.md lifecycle.
+"""Seed the workspace from host templates and track bootstrap completion.
 
-Port of OpenClaw ``src/agents/workspace.ts`` at the parity pin v2026.9.6:
-``fileContentDiffersFromTemplate``, ``hasWorkspaceUserContentEvidence`` /
-``hasWorkspaceSkillEvidence``, ``workspaceProfileLooksConfigured``,
-``reconcileWorkspaceBootstrapCompletionState``, ``isWorkspaceSetupCompleted`` /
-``resolveWorkspaceBootstrapStatus`` and the seeding and BOOTSTRAP.md steps of
-``ensureAgentWorkspace`` (AGENTS.md always, SOUL/IDENTITY/USER unless skipped or setup is
-complete; TOOLS.md and HEARTBEAT.md are no longer seeded, 669db2968fc #113966, 3e2b3ea4d5e
-#112967), plus ``stripFrontMatter`` and the legacy-state gate of
-``src/agents/workspace-legacy-state.ts`` (#109147).
+The SDK stores setup state in .memory-core/workspace-state.json. It checks
+for an unfinished state migration before each operation. Use
+migrate_legacy_workspace_state to import an existing OpenClaw workspace.
 
-Deviations (also listed in equivalence/fixtures/historical/parity_matrix.md › Workspace bootstrap files):
-
-- Setup state. Upstream keeps setup state and attestations in its shared SQLite state DB
-  (``src/agents/workspace-state-store.ts``); memory-core keeps ``{version, bootstrapSeededAt,
-  setupCompletedAt}`` in ``<root>/.memory-core/workspace-state.json``. What upstream makes
-  observable through files is ported: a workspace that still holds upstream's retired JSON
-  state (``openclaw-workspace-state.json``, ``.openclaw/workspace-state.json``, or an
-  interrupted doctor claim of either) fails closed with
-  :class:`WorkspaceStateMigrationRequiredError` until
-  :func:`migrate_legacy_workspace_state` imports it (upstream: ``openclaw doctor --fix``);
-  runtime code never parses those files. Attestation sources (upstream's state-dir files and
-  sibling ``<workspace>.attested`` markers) are not checked: memory-core has no attestation store.
-  Stricter than upstream: ``assertNoUnmigratedWorkspaceState`` caches a clean check per source
-  set for the process lifetime (``checkedWorkspaceSourceSets``,
-  ``src/agents/workspace-legacy-state.ts:196-213``), so a legacy file that appears later is
-  ignored until restart; memory-core checks on every call (a library has no process lifetime to
-  scope such a cache to).
-- Templates come from the host (``templates``), default to empty strings, and never carry
-  OpenClaw template wording. They pass through upstream's front-matter stripping like
-  ``loadTemplate`` output.
-- Not ported: workspace attestations and the ``WorkspaceVanishedError`` guard,
-  ``git init`` for brand-new workspaces, and remote workspace access.
-  ``seed_bootstrap=False`` is a memory-core extension for hosts without a bootstrap
-  ritual: where upstream would write BOOTSTRAP.md, memory-core marks setup complete instead (an
-  existing BOOTSTRAP.md is still honoured).
-- One ``now_ms`` stamps every timestamp of a call (upstream calls ``new Date()`` per
-  timestamp).
+The host supplies templates and owns workspace attestations and Git setup. The SDK removes BOOTSTRAP.md when setup is complete.
 """
 
 from __future__ import annotations

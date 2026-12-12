@@ -8,7 +8,7 @@ reset-boundary crossing, labels, ``getBranch``), the append methods (``session-m
 ``branch``/``resetLeaf``/``branchWithSummary``, ``appendLeafControl`` and
 ``prepareTranscriptRewrite`` with its commit (``session-manager.ts``).
 
-Deviations from upstream (see equivalence/fixtures/historical/parity_matrix.md audit note 27):
+The in-memory transcript has these boundaries:
 
 * no persistence target: no SQLite store, bounded-context views, mutation fences, write admission
   or sidecar "pending input" relocation (``withSessionPendingInputRelocation`` is a pass-through

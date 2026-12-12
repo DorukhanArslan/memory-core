@@ -1,7 +1,6 @@
 """Markers the promotion pipeline writes into, or looks for in, memory files.
 
-Ports from ``extensions/memory-core/src/short-term-promotion.ts`` at OpenClaw
-pin 4c42815348:
+Ports from ``extensions/memory-core/src/short-term-promotion.ts``:
 
 - the promotion marker comment ``<!-- <prefix><recall key> -->`` written above
   each promoted line (``PROMOTION_MARKER_PREFIX``, ``buildPromotionSection``)

@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { expect, it, vi } from "vitest";
 import { readCronJobScratchState } from "../cron/scratch-store.js";
-import { loadCronJobsStore, resolveCronJobsStorePathFromConfig } from "../cron/store.js";
+import { loadCronJobsStore, resolveCronJobsStorePathFromConfig, saveCronJobsStore } from "../cron/store.js";
 import { closeOpenClawStateDatabaseAsync } from "../state/openclaw-state-db.js";
 import { retireHeartbeatWithDoctor } from "./doctor-heartbeat-retirement.js";
 
@@ -25,6 +25,19 @@ it("reads the migrated monitor and task from the cron store", async () => {
     const reopened = (await loadCronJobsStore(resolveCronJobsStorePathFromConfig(rerun))).jobs;
     expect(reopened).toEqual(jobs);
     expect(readCronJobScratchState(storePath, monitor!.id).scratch).toEqual(scratch);
+    const edited = jobs.map(job => {
+      const copy = structuredClone(job);
+      copy.name = "Edited " + copy.name;
+      copy.enabled = false;
+      delete copy.state.nextRunAtMs;
+      return copy;
+    });
+    await saveCronJobsStore(storePath, { version: 1, jobs: edited });
+    await retireHeartbeatWithDoctor(cfg);
+    expect((await loadCronJobsStore(storePath)).jobs).toEqual(edited);
+    await saveCronJobsStore(storePath, { version: 1, jobs: [] });
+    await retireHeartbeatWithDoctor(cfg);
+    expect((await loadCronJobsStore(storePath)).jobs).toEqual([]);
     await fs.writeFile(path.join(root, "openclaw.json"), JSON.stringify({ task, monitor, scratch }, null, 2));
   } finally {
     await closeOpenClawStateDatabaseAsync();

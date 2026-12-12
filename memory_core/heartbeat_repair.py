@@ -56,17 +56,23 @@ def main() -> int:
         "--monitor-agent-id", action="extend", nargs="*", metavar="ID",
         help="Configured monitors, including disabled ones (default: importing agents)",
     )
+    parser.add_argument("--retire", action="store_true", help="Convert one agent's heartbeat to ordinary jobs")
     parser.add_argument("--retain-source", action="store_true", help="Keep the shared legacy file")
     args = parser.parse_args()
+    agents = ("main",) if args.agent_id is None else args.agent_id
+    if args.retire and (len(agents) != 1 or args.monitor_agent_id is not None):
+        parser.error("--retire takes one importing agent; use --retain-source for a shared workspace")
     try:
-        result = migrate_heartbeat_md(
-            args.root,
-            FileAutomationStore(args.root, store_path=args.store_path),
-            state_dir=args.state_dir,
-            agent_ids=("main",) if args.agent_id is None else args.agent_id,
-            monitor_agent_ids=args.monitor_agent_id,
-            retain_source=args.retain_source,
-        )
+        store = FileAutomationStore(args.root, store_path=args.store_path)
+        if args.retire:
+            from memory_core.heartbeat_retirement import retire_heartbeat
+
+            result = retire_heartbeat(store, agent_id=agents[0], state_dir=args.state_dir, retain_source=args.retain_source)
+        else:
+            result = migrate_heartbeat_md(
+                args.root, store, state_dir=args.state_dir, agent_ids=agents,
+                monitor_agent_ids=args.monitor_agent_id, retain_source=args.retain_source,
+            )
     except (OSError, ValueError, RuntimeError) as exc:
         print(exc, file=sys.stderr)
         return 1

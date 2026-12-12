@@ -94,7 +94,7 @@ jobs:
         if: ${{ !inputs.full }}
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
-        run: uv run --frozen pytest -q tests/integration/test_hybrid_ranking_source.py --junitxml="$RUNNER_TEMP/current-results/ranking.xml"
+        run: uv run --frozen pytest -q tests/integration/test_hybrid_ranking_source.py tests/integration/test_cjk_retrieval_source.py --junitxml="$RUNNER_TEMP/current-results/ranking.xml"
       - name: Run the selected comparison
         env:
           COMPARISON_MODE: ${{ inputs.full && '--full' || '--smoke' }}

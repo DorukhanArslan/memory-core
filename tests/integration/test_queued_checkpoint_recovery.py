@@ -19,10 +19,11 @@ from memory_core.host import (
 from memory_core.session_catalog import MemorySessionCatalog
 
 
-@pytest.mark.parametrize("mode", ["queued", "internal-restart", "concurrent-writer", "flush-first", "direct", "cancel-before-write", "cancel-after-write"])
+@pytest.mark.parametrize("mode", ["queued", "internal-restart", "concurrent-writer", "flush-first", "direct", "cancel-before-write", "cancel-after-write", "oversized-input"])
 def test_queued_checkpoint_recovery_publishes_with_the_foreground_admission(tmp_path, mode):
     async def exercise():
         seed = inputs()["retained"]
+        seed["users"][0] += " Historical orchard record." * 3000
         await drive({"input": seed}, tmp_path, "seed")
         clock = seed["attemptMs"]
         model = ReplayModel("openai", "openai-responses", "gpt-5.4", seed["model"]["baseUrl"])
@@ -85,7 +86,7 @@ def test_queued_checkpoint_recovery_publishes_with_the_foreground_admission(tmp_
                 )
             return "Reviewed the earlier messages."
 
-        foreground = {"role": "user", "content": "Continue with the orchard. " * 5400}
+        foreground = {"role": "user", "content": "Continue with the orchard. " * (5400 if mode == "oversized-input" else 1800)}
         if mode == "internal-restart":
             foreground["provenance"] = {
                 "kind": "internal_system",
@@ -132,6 +133,13 @@ def test_queued_checkpoint_recovery_publishes_with_the_foreground_admission(tmp_
             assert not reopened["instanceEntry"].get("sdkHostLifecycle", {}).get("pendingMemoryPublication")
             return
         outcome = await operation
+        if mode == "oversized-input":
+            assert not summaries and not requests
+            assert len(outcome.failures) == 1 and "on its own" in outcome.failures[0].message
+            saved = catalog.read_continuation(sid, session_key=key)
+            assert any(e.get("id") == "external-user" for e in saved["visibleEvents"])
+            assert not any(e.get("type") == "compaction" or e.get("id") == "new-foreground:user" for e in saved["events"])
+            return
         if mode in {"flush-first", "direct"}:
             assert len(checkpoints) == 1
         assert summaries

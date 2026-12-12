@@ -36,6 +36,7 @@ _WEIGHTED_CJK_RANGES: tuple[tuple[tuple[int, int], ...], ...] = (
     ((0x1D360, 0x1D371),),
     (
         (0x16FE0, 0x16FFF),
+        (0x17000, 0x18D0F),
         (0x1AFF0, 0x1AFFF),
         (0x1B000, 0x1B16F),
         (0x1F200, 0x1F2FF),

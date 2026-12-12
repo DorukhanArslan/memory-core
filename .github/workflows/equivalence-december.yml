@@ -38,7 +38,7 @@ jobs:
       - name: Compare all three reset prompts with the pinned source
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
-        run: uv run --frozen pytest -q tests/integration/test_session_reset_prompt_source.py tests/integration/test_session_memory_reset_source.py
+        run: uv run --frozen pytest -q tests/integration/test_session_reset_prompt_source.py tests/integration/test_session_memory_reset_source.py tests/integration/test_archive_read_source.py
       - name: Test interrupted writes, workspace isolation, session visibility and redaction
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
@@ -62,12 +62,16 @@ jobs:
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
         run: |
-          uv run --frozen pytest -q tests/integration/test_memory_get_source.py tests/integration/test_search_deadline_source.py tests/integration/test_index_file_source.py \
+          uv run --frozen pytest -q tests/integration/test_memory_get_source.py tests/integration/test_search_deadline_source.py tests/integration/test_index_file_source.py tests/integration/test_embedding_cache_source.py \
             --junitxml="$RUNNER_TEMP/current-results/search-boundaries.xml"
       - name: Compare event-conditioned reminder lifecycle
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
         run: uv run --frozen pytest -q tests/integration/test_standing_intents_source.py --junitxml="$RUNNER_TEMP/current-results/intents.xml"
+      - name: Compare recall records, origins and repeated forget
+        env:
+          OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
+        run: uv run --frozen pytest -q tests/integration/test_recall_lifecycle_source.py --junitxml="$RUNNER_TEMP/current-results/recall.xml"
       - name: Compare hybrid scores, ordering and result limits
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream

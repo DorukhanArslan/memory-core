@@ -45,7 +45,6 @@ from memory_core.bootstrap._js import JS_SPACE_CLASS, js_trim, js_utf8_encode, t
 from memory_core.config import MemoryConfig
 from memory_core.consolidation._util import write_json_atomic
 from memory_core.consolidation.daily_ingestion import (
-    INGESTION_LOCK_NAME,
     calculate_lookback_cutoff_ms,
     is_day_within_lookback,
     normalize_memory_day,
@@ -59,7 +58,7 @@ from memory_core.session_entry import (
     matches_session_entry_prefix_hash,
     parse_jsonl_records,
 )
-from memory_core.workspace import workspace_file_lock
+from memory_core.consolidation.store import memory_workspace_lock
 
 SESSION_CORPUS_RELATIVE_DIR = "memory/.dreams/session-corpus"
 SESSION_INGESTION_STATE_RELATIVE_PATH = Path("memory") / ".dreams" / "session-ingestion.json"
@@ -834,7 +833,7 @@ def ingest_session_transcript_signals(
     from memory_core.consolidation.promotion import format_memory_dreaming_day
 
     workspace = Path(config.workspace_dir)
-    with workspace_file_lock(workspace.resolve(), INGESTION_LOCK_NAME):
+    with memory_workspace_lock(workspace):
         state = read_session_ingestion_state(workspace)
         collected = collect_session_ingestion_batches(
             workspace_dir=workspace,

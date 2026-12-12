@@ -56,7 +56,7 @@ from memory_core.consolidation._util import write_json_atomic
 from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenance, MemoryArtifactProvenanceStore
 from memory_core.consolidation.origins import MemoryEntryOriginLedger
 from memory_core.consolidation.recall import record_short_term_recalls
-from memory_core.workspace import workspace_file_lock
+from memory_core.consolidation.store import memory_workspace_lock
 
 DAILY_INGESTION_SCORE = 0.62
 DAILY_INGESTION_MAX_SNIPPET_CHARS = 280
@@ -64,7 +64,6 @@ DAILY_INGESTION_MIN_SNIPPET_CHARS = 8
 DAILY_INGESTION_MAX_CHUNK_LINES = 4
 DEFAULT_DAILY_INGESTION_LOOKBACK_DAYS = 14
 DAILY_INGESTION_STATE_RELATIVE_PATH = Path("memory") / ".dreams" / "daily-ingestion.json"
-INGESTION_LOCK_NAME = "memory/.dreams/ingestion"
 
 _S = JS_SPACE_CLASS
 _NOT_LINE_END = "[^\\n\\r\\u2028\\u2029]"  # JavaScript's "." without the s flag
@@ -626,7 +625,7 @@ def ingest_daily_memory_signals(
     from memory_core.consolidation.promotion import format_memory_dreaming_day
 
     workspace = Path(config.workspace_dir)
-    with workspace_file_lock(workspace.resolve(), INGESTION_LOCK_NAME):
+    with memory_workspace_lock(workspace):
         state = read_daily_ingestion_state(workspace)
         day_bucket = format_memory_dreaming_day(now_ms, timezone)
         collected = collect_daily_ingestion_batches(
@@ -693,7 +692,7 @@ def seed_historical_daily_memory_signals(
     if not normalized:
         return HistoricalSeedResult(0, 0, [])
     workspace = Path(config.workspace_dir)
-    with workspace_file_lock(workspace.resolve(), INGESTION_LOCK_NAME):
+    with memory_workspace_lock(workspace):
         by_path = provenance_by_path(provenance, workspace)
         resolved = []
         for file_path in normalized:

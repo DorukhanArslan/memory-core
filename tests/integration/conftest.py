@@ -27,6 +27,6 @@ def run_openclaw_probe():
     def run(root, suite, spec, **inputs):
         checkout, node = runtime()
         env = {"HOME": str(root), "PATH": str(node.parent) + os.pathsep + os.defpath, "TZ": "UTC", **inputs}
-        _run_native_suite(checkout, node, env, suite, Path(__file__).with_name(spec), "--pool=forks")
+        _run_native_suite(checkout, node, env, suite, Path(__file__).parent / spec, "--pool=forks")
 
     return run

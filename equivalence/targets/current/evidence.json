@@ -11,15 +11,15 @@
   },
   "npmIntegrity": "sha512-kiLslVY0s4TYONEdWJUfab2sIbHmOQA3QaQNRrQT+lT0EfAXD+SoiZ4w+G6GOInBFd4/VEeQaKAkqmiYypyI7A==",
   "sdk": {
-    "commit": "8cb0b70731d73c162f24c2ae439c37a6f2dbc7ee",
-    "tree": "3f7c9801277a6a9334eeafa4109aff689c32457f",
-    "comparisonTree": "ca8fdcc47764d8120173623c334f00bc1028a2f1"
+    "commit": "f0dd3a0c9ae25b3344c5fcf7e7002f965c56e68c",
+    "tree": "c21083717fee00c9f171855aff4efdeaddc6f979",
+    "comparisonTree": "1a82a90cb02f37c35d2e0061c3c190beaef830c8"
   },
   "fixtureSha256": "dc37f427578b25b95410ed0612d23dff2f64a99db16239657e21c0c3c6ab4bb3",
   "memoryFixtureSha256": "2ca640835258a0487ce2cc2a818a5c7568750c03926b0e69d669ead6b4cd5321",
   "forgetRefreshFixtureSha256": "7bf18b55cb941c15245558efdcfeadecd526881f2cece251e41cdc32adc47222",
   "retrievalFixtureSha256": "7614f6935c37c4bbe7eac128558a13b6bcc1b147755537375acb278e37a59a89",
-  "toolFixtureSha256": "e042214b3269ec59e37ef3b563ed2b5b0e183b9951740c221f3e6dc1efaffce1",
+  "toolFixtureSha256": "267551c38fbc1887a6d1b8ea82b4e909706921e9585f19e2777f2596e1e7b678",
   "sessionIndexFixtureSha256": "977845d5832a8404cd51db7e7b97a4b76e70a674b11f253170105e96d3c8a66f",
   "providerRedactionFixtureSha256": "e28aed104b9aefff0328b6d0f8ddecef9da6d65326850d011277eae1b8fb5aef",
   "providerToolResultsMasked": {
@@ -84,7 +84,11 @@
           "lookup_day",
           "lookup_room"
         ],
-        "summaryRequestFields": []
+        "summaryRequestFields": [
+          "messages",
+          "previous_summary",
+          "split_turn"
+        ]
       },
       "compactionRefusedCompleted": {
         "foregroundDefinitions": [
@@ -849,16 +853,96 @@
     "compactionAllowedPending": {
       "status": "matched",
       "openclaw": {
-        "outcome": "rejected",
-        "toolHistory": null,
-        "executions": [],
-        "reason": "invalid_replay_transcript: OpenAI Responses replay contains dangling_tool_call toolCallId=call_lookup_room at message index 1"
+        "outcome": "compacted",
+        "toolHistory": [
+          {
+            "type": "toolCall",
+            "id": "call_lookup_day",
+            "name": "lookup_day",
+            "arguments": {
+              "day": "Monday"
+            }
+          },
+          {
+            "type": "toolCall",
+            "id": "call_lookup_room",
+            "name": "lookup_room",
+            "arguments": {
+              "day": "Monday"
+            }
+          },
+          {
+            "role": "toolResult",
+            "toolCallId": "call_lookup_day",
+            "toolName": "lookup_day",
+            "isError": false,
+            "content": [
+              {
+                "type": "text",
+                "text": "Monday"
+              }
+            ]
+          },
+          {
+            "role": "toolResult",
+            "toolCallId": "call_lookup_room",
+            "toolName": "lookup_room",
+            "isError": true,
+            "content": [
+              {
+                "type": "text",
+                "text": "aborted"
+              }
+            ]
+          }
+        ],
+        "executions": []
       },
       "sdk": {
-        "outcome": "rejected",
-        "toolHistory": null,
-        "executions": [],
-        "reason": "invalid_replay_transcript: OpenAI Responses replay contains dangling_tool_call toolCallId=call_lookup_room at message index 1"
+        "outcome": "compacted",
+        "toolHistory": [
+          {
+            "type": "toolCall",
+            "id": "call_lookup_day",
+            "name": "lookup_day",
+            "arguments": {
+              "day": "Monday"
+            }
+          },
+          {
+            "type": "toolCall",
+            "id": "call_lookup_room",
+            "name": "lookup_room",
+            "arguments": {
+              "day": "Monday"
+            }
+          },
+          {
+            "role": "toolResult",
+            "toolCallId": "call_lookup_day",
+            "toolName": "lookup_day",
+            "isError": false,
+            "content": [
+              {
+                "type": "text",
+                "text": "Monday"
+              }
+            ]
+          },
+          {
+            "role": "toolResult",
+            "toolCallId": "call_lookup_room",
+            "toolName": "lookup_room",
+            "isError": true,
+            "content": [
+              {
+                "type": "text",
+                "text": "aborted"
+              }
+            ]
+          }
+        ],
+        "executions": []
       }
     },
     "compactionRefusedCompleted": {

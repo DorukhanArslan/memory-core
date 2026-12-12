@@ -63,6 +63,10 @@ async def observe_sdk(root, fixture, mode, case):
     )
     saved = catalog.read_continuation(mode, session_key=key)
     checkpoints = [entry for entry in saved["visibleEvents"] if entry["type"] == "compaction"]
+    transcript = catalog.read_transcript(mode, session_key=key)
+    if any(row.get("message", {}).get("details", {}).get("openclawSyntheticMissingToolResult")
+           for row in transcript.events):
+        raise RuntimeError("A synthetic compaction receipt was saved in the source transcript")
     if (len(outcome.failures) == 1 and len(offers) == 1 and not summaries and not checkpoints
             and outcome.failures[0].message.startswith("invalid_replay_transcript:")):
         return {"foregroundDefinitions": offers[0], "summaryRequestFields": [], "messages": None,

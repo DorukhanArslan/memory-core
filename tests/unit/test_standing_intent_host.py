@@ -4,6 +4,8 @@ import asyncio
 from concurrent.futures import ThreadPoolExecutor
 import json
 
+import pytest
+
 from memory_core import FeatureFlags, MemoryConfig, SessionState
 from memory_core.host import HostKit, HostSessionRunner
 from memory_core.session_catalog import MemorySessionCatalog
@@ -97,6 +99,45 @@ def test_only_one_worker_claims_the_last_fire_and_private_sessions_do_not_write(
         )
     assert sorted(bool(r) for r in results) == [False, True]
     assert not kit.matching_reminders(private, "calendar", ALICE)
+
+
+@pytest.mark.parametrize(
+    "blocks",
+    [
+        [{"type": "text", "text": "Open the calendar."}],
+        [
+            {"type": "text", "text": "Open the"},
+            {"type": "image", "data": "AQID", "mimeType": "image/png"},
+            {"type": "text", "text": "calendar."},
+        ],
+    ],
+)
+def test_block_reminder_preserves_the_user_message_and_only_fires_for_the_sender(tmp_path, blocks):
+    cfg, kit, state = setup(tmp_path)
+    kit.dispatch("intent", CREATE, session=state, intent_audience=ALICE)
+    catalog = MemorySessionCatalog(tmp_path / "sessions.sqlite", clock_ms=lambda: NOW)
+    runner = HostSessionRunner.open(
+        tmp_path, config=cfg, catalog=catalog, session=state, now_ms=lambda: NOW
+    )
+    user = {"role": "user", "content": blocks}
+    requests = []
+
+    async def inspect(turn):
+        requests.append(turn.model_request()["messages"][-1]["content"])
+        assert "<standing_intents>" not in json.dumps(turn.messages)
+        turn.record_message({"role": "assistant", "content": [{"type": "text", "text": "Done."}]})
+
+    internal = {**user, "provenance": {"kind": "internal_system"}}
+    for message, actor in ((user, BOB), (internal, ALICE), (user, ALICE), (user, ALICE)):
+        result = asyncio.run(runner.run_turn(message, execute=inspect, intent_audience=actor))
+        assert result.ready, result.failures
+
+    assert ["<standing_intents>" in json.dumps(r) for r in requests] == [False, False, True, False]
+    prefix, *preserved = requests[2]
+    assert prefix["type"] == "text" and CREATE["description"] in prefix["text"]
+    assert preserved == blocks
+    snapshot = catalog.read_transcript(state.session_id, session_key=state.session_key)
+    assert "<standing_intents>" not in json.dumps(snapshot.events)
 
 
 def test_management_uses_the_authenticated_agent_after_reopen(tmp_path):

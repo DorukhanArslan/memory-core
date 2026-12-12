@@ -39,6 +39,7 @@ from memory_core.queued_user import merge_text as merge_queued_user_text, traili
 from memory_core.responses_converter import build_responses_transport_input
 from memory_core.responses_egress import OPENAI_RESPONSES_APIS
 from memory_core.session_catalog import MemorySessionCatalog, normalize_session_agent_id
+from memory_core.session_entry import _collect_raw_session_text
 from memory_core.session_transcript_append import message_idempotency_key, resolve_message_append_parent, timestamp_ms_to_iso
 from memory_core.transcript_tree import select_visible_transcript_events
 from memory_core.standing_intents import IntentAudience
@@ -1502,14 +1503,21 @@ class HostSessionRunner:
             if suppress and not skip:
                 model_messages = [*model_messages, deepcopy(user)]
                 projection_messages = [*projection_messages, deepcopy(user)]
-            if intent_audience is not None and not skip and not suppress and isinstance(user.get("content"), str):
-                prefix = self.kit.matching_reminders(state, user["content"], intent_audience)
+            if intent_audience is not None and not skip and not suppress:
+                content = user.get("content")
+                prefix = self.kit.matching_reminders(state, _collect_raw_session_text(content), intent_audience)
                 if prefix:
                     context = replace(context, prepend_context=prefix)
-                    if prompt_owner is None:
-                        prompt_owner = self._prepare_model_prompt(user["content"], RuntimePromptInput(),
-                            context, turn_id, context_window_tokens)
-                    prompt_owner.model_prompt = prefix + "\n\n" + prompt_owner.model_prompt
+                    if isinstance(content, str):
+                        if prompt_owner is None:
+                            prompt_owner = self._prepare_model_prompt(content, RuntimePromptInput(),
+                                context, turn_id, context_window_tokens)
+                        prompt_owner.model_prompt = prefix + "\n\n" + prompt_owner.model_prompt
+                    else:
+                        # Prepend to the model projection only, retaining the admitted media blocks.
+                        current = projection_messages[-1]
+                        blocks = [{"type": "text", "text": prefix + "\n\n"}, *current["content"]]
+                        projection_messages = [*projection_messages[:-1], {**current, "content": blocks}]
             if prompt_owner is not None and not skip:
                 prompt_owner.bind_current_user(projection_messages[-1], len(projection_messages) - 1,
                     prior_messages=projection_messages[:-1])

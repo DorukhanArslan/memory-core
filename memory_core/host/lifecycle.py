@@ -1266,7 +1266,7 @@ class HostSessionRunner:
         version = header.get("version", 4)
         registry = [*context.tools, *(tool.definition for tool in self.extra_tools if tool.definition is not None)]
         prompt = ModelPrompt(effective_prompt, options, tools=registry,
-            workspace_prompt=context.workspace.prompt_text, citations_mode=self.kit.memory.config.citation_mode,
+            workspace_prompt="\n\n".join(filter(None, (context.workspace.prompt_text, context.project_memory))), citations_mode=self.kit.memory.config.citation_mode,
             identity=self.kit._identity, now_ms=self._clock(), session_version=version, user_key=user_key,
             session_key=self.session.session_key, session_id=self.session.session_id,
             context_window_tokens=context_window_tokens,
@@ -1348,7 +1348,17 @@ class HostSessionRunner:
                     auxiliary = self.catalog.get_session_entry(state.session_key)[_STATE]
             phase = "before-turn"
             dated_daily_notes = self.interrupted_publication == "openclaw"
-            context = self.kit.before_turn(state, dated_daily_notes=dated_daily_notes)
+            if self.kit._active_project_keys:
+                def prepare_context():
+                    return self.kit.before_turn(state, dated_daily_notes=dated_daily_notes,
+                                                allow_project_recall=sender_is_owner is True)
+
+                context = await self._blocking(prepare_context)
+                current = self.catalog.get_session_entry(state.session_key)
+                if not current or current.get("sessionId") != state.session_id or current.get("incognito") is True:
+                    raise RuntimeError("The session changed during prompt preparation")
+            else:
+                context = self.kit.before_turn(state, dated_daily_notes=dated_daily_notes)
             state = context.session
             capture.state = state
             user = {"role": "user", "content": user_message} if isinstance(user_message, str) else deepcopy(dict(user_message))

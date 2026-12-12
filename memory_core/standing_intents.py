@@ -102,7 +102,9 @@ class StandingIntentStore:
         self.agent = agent_id
 
     @contextmanager
-    def _transaction(self, now, *, create=False):
+    def _transaction(self, audience, now, *, create=False):
+        if not isinstance(audience, IntentAudience):
+            raise TypeError("Standing intents require an authenticated audience")
         if not create and not self.path.exists():
             yield None
             return
@@ -179,7 +181,7 @@ class StandingIntentStore:
             "cooldownSeconds": cooldown,
             "sourceSessionId": session_id,
         }
-        with self._transaction(now, create=True) as db:
+        with self._transaction(audience, now, create=True) as db:
             row = db.execute(
                 """INSERT INTO intents (id,agent,creator,channel,sender,created,expires,status,
                                 cooldown,max_fires,details) VALUES (?,?,?,?,?,?,?,'armed',?,?,?)""",
@@ -205,27 +207,27 @@ class StandingIntentStore:
     def list(self, audience, now, status=None):
         if status is not None and status not in _STATUSES:
             raise ValueError("Invalid standing intent status")
-        with self._transaction(now) as db:
+        with self._transaction(audience, now) as db:
             if db is None:
                 return []
             return [
                 _public(r)
                 for r in db.execute(
-                    """SELECT * FROM intents WHERE agent=? AND creator=?
+                    """SELECT * FROM intents WHERE agent=?
                        AND (? IS NULL OR status=?) ORDER BY created,id""",
-                    (self.agent, audience.sender_scope(), status, status),
+                    (self.agent, status, status),
                 )
             ]
 
     def cancel(self, ident, audience, now):
         ident = _required(ident, "id", 200)
-        with self._transaction(now) as db:
+        with self._transaction(audience, now) as db:
             if db is None:
                 return None
             row = db.execute(
-                """UPDATE intents SET status='cancelled' WHERE id=? AND agent=? AND creator=?
+                """UPDATE intents SET status='cancelled' WHERE id=? AND agent=?
                 AND status IN ('armed','pending','fired') RETURNING *""",
-                (ident, self.agent, audience.sender_scope()),
+                (ident, self.agent),
             ).fetchone()
             return _public(row) if row is not None else None
 
@@ -251,7 +253,7 @@ class StandingIntentStore:
         if _unspaced(normalized):
             lanes.append(("", args))
         selected = []
-        with self._transaction(now) as db:
+        with self._transaction(audience, now) as db:
             if db is None:
                 return []
             remaining = 256

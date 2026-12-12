@@ -67,16 +67,15 @@ STEPS = [
 ]
 
 
-def test_ordinary_reminder_lifecycle(tmp_path, run_openclaw_probe):
+def compare_lifecycle(tmp_path, run_openclaw_probe, steps):
     workspace = tmp_path / "workspace"
-    cfg = MemoryConfig(workspace, flags=FeatureFlags(vector_search=False))
-    state = SessionState.new(session_id="source", session_key="agent:main:chat:direct:alice")
     now = START
 
-    def open_kit():
+    def open_kit(agent):
+        cfg = MemoryConfig(workspace, agent_id=agent, flags=FeatureFlags(vector_search=False))
         return HostKit.open(workspace, config=cfg, now_ms=lambda: now)
 
-    kit = open_kit()
+    kits = {}
     observed = []
     names = {}
     ids = {}
@@ -84,16 +83,23 @@ def test_ordinary_reminder_lifecycle(tmp_path, run_openclaw_probe):
     def normalized(record):
         return {**record, "id": names[record["id"]]}
 
-    for step in STEPS:
+    for step in steps:
+        agent = step.get("agent", "main")
+        if agent not in kits:
+            kits[agent] = open_kit(agent)
+        kit = kits[agent]
         actor = ACTORS[step.get("actor", "owner")]
         audience = IntentAudience(
             actor["provider"], actor["senderId"], actor["conversationId"], actor["accountId"]
         )
         now = START + step["time"]
+        state = SessionState.new(
+            session_id="source", session_key=f"agent:{agent}:chat:direct:{audience.sender_id}"
+        )
         call = kit.dispatcher(state, intent_audience=audience)
         action = step["action"]
         if action == "reopen":
-            kit = open_kit()
+            kits.clear()
         elif action == "create":
             result = call("intent", {"action": "create", **step["params"]})
             rec = result["intent"]
@@ -109,15 +115,19 @@ def test_ordinary_reminder_lifecycle(tmp_path, run_openclaw_probe):
                 {"records": [normalized(r) for r in rows], "context": render_standing_intents(rows)}
             )
         elif action == "list":
-            observed.append([normalized(r) for r in call("intent", {"action": "list"})["intents"]])
+            observed.append(
+                [
+                    normalized(r)
+                    for r in call("intent", {"action": "list", **step.get("params", {})})["intents"]
+                ]
+            )
         else:
             result = call("intent", {"action": "cancel", "id": ids[step["label"]]})
             observed.append(
                 {**result, "intent": normalized(result["intent"]) if result["intent"] else None}
             )
-    assert [r["status"] for r in observed[-1]] == ["done", "done", "expired", "cancelled"]
     (tmp_path / "fixture.json").write_text(
-        json.dumps({"actors": ACTORS, "steps": STEPS, "start": START})
+        json.dumps({"actors": ACTORS, "steps": steps, "start": START})
     )
     run_openclaw_probe(
         tmp_path,
@@ -128,3 +138,62 @@ def test_ordinary_reminder_lifecycle(tmp_path, run_openclaw_probe):
     )
     native = json.loads((tmp_path / "observed.json").read_bytes())
     assert observed == native
+    return observed
+
+
+def test_ordinary_reminder_lifecycle(tmp_path, run_openclaw_probe):
+    observed = compare_lifecycle(tmp_path, run_openclaw_probe, STEPS)
+    assert [r["status"] for r in observed[-1]] == ["done", "done", "expired", "cancelled"]
+
+
+def test_agent_wide_management_and_sender_scoped_firing(tmp_path, run_openclaw_probe):
+    steps = [
+        {
+            "action": "create",
+            "label": "alice",
+            "params": {"description": "Bring the book.", "triggerKeywords": ["book"]},
+        },
+        {
+            "action": "create",
+            "label": "bob",
+            "actor": "peer",
+            "params": {"description": "Bring the map.", "triggerKeywords": ["map"]},
+        },
+        {"action": "reopen"},
+        {"action": "list", "actor": "peer", "params": {"status": "armed"}},
+        {"action": "list", "actor": "other-account"},
+        {"action": "list", "agent": "other"},
+        {"action": "cancel", "agent": "other", "label": "alice"},
+        {"action": "match", "actor": "peer", "text": "book"},
+        {"action": "match", "text": "map"},
+        {"action": "match", "text": "book"},
+        {"action": "cancel", "actor": "peer", "label": "alice"},
+        {"action": "cancel", "label": "bob"},
+        {"action": "reopen"},
+        {"action": "list", "actor": "peer", "params": {"status": "cancelled"}},
+        {"action": "cancel", "actor": "peer", "label": "alice"},
+    ]
+    observed = compare_lifecycle(
+        tmp_path, run_openclaw_probe, [{**step, "time": i} for i, step in enumerate(steps)]
+    )
+    (
+        alice,
+        bob,
+        peer_list,
+        account_list,
+        other_list,
+        other_cancel,
+        peer_match,
+        owner_match,
+        own_match,
+        peer_cancel,
+        owner_cancel,
+        final_list,
+        repeated,
+    ) = observed
+    assert peer_list == account_list == [alice["intent"], bob["intent"]]
+    assert other_list == [] and other_cancel == repeated == {"cancelled": False, "intent": None}
+    assert peer_match["records"] == owner_match["records"] == []
+    assert [r["id"] for r in own_match["records"]] == ["alice"]
+    assert peer_cancel["cancelled"] and owner_cancel["cancelled"]
+    assert final_list == [peer_cancel["intent"], owner_cancel["intent"]]

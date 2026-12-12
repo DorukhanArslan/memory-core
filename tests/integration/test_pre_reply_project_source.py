@@ -97,6 +97,32 @@ def test_project_recall_model_request_and_deadline(tmp_path, monkeypatch):
     observe(tmp_path, monkeypatch)
 
 
+def test_global_session_recall_uses_the_configured_agent(tmp_path):
+    root = tmp_path / "sdk"
+    seed(root)
+    config = MemoryConfig(root, agent_id="work", flags=FeatureFlags(vector_search=False))
+    catalog = MemorySessionCatalog(tmp_path / "sessions.sqlite", agent_id=config.agent_id)
+    session = SessionState.new(session_key="global", session_id="shared")
+    runner = HostSessionRunner.open(
+        root, config=config, catalog=catalog, session=session, active_project_keys=KEYS, seed_bootstrap=False
+    )
+    runner.kit.memory.store.reindex(runner.kit.memory.workspace)
+    foreign = SessionState.new(session_key="agent:other:main", session_id="foreign")
+    assert not runner.kit.before_turn(foreign, ensure=False).project_memory
+    prompts = []
+
+    async def model(turn):
+        prompts.append(turn.model_request()["systemPrompt"])
+        turn.record_message({"role": "assistant", "content": [{"type": "text", "text": "Done."}]})
+        return HostModelResult()
+
+    for owner in (False, True):
+        outcome = asyncio.run(runner.run_turn("Show my project", execute=model, sender_is_owner=owner))
+        assert not outcome.failures
+    assert ["## Project Memory" in prompt for prompt in prompts] == [False, True]
+    assert "Alpha fact." in prompts[1]
+
+
 def test_pre_reply_project_against_openclaw(tmp_path, monkeypatch, run_openclaw_probe):
     seed(tmp_path / "native")
     (tmp_path / "fixture.json").write_text(json.dumps({"keys": KEYS}))

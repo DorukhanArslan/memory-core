@@ -1,67 +1,8 @@
-"""Session-memory hook: save the recent conversation on ``/new``, ``/reset`` and rollover.
+"""Save recent conversation text when the host resets or rolls over a session.
 
-Port of OpenClaw's bundled ``session-memory`` hook at v2026.9.6
-(``src/hooks/bundled/session-memory/{HOOK.md,handler.ts,capture.ts,transcript.ts}``).
+The host supplies the ending transcript and can provide a model for filename generation. Private sessions are excluded from capture.
 
-Transcript projection (``transcript.ts``):
-
-- ``sanitize_session_memory_transcript_text``: ``sanitizeSessionMemoryTranscriptText``
-  with ``sanitizeModelSpecialTokens`` (``src/security/external-content.ts``).
-- ``get_recent_session_projection_from_events`` and ``count_session_memory_messages``:
-  ``getRecentSessionProjectionFromEvents`` / ``countSessionMemoryMessages``. They keep
-  ``type: "message"`` rows from user and assistant, take the first text block, skip user
-  rows with inter-session provenance, drop delivery-mirror rows that repeat the turn's
-  assistant text and texts starting with ``/``, and write each row as ``role: <JSON
-  string>`` (one JSON string per record, U+0085/U+2028/U+2029 escaped). The projection
-  also reports the trust class of the kept rows (``classify_session_message_origin``).
-- ``capture_session_memory_events``: the visible-branch selection and budgets of
-  ``captureSessionMemoryTranscript`` over host-supplied events.
-
-Session storage:
-OpenClaw v2026.9.6 keeps sessions and transcripts in per-agent SQLite and the hook reads
-them from there. memory-core does not couple to that schema: the host passes the ending
-session's transcript events. ``get_recent_session_content`` and the ``.reset.`` file
-helpers (``get_recent_session_content_with_reset_fallback``, ``find_previous_session_file``)
-no longer exist upstream (the file-era runtime was removed in 4273ca9dbd9); they stay as
-legacy file helpers and render through the same projection (``save_session_memory`` does not
-use the ``.reset.`` recovery any more).
-
-Optional LLM filename slug (``src/hooks/llm-slug-generator.ts``):
-``generate_session_memory_slug`` sends the verbatim prompt
-(``build_session_memory_slug_prompt``, excerpt cut with ``truncateUtf16Safe``) to a
-host-supplied generator, rejects error replies (``is_error_slug_payload`` with
-``parseApiErrorPayload`` and ``extractLeadingHttpStatus`` from
-``src/shared/assistant-error-format.ts``) and normalizes the reply
-(``normalize_session_memory_slug``). memory-core never calls a model itself (upstream also
-admits that run for the agent and passes ``disableTools``; the host's generator owns both);
-without a generator the slug is the timestamp.
-
-The hook (``handler.ts``): ``save_session_memory`` is what the host calls on ``/new``,
-``/reset`` or an automatic rollover (``is_session_memory_trigger``). It keeps the last 15
-rows (``message_count``, ``hooks.internal.entries["session-memory"].messages``), stamps the
-local time (``format_local_session_timestamp``: ``YYYY-MM-DD``, ``HH:MM:SS``, the zone
-name itself in the heading, slug ``HHMM``) and writes a new ``memory/<date>-<slug>.md``
-(``-2``, ``-3``... on a name clash) with the entry of ``build_session_memory_entry``. The
-write has its own path: the file is always new (never appended to, overwritten or written
-through a symlink) and ``memory/`` must stay inside the workspace. The daily-flush validator
-(``MemoryWorkspace.append_daily_memory``) keeps rejecting these names.
-
-The stored rows are the raw recent conversation, like upstream (its ``## Conversation
-Summary`` is not an LLM summary); the optional ``redactor`` (deviation by choice, default
-off) maps each line before it is written.
-
-Deviations, each named at its code site: an explicit IANA zone (default UTC) instead of
-``process.env.TZ``; the session key written as given (no agent re-keying); errors raised to
-the caller instead of logged; a name is taken by any directory entry; no memory-write
-provenance record unless the host supplies ``artifact_provenance``; no ``context.agentId``
-requirement or admission (the host owns agent scoping). Not ported: the background write
-queue, the agent/workspace resolution from OpenClaw config, and the 15 s model timeout (the
-host's generator owns it). The files reach the next session through
-``memory_core.bootstrap.build_startup_context`` (up to four slugged files per day) and, once
-the host reindexes, through ``memory_search`` and ``memory_get``: discovery walks every
-``memory/**/*.md`` like upstream ``listMemoryFiles``, and temporal decay treats these undated
-names as evergreen (``isEvergreenMemoryPath``).
-"""
+Capture uses the visible branch and retains the trust class of each source. The host can read JSONL archives separately from the reset hook."""
 
 from __future__ import annotations
 
@@ -477,9 +418,8 @@ def get_recent_session_content(
     the last ``message_count`` rows as ``role: <JSON string>`` lines (the
     projection of ``getRecentSessionProjectionFromEvents``; a count of 0 or
     infinity gives no rows), ``""`` when no row survives and ``None`` when the
-    file cannot be read. Legacy file input: v2026.9.6 no longer has this
-    function (its transcripts live in SQLite); use
-    ``get_recent_session_projection_from_events`` with host-supplied events.
+    file cannot be read. For a live session, pass host-supplied events to
+    ``get_recent_session_projection_from_events``.
     """
     lines = _recent_session_lines(source, message_count)
     return None if lines is None else "\n".join(lines)
@@ -874,7 +814,7 @@ class SessionTimestamp:
     date: str
     time: str
     time_slug: str
-    time_zone_name: str | None  # the resolved zone as written in the heading (v2026.9.6)
+    time_zone_name: str | None  # the resolved zone as written in the heading
 
 
 def _resolve_timezone(timezone: str) -> tuple[str, ZoneInfo]:
@@ -893,8 +833,7 @@ def format_local_session_timestamp(
     Upstream formats with ``Intl.DateTimeFormat("en-US")`` in the user timezone
     (``resolveUserTimezone``: h23). Deviation: the zone is an explicit IANA name
     (default UTC) and an unknown zone raises, where upstream falls back to the
-    host zone. At v2026.9.6 the heading carries that zone name itself
-    (``time_zone_name``), no longer ICU's short name (``EST``, ``GMT+3``).
+    host zone. The heading uses the resolved zone name.
     """
     zone_name, zone = _resolve_timezone(timezone)
     if isinstance(now_ms, bool) or not isinstance(now_ms, int | float) or not math.isfinite(now_ms):
@@ -1172,7 +1111,7 @@ def save_session_memory(
 
     The conversation comes from ``events``: the host-supplied transcript events
     of the ending session (dicts with ``type: "message"`` and a ``message``;
-    leaf controls pick the active branch). Upstream v2026.9.6 reads them from
+    leaf controls pick the active branch). OpenClaw reads them from
     its per-agent SQLite store (``captureSessionMemoryTranscript``), which
     memory-core does not couple to: the host owns storage. ``messages`` (plain
     message dicts) and ``session_file`` (a JSONL path; legacy input, the

@@ -397,7 +397,7 @@ class HostKit:
     def tools(self, *, dated_daily_notes: bool = False, intent_audience: IntentAudience | None = None) -> list[dict[str, Any]]:
         """Provider-neutral ``{"name", "description", "parameters"}`` specs of the kit's tools.
 
-        Offer standing intents when the host supplies the current audience.
+        List the read and curation tools. Offer standing intents when the host supplies the current audience.
         """
         return [
             memory_search_tool_definition(),

@@ -1,4 +1,4 @@
-"""Session hook provenance composition (handler.ts:253-271, OpenClaw v2026.9.6)."""
+"""Check the trust classification of saved session messages."""
 
 import hashlib
 import errno

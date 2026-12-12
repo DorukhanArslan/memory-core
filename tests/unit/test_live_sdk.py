@@ -95,7 +95,7 @@ def test_identity_loader_marks_missing_layout_files_like_upstream(tmp_path: Path
 
     identity = LiveIdentity.from_dir(identity_dir, path_style="relative")
 
-    # USER.md (like MEMORY.md) is skipped when absent at v2026.9.6; TOOLS.md and
+    # USER.md (like MEMORY.md) is skipped when absent; TOOLS.md and
     # HEARTBEAT.md are no longer bootstrap files.
     assert dict(identity.sections) == {
         "AGENTS.md": "Rules.",
@@ -111,7 +111,7 @@ def test_identity_loader_marks_missing_layout_files_like_upstream(tmp_path: Path
 
 
 def test_identity_loader_reports_a_leftover_tools_md(tmp_path: Path):
-    # v2026.9.6 no longer loads TOOLS.md; the host learns it through the doctor finding.
+    # Doctor reports a leftover TOOLS.md to the host.
     root = tmp_path / "workspace"
     root.mkdir()
     (root / "AGENTS.md").write_text("Rules.", encoding="utf-8")

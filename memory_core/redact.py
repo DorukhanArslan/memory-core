@@ -1,55 +1,6 @@
-"""Port of OpenClaw's ``redactSensitiveText(text, {mode: "tools"})`` at v2026.9.6.
+"""Mask registered secrets and configured patterns in tool output.
 
-Upstream: ``src/logging/redact.ts`` with ``redact-patterns.ts``, ``redact-pem.ts``,
-``redact-bounded.ts``, ``redact-pattern-runtime.ts``,
-``packages/acp-core/src/structured-auth-redaction.ts`` and the URL query-name check of
-``packages/net-policy/src/redact-sensitive-url.ts``. ``buildSessionEntry`` runs every exported
-session text through it (``session_entry.py`` calls :func:`redact_sensitive_text`).
-
-:func:`redact_model_visible_secrets` (``redactModelVisibleSecrets``, the host redactor of the
-Responses converter's tool-result text) sits on top of it: the tool-payload subset of the same
-patterns plus field-name masks over records (see the section at the end of this module).
-
-The pattern sources are the upstream JavaScript sources verbatim (``DEFAULT_REDACT_STRING_PATTERNS``
-and the prefilter sources); :func:`translate_js_regex` rewrites them into Python ``re`` syntax
-with ECMAScript semantics:
-
-- ``\\s`` is the ECMAScript WhiteSpace set, ``.`` excludes CR/LF/LS/PS, ``$`` is end of input only
-  (no ``m`` flag), ``\\w``/``\\d``/``\\b`` are ASCII, and ``i`` folds ASCII letters only
-  (``re.ASCII``); the ``/iu`` prefilter adds U+017F and U+212A to the ``s``/``k`` letters.
-- ``\\p{C}`` and ``\\p{Z}`` come from tables generated with Node 24 (Unicode 17), not from
-  ``unicodedata`` (Python 3.11 ships Unicode 14, where newer assigned characters read as ``Cn``).
-- The patterns that run without the ``u`` flag see UTF-16 code units: the text is split into
-  surrogate halves for that stage (:func:`to_units`), so ``{0,40}`` gaps, ``maskToken`` lengths and
-  chunk boundaries count units like JavaScript. The ``u``-flag stages (structured authorization
-  parameters, URL query, form bodies) run over code points.
-- The one variable-length lookbehind (``(?<!;base64,[A-Za-z0-9+/=]*)``, used by the base64-safe
-  vendor prefixes) is a post-match check.
-
-Host policy surface (all oracle-verified, ``tests/integration/test_redact_policies_oracle.py``):
-
-- the exact-secret registry (:mod:`memory_core.secret_registry`, re-exported here): a host
-  registers the secrets it resolved and every entry point masks their exact occurrences first,
-  including the percent-encoded and JSON-escaped forms, even in ``mode="off"``;
-- ``logging.redactPatterns`` (:class:`LoggingConfig`, :func:`configure_logging_redaction`, the
-  ``patterns=`` option): user patterns REPLACE the default string table in
-  :func:`redact_sensitive_text` and are MERGED with the built-in table (user first) by the
-  tool-payload and model-visible policies; parsing, the safe-regex screen and the JavaScript
-  regex translation live in :mod:`memory_core.redact_user_patterns`;
-- the policies of ``redact.ts`` the memory host uses: :func:`redact_tool_payload_text`,
-  :func:`redact_model_visible_tool_payload_text`, :func:`redact_sensitive_field_value`,
-  :func:`redact_model_visible_field_value`, :func:`redact_secrets`,
-  :func:`redact_model_visible_secrets`, the transcript wrappers of
-  ``src/agents/transcript-redact-text.ts``, and the full-context mode
-  (:func:`mark_full_context_tool_payload_redaction`: every pattern over the whole text, no
-  prefilter, no chunking).
-
-Prepared model-visible text provenance (``prepareModelVisibleToolTextBlock``) lives in
-:mod:`memory_core.model_tool_result`, using typed carriers outside persisted JSON keys.
-The host handles the log-record transport
-(``redactLogRecord*``, ``redactSensitiveLines``) and the source-code policy
-(``redactInputTextWithSourcePolicy``, needs a JavaScript tokenizer).
-"""
+Registered values are masked before pattern matching, including their JSON and URL encodings. The model-visible path also masks structured credential fields. The host owns log transport."""
 
 from __future__ import annotations
 

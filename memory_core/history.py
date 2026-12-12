@@ -74,7 +74,7 @@ def get_history_limit_from_session_key(
     config: Mapping[str, Any] | None,
     route: Mapping[str, Any] | None = None,
 ) -> Any:
-    """``getHistoryLimitFromSessionKey`` (embedded-agent-runner/history.ts, v2026.9.6).
+    """``getHistoryLimitFromSessionKey`` (embedded-agent-runner/history.ts).
 
     Resolves the DM/channel history limit of a session key. ``route`` carries the observed
     route facts (``accountId``, ``peerId``, ``chatType``) that disambiguate keys where an

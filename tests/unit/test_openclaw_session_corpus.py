@@ -236,7 +236,7 @@ def test_openclaw_session_corpus_drops_heartbeat_rows(tmp_path: Path):
 
 
 def test_openclaw_session_corpus_drops_silent_replies(tmp_path: Path):
-    # v2026.9.6 sanitizeSessionText drops isSilentReplyPayloadText rows of either role; the
+    # sanitizeSessionText drops isSilentReplyPayloadText rows of either role; the
     # heartbeat's quiet answer is NO_REPLY now.
     state_dir = tmp_path / ".openclaw-state"
     _write_single_session(

@@ -1,11 +1,4 @@
-"""Session transcript file names: live transcripts, archives and compaction checkpoints.
-
-Port of the filename classifiers of ``src/config/sessions/artifacts.ts`` (OpenClaw v2026.9.6) that
-memory forget and the dreaming ingestion read: :func:`parse_usage_counted_session_id_from_file_name`
-(``parseUsageCountedSessionIdFromFileName``: ``<id>.jsonl`` and the ``.jsonl.reset.<stamp>`` and
-``.jsonl.deleted.<stamp>`` archives, optionally ``.zst``), :func:`is_session_archive_artifact_name`,
-:func:`is_primary_session_transcript_file_name` and :func:`is_compaction_checkpoint_transcript_file_name`.
-"""
+"""Classify session archives and resolve their transcript paths."""
 
 from __future__ import annotations
 

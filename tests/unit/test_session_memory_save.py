@@ -19,7 +19,7 @@ from memory_core.session_memory import (
 )
 from memory_core.workspace import MemoryWorkspace, UnsafeMemoryPathError
 
-# Scenarios follow src/hooks/bundled/session-memory/handler.test.ts at v2026.9.6.
+# Scenarios follow src/hooks/bundled/session-memory/handler.test.ts.
 NOW_MS = 1767241815000  # 2026-01-01T04:30:15.000Z
 
 
@@ -212,8 +212,7 @@ def test_same_minute_saves_get_suffixes_and_never_overwrite(tmp_path: Path):
 
 
 def test_save_no_longer_recovers_reset_rotated_session_files(tmp_path: Path):
-    # v2026.9.6 reads the transcript from the host's store; the ``.reset.`` file recovery went
-    # with the file-era runtime, so a session id alone writes no conversation.
+    # A session ID alone supplies no transcript events.
     _write_session(tmp_path / "sessions" / "missing-session-file.jsonl", ("user", "Recovered"))
 
     result = save_session_memory(

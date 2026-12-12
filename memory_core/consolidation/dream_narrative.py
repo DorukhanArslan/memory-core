@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
+from functools import partial
 import logging
 import os
 from pathlib import Path
@@ -108,6 +110,41 @@ def append_fallback_narrative(workspace: Path, now_ms: int, timezone: str | None
         append_narrative_entry(workspace=workspace, narrative=_FALLBACK, now_ms=now_ms, timezone=timezone)
     except Exception as error:
         _LOG.warning("Dream fallback diary publication failed: %s", type(error).__name__)
+
+
+@dataclass(frozen=True)
+class DreamNarrative:
+    """Evidence captured by a phase and checked again before the diary is written."""
+
+    snippets: tuple[str, ...]
+    source_entry_keys: tuple[str, ...]
+    themes: tuple[str, ...] = ()
+    promotions: tuple[str, ...] = ()
+    day: str | None = None
+    recent_diary: tuple[str, ...] = ()
+    model: str | None = None
+
+    def publish(self, workspace, agent_id, complete, now_ms, timezone, dispatch=None):
+        if not self.snippets:
+            return "skipped"
+        if complete is None:
+            append_fallback_narrative(workspace, now_ms, timezone)
+            return "completed"
+        write = partial(run_dream_narrative, workspace_dir=workspace, agent_id=agent_id,
+                        complete=complete, now_ms=now_ms, timezone=timezone, model=self.model,
+                        snippets=self.snippets, themes=self.themes, promotions=self.promotions,
+                        source_entry_keys=self.source_entry_keys, day=self.day, recent_diary=self.recent_diary)
+        return dispatch(write) if dispatch else write()
+
+
+def combine_dream_narratives(phases: Sequence[DreamNarrative]) -> DreamNarrative:
+    """Collect evidence in phase order. The last participating phase selects the model."""
+    def unique(field):
+        return tuple(dict.fromkeys(item for phase in phases for item in getattr(phase, field)))
+
+    return DreamNarrative(snippets=unique("snippets"), source_entry_keys=unique("source_entry_keys"),
+                          themes=unique("themes"), promotions=unique("promotions"), day=phases[0].day,
+                          recent_diary=phases[0].recent_diary, model=phases[-1].model)
 
 
 def run_rem_narrative(

@@ -1,11 +1,4 @@
-"""CJK-aware character counting for token budgets (OpenClaw ``@openclaw/normalization-core``
-``cjk-chars.ts`` at v2026.9.6).
-
-A provider-independent budget heuristic, not a tokenizer: lengths are UTF-16 code units, as in
-JavaScript, and common CJK, rare BMP, width-compatibility and supplementary characters weigh more
-than Latin text. :func:`utf16_length` and :func:`truncate_utf16_safe` give the matching length and
-slice for a Python string.
-"""
+"""Count CJK characters and truncate text at UTF-16 boundaries."""
 
 from __future__ import annotations
 

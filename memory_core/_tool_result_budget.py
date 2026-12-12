@@ -1,9 +1,4 @@
-"""CJK-aware character budgets (normalization-core ``cjk-chars.ts``) and the budgeted slices of
-``tool-result-text-budget.ts`` at v2026.9.6.
-
-Lengths are UTF-16 code units, like ``String.length``. The weighting is a provider-independent
-budget heuristic: common CJK counts as one token (4 chars), rarer ranges as 2 or 3 tokens.
-"""
+"""Count CJK text and slice tool results to the prompt budget."""
 
 from __future__ import annotations
 

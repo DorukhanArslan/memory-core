@@ -48,11 +48,7 @@ IDENTITY_FILE_NAMES = frozenset(DEFAULT_WORKSPACE_LAYOUT.load_order)
 # gateway boot checklist (src/gateway/boot.ts:36), DREAMS.md / dreams.md the
 # dreaming diary (extensions/memory-core/src/dreaming-dreams-file.ts:10).
 NON_INJECTED_WORKSPACE_FILES = frozenset({"BOOT.md", "DREAMS.md", "dreams.md"})
-# Workspace files v2026.9.6 retired but still finds in older workspaces: TOOLS.md waits for
-# memory_core.bootstrap.migrate_tools_md (669db2968fc, #113966; LiveIdentity.migration_findings
-# reports it), HEARTBEAT.md for memory_core.heartbeat_migration.migrate_heartbeat_md (its text
-# moves into the heartbeat monitor scratch, 3e2b3ea4d5e #112967; its tasks: become automation
-# jobs, b23c7bd0f84 #113165). Neither is injected; the strict unknown-file policy accepts them.
+# Doctor can import local tool notes and a heartbeat checklist. The prompt excludes both files.
 RETIRED_WORKSPACE_FILES = frozenset({"TOOLS.md", "HEARTBEAT.md"})
 SAFE_ID_RE = re.compile(r"^[A-Za-z0-9_.-]+$")
 # Upstream SAFE_SESSION_ID_RE (src/config/sessions/paths.ts:63 at 4c42815348): a leading
@@ -109,7 +105,7 @@ class LiveIdentity:
     ``bootstrap_text`` holds ``## Bootstrap Pending`` / ``## Bootstrap Context
     Notice`` when they apply; ``warnings`` are the budget warnings.
     ``migration_findings`` are upstream's doctor findings for a leftover TOOLS.md
-    (``collectToolsMdMigrationFindings``: no layout loads it since v2026.9.6, so its notes
+    (``collectToolsMdMigrationFindings``: the workspace layout omits it, so its notes
     reach no subject prompt until the host runs ``memory_core.bootstrap.migrate_tools_md``);
     they are host-facing and never rendered into the prompt.
     """

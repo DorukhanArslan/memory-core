@@ -1,18 +1,4 @@
-"""Cache-TTL provider eligibility, the session marker and the pruning call sites at v2026.9.6.
-
-Ports ``src/agents/embedded-agent-runner/cache-ttl.ts`` (``isCacheTtlEligibleProvider``,
-``readLastCacheTtlTimestamp``), the Anthropic-family and Google rules it consults
-(``anthropic-family-cache-semantics.ts``, ``prompt-cache-retention.ts``), the marker append of
-``run/attempt-thread-helpers.ts`` (``appendAttemptCacheTtlIfNeeded``) and the wiring of
-``run/attempt-setup.ts`` that gates ``pruneExpiredCacheTtlToolResults`` behind the same eligibility
-and feeds it the cache-touch time (:class:`CacheTtlContextTransform`).
-
-The provider plugin's ``isCacheTtlEligible`` hook is host-supplied: a callable taking the
-``ProviderCacheTtlEligibilityContext`` mapping (``provider``, ``modelId``, ``modelApi``,
-``baseUrl``, ``supportsPromptCacheKey``) and returning ``True``, ``False`` or ``None`` to fall
-back to the core rules. Upstream resolves the plugin by provider id inside the plugin runtime;
-here the host does that lookup and passes the callable for the provider at hand.
-"""
+"""Check provider eligibility for cache pruning and track the last pruning time."""
 
 from __future__ import annotations
 

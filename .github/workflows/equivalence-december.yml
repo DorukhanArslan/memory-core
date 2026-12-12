@@ -38,7 +38,7 @@ jobs:
       - name: Compare all three reset prompts with the pinned source
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
-        run: uv run --frozen pytest -q tests/integration/test_session_reset_prompt_source.py tests/integration/test_session_memory_reset_source.py
+        run: uv run --frozen pytest -q tests/integration/test_session_reset_prompt_source.py tests/integration/test_session_memory_reset_source.py tests/integration/test_archive_read_source.py
       - name: Test interrupted writes, workspace isolation, session visibility and redaction
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream

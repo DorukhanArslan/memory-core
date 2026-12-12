@@ -4,7 +4,7 @@ OpenClaw `v2026.12.4` is the only reference. The scope covers what a Python host
 
 | Evidence | Result |
 | --- | --- |
-| Same inputs on the SDK and OpenClaw | **50 of 54 observations matched.** Four provider routes had the accepted masking difference. [Recorded outputs](../equivalence/targets/current/evidence.json) · [Reference run](https://github.com/DorukhanArslan/memory-core/actions/runs/48533687555) |
+| Same inputs on the SDK and OpenClaw | **50 of 54 observations matched.** Four provider routes had the accepted masking difference. [Recorded outputs](../equivalence/targets/current/evidence.json) |
 | Data loss, workspace isolation and masking | **Six additional safeguard scenarios passed on both systems, including a flush retry after writer exit.** One SDK-only check also passed after the writer exited. [Safeguard tests](../tests/integration/test_memory_safeguards.py) |
 | Full Python suite with the reference checkout | **3,621 passed, two skipped** on merged SDK `474b9e5` with Python 3.12.14. The two skipped tests use a live provider. [Run the suite](#reproduce-the-results) |
 | Reset a session with `/new` or `/reset` | All three startup modes matched the tagged resolver on `474b9e5`, including the entire prompt and startup-context decision. [Source comparison](../tests/integration/test_session_reset_prompt_source.py) · [Merged run](https://github.com/DorukhanArslan/memory-core/actions/runs/48555378277) |
@@ -12,29 +12,29 @@ OpenClaw `v2026.12.4` is the only reference. The scope covers what a Python host
 
 ## Recorded comparisons
 
-The report uses SDK `8cb0b70` and OpenClaw `ba32dcf`. Each case count links to the first observation in its group. The reference workflow repeated the comparison on merged SDK `474b9e5`. [Pin](../equivalence/reference.json) · [Merged run](https://github.com/DorukhanArslan/memory-core/actions/runs/48555378277)
+The report uses [SDK `f0dd3a0`](https://github.com/DorukhanArslan/memory-core/commit/f0dd3a0c9ae25b3344c5fcf7e7002f965c56e68c) and OpenClaw `ba32dcf`. The compaction probe loads the bundled transcript policy for the selected provider. Each case count links to the recorded output. [Pin](../equivalence/reference.json)
 
 | Behavior | Cases | Observed result |
 | --- | ---: | --- |
-| Read session history | [2](../equivalence/targets/current/evidence.json#L116) | Overlapping readers saw the same selected history after reopen. |
-| Resume a session | [4](../equivalence/targets/current/evidence.json#L258) | A system restart retained the settled child reply. An ordinary follow-up omitted it. |
-| Restore and append a compaction checkpoint | [2](../equivalence/targets/current/evidence.json#L532) | The messages and checkpoint fields matched. |
-| Replay tools during compaction | [4](../equivalence/targets/current/evidence.json#L754) | OpenAI Responses kept completed calls, dropped a pending refused call and supplied an `aborted` result for a pending allowed call. Neither system ran a tool. [Provider replay](../tests/integration/test_compaction_routes_source.py) |
-| Discover Markdown and read an excerpt | [2](../equivalence/targets/current/evidence.json#L1014) | Both found four files and read the requested line from `MEMORY.md`. |
-| Search by keyword and cite results | [2](../equivalence/targets/current/evidence.json#L1040) | Both returned the same two hits, order, scores, excerpts and line citations. |
-| Search by vector or hybrid score | [8](../equivalence/targets/current/evidence.json#L1438) + [8](../equivalence/targets/current/evidence.json#L1878) | Ordered hits, scores, excerpts and citations matched for six notes, including after reopen. |
-| Forget content | [1](../equivalence/targets/current/evidence.json#L1098) + [1](../equivalence/targets/current/evidence.json#L1190) | Preview left the index intact. Commit removed the section, its chunk and its full-text row. Unrelated text survived. |
-| Forget a note during an index refresh | [5](../equivalence/targets/current/evidence.json#L1357) | Both found the note before deletion. Only the control remained after deletion, when the paused refresh resumed, after reopen and after rebuild. |
-| Repair recall records | [1](../equivalence/targets/current/evidence.json#L1111) | Both removed one dangling entry. The second repair made no change. |
-| Rank and promote a candidate | [2](../equivalence/targets/current/evidence.json#L1150) | The score and the entry written to `MEMORY.md` matched. |
-| Mask a tool result | [4](../equivalence/targets/current/evidence.json#L2278) | **Accepted difference.** Only the SDK masked the registered secret in the next provider request, the reopened history and the request after reopen. |
-| Publish a burst of session writes | [2](../equivalence/targets/current/evidence.json#L2570) | Both published all three messages 30 seconds after the last write. |
-| Close and reopen the index | [3](../equivalence/targets/current/evidence.json#L2676) | The previous results stayed available. Both published the offline message after the next quiet period. |
-| Index during an active turn | [3](../equivalence/targets/current/evidence.json#L2739) | Both deferred ordinary indexing until the turn ended. A five-minute check found continuous writes and a missed notification. |
+| Read session history | [2](../equivalence/targets/current/evidence.json#L120) | Overlapping readers saw the same selected history after reopen. |
+| Resume a session | [4](../equivalence/targets/current/evidence.json#L262) | A system restart retained the settled child reply. An ordinary follow-up omitted it. |
+| Restore and append a compaction checkpoint | [2](../equivalence/targets/current/evidence.json#L536) | The messages and checkpoint fields matched. |
+| Replay tools during compaction | [4](../equivalence/targets/current/evidence.json#L758) | OpenAI Responses kept completed calls, dropped a pending refused call and supplied an `aborted` result for a pending allowed call. Neither system ran a tool. [Provider replay](../tests/integration/test_compaction_routes_source.py) |
+| Discover Markdown and read an excerpt | [2](../equivalence/targets/current/evidence.json#L1098) | Both found four files and read the requested line from `MEMORY.md`. |
+| Search by keyword and cite results | [2](../equivalence/targets/current/evidence.json#L1124) | Both returned the same two hits, order, scores, excerpts and line citations. |
+| Search by vector or hybrid score | [8](../equivalence/targets/current/evidence.json#L1522) + [8](../equivalence/targets/current/evidence.json#L1962) | Ordered hits, scores, excerpts and citations matched for six notes, including after reopen. |
+| Forget content | [1](../equivalence/targets/current/evidence.json#L1182) + [1](../equivalence/targets/current/evidence.json#L1274) | Preview left the index intact. Commit removed the section, its chunk and its full-text row. Unrelated text survived. |
+| Forget a note during an index refresh | [5](../equivalence/targets/current/evidence.json#L1441) | Both found the note before deletion. Only the control remained after deletion, when the paused refresh resumed, after reopen and after rebuild. |
+| Repair recall records | [1](../equivalence/targets/current/evidence.json#L1195) | Both removed one dangling entry. The second repair made no change. |
+| Rank and promote a candidate | [2](../equivalence/targets/current/evidence.json#L1234) | The score and the entry written to `MEMORY.md` matched. |
+| Mask a tool result | [4](../equivalence/targets/current/evidence.json#L2362) | **Accepted difference.** Only the SDK masked the registered secret in the next provider request, the reopened history and the request after reopen. |
+| Publish a burst of session writes | [2](../equivalence/targets/current/evidence.json#L2654) | Both published all three messages 30 seconds after the last write. |
+| Close and reopen the index | [3](../equivalence/targets/current/evidence.json#L2760) | The previous results stayed available. Both published the offline message after the next quiet period. |
+| Index during an active turn | [3](../equivalence/targets/current/evidence.json#L2823) | Both deferred ordinary indexing until the turn ended. A five-minute check found continuous writes and a missed notification. |
 
 The masking fixtures cover OpenAI Responses, OpenRouter Chat Completions, Anthropic Messages and Google Gemini. All provider callbacks ran locally. A separate SQLite connection saw writes at 0 and 3 seconds first appear at 33 seconds. A 40-second turn postponed indexing until 30 seconds after the turn ended. [Provider fixture](../equivalence/targets/current/provider-redaction.json) · [Refresh fixture](../equivalence/targets/current/forget-refresh.json) · [Search fixture](../equivalence/targets/current/retrieval.json)
 
-The retrieval fixture uses fixed embeddings and a fixed date. Hybrid search ranked “puncture repair” first. Vector search ranked the inner-tube note first. Both kept a 30-day-old vector hit at a 0.65 threshold and displayed its decayed score of 0.5. The vector-only probe disables full-text search in OpenClaw. [Ranked outputs](../equivalence/targets/current/evidence.json#L1438)
+The retrieval fixture uses fixed embeddings and a fixed date. Hybrid search ranked “puncture repair” first. Vector search ranked the inner-tube note first. Both kept a 30-day-old vector hit at a 0.65 threshold and displayed its decayed score of 0.5. The vector-only probe disables full-text search in OpenClaw. [Ranked outputs](../equivalence/targets/current/evidence.json#L1522)
 
 The six safeguard scenarios use the same assertions on both systems. They cover interrupted promotion and retry, a stale writer after replacement or deletion, isolation between two users after edit and reopen, masking with pattern matching off, and a flush retry after writer exit. The separate SDK check reads the persisted tool result in a fresh process. [Interrupted write](../tests/integration/test_memory_safeguards.py#L80) · [Two stale writes](../tests/integration/test_memory_safeguards.py#L140) · [Isolation](../tests/integration/test_memory_safeguards.py#L162) · [Masking](../tests/integration/test_memory_safeguards.py#L259)
 

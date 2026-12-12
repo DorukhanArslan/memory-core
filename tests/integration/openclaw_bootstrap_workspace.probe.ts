@@ -3,8 +3,10 @@ import path from "node:path";
 import { it, vi } from "vitest";
 import { buildSessionStartupContextPrelude } from "../auto-reply/reply/startup-context.js";
 import { buildBootstrapInjectionStats } from "./bootstrap-budget.js";
+import { resolveBootstrapContextForRun } from "./bootstrap-files.js";
 import { buildBootstrapContextFiles } from "./embedded-agent-helpers/bootstrap.js";
 import { filterProjectScopedCuratedContextFiles } from "./project-memory-bootstrap.js";
+import { buildAgentSystemPrompt } from "./system-prompt.js";
 import { loadWorkspaceBootstrapFiles } from "./workspace-file-read.js";
 import { filterBootstrapFilesForSession } from "./workspace.js";
 
@@ -29,6 +31,13 @@ it("reads and budgets the same workspace for each session", async () => {
   results.projects = [0, 1, 2].map(n => Object.fromEntries(filterProjectScopedCuratedContextFiles({
     contextFiles: projectFiles, activeProjectKeys: projects.slice(0, n),
   }).map(file => [file.path, file.content])));
+  const limitedDir = path.join(dir, "truncated");
+  const { contextFiles } = await resolveBootstrapContextForRun({
+    workspaceDir: limitedDir, agentId: "main", sessionKey: "agent:main:main",
+    config: { agents: { defaults: { bootstrapMaxChars: 300 } } },
+  });
+  const prompt = buildAgentSystemPrompt({ workspaceDir: limitedDir, contextFiles, activeProjectKeys: [] });
+  results.truncatedPrivateEntries = ["MEMORY.md", "USER.md"].filter(name => prompt.includes("Private " + name));
   vi.spyOn(Date, "now").mockReturnValue(now);
   try {
     const daily = [];

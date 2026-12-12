@@ -62,7 +62,8 @@ from memory_core.bootstrap.render import (
     render_bootstrap_prompt_sections,
     build_project_context_lines,
     join_prompt_lines,
-    prepare_context_files,
+    filter_project_files,
+    sort_context_files,
     render_workspace_files_injected,
     render_workspace_prompt,
 )
@@ -236,7 +237,8 @@ def build_workspace_context(
         context_mode=context_mode,
         has_completed_bootstrap_turn=has_completed_bootstrap_turn,
     )
-    bootstrap_files = [] if decision.skip_injection else filtered
+    # Head and tail slices can omit the project marker while retaining the private text.
+    bootstrap_files = [] if decision.skip_injection else filter_project_files(filtered, active_project_keys)
     budgeted = build_bootstrap_context_files(
         bootstrap_files, max_chars=max_chars, total_max_chars=total_max_chars)
     include_bootstrap = bootstrap_mode == "full"
@@ -274,15 +276,15 @@ def build_workspace_context(
         )
         for file in context_files
     ]
-    prepared = prepare_context_files(shown_files, layout, active_project_keys=active_project_keys)
-    stable_text = join_prompt_lines(build_project_context_lines(prepared.ordered))
+    ordered = tuple(sort_context_files(shown_files, layout))
+    stable_text = join_prompt_lines(build_project_context_lines(ordered))
     return WorkspaceContext(
         stable_text=stable_text,
         workspace_files_text=render_workspace_files_injected(identity),
         bootstrap_text=render_bootstrap_prompt_sections(
             bootstrap_mode, truncation_notice=notice, context_files=shown_files, layout=layout
         ),
-        files=prepared.ordered,
+        files=ordered,
         bootstrap_files=tuple(bootstrap_files),
         warnings=(*filter_warnings, *budgeted.warnings),
         truncated=analysis.has_truncation,

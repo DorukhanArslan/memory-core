@@ -10,10 +10,11 @@ import re
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
 from functools import cmp_to_key
+from typing import TypeVar
 
 from memory_core.bootstrap._js import js_iu_keyword_pattern, js_trim, locale_compare
 from memory_core.bootstrap.budget import ContextFile
-from memory_core.bootstrap.files import BootstrapMode
+from memory_core.bootstrap.files import BootstrapMode, WorkspaceBootstrapFile
 from memory_core.bootstrap.layout import DEFAULT_WORKSPACE_LAYOUT, WorkspaceLayout
 from memory_core.runtime_identity import MEMORY_CORE_RUNTIME_IDENTITY, RuntimeIdentity
 
@@ -121,11 +122,11 @@ class PreparedContextFiles:
     ordered: tuple[ContextFile, ...]
 
 
-def prepare_context_files(
-    files: Iterable[ContextFile], layout: WorkspaceLayout = DEFAULT_WORKSPACE_LAYOUT,
-    *, active_project_keys: Iterable[str] = (),
-) -> PreparedContextFiles:
-    """Select entries visible to the host's active projects, then sort the prompt files."""
+_File = TypeVar("_File", WorkspaceBootstrapFile, ContextFile)
+
+
+def filter_project_files(files: Iterable[_File], active_project_keys: Iterable[str]) -> list[_File]:
+    """Select complete entries for the host's projects in file load order."""
     from memory_core.consolidation.curated_annotations import (
         filter_curated_project_entries, normalize_project_annotation_key,
     )
@@ -135,9 +136,18 @@ def prepare_context_files(
     for file in files:
         if not isinstance(file.path, str) or not js_trim(file.path):
             continue
-        if context_file_basename(file.path) in {"memory.md", "user.md"}:
+        if file.content and context_file_basename(file.path) in {"memory.md", "user.md"}:
             file = replace(file, content=filter_curated_project_entries(file.content, active))
         shown.append(file)
+    return shown
+
+
+def prepare_context_files(
+    files: Iterable[ContextFile], layout: WorkspaceLayout = DEFAULT_WORKSPACE_LAYOUT,
+    *, active_project_keys: Iterable[str] = (),
+) -> PreparedContextFiles:
+    """Select entries visible to the host's active projects, then sort the prompt files."""
+    shown = filter_project_files(files, active_project_keys)
     return PreparedContextFiles(tuple(sort_context_files(shown, layout)))
 
 

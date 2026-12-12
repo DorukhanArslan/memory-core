@@ -2,6 +2,11 @@ name: Current OpenClaw memory comparison
 
 on:
   workflow_dispatch:
+    inputs:
+      full:
+        description: Run the entire 0.2.0 release gate and report open behaviors
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -9,7 +14,7 @@ permissions:
 jobs:
   compare:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -36,16 +41,19 @@ jobs:
           npm ci --prefix "$scratch/runtime" --ignore-scripts --no-audit --no-fund
           npm pack "openclaw@$version" --pack-destination "$scratch" --ignore-scripts --silent
       - name: Compare managed dreaming, budgets and source trust
+        if: ${{ !inputs.full }}
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
         run: |
           mkdir -p "$RUNNER_TEMP/current-results"
           uv run --frozen pytest -q tests/integration/test_managed_dreaming_source.py --junitxml="$RUNNER_TEMP/current-results/dreaming.xml"
       - name: Compare all three reset prompts with the pinned source
+        if: ${{ !inputs.full }}
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
         run: uv run --frozen pytest -q tests/integration/test_session_reset_prompt_source.py tests/integration/test_session_memory_reset_source.py tests/integration/test_archive_read_source.py
       - name: Test interrupted writes, workspace isolation, session visibility and redaction
+        if: ${{ !inputs.full }}
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
         run: |
@@ -53,18 +61,21 @@ jobs:
           uv run --frozen pytest -q tests/integration/test_memory_safeguards.py tests/integration/test_turn_trust_masking_source.py tests/integration/test_bootstrap_workspace_source.py tests/integration/test_session_visibility_source.py tests/integration/test_private_index_source.py \
             --junitxml="$RUNNER_TEMP/current-results/safeguards.xml"
       - name: Compare flush admission, cancellation, reopen and foreground compaction
+        if: ${{ !inputs.full }}
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
         run: |
           uv run --frozen pytest -q tests/integration/test_flush_trigger_boundaries.py tests/integration/test_flush_failure_source.py tests/integration/test_flush_append_source.py tests/integration/test_flush_cancel_reopen.py tests/integration/test_queued_checkpoint_recovery.py tests/integration/test_compaction_routes_source.py \
             --junitxml="$RUNNER_TEMP/current-results/flush-cancel.xml"
       - name: Compare heartbeat migration, repeated repair and job admission
+        if: ${{ !inputs.full }}
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
         run: |
           uv run --frozen pytest -q tests/integration/test_heartbeat_migration_source.py tests/integration/test_heartbeat_due_source.py tests/integration/test_automation_result_source.py \
             --junitxml="$RUNNER_TEMP/current-results/heartbeat-migration.xml"
       - name: Compare memory reads, search deadlines and published index rows
+        if: ${{ !inputs.full }}
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
         run: |
@@ -75,18 +86,23 @@ jobs:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
         run: uv run --frozen pytest -q tests/integration/test_standing_intents_source.py --junitxml="$RUNNER_TEMP/current-results/intents.xml"
       - name: Compare recall records, origins and repeated forget
+        if: ${{ !inputs.full }}
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
         run: uv run --frozen pytest -q tests/integration/test_recall_lifecycle_source.py --junitxml="$RUNNER_TEMP/current-results/recall.xml"
       - name: Compare hybrid scores, ordering and result limits
+        if: ${{ !inputs.full }}
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
         run: uv run --frozen pytest -q tests/integration/test_hybrid_ranking_source.py --junitxml="$RUNNER_TEMP/current-results/ranking.xml"
-      - name: Compare session history, workspace memory and provider tool output
+      - name: Run the selected comparison
+        env:
+          COMPARISON_MODE: ${{ inputs.full && '--full' || '--smoke' }}
         run: |
           scratch="$RUNNER_TEMP/openclaw-current"
           tag=$(jq -r .tag equivalence/reference.json)
-          uv run --frozen python scripts/check_equivalence.py --smoke \
+          mkdir -p "$RUNNER_TEMP/current-results"
+          uv run --frozen python scripts/check_equivalence.py "$COMPARISON_MODE" \
             --reference "$scratch/upstream" --node "$(command -v node)" \
             --release-runtime "$scratch/runtime/node_modules/openclaw" \
             --release-archive "$scratch/openclaw-${tag#v}.tgz" --report "$RUNNER_TEMP/current-results/comparison.json"

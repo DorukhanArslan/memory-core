@@ -59,7 +59,15 @@ it("cancels or retries the private flush on the stored session", async () => {
       requests++;
       response.writeHead(200, { "content-type": "text/event-stream", connection: "close" });
       response.flushHeaders();
-      if (retry) {
+      if (retry && f.afterWrite && requests === 1) {
+        finish(response, { tool_calls: [{ index: 0, id: "check", type: "function",
+          function: { name: "read", arguments: JSON.stringify({ path: f.day }) },
+        }] }, "tool_calls");
+      } else if (retry) {
+        if (f.afterWrite) {
+          expect(messages.at(-1)?.role).toBe("tool");
+          expect(JSON.stringify(messages.at(-1)?.content)).toContain(f.line.trim());
+        }
         finish(response, { content: "NO_REPLY" }, "stop");
       } else if (f.afterWrite && requests === 1) {
         finish(response, { tool_calls: [{ index: 0, id: "save", type: "function",
@@ -148,7 +156,7 @@ it("cancels or retries the private flush on the stored session", async () => {
       }));
       const stop = await pending.then(() => undefined, error => error);
       if (requestError) throw requestError;
-      expect(requests).toBe(!retry && f.afterWrite ? 2 : 1);
+      expect(requests).toBe(f.afterWrite ? 2 : 1);
       expect(stop).toBe(retry ? reachedCompactor : controller.signal.reason);
       expect(compactorStarted).toBe(retry);
       if (retry) expect(loadSessionEntry(scope)?.memoryFlush).toEqual({ kind: "succeeded", compactionCount: f.cycle });

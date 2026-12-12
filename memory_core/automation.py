@@ -57,6 +57,7 @@ from memory_core._heartbeat_constants import (
     CRON_STORE_CANNOT_PERSIST,
     HEARTBEAT_TASK_DECLARATION_PREFIX,
 )
+from memory_core.automation_reply import AutomationReply
 from memory_core.bootstrap._js import js_json_stringify, js_trim, locale_sort_key
 from memory_core.heartbeat import HeartbeatScheduledTask
 from memory_core.heartbeat_scratch import (
@@ -891,6 +892,40 @@ class FileAutomationStore:
                 return claimed
             raise ValueError(f"unknown cron job id: {job_id}")
 
+    def complete_session_job(
+        self, claim: AutomationJob, reply: AutomationReply, *, ended_at_ms: int,
+        delivered: bool | None = None, delivery_error: str | None = None,
+    ) -> bool:
+        """Save the host's turn and confirmed transport outcome against the active receipt."""
+        if claim.agent_turn is None or claim.running_at_ms is None:
+            return False
+        if not _as_safe_integer_in_range(ended_at_ms, 0, _MAX_DATE_TIMESTAMP_MS):
+            raise ValueError("Expected a valid completion timestamp")
+        completed = record_automation_job_run(
+            claim, started_at_ms=claim.running_at_ms, ended_at_ms=ended_at_ms, status=reply.status,
+            error=reply.summary if reply.status == "error" else None,
+        )
+        state = dict(completed.runtime_state)
+        for field_name in ("lastDelivered", "lastDeliveryError", "deliverySuppressionReason"):
+            state.pop(field_name, None)
+        delivery_mode = (claim.options.get("delivery") or {}).get("mode")
+        if delivered is not None and type(delivered) is not bool:
+            raise ValueError("Expected a boolean delivery receipt")
+        if delivered is True:
+            state.update(lastDelivered=True, lastDeliveryStatus="delivered")
+        elif delivered is False and delivery_mode in {"announce", "webhook"}:
+            state.update(lastDelivered=False, lastDeliveryStatus="not-delivered")
+            reason = delivery_error or (reply.summary if reply.status == "error" else None)
+            if reason:
+                state["lastDeliveryError"] = reason
+            if reply.skip_delivery:
+                state["deliverySuppressionReason"] = reply.skip_delivery
+        elif delivery_mode == "announce":
+            state["lastDeliveryStatus"] = "unknown"
+        if reply.status == "ok" and reply.result and reply.result["outcome"] != "no_change":
+            state["lastMeaningfulResult"] = {**reply.result, "atMs": ended_at_ms}
+        return self.complete_claimed_job(claim, replace(completed, runtime_state=state))
+
     def complete_claimed_job(self, claim: AutomationJob, completed: AutomationJob) -> bool:
         """Commit a matching durable reservation while preserving independent edits/removal."""
         receipt = claim.runtime_state.get("runningReceiptId")
@@ -914,10 +949,11 @@ class FileAutomationStore:
                     # The latest edit still owns the future slot. Merge only
                     # the finished invocation's outcome and release our reservation.
                     state = dict(current.runtime_state)
-                    for key in ("runningReceiptId", "lastError", "failureAlertIncident"):
+                    for key in ("runningReceiptId", "lastError", "lastDelivered", "lastDeliveryError",
+                                "deliverySuppressionReason", "failureAlertIncident"):
                         state.pop(key, None)
                     state.update({key: val for key, val in completed.runtime_state.items()
-                                  if key.startswith(("last", "consecutive")) or key == "failureAlertIncident"})
+                                  if key.startswith(("last", "consecutive")) or key in {"failureAlertIncident", "deliverySuppressionReason"}})
                     data["jobs"][index] = replace(current, running_at_ms=None,
                         last_run_at_ms=completed.last_run_at_ms, updated_at_ms=completed.updated_at_ms,
                         runtime_state=state).to_json()

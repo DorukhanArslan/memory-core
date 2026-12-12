@@ -479,7 +479,7 @@ def calculate_context_tokens(usage: dict[str, Any]) -> int | float:
 
 def _is_provider_context_usage_barrier(message: dict[str, Any]) -> bool:
     usage = message.get("usage")
-    if message.get("role") != "assistant" or not usage or not isinstance(usage, dict):
+    if message.get("role") != "assistant" or not isinstance(usage, dict):
         return False
     # Zero unavailable and legacy CLI records describe a newer context without provider
     # provenance; scanning past them can undercount the active transcript.
@@ -511,6 +511,26 @@ def _resolve_provider_context_boundary(
         ):
             return index, math.ceil(context_usage["totalTokens"])
     return None
+
+
+def _interleaved_tool_tokens(messages: list[dict[str, Any]], index: int) -> int:
+    """Count only tool results between fragments of the measured response."""
+    response_id = messages[index].get("responseId")
+    if not response_id:
+        return 0
+    first = index
+    for earlier in range(index - 1, -1, -1):
+        message = messages[earlier]
+        if message.get("role") == "toolResult":
+            continue
+        if message.get("role") != "assistant" or message.get("responseId") != response_id:
+            break
+        first = earlier
+    return sum(
+        estimate_message_token_pressure(messages[i])
+        for i in range(first + 1, index)
+        if messages[i].get("role") == "toolResult"
+    )
 
 
 @dataclass(frozen=True)
@@ -556,7 +576,10 @@ def _estimate_transcript_boundary_token_pressure(
     # system-prompt provenance, so the current rendered prompt stays local too.
     for_pressure = effective[boundary[0] + 1 :] if boundary is not None else effective
     local = estimate_rendered_prompt_tokens(system_prompt=system_prompt, prompt=prompt)
-    if boundary is None and resolved is not None:
+    if boundary is not None:
+        # A tool result that arrived during the response was absent from its request.
+        local += _interleaved_tool_tokens(effective, boundary[0])
+    elif resolved is not None:
         local += resolved["prefixTokens"] - resolved.get("measuredTokens", 0)
     for message in for_pressure:
         local += estimate_message_token_pressure(message)

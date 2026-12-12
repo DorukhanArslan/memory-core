@@ -7,7 +7,10 @@ from memory_core import FeatureFlags, MemoryConfig, SessionState
 from memory_core.compaction_replay import ReplayModel
 from memory_core.host import HostSessionRunner, ProviderTurnExecutor
 from memory_core.overflow_recovery import decide_provider_overflow_recovery
-from memory_core.preemptive_compaction import fixed_and_pending_request_tokens
+from memory_core.preemptive_compaction import (
+    estimate_llm_boundary_token_pressure,
+    fixed_and_pending_request_tokens,
+)
 from memory_core.session_catalog import MemorySessionCatalog
 
 CASES = [
@@ -68,14 +71,30 @@ def test_fixed_and_pending_limits(tmp_path, run_openclaw_probe):
         "already executed",
         "mid-turn continuation",
     ]
-    (tmp_path / "limits.json").write_text(json.dumps({"requests": REQUESTS, "cases": CASES}))
+    fragment = {"role": "assistant", "responseId": "r1", "content": []}
+    measured = {**fragment, "usage": {"contextUsage": {"state": "available", "totalTokens": 900}}}
+    cli = {"role": "assistant", "api": "cli", "content": []}
+    tool = {"role": "toolResult", "toolName": "read", "content": [{"type": "text", "text": "ok"}]}
+    histories = [
+        [measured, cli],
+        [measured, {**cli, "usage": {}}],
+        [fragment, tool, measured],
+        [tool, {**fragment, "responseId": "r2"}, tool, measured],
+    ]
+    pressure = [
+        estimate_llm_boundary_token_pressure(messages=history, prompt="continue")
+        for history in histories
+    ]
+    (tmp_path / "limits.json").write_text(
+        json.dumps({"requests": REQUESTS, "cases": CASES, "histories": histories})
+    )
     run_openclaw_probe(
         tmp_path,
         "src/agents/embedded-agent-runner",
         "openclaw_overflow_limits.probe.ts",
         OVERFLOW_LIMIT_DIR=str(tmp_path),
     )
-    assert {"estimates": estimates, "rows": rows} == json.loads(
+    assert {"estimates": estimates, "rows": rows, "pressure": pressure} == json.loads(
         (tmp_path / "native.json").read_bytes()
     )
 

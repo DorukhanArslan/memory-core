@@ -35,6 +35,23 @@ def _write_jsonl(path, entries: list[dict]) -> None:
     path.write_text("".join(f"{__import__('json').dumps(entry)}\n" for entry in entries), encoding="utf-8")
 
 
+def test_measured_usage_excludes_late_tools_and_stops_at_empty_cli_usage():
+    fragment = {**_assistant_history("part"), "responseId": "r1"}
+    measured = {**fragment, "usage": {"contextUsage": {"state": "available", "totalTokens": 900}}}
+    cli = {**_assistant_history("new session"), "api": "cli"}
+    tool = _tool_result("alpha beta gamma " * 20)
+
+    def route(*messages):
+        return should_preemptively_compact_before_prompt(
+            messages=list(messages), prompt="continue", context_token_budget=925, reserve_tokens=0
+        ).route
+
+    assert route(measured, cli) == "compact_only"
+    assert route(measured, {**cli, "usage": {}}) == "fits"
+    assert route(tool, fragment, measured) == "fits"
+    assert route(fragment, tool, measured) == "compact_only"
+
+
 def test_preemptive_compaction_routes_to_truncate_tool_results_only():
     medium = "alpha beta gamma delta epsilon " * 400
     messages = [

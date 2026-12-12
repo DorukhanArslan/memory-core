@@ -1,6 +1,6 @@
 """One-call workspace context assembly for a host turn.
 
-Mirrors the bootstrap part of OpenClaw's embedded attempt at the parity pin v2026.9.6
+Mirrors the bootstrap part of OpenClaw's embedded attempt
 (``src/agents/embedded-agent-runner/run/attempt-bootstrap-prepare.ts``,
 ``src/agents/bootstrap-routing.ts``): resolve the run's bootstrap files, decide
 contextInjection, apply the per-file/total budget, drop BOOTSTRAP.md unless the bootstrap mode
@@ -8,7 +8,7 @@ is ``full``, build the truncation report, and render Project Context. Everything
 the host's prompt cache boundary (the tag has no dynamic Project Context).
 
 The rendered files and texts pass through ``String.prototype.toWellFormed`` semantics as a
-transport guard. At v2026.9.6 the head/tail slices are surrogate-safe (``sliceUtf16Safe``) and
+transport guard. The head/tail slices are surrogate-safe (``sliceUtf16Safe``) and
 loaded files are decoded with replacement, so this changes nothing for workspace files; it only
 matters for host strings that already carry a lone surrogate.
 """
@@ -60,10 +60,11 @@ from memory_core.bootstrap.render import (
     WORKSPACE_BOOTSTRAP_COMMIT_REMINDER,
     is_bootstrap_context_path,
     render_bootstrap_prompt_sections,
-    render_project_context,
+    build_project_context_lines,
+    join_prompt_lines,
+    prepare_context_files,
     render_workspace_files_injected,
     render_workspace_prompt,
-    sort_context_files,
 )
 from memory_core.bootstrap.tools_md import ToolsMdMigrationFinding, tools_md_migration_findings
 from memory_core.runtime_identity import MEMORY_CORE_RUNTIME_IDENTITY, RuntimeIdentity
@@ -137,6 +138,7 @@ def build_workspace_context(
     run_kind: BootstrapContextRunKind | None = None,
     context_mode: BootstrapContextMode = "full",
     exclude_files: Iterable[str] = (),
+    active_project_keys: Iterable[str] = (),
     context_injection: ContextInjectionMode = "always",
     has_completed_bootstrap_turn: bool = False,
     bootstrap_mode: BootstrapMode | None = None,
@@ -178,8 +180,7 @@ def build_workspace_context(
     truncation warning; ``memory_core.live`` uses it to keep the agent's MEMORY.md
     out of subject prompts.
 
-    A TOOLS.md at ``root`` is not loaded by a layout without it (every shipped layout since
-    v2026.9.6); ``migration_findings`` then carries upstream's doctor findings for agent
+    A TOOLS.md at ``root`` is not loaded by a layout without it; ``migration_findings`` then carries upstream's doctor findings for agent
     ``main`` (``legacy-tools-md``, the merged-size check against ``max_chars``, or a blocked
     migration) so the host can run :func:`~memory_core.bootstrap.tools_md.migrate_tools_md`.
     """
@@ -265,8 +266,7 @@ def build_workspace_context(
         else ()
     )
     # Transport guard: Python cannot UTF-8 encode a lone surrogate, so every host-facing
-    # string is made well-formed here (a no-op for workspace files at v2026.9.6, whose
-    # head/tail slices are surrogate-safe).
+    # string is made well-formed after the surrogate-safe file budget is applied.
     shown_files = [
         ContextFile(
             js_to_well_formed(display_path(file.path, root, path_style)),
@@ -274,14 +274,15 @@ def build_workspace_context(
         )
         for file in context_files
     ]
-    stable_text = render_project_context(shown_files, layout)
+    prepared = prepare_context_files(shown_files, layout, active_project_keys=active_project_keys)
+    stable_text = join_prompt_lines(build_project_context_lines(prepared.ordered))
     return WorkspaceContext(
         stable_text=stable_text,
         workspace_files_text=render_workspace_files_injected(identity),
         bootstrap_text=render_bootstrap_prompt_sections(
             bootstrap_mode, truncation_notice=notice, context_files=shown_files, layout=layout
         ),
-        files=tuple(sort_context_files(shown_files, layout)),
+        files=prepared.ordered,
         bootstrap_files=tuple(bootstrap_files),
         warnings=(*filter_warnings, *budgeted.warnings),
         truncated=analysis.has_truncation,

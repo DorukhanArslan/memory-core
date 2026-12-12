@@ -10,6 +10,7 @@ import pytest
 
 from equivalence.harness import _validate_reference
 from equivalence.targets.current.compare import PIN, _run_native_suite
+from memory_core import FeatureFlags, HostKit, Memory, MemoryConfig, SessionState
 from memory_core.bootstrap import (
     build_bootstrap_context_files, build_bootstrap_injection_stats, build_startup_context,
     filter_bootstrap_files_for_session, load_workspace_bootstrap_files,
@@ -43,6 +44,39 @@ def observe(root):
     return results
 
 
+PROJECTS = ["example.org/Alpha", "example.org/Beta"]
+CURATED = "\n".join((
+    "# Facts", "- Global note.", "- Alpha note. <!-- project: Example.Org/Alpha -->",
+    "  Alpha continuation.", "- Joint note. <!-- project: example.org/Alpha; example.org/Beta -->",
+    "- Broken note. <!-- project: example.org/Beta< -->",
+    "- Unclosed note. <!-- project: example.org/Alpha", "# Unscoped section",
+))
+
+
+def project_prompts(root):
+    root.mkdir()
+    for name in ("MEMORY.md", "USER.md", "AGENTS.md"):
+        (root / name).write_text(CURATED.replace("note.", "note in " + name + "."), encoding="utf-8")
+    memory = Memory.from_workspace(root, initialize=False,
+                                  config=MemoryConfig(workspace_dir=root, flags=FeatureFlags(vector_search=False)))
+    session = SessionState.new(session_key="agent:main:main", session_id="projects")
+    observed = []
+    for count in range(len(PROJECTS) + 1):
+        kit = HostKit(memory, active_project_keys=PROJECTS[:count], seed_bootstrap=False)
+        turn = kit.before_turn(session)
+        shown = {Path(f.path).name: f.content for f in turn.workspace.files
+                 if Path(f.path).name in {"MEMORY.md", "USER.md", "AGENTS.md"}}
+        for name in ("MEMORY.md", "USER.md"):
+            assert f"Global note in {name}." in turn.system_prompt
+            assert (f"Alpha note in {name}." in turn.system_prompt) == (count >= 1)
+            assert (f"Joint note in {name}." in turn.system_prompt) == (count == 2)
+            assert f"Broken note in {name}." not in turn.system_prompt
+            assert f"Unclosed note in {name}." not in turn.system_prompt
+        assert "Broken note in AGENTS.md." in turn.system_prompt
+        observed.append(shown)
+    return observed
+
+
 def test_workspace_files_for_six_session_and_budget_cases(tmp_path):
     root = tmp_path / "workspace"
     root.mkdir()
@@ -58,6 +92,7 @@ def test_workspace_files_for_six_session_and_budget_cases(tmp_path):
         target.parent.mkdir(exist_ok=True)
         target.write_text(body, encoding="utf-8")
     sdk = observe(root)
+    sdk["projects"] = project_prompts(tmp_path / "projects")
     assert any("Private project note." in f["content"] for f in sdk["main"]["context"])
     for key in ("group", "channel", "child", "scheduled"):
         assert "MEMORY.md" not in sdk[key]["selected"]
@@ -70,7 +105,7 @@ def test_workspace_files_for_six_session_and_budget_cases(tmp_path):
     node = Path(shutil.which("node") or "")
     reference = _validate_reference(Path(checkout), node, PIN)
     assert reference["tree"] == PIN["tree"] and reference["nodeVersion"] == "v" + PIN["releaseNode"]
-    (tmp_path / "cases.json").write_text(json.dumps({"now": NOW, "cases": CASES}))
+    (tmp_path / "cases.json").write_text(json.dumps({"now": NOW, "cases": CASES, "projects": PROJECTS}))
     env = {"HOME": str(tmp_path), "PATH": str(node.parent) + os.pathsep + os.defpath,
            "TZ": "UTC", "STARTUP_CASE_DIR": str(tmp_path)}
     _run_native_suite(Path(checkout), node, env, "src/agents",

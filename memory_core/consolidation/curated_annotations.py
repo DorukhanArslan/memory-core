@@ -2,7 +2,7 @@
 
 Port of the project half of ``packages/memory-host-sdk/src/host/curated-annotations.ts``
 (``scanMemoryAnnotations``, ``normalizeProjectAnnotationKey``,
-``extractProjectKeysFromCuratedEntry``) at OpenClaw v2026.9.6.
+``extractProjectKeysFromCuratedEntry``) in OpenClaw.
 """
 
 from __future__ import annotations
@@ -12,6 +12,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 
 from memory_core.bootstrap._js import JS_SPACE_CLASS, js_iu_keyword_pattern, js_trim
+from memory_core.index.chunking import curated_markdown_entry_kind
 
 # Upstream: /giu (simple case folding), not Python's wider re.IGNORECASE.
 _PROJECT_WORD = js_iu_keyword_pattern("project")
@@ -84,3 +85,18 @@ def extract_project_keys_from_curated_entry(text: str) -> CuratedProjectAnnotati
         raw_count=raw_count,
         valid_count=valid_count,
     )
+
+
+def filter_curated_project_entries(content: str, active: set[str]) -> str:
+    """Keep global entries and valid entries for which the host supplies every project key."""
+    if not _PROJECT_OPENER.search(content):
+        return content
+    lines = content.split("\n")
+    boundaries = [0, *(i for i in range(1, len(lines)) if curated_markdown_entry_kind(lines[i])), len(lines)]
+    kept = []
+    for start, end in zip(boundaries, boundaries[1:]):
+        entry = "\n".join(lines[start:end])
+        annotations = extract_project_keys_from_curated_entry(entry)
+        if annotations.valid and active.issuperset(annotations.keys):
+            kept.append(entry)
+    return "\n".join(kept)

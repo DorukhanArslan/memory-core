@@ -14,7 +14,7 @@ The search runs under a 30 s deadline in a worker thread. On timeout the
 caller gets the unavailable result at once and the worker's
 :class:`~memory_core.cancellation.CancellationSignal` is aborted, which interrupts
 the open SQLite statement and stops the store at its next checkpoint; the
-abandoned worker only reads, so nothing is left half-written. A timeout or an
+abandoned worker only reads. A deadline permits an immediate retry. A provider
 error puts the store on a process-wide 60 s cooldown during which memory is
 not searched (``corpus=wiki`` never reads or records it; ``corpus=all`` still
 searches supplements). Upstream keys the cooldown by
@@ -149,7 +149,7 @@ MEMORY_SEARCH_UNAVAILABLE_REASON = "memory search unavailable"
 MEMORY_SEARCH_DEADLINE_WARNING = "Memory search did not finish within its time limit."
 MEMORY_SEARCH_PARTIAL_WARNING = (
     "Only memory-file keyword matches are included; semantic memory retrieval did not finish "
-    "within the search time limit. Session transcript results are not included."
+    "within the search time limit. Chat history results are not included."
 )
 MEMORY_SEARCH_QUOTA_WARNING = (
     "Memory search is unavailable because the embedding provider quota is exhausted."
@@ -440,7 +440,9 @@ def record_memory_search_tool_cooldown(
     key: str, error: str, *, deadline: bool = False, code: str | None = None,
     config_key: str | None = None, now_ms: float | None = None,
 ) -> None:
-    """tools.ts:95-100: pause memory search for ``key`` for 60 s."""
+    """Pause primary memory for a backend failure. A search deadline permits a new attempt."""
+    if deadline:
+        return
     with _cooldowns_lock:
         _cooldowns[key] = (
             (now_ms if now_ms is not None else _now_ms()) + MEMORY_SEARCH_TOOL_COOLDOWN_MS,

@@ -77,7 +77,7 @@ jobs:
       - name: Compare hybrid scores, ordering and result limits
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
-        run: uv run --frozen pytest -q tests/integration/test_hybrid_ranking_source.py --junitxml="$RUNNER_TEMP/current-results/ranking.xml"
+        run: uv run --frozen pytest -q tests/integration/test_hybrid_ranking_source.py tests/integration/test_cjk_retrieval_source.py --junitxml="$RUNNER_TEMP/current-results/ranking.xml"
       - name: Compare session history, workspace memory and provider tool output
         run: |
           scratch="$RUNNER_TEMP/openclaw-current"

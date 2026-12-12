@@ -5,7 +5,7 @@
 - Save Markdown notes and search a SQLite index by keyword, vector or hybrid score. Results include source lines. Deleting a note during refresh keeps it out of the rebuilt index.
 - Reopen session history, recover an interrupted turn and replay compaction checkpoints. A tool call in replay cannot run the tool again.
 - Flush daily notes before compaction. Retry a failed or interrupted write without adding the same line twice.
-- Schedule ordinary heartbeat jobs, record their outcomes and manage event-conditioned reminders. Only the authenticated creator can list or cancel a reminder.
+- Schedule ordinary heartbeat jobs, record their outcomes and manage event-conditioned reminders. People who share an agent can list and cancel its reminders. By default, a reminder fires only for its creator.
 - Filter project memory by caller and source. Keep registered tool secrets masked across provider requests and reopened history.
 - Connect a Python host loop, LangGraph or a streaming application. Python 3.11 and 3.12 are covered by package CI.
 

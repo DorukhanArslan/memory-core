@@ -99,17 +99,25 @@ def test_only_one_worker_claims_the_last_fire_and_private_sessions_do_not_write(
     assert not kit.matching_reminders(private, "calendar", ALICE)
 
 
-def test_management_is_bound_to_the_authenticated_creator(tmp_path):
-    _, kit, state = setup(tmp_path)
+def test_management_uses_the_authenticated_agent_after_reopen(tmp_path):
+    cfg, kit, state = setup(tmp_path)
     saved = kit.dispatch("intent", CREATE, session=state, intent_audience=ALICE)["intent"]
     peer = SessionState.new(session_id="bob-session", session_key="agent:main:chat:direct:bob")
-    for actor in (BOB, IntentAudience("chat", "alice", "room", account_id="other")):
-        call = kit.dispatcher(peer, intent_audience=actor)
-        assert call("intent", {"action": "list"}) == {"intents": []}
-        assert call("intent", {"action": "cancel", "id": saved["id"]}) == {
-            "cancelled": False,
-            "intent": None,
-        }
-    assert kit.dispatcher(state, intent_audience=ALICE)("intent", {"action": "list"})[
-        "intents"
-    ] == [saved]
+    kit = HostKit.open(tmp_path, config=cfg, now_ms=lambda: NOW)
+    cancel = {"action": "cancel", "id": saved["id"]}
+    for session in (
+        SessionState.new(session_id="foreign", session_key="agent:other:chat:direct:bob"),
+        SessionState.new(session_id="private", session_key="agent:main:dashboard:incognito-sample"),
+    ):
+        assert (
+            kit.dispatch("intent", cancel, session=session, intent_audience=BOB)["status"]
+            == "error"
+        )
+    assert kit.dispatch("intent", cancel, session=peer)["status"] == "error"
+
+    call = kit.dispatcher(peer, intent_audience=BOB)
+    assert call("intent", {"action": "list", "status": "armed"})["intents"] == [saved]
+    assert not kit.matching_reminders(peer, "calendar", BOB)
+    cancelled = call("intent", cancel)
+    assert cancelled == {"cancelled": True, "intent": {**saved, "status": "cancelled"}}
+    assert not kit.matching_reminders(state, "calendar", ALICE)

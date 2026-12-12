@@ -9,16 +9,19 @@ import { buildStandingIntentContext, matchStandingIntents } from "./standing-int
 it("creates, matches, lists and cancels durable reminders", async () => {
   const root = process.env.INTENT_CASE_DIR!;
   const f = JSON.parse(await fs.readFile(path.join(root,"fixture.json"),"utf8"));
-  await fs.mkdir(path.dirname(resolveOpenClawAgentSqlitePath({agentId:"main"})),{recursive:true});
+  for (const agentId of new Set<string>(f.steps.map(step => step.agent ?? "main"))) {
+    await fs.mkdir(path.dirname(resolveOpenClawAgentSqlitePath({agentId})), {recursive:true});
+  }
   const names = new Map<string,string>();
   const ids = new Map<string,string>();
   const observed = [];
   try {
     for (const step of f.steps) {
+      const agentId = step.agent ?? "main";
       const actor = f.actors[step.actor ?? "owner"];
       const now = f.start + step.time;
       vi.spyOn(Date,"now").mockReturnValue(now);
-      const execute = createStandingIntentExecutor({agentId:"main", ...actor, sourceSessionId:"source"});
+      const execute = createStandingIntentExecutor({agentId, ...actor, sourceSessionId:"source"});
       const call = async (args) => {
         const result = await execute("tool",args);
         return JSON.parse(result.content.find(row => row.type === "text")!.text);
@@ -32,11 +35,11 @@ it("creates, matches, lists and cancels durable reminders", async () => {
         names.set(result.intent.id,step.label); ids.set(step.label,result.intent.id);
         observed.push({...result,intent:{...result.intent,id:step.label}});
       } else if (step.action === "match") {
-        const matched = await matchStandingIntents({agentId:"main",...actor,channel:actor.conversationId,
+        const matched = await matchStandingIntents({agentId,...actor,channel:actor.conversationId,
           prompt:step.text,nowMs:now});
         observed.push({records:matched.map(r=>({...r,id:names.get(r.id)})),context:buildStandingIntentContext(matched)??""});
       } else if (step.action === "list") {
-        const result=await call({action:"list"});
+        const result=await call({action:"list",...step.params});
         observed.push(result.intents.map(r=>({...r,id:names.get(r.id)})));
       } else {
         const result=await call({action:"cancel",id:ids.get(step.label)});

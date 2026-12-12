@@ -46,11 +46,11 @@ jobs:
           mkdir -p "$RUNNER_TEMP/current-results"
           uv run --frozen pytest -q tests/integration/test_memory_safeguards.py \
             --junitxml="$RUNNER_TEMP/current-results/safeguards.xml"
-      - name: Cancel a flush and reopen the session on both systems
+      - name: Compare flush cancellation, reopen and foreground compaction
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
         run: |
-          uv run --frozen pytest -q tests/integration/test_flush_cancel_reopen.py \
+          uv run --frozen pytest -q tests/integration/test_flush_cancel_reopen.py tests/integration/test_queued_checkpoint_recovery.py \
             --junitxml="$RUNNER_TEMP/current-results/flush-cancel.xml"
       - name: Compare session history, workspace memory and provider tool output
         run: |

@@ -879,10 +879,28 @@ class MemorySessionCatalog:
                         _source_created_at(data, updated_at), provenance[2], provenance[3], observed_at))
             self._changed(db)
 
+    def _record_host_compactions(self, db, session_key, session_id, count):
+        """Advance both copies of the cycle in the transaction that inserted the checkpoints."""
+        if not count:
+            return
+        for table, key_column, key in (
+            ("memory_session_nodes", "session_key", session_key),
+            ("memory_session_windows", "session_id", session_id),
+        ):
+            cursor = db.execute(
+                f"UPDATE {table} SET entry_json=json_remove(json_set(entry_json,"
+                "'$.compactionCount', coalesce(json_extract(entry_json, '$.compactionCount'), 0) + ?,"
+                "'$.totalTokensFresh', json('false')), '$.totalTokensVersion', '$.sdkHostLifecycle.lastOutputTokens') "
+                f"WHERE agent=? AND {key_column}=? AND json_extract(entry_json, '$.sessionId')=?",
+                (count, self.agent_id, key, session_id),
+            )
+            if cursor.rowcount != 1:
+                raise SqliteTranscriptMutationConflictError(session_id)
+
     def _write_events(
         self, session_id: str, events: Sequence[object], *, replace: bool,
         updated_at_ms: float | None, session_key: str | None = None,
-        expected_version: Mapping[str, Any] | None = None,
+        expected_version: Mapping[str, Any] | None = None, host_compaction: bool = False,
     ) -> None:
         serialized = [_json(event) for event in events]
         if not serialized and not replace:
@@ -893,7 +911,7 @@ class MemorySessionCatalog:
         if catalog is not self:
             return catalog._write_events(
                 session_id, events, replace=replace, updated_at_ms=updated_at_ms,
-                session_key=session_key, expected_version=expected_version,
+                session_key=session_key, expected_version=expected_version, host_compaction=host_compaction,
             )
         session_key = self._session_key(session_key)
         with closing(self._connect()) as db, db:
@@ -961,6 +979,9 @@ class MemorySessionCatalog:
                  len(js_utf8_encode(js_json_stringify(events[index]))))
                 for index, text in enumerate(serialized)
             ])
+            if host_compaction:
+                self._record_host_compactions(db, session_key, session_id,
+                                              sum(event.get("type") == "compaction" for event in events))
             if serialized or replace:
                 state = db.execute(
                     "SELECT generation,projection_dirty FROM memory_session_transcript_state WHERE agent=? AND session_id=?",
@@ -1001,11 +1022,11 @@ class MemorySessionCatalog:
 
     def append_events(
         self, session_id: str, events: Sequence[object], *, updated_at_ms: float | None = None,
-        session_key: str | None = None, expected_version: Mapping[str, Any] | None = None,
+        session_key: str | None = None, expected_version: Mapping[str, Any] | None = None, _host_compaction: bool = False,
     ) -> None:
         """Append events, optionally requiring the active continuation version from read_continuation."""
         self._write_events(session_id, events, replace=False, updated_at_ms=updated_at_ms,
-                           session_key=session_key, expected_version=expected_version)
+                           session_key=session_key, expected_version=expected_version, host_compaction=_host_compaction)
 
     def replace_events(
         self, session_id: str, events: Sequence[object], *, updated_at_ms: float | None = None,
@@ -1184,6 +1205,7 @@ class MemorySessionCatalog:
                     insert(dict(checkpoint))
                     known.add(identity)
                     parent = identity
+                self._record_host_compactions(db, session_key, session_id, len(admission_compactions))
             if suffix:
                 remapped = {}
                 for control in suffix:

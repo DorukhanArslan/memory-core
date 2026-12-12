@@ -1,17 +1,14 @@
 # memory-core
 
-Give a Python agent persistent notes and search results with source lines.
-The SDK stores notes as Markdown and indexes them in SQLite. Your application owns the model and the conversation.
+Give a Python agent persistent Markdown notes and search them with SQLite. Each hit points to its source lines. Your application owns the model and the conversation.
 
 ## Install
 
-Use Python 3.11 or later. From a checkout, run:
+Use Python 3.11 or later. Install from a source checkout.
 
 ```sh
 python -m pip install .
 ```
-
-The package has no index release yet.
 
 ## Quickstart
 
@@ -43,20 +40,7 @@ result = reopened.search("technical answers")
 print(result["results"][0]["snippet"])
 ```
 
-The output contains the preference and its source. The date in the file name is the day the example ran.
-
-```text
-- I prefer technical answers in English.
-
-Source: memory/2026-12-07.md#L1-L2
-```
-
-You can close Python between saving and searching. The next process reads the same workspace.
-For a complete example that also updates and deletes a preference, run this command from the checkout:
-
-```sh
-python examples/portable_memory.py
-```
+The output includes the saved preference and its Markdown line range. The same search works after you restart Python. For an example that also updates and deletes the note, run `python examples/portable_memory.py`.
 
 ## Guides
 

@@ -17,13 +17,10 @@ The **Current OpenClaw memory comparison** workflow also tests interrupted write
 
 ## Publish 0.2.0
 
-| Order | Work | Evidence to keep |
-| --- | --- | --- |
-| 1 | Finish flush, foreground compaction, and heartbeat migration, scheduling and delivery. | Paired results for each open row in [Flush and heartbeat](openclaw-2026-12-4.md#flush-and-heartbeat). |
-| 2 | Compare the remaining Markdown and SQLite behaviors. Resolve differences in session recovery, retrieval, indexing, embeddings, curation and trust. | Inputs, SDK output and tagged OpenClaw output for each [open comparison](openclaw-2026-12-4.md#other-open-comparisons). |
-| 3 | Implement or record the release decision for standing intents, automatic recall and optional retrieval modes. | The [release boundaries](openclaw-2026-12-4.md#reference-features-and-release-boundaries) and the full comparison result. |
-| 4 | Test one release commit with Python 3.11 and 3.12. Run the live agent and embedding tests and install the wheel and source archive outside the checkout. Check README examples, notices and metadata in both archives. | Release commit, model IDs, test reports and archive hashes. |
-| 5 | Publish the tested `memory-core` archives to PyPI. Tag the same commit, publish its release notes and test installation from the index. | Tag, PyPI version and hashes for the installed release. |
+1. Run **Offline package checks** and the full **Current OpenClaw memory comparison** on the same `main` commit. Package checks use Python 3.11 and 3.12. The 3.12 job retains the tested wheel and source archive.
+2. Run both live tests on that commit. Record the commit, model IDs and results. Keep the package hashes and comparison report with the release.
+3. Configure the PyPI trusted publisher for `DorukhanArslan/memory-core`, workflow `publish.yml`, environment `pypi`. Run **Publish tested distributions** on the verified commit. Supply the package and comparison run IDs.
+4. Verify the published hashes. Install `memory-core==0.2.0` from PyPI in a clean environment and run the example. Tag the verified commit and publish the release notes.
 
 ## Run the console
 
@@ -36,12 +33,11 @@ Open [the local console](http://127.0.0.1:3000). Enter `/remember Our project re
 
 ## Check a live conversation
 
-Set `OPENAI_API_KEY` and `OPENAI_MODEL`. Set `OPENAI_BASE_URL` if the endpoint requires it. Run:
+Set `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `OPENAI_MODEL` and `OPENAI_EMBEDDING_MODEL` for the selected provider. For OpenRouter, use `https://openrouter.ai/api/v1`, `openai/gpt-4.1-mini` and `openai/text-embedding-3-small`.
 
 ```sh
-MEMORY_CORE_LIVE_OPENAI=1 uv run --frozen pytest -q tests/integration/test_langgraph_agent_live.py
+MEMORY_CORE_LIVE_OPENAI=1 uv run --frozen pytest -q \
+  tests/integration/test_langgraph_agent_live.py tests/integration/test_openai_embedding_live.py
 ```
 
-The test asks one agent to save a fact and a fresh agent to retrieve it. For the pinned upstream comparison, see [Compatibility](openclaw-2026-12-4.md).
-
-For publication, configure a PyPI trusted publisher for `DorukhanArslan/memory-core`, workflow `publish.yml`, environment `pypi`. Run **Publish tested distributions** from the release commit on `main`. Supply the successful package and full comparison run IDs for that commit. The workflow uploads the same wheel and source archive that package CI installed.
+One agent saves a fact. A fresh agent must find it with its source lines. The embedding test must return the indexed note. [Compatibility](openclaw-2026-12-4.md)

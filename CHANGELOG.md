@@ -1,10 +1,12 @@
 # Changelog
 
-## 0.2.0 (unreleased)
+## 0.2.0
 
-- Save notes as Markdown. Search them with SQLite keyword search or an embedding provider.
-- Read a match from its original file and line range. Update or remove an entry with the curator.
-- Connect the SDK to a host loop, a LangGraph application, or a streaming application.
-- Store session history and restore compaction checkpoints.
+- Save Markdown notes and search a SQLite index by keyword, vector or hybrid score. Results include source lines. Deleting a note during refresh keeps it out of the rebuilt index.
+- Reopen session history, recover an interrupted turn and replay compaction checkpoints. A tool call in replay cannot run the tool again.
+- Flush daily notes before compaction. Retry a failed or interrupted write without adding the same line twice.
+- Schedule ordinary heartbeat jobs, record their outcomes and manage event-conditioned reminders. Only the authenticated creator can list or cancel a reminder.
+- Filter project memory by caller and source. Keep registered tool secrets masked across provider requests and reopened history.
+- Connect a Python host loop, LangGraph or a streaming application. Python 3.11 and 3.12 are covered by package CI.
 
-[Usage guides](docs/README.md) · [OpenClaw comparison](docs/openclaw-2026-12-4.md)
+[Usage guides](docs/README.md) · [OpenClaw v2026.12.4 comparison](docs/openclaw-2026-12-4.md)

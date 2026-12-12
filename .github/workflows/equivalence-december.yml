@@ -65,14 +65,14 @@ jobs:
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
         run: |
-          uv run --frozen pytest -q tests/integration/test_flush_trigger_boundaries.py tests/integration/test_flush_failure_source.py tests/integration/test_flush_append_source.py tests/integration/test_flush_cancel_reopen.py tests/integration/test_queued_checkpoint_recovery.py tests/integration/test_compaction_routes_source.py tests/integration/test_foreground_admission_source.py \
+          uv run --frozen pytest -q tests/integration/test_flush_trigger_boundaries.py tests/integration/test_flush_failure_source.py tests/integration/test_flush_append_source.py tests/integration/test_flush_cancel_reopen.py tests/integration/test_queued_checkpoint_recovery.py tests/integration/test_compaction_routes_source.py tests/integration/test_foreground_admission_source.py tests/integration/test_overflow_limits_source.py \
             --junitxml="$RUNNER_TEMP/current-results/flush-cancel.xml"
       - name: Compare heartbeat migration, repeated repair and job admission
         if: ${{ !inputs.full }}
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
         run: |
-          uv run --frozen pytest -q tests/integration/test_heartbeat_migration_source.py tests/integration/test_heartbeat_due_source.py tests/integration/test_automation_result_source.py tests/integration/test_ordinary_job_history_source.py \
+          uv run --frozen pytest -q tests/integration/test_heartbeat_migration_source.py tests/integration/test_heartbeat_due_source.py tests/integration/test_automation_result_source.py tests/integration/test_ordinary_job_history_source.py tests/integration/test_restart_recipient_source.py \
             --junitxml="$RUNNER_TEMP/current-results/heartbeat-migration.xml"
       - name: Compare memory reads, search deadlines and published index rows
         if: ${{ !inputs.full }}
@@ -82,9 +82,10 @@ jobs:
           uv run --frozen pytest -q tests/integration/test_memory_get_source.py tests/integration/test_search_deadline_source.py tests/integration/test_index_file_source.py tests/integration/test_embedding_cache_source.py tests/integration/test_provider_selection_source.py tests/integration/test_index_watch_source.py tests/integration/test_index_rebuild_recovery_source.py \
             --junitxml="$RUNNER_TEMP/current-results/search-boundaries.xml"
       - name: Compare event-conditioned reminder lifecycle
+        if: ${{ !inputs.full }}
         env:
           OPENCLAW_ORACLE_REPO: ${{ runner.temp }}/openclaw-current/upstream
-        run: uv run --frozen pytest -q tests/integration/test_standing_intents_source.py --junitxml="$RUNNER_TEMP/current-results/intents.xml"
+        run: uv run --frozen pytest -q tests/integration/test_standing_intents_source.py tests/integration/test_optional_trigger_source.py --junitxml="$RUNNER_TEMP/current-results/intents.xml"
       - name: Compare recall records, origins and repeated forget
         if: ${{ !inputs.full }}
         env:

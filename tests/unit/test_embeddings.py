@@ -95,3 +95,27 @@ def test_openai_provider_posts_embedding_request_and_sorts_by_index(monkeypatch)
         "timeout": 12.5,
     }
     assert embeddings == [[0.0, 0.1], [0.2, 0.3]]
+
+
+@pytest.mark.parametrize("value", [True, 0, -1, 1.5, "3"])
+def test_explicit_output_dimensions_require_a_positive_integer(value):
+    with pytest.raises(ValueError, match="positive integer"):
+        OpenAICompatibleEmbeddingProvider(api_key="fixture", model="test", output_dimensions=value)
+
+
+def test_dimensions_separate_cache_spaces_and_validate_the_query(monkeypatch):
+    class Response:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"data": [{"index": 0, "embedding": [1, 0]}]}
+
+    monkeypatch.setattr("httpx.post", lambda *args, **kwargs: Response())
+    params = {"api_key": "fixture", "model": "fixture"}
+    native = OpenAICompatibleEmbeddingProvider(**params)
+    small = OpenAICompatibleEmbeddingProvider(**params, output_dimensions=3)
+    assert native.cache_key_data() != small.cache_key_data()
+    assert native.embed_query("hello") == [1, 0]
+    with pytest.raises(ValueError, match="dimensions"):
+        small.embed_query("hello")

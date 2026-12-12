@@ -1,13 +1,6 @@
-"""Deep dreaming (scored promotion) policy defaults and config resolution.
+"""Resolve the thresholds and limits for scored deep promotion.
 
-Port of the deep-phase part of ``resolveMemoryDeepDreamingConfig``
-(``src/memory-host-sdk/dreaming.ts:386-534`` at OpenClaw pin 4c42815348) and
-its ``DEFAULT_MEMORY_DEEP_DREAMING_*`` constants (``dreaming.ts:14,38-44``).
-The ``deepPolicy`` oracle operation compares :func:`resolve_deep_dreaming_policy`
-with the real function for the empty and a fully configured plugin config.
-
-Not ported: the cron expression, sources, recovery, storage, timezone and
-verbose-logging fields (scheduler and runtime concerns, out of scope).
+A host starts each sweep. The SDK does not schedule it.
 """
 
 from __future__ import annotations
@@ -20,12 +13,7 @@ from typing import Any
 
 from memory_core.bootstrap._js import js_trim
 
-# dreaming.ts DEFAULT_MEMORY_DREAMING_ENABLED: on at v2026.9.6 (it was off at the pin). A sweep
-# still only runs when the host calls it; this is the policy's `enabled` value.
 DEFAULT_DEEP_DREAMING_ENABLED = True
-# dreaming.ts:42-51 DEFAULT_MEMORY_DEEP_DREAMING_*. These are the deep-phase gates, not
-# short-term promotion fallbacks. The reference also uses 3 / 3.
-# The minimum score is 0.75 at v2026.9.6 (b2cc5f50420 #115715; 0.8 at the pin).
 DEFAULT_DEEP_DREAMING_LIMIT = 10
 DEFAULT_DEEP_DREAMING_MIN_SCORE = 0.75
 DEFAULT_DEEP_DREAMING_MAX_PRIOR_ENTRY_LOSS_FRACTION = 0.25

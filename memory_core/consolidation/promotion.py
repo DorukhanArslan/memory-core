@@ -1,8 +1,7 @@
 """Scored short-term promotion into MEMORY.md.
 
 Port of the ranking and apply halves of
-``extensions/memory-core/src/short-term-promotion.ts`` at OpenClaw pin
-4c42815348:
+``extensions/memory-core/src/short-term-promotion.ts``:
 
 - :func:`evaluate_short_term_promotion_candidates` and
   :func:`rank_short_term_promotion_candidates` score every live recall entry

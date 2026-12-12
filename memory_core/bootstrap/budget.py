@@ -1,22 +1,8 @@
-"""Bootstrap context budget, truncation and truncation reports.
+"""Apply the file and total budgets to workspace context.
 
-Port of OpenClaw at the parity pin v2026.9.6:
-``src/agents/embedded-agent-helpers/bootstrap.ts`` (``buildBootstrapContextFiles``,
-``trimBootstrapContent``, ``trimAgentsBootstrapContent``, ``buildAgentsPolicyDigest``,
-``clampToBudget``, the fixed ``USER_BOOTSTRAP_MAX_CHARS`` cap of 28630a9a650 #114819 and the
-Traditional Chinese digest markers of dfc9678a516 #142915), ``src/agents/bootstrap-budget.ts``
-(injection stats, budget analysis with ``effectiveFileLimit``, dae1aea7117 #136967, and the
-compact truncation notice) and ``src/agents/bootstrap-budget-warning.ts`` (prompt warning lines
-and signatures). All lengths are UTF-16 code units. Head and tail slices are surrogate-safe
-(``sliceUtf16Safe``), like the final clamp. The numbers and keyword sets come from
-``memory_core/bootstrap/_bootstrap_constants.py``, generated from the tag by
-the upstream TypeScript source.
-
-``appendBootstrapPromptWarning`` is gone upstream (0b450013ea0, #130325: the truncation notice
-goes into the system prompt as ``## Bootstrap Context Notice``), and so is its port.
-
-Caller-supplied personal ``USER.md`` overlays are kept whole or skipped instead of
-truncated (``personalUser``). Authenticated overlay discovery is not ported.
+Count UTF-16 code units. Keep surrogate pairs intact when trimming a file.
+Keep a personal USER.md overlay whole or omit it. Report each truncation so
+the host can include a Bootstrap Context Notice.
 """
 
 from __future__ import annotations

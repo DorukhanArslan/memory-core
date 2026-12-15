@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
 """Rename the project, or check that its name is declared and spelled consistently.
 
-pyproject.toml declares the name once: ``[project] name`` is the distribution name (lower-case
-words joined by ``-``; PEP 621 keeps it there) and ``display-name`` in ``[tool.<package>]`` is
-how prose and the UI write the product. ``<package>/project_name.py`` repeats the two values,
-since an installed package has no pyproject.toml, and derives every other form from them;
-runtime code spells the name only through that module::
+In pyproject.toml, ``[project] name`` identifies the PyPI distribution. The table
+``[tool.<package>]`` identifies the Python import and holds the display name.
+``<package>/project_name.py`` makes all three names available after installation.
+Use ``--to`` only for a full rename that also changes imports and workspace paths.
 
     python scripts/rename_project.py --check
     python scripts/rename_project.py --to <dist-name> [--display <text>]
@@ -20,8 +19,8 @@ pyproject.toml and uv.lock, every tracked symlink or non-UTF-8 file that spells 
 rename rewrites neither) and every string in runtime code that spells the name itself, and
 exits 1 if there is one.
 
-Spellings. The words of a name (``probe-kit``: probe, kit) give its forms: kebab
-(``probe-kit``: the distribution name and the slug of file and directory names), snake
+Spellings. The package determines the runtime forms. These include kebab
+(``probe-kit``: the slug of file and directory names), snake
 (``probe_kit``: the package and identifiers), upper snake (``PROBE_KIT``: constants and the
 ``PROBE_KIT_`` environment prefix), Pascal and camel case (``ProbeKit``, ``probeKit``), title
 and upper kebab (``Probe-Kit``, ``PROBE-KIT``) and the display name.
@@ -71,10 +70,11 @@ DIST_NAME_RE = re.compile(r"[a-z][a-z0-9]*(?:-[a-z][a-z0-9]*)*")
 # hidden top-level directory (local tool configuration) are left alone as well.
 UNTOUCHED = ("LICENSE.openclaw", "scripts/rename_project.py", "tests/unit/test_project_name.py")
 
-# Upstream spellings no rename touches (module docstring). Write a new mention of OpenClaw's
+# Fixed repository and upstream spellings. Write a new mention of OpenClaw's
 # component as "OpenClaw memory-core", a path or the config key, or add its phrase here;
 # anything else reads as the project's own name once the project is called memory-core.
 PROTECTED = (
+    r"DorukhanArslan/memory-core\b",
     # Paths in the OpenClaw checkout and its package name.
     r"extensions/memory-core\b",
     r"@openclaw/memory-core\b",
@@ -138,6 +138,8 @@ FORMS = (
     "camel",
     "display",
     "display_upper",
+    "distribution",
+    "archive",
 )
 _LOWER = frozenset(string.ascii_lowercase)
 _UPPER_OR_DIGIT = frozenset(string.ascii_uppercase + string.digits)
@@ -152,24 +154,32 @@ _IMPORT_BEFORE = re.compile(r"(?:^|[`'\"(;])\s*(?:from|import)\s+$")
 class ProjectName:
     dist: str
     display: str
+    package: str
+
+    @classmethod
+    def for_rename(cls, dist: str, display: str) -> ProjectName:
+        return cls(dist, display, dist.replace("-", "_"))
 
     @property
-    def package(self) -> str:
-        return self.dist.replace("-", "_")
+    def constants(self) -> dict[str, str]:
+        return {"DIST_NAME": self.dist, "PACKAGE_NAME": self.package, "DISPLAY_NAME": self.display}
 
     def spell(self, form: str) -> str:
-        words = self.dist.split("-")
+        words = self.package.split("_")
+        slug = "-".join(words)
         titled = [word.capitalize() for word in words]
         return {
-            "kebab": self.dist,
+            "kebab": slug,
             "title_kebab": "-".join(titled),
-            "upper_kebab": self.dist.upper(),
+            "upper_kebab": slug.upper(),
             "snake": self.package,
             "upper_snake": self.package.upper(),
             "pascal": "".join(titled),
             "camel": words[0] + "".join(titled[1:]),
             "display": self.display,
             "display_upper": self.display.upper(),
+            "distribution": self.dist,
+            "archive": self.dist.replace("-", "_"),
         }[form]
 
     @functools.cached_property
@@ -197,9 +207,7 @@ def read_declaration(root: Path) -> ProjectName:
 
 
 def declared_name(root: Path) -> tuple[ProjectName | None, list[str]]:
-    """The declared name and the problems of the declaration itself. With ``[project] name``
-    edited by hand, the display name comes from the one ``[tool.*]`` table that holds it, so
-    the check can still list each place that disagrees; no usable name gives None."""
+    """Read the distribution and the independent Python package declaration."""
     try:
         data = tomllib.loads((root / PYPROJECT).read_text(encoding="utf-8"))
     except (OSError, tomllib.TOMLDecodeError) as error:
@@ -207,25 +215,17 @@ def declared_name(root: Path) -> tuple[ProjectName | None, list[str]]:
     dist = data.get("project", {}).get("name")
     if not isinstance(dist, str):
         return None, [f"{PYPROJECT}: no [project] name"]
-    package, tools = ProjectName(dist, "").package, data.get("tool", {})
-    tables = [key for key, table in tools.items() if isinstance(table, dict)]
-    tables = [key for key in tables if "display-name" in tools[key]]
-    problems = []
-    if package in tables:
-        display = tools[package]["display-name"]
-    elif len(tables) == 1:
-        display = tools[tables[0]]["display-name"]
-        problems.append(
-            f"{PYPROJECT}: the declared name is {dist}, but the display-name table is"
-            f" [tool.{tables[0]}], not [tool.{package}]"
-        )
-    else:
-        return None, [f"{PYPROJECT}: no display-name in [tool.{package}]"]
+    tools = data.get("tool", {})
+    tables = [k for k, t in tools.items() if isinstance(t, dict) and "display-name" in t]
+    if len(tables) != 1:
+        return None, [f"{PYPROJECT}: expected one [tool.<package>] with a display-name"]
+    package = tables[0]
+    display = tools[package]["display-name"]
     if not isinstance(display, str):
-        return None, [*problems, f"{PYPROJECT}: display-name is not a string"]
-    name = ProjectName(dist, display)
+        return None, [f"{PYPROJECT}: display-name is not a string"]
+    name = ProjectName(dist, display, package)
     invalid = [f"{PYPROJECT}: {problem}" for problem in name_problems(name)]
-    return (None if invalid else name), [*problems, *invalid]
+    return (None if invalid else name), invalid
 
 
 # --- finding and rewriting spellings -------------------------------------------------------
@@ -321,7 +321,9 @@ def classify(text: str, start: int, end: int, forms: frozenset[str], identifier:
         candidates += ["snake"]
     if after == "/" or _IMPORT_BEFORE.search(text[text.rfind("\n", 0, start) + 1 : start]):
         candidates += ["snake"]
-    if after == "[" or before == "/" or (before == after and before in "'\"`"):
+    if text.startswith("==", end) or after == "[":
+        candidates += ["distribution", "kebab"]
+    if before == "/" or (before == after and before in "'\"`"):
         candidates += ["kebab"]
     candidates += ["display", "display_upper", *FORMS]
     return next(form for form in candidates if form in forms)
@@ -445,7 +447,7 @@ def rewrite_pyproject(text: str, old: ProjectName, new: ProjectName) -> str:
 
 
 def rewrite_constant_module(text: str, new: ProjectName) -> str:
-    for constant, value in (("DIST_NAME", new.dist), ("DISPLAY_NAME", new.display)):
+    for constant, value in new.constants.items():
         text = _replace_once(
             text, rf"(?m)^{constant} = .*$", f"{constant} = {json.dumps(value)}", CONSTANT_MODULE
         )
@@ -466,6 +468,8 @@ def name_problems(name: ProjectName) -> list[str]:
     problems = []
     if not DIST_NAME_RE.fullmatch(name.dist):
         problems.append(f"{name.dist!r} is not lower-case words joined by '-'")
+    if not re.fullmatch(r"[a-z][a-z0-9]*(?:_[a-z][a-z0-9]*)*", name.package):
+        problems.append(f"invalid Python package name {name.package!r}")
     if not name.display.strip() or name.display != name.display.strip() or "\n" in name.display:
         problems.append(f"display name {name.display!r} is empty, padded or spans lines")
     return problems
@@ -582,7 +586,7 @@ def package_problems(root: Path, name: ProjectName) -> list[str]:
     }
     return [
         f"{module}: {constant} is {values.get(constant)!r}, the declaration says {declared!r}"
-        for constant, declared in (("DIST_NAME", name.dist), ("DISPLAY_NAME", name.display))
+        for constant, declared in name.constants.items()
         if values.get(constant) != declared
     ]
 
@@ -786,7 +790,7 @@ def main() -> int:
         problems = check(ROOT)
         print("\n".join(problems) if problems else "the project name is consistent")
         return 1 if problems else 0
-    rename(ROOT, ProjectName(args.to, args.to if args.display is None else args.display))
+    rename(ROOT, ProjectName.for_rename(args.to, args.to if args.display is None else args.display))
     return 0
 
 

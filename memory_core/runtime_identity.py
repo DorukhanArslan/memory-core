@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from memory_core._heartbeat_constants import INTERNAL_WAKE_TRANSCRIPT_PROMPTS
-from memory_core.project_name import DISPLAY_NAME, DIST_NAME, PACKAGE_NAME, UPPER_NAME
+from memory_core.project_name import DISPLAY_NAME, RUNTIME_SLUG, PACKAGE_NAME, UPPER_NAME
 
 # OpenClaw src/auto-reply/heartbeat.ts INTERNAL_WAKE_TRANSCRIPT_PROMPTS (generated).
 _OPENCLAW_WAKE_PROMPTS = dict(INTERNAL_WAKE_TRANSCRIPT_PROMPTS)
@@ -32,7 +32,7 @@ class RuntimeIdentity:
     # MEMORY.md entry (OpenClaw extensions/memory-core/src/short-term-promotion.ts:52
     # PROMOTION_MARKER_PREFIX). memory_core.consolidation reads every known prefix and writes
     # this one.
-    promotion_marker_prefix: str = f"{DIST_NAME}-memory-promotion:"
+    promotion_marker_prefix: str = f"{RUNTIME_SLUG}-memory-promotion:"
     # memory_search unavailable guidance when the failure reason names a
     # missing SQLite runtime (OpenClaw extensions/memory-core/src/tools.shared.ts
     # buildMemorySearchUnavailableResult names its Node runtime).
@@ -105,7 +105,7 @@ MEMORY_CORE_RUNTIME_IDENTITY = RuntimeIdentity(
     runtime_context_begin=f"<<<BEGIN_{UPPER_NAME}_INTERNAL_CONTEXT>>>",
     runtime_context_end=f"<<<END_{UPPER_NAME}_INTERNAL_CONTEXT>>>",
     runtime_context_custom_type=f"{PACKAGE_NAME}.runtime-context",
-    runtime_context_source=f"{DIST_NAME}-runtime-context",
+    runtime_context_source=f"{RUNTIME_SLUG}-runtime-context",
     next_turn_runtime_context_header=(
         f"{DISPLAY_NAME} runtime context for the immediately preceding user message."
     ),

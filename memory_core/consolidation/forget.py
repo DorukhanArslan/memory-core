@@ -55,7 +55,7 @@ from memory_core.consolidation.store import (
     read_recall_store,
     recall_store_path,
 )
-from memory_core.project_name import DIST_NAME
+from memory_core.project_name import RUNTIME_SLUG
 from memory_core.index.identity import INDEX_SOURCES_TABLE, INDEX_SYNC_TABLE
 from memory_core.session_artifacts import parse_usage_counted_session_id_from_file_name
 from memory_core.session_entry import (
@@ -74,7 +74,7 @@ _S = JS_SPACE_CLASS
 _NOT_LINE_END = "[^\\n\\r\\u2028\\u2029]"
 _PREFIXES = "|".join(re.escape(prefix) for prefix in PROMOTION_MARKER_PREFIXES)
 PROMOTION_MARKER = re.compile(rf"^[{_S}]*<!--[{_S}]*(?:{_PREFIXES})([^\n]*?)[{_S}]*-->[{_S}]*\Z")
-_LINEAGE_PREFIXES = "|".join(re.escape(p) for p in (f"{DIST_NAME}-memory-lineage:", "openclaw-memory-lineage:"))
+_LINEAGE_PREFIXES = "|".join(re.escape(p) for p in (f"{RUNTIME_SLUG}-memory-lineage:", "openclaw-memory-lineage:"))
 LINEAGE_MARKER = re.compile(rf"^[{_S}]*<!--[{_S}]*(?:{_LINEAGE_PREFIXES})[^\n]*?-->[{_S}]*\Z")
 _CONTINUATION_LINE = re.compile(rf"^[{_S}]+[^{_S}]")
 _HEADING = re.compile(r"^(#{1,6})" + f"[{_S}]")

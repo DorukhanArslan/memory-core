@@ -93,17 +93,24 @@ def validate_metadata(metadata: Message, *, name: str, version: str) -> None:
 
 
 def inspect_distribution(artifact: Path, *, version: str) -> None:
+    stem = f"{DIST_NAME.replace('-', '_')}-{version}"
     if artifact.suffix == ".whl":
+        if not artifact.name.startswith(stem + "-"):
+            raise ValueError("Unexpected wheel name or version")
         with zipfile.ZipFile(artifact) as archive:
             files = {p for p in archive.namelist() if not p.endswith("/")}
             validate_files(files, kind="wheel")
-            metadata_path = next(p for p in files if p.endswith(".dist-info/METADATA"))
-            metadata = archive.read(metadata_path)
-            notices = {name: archive.read(next(p for p in files if p.endswith("/" + name))) for name in NOTICES}
+            info = f"{stem}.dist-info"
+            if {p.split("/")[0] for p in files} != {PACKAGE_NAME, info}:
+                raise ValueError("Unexpected wheel package or metadata directory")
+            metadata = archive.read(f"{info}/METADATA")
+            notices = {name: archive.read(f"{info}/licenses/{name}") for name in NOTICES}
     else:
+        if artifact.name != f"{stem}.tar.gz":
+            raise ValueError("Unexpected sdist name or version")
         with tarfile.open(artifact) as archive:
             members = {p.name: p for p in archive.getmembers() if not p.isdir()}
-            prefix = f"{PACKAGE_NAME}-{version}/"
+            prefix = f"{stem}/"
             if not all(p.startswith(prefix) and member.isfile() for p, member in members.items()):
                 raise ValueError("Unexpected sdist root or non-regular file")
             validate_files({p.removeprefix(prefix) for p in members}, kind="sdist")

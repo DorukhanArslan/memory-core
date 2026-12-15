@@ -1,4 +1,4 @@
-"""Run with an installed memory-core. Each stage starts in a new Python process."""
+"""Install ``memory-remains`` first. Each stage starts in a new Python process."""
 
 from pathlib import Path
 import subprocess

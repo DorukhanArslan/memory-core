@@ -15,12 +15,14 @@ The distribution check builds the wheel and source archive. It installs each pac
 
 The **Current OpenClaw memory comparison** workflow also tests interrupted writes, workspace isolation, and secret masking against the pinned release. Download the test results from the workflow artifacts. For a release, run the comparison command with `--full` in place of `--smoke`. The JSON report lists every required suite and case. A missing suite, skipped case, failed assertion or open release behavior keeps the gate closed.
 
-## Publish 0.2.0
+## Publish `memory-remains` 0.2.0
 
-1. Run **Offline package checks** and the full **Current OpenClaw memory comparison** on the same `main` commit. Package checks use Python 3.11 and 3.12. The 3.12 job retains the tested wheel and source archive.
+PyPI has a pending trusted publisher for `memory-remains` in `DorukhanArslan/memory-core`. It uses `publish.yml` and the `pypi` environment. Python code imports `memory_core`.
+
+1. Run **Offline package checks** and **Current OpenClaw memory comparison** with `full=true` on the same `main` commit. Package checks use Python 3.11 and 3.12. The 3.12 job retains the tested wheel and source archive.
 2. Run both live tests on that commit. Record the commit, model IDs and results. Keep the package hashes and comparison report with the release.
-3. Configure the PyPI trusted publisher for `DorukhanArslan/memory-core`, workflow `publish.yml`, environment `pypi`. Run **Publish tested distributions** on the verified commit. Supply the package and comparison run IDs.
-4. Verify the published hashes. Install `memory-core==0.2.0` from PyPI in a clean environment and run the example. Tag the verified commit and publish the release notes.
+3. Check that the archives are `memory_remains-0.2.0-py3-none-any.whl` and `memory_remains-0.2.0.tar.gz`. Run **Publish tested distributions** on the verified commit. Set `package_run` and `comparison_run` to the two successful run IDs from step 1.
+4. Compare the PyPI SHA-256 hashes with the tested archives. Install `memory-remains==0.2.0` from PyPI in a clean environment and run [the portable example](../examples/portable_memory.py). Tag the verified commit as `v0.2.0` and publish the release notes.
 
 ## Run the console
 

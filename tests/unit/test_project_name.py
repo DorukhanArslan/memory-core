@@ -1,4 +1,4 @@
-"""One declaration of the project name, and the script that renames the project from it.
+"""Distribution, import and display names, and the script that renames the project.
 
 pyproject.toml declares the name; ``scripts/rename_project.py --check`` keeps the package
 directory, the constant module, pyproject.toml, uv.lock and the runtime code consistent with it,
@@ -21,8 +21,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "rename_project.py"
-# OpenClaw's own memory component, whose name the project takes: a rename through it must
-# leave every upstream spelling as it was.
+# A rename through OpenClaw's own component name must preserve upstream spellings.
 UPSTREAM_COMPONENT = "memory-core"
 PROBE_DIST, PROBE_DISPLAY = "probe-kit", "Probe Kit"
 
@@ -134,9 +133,16 @@ def test_the_tree_passes_the_name_check():
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+def test_full_rename_updates_the_install_command_and_preserves_repository_links(probe_tree):
+    readme = (probe_tree / "README.md").read_text(encoding="utf-8")
+    assert f"pip install {PROBE_DIST}==" in readme
+    assert "from probe_kit import " in readme
+    assert "https://github.com/DorukhanArslan/memory-core/" in readme
+
+
 def test_dreaming_job_protocol_preserves_only_the_upstream_spellings():
-    old = rename_project.ProjectName(UPSTREAM_COMPONENT, UPSTREAM_COMPONENT)
-    new = rename_project.ProjectName(PROBE_DIST, PROBE_DISPLAY)
+    old = rename_project.ProjectName.for_rename(UPSTREAM_COMPONENT, UPSTREAM_COMPONENT)
+    new = rename_project.ProjectName.for_rename(PROBE_DIST, PROBE_DISPLAY)
     fixed = [
         "memory-core:memory-dreaming-promotion",
         "[managed-by=memory-core.dreaming.light]",
@@ -207,7 +213,7 @@ def test_a_probe_rename_renames_the_package_and_every_derived_name(probe_tree):
         "console": ["Probe Kit · Memory console", "PROBE_KIT_NOTEBOOK_DIR"],
         "upstream_plugin": [UPSTREAM_COMPONENT, True],
     }
-    assert rename_project.read_declaration(probe_tree) == rename_project.ProjectName(
+    assert rename_project.read_declaration(probe_tree) == rename_project.ProjectName.for_rename(
         PROBE_DIST, PROBE_DISPLAY
     )
     assert _run(probe_tree, "--check").returncode == 0
@@ -312,15 +318,26 @@ def test_the_check_lists_each_place_a_hand_edited_name_disagrees_with(tmp_path):
 
     assert result.returncode == 1
     assert result.stdout.splitlines() == [
-        f"pyproject.toml: the declared name is {PROBE_DIST}, but the display-name table is"
-        f" [tool.{name.package}], not [tool.probe_kit]",
-        "the package directory probe_kit/ is missing",
+        f"{name.package}/project_name.py: DIST_NAME is {name.dist!r}, the declaration says {PROBE_DIST!r}",
         "pyproject.toml: the dev dependency group does not hold 'probe-kit[demo]'",
         "pyproject.toml: the dev dependency group does not hold 'probe-kit[langgraph]'",
+        f"uv.lock: the project's own entry is [{name.dist!r}], not ['probe-kit']",
+    ]
+
+
+def test_import_name_drift_reports_package_paths_independently(tmp_path):
+    tree = _copy_tracked_tree(tmp_path)
+    name = rename_project.read_declaration(tree)
+    pyproject = tree / rename_project.PYPROJECT
+    text = pyproject.read_text(encoding="utf-8")
+    pyproject.write_text(
+        text.replace(f"[tool.{name.package}]", "[tool.probe_kit]"), encoding="utf-8"
+    )
+    assert rename_project.check(tree) == [
+        "the package directory probe_kit/ is missing",
         "pyproject.toml: [tool.hatch.version] path does not hold 'probe_kit/__init__.py'",
         "pyproject.toml: the wheel packages does not hold 'probe_kit'",
         "pyproject.toml: the sdist only-include does not hold 'probe_kit'",
-        f"uv.lock: the project's own entry is [{name.dist!r}], not ['probe-kit']",
     ]
 
 

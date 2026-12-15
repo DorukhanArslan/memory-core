@@ -25,7 +25,7 @@ from uuid import uuid4
 from weakref import WeakValueDictionary
 
 from memory_core.bootstrap._js import js_json_stringify, js_trim, js_truthy, js_utf8_encode
-from memory_core.project_name import DIST_NAME
+from memory_core.project_name import RUNTIME_SLUG
 from memory_core.redact import LoggingConfig
 from memory_core.session_entry import resolve_session_reset_recall_cutoff
 from memory_core.session_transcript_append import (
@@ -613,7 +613,7 @@ class MemorySessionCatalog:
                 raise error
             if owner is None:
                 digest = hashlib.sha256(repr(identity).encode()).hexdigest()
-                uri = f"file:{DIST_NAME}-incognito-{digest}?mode=memory&cache=shared"
+                uri = f"file:{RUNTIME_SLUG}-incognito-{digest}?mode=memory&cache=shared"
                 owner = _ProcessCatalog(uri, sqlite3.connect(uri, uri=True, check_same_thread=False), threading.RLock())
             view = object.__new__(type(self))
             view.__dict__.update(self.__dict__)

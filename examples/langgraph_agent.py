@@ -11,7 +11,7 @@ helpers (``memory_core.adapters.langgraph``) convert messages and answer tool ca
 import no framework. See docs/integrations/langgraph.md for setup.
 
 ``main`` is a terminal chat against any OpenAI-compatible endpoint (``pip install
-"memory-core[langgraph]" langchain-openai``): set ``OPENAI_API_KEY`` and ``OPENAI_MODEL``, and
+"memory-remains[langgraph]" langchain-openai``): set ``OPENAI_API_KEY`` and ``OPENAI_MODEL``, and
 ``OPENAI_BASE_URL`` for an endpoint other than OpenAI's; ``--max-tokens`` caps each reply
 (``DEFAULT_MAX_TOKENS``). The workspace is ``my-agent-app/`` in
 the working directory, searched FTS-only (no embedder); the checkpointer is in memory, so a

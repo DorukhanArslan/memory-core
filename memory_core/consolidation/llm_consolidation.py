@@ -18,7 +18,7 @@ from typing import Any, Protocol
 from memory_core.atomic_publication import (
     MemoryAtomicPublicationError, MemoryWriteConflictError, commit_memory_content,
 )
-from memory_core.project_name import DIST_NAME, DISPLAY_NAME, PACKAGE_NAME
+from memory_core.project_name import RUNTIME_SLUG, DISPLAY_NAME, PACKAGE_NAME
 from memory_core.bootstrap._js import (
     JS_NON_SPACE,
     JS_SPACE,
@@ -291,8 +291,8 @@ def _normalize_comparable_fact(value: str) -> str:
 def _marker_re(kind: str) -> re.Pattern[str]:
     # Readers accept every known prefix (memory-core and openclaw spellings).
     names = {
-        "promotion": (f"{DIST_NAME}-memory-promotion:", "openclaw-memory-promotion:"),
-        "lineage": (f"{DIST_NAME}-memory-lineage:", "openclaw-memory-lineage:"),
+        "promotion": (f"{RUNTIME_SLUG}-memory-promotion:", "openclaw-memory-promotion:"),
+        "lineage": (f"{RUNTIME_SLUG}-memory-lineage:", "openclaw-memory-lineage:"),
     }[kind]
     alternation = "|".join(re.escape(name) for name in names)
     capture = "([^\\n]+)" if kind == "lineage" else "[^\\n]+"
@@ -435,7 +435,7 @@ def apply_memory_consolidation_plan(
     """
     marker_prefix = identity.promotion_marker_prefix
     lineage_prefix = marker_prefix.replace("promotion:", "lineage:")
-    known_prefixes = {marker_prefix, f"{DIST_NAME}-memory-promotion:", "openclaw-memory-promotion:"}
+    known_prefixes = {marker_prefix, f"{RUNTIME_SLUG}-memory-promotion:", "openclaw-memory-promotion:"}
 
     def marker(key: str) -> str:
         return f"<!-- {marker_prefix}{key} -->"

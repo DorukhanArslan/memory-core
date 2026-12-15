@@ -35,7 +35,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, replace
 
-from memory_core.project_name import DIST_NAME
+from memory_core.project_name import RUNTIME_SLUG
 
 AGENTS_FILENAME = "AGENTS.md"
 SOUL_FILENAME = "SOUL.md"
@@ -203,11 +203,11 @@ OPENCLAW_COMPAT_LAYOUT = WorkspaceLayout(
     ),
 )
 
-MEMORY_CORE_WORKSPACE_LAYOUT = replace(OPENCLAW_COMPAT_LAYOUT, name=DIST_NAME)
+MEMORY_CORE_WORKSPACE_LAYOUT = replace(OPENCLAW_COMPAT_LAYOUT, name=RUNTIME_SLUG)
 DEFAULT_WORKSPACE_LAYOUT = MEMORY_CORE_WORKSPACE_LAYOUT
 
 EXTENDED_WORKSPACE_LAYOUT = WorkspaceLayout(
-    name=f"{DIST_NAME}-extended",
+    name=f"{RUNTIME_SLUG}-extended",
     load_order=(
         AGENTS_FILENAME,
         SOUL_FILENAME,

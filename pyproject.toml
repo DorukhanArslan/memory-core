@@ -3,7 +3,7 @@ requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
-name = "memory-core"
+name = "memory-remains"
 dynamic = ["version"]
 description = "Persistent Markdown memory and cited SQLite search for Python agents. An unofficial OpenClaw port."
 readme = "README.md"
@@ -40,16 +40,15 @@ langgraph = [
 
 [dependency-groups]
 dev = [
-  "memory-core[demo]",
-  "memory-core[langgraph]",
+  "memory-remains[demo]",
+  "memory-remains[langgraph]",
   "langchain-openai>=1.6",
   "pytest>=8.3",
   "ruff>=0.6",
   "mypy>=1.15,<2",
 ]
 
-# The project name: [project] name above, and the display name prose and the UI write.
-# Rename the project with scripts/rename_project.py, never by hand.
+# The table key identifies the Python package independently of the PyPI name.
 [tool.memory_core]
 display-name = "memory-core"
 

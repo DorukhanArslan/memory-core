@@ -4,10 +4,10 @@ Give a Python agent persistent Markdown notes and search them with SQLite. Each 
 
 ## Install
 
-Use Python 3.11 or later.
+Use Python 3.11 or later. Install `memory-remains` from PyPI and import `memory_core` in Python.
 
 ```sh
-python -m pip install memory-core==0.2.0
+python -m pip install memory-remains==0.2.0
 ```
 
 ## Quickstart

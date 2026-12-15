@@ -2,6 +2,8 @@
 
 ## 0.2.0
 
+Install `memory-remains` and import `memory_core`. Existing workspaces keep their `.memory-core` state directory.
+
 - Save Markdown notes and search a SQLite index by keyword, vector or hybrid score. Results include source lines. Deleting a note during refresh keeps it out of the rebuilt index.
 - Reopen session history, recover an interrupted turn and replay compaction checkpoints. A tool call in replay cannot run the tool again.
 - Flush daily notes before compaction. Retry a failed or interrupted write without adding the same line twice.

@@ -5,7 +5,8 @@ import sys
 import tomllib
 from pathlib import Path
 
-from memory_core.project_name import DIST_NAME, PACKAGE_NAME
+from memory_core import __version__
+from memory_core.project_name import DIST_NAME, ENV_PREFIX, PACKAGE_NAME, STATE_DIRNAME
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -16,6 +17,15 @@ def _pyproject() -> dict:
 
 def _project() -> dict:
     return _pyproject()["project"]
+
+
+def test_distribution_name_and_runtime_identity():
+    assert _project()["name"] == DIST_NAME == "memory-remains"
+    assert _project()["urls"]["Repository"] == "https://github.com/DorukhanArslan/memory-core"
+    assert (PACKAGE_NAME, ENV_PREFIX, STATE_DIRNAME) == ("memory_core", "MEMORY_CORE_", ".memory-core")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert f"python -m pip install {DIST_NAME}=={__version__}" in readme
+    assert f"from {PACKAGE_NAME} import " in readme
 
 
 def _third_party_import_roots() -> set[str]:

@@ -43,3 +43,43 @@ The baseline measures 54 outputs on identical inputs. **50 matched and four show
 Run **Current OpenClaw memory comparison** with the full option. Download `current-memory-comparison/comparison.json` from the run. It contains the measured outputs, test names and release verdict for the selected commit. [Workflow](../.github/workflows/equivalence-december.yml) · [Release procedure](release.md)
 
 The live test uses OpenRouter. On SDK [`1406e67`](https://github.com/DorukhanArslan/memory-core/commit/1406e67944079fa89ff140a7d1e5839ad9de6c1b), `openai/gpt-4.1-mini` saved a codename and a fresh agent retrieved it with source lines. A query with `openai/text-embedding-3-small` returned the indexed file. The release run records both models against the final commit. [Agent](../tests/integration/test_langgraph_agent_live.py) · [Embeddings](../tests/integration/test_openai_embedding_live.py)
+
+## Local search latency
+
+A running Python app called SDK 0.2.0 directly or sent JSON over pipes to a persistent Node.js process running OpenClaw v2026.12.4. Both used SQLite keyword search on the same 1,000 short Markdown files. Each query had one match. The probe checked the snippet, citation and four source lines on both sides.
+
+| First use, median of five trials | SDK in Python | OpenClaw from Python |
+| --- | ---: | ---: |
+| Load the tools and open the workspace | 446 ms | 4,607 ms |
+| Build the first index | 310 ms | 7,874 ms |
+| Run the first search on that index | 6.83 ms | 750 ms |
+
+The Python app was already running. The first row includes starting the Node.js process, loading the packaged memory tools and opening the memory manager. It excludes the OpenClaw CLI and Gateway. The probe times each phase separately.
+
+| Warm operation, median in ms | SDK in Python | Inside OpenClaw | OpenClaw from Python |
+| --- | ---: | ---: | ---: |
+| Search | 5.22 | 3.75 | 4.14 |
+| Read cited lines | 0.40 | 1.56 | 2.84 |
+| Search then read | **5.67** | **5.47** | **7.14** |
+
+OpenClaw searched faster. The SDK read the file faster and avoided two round trips. For each pair, we subtracted the time inside the OpenClaw tools from the time seen by Python. The median difference was **1.57 ms**. This includes JSON handling, pipe I/O and scheduling. We calculated each median from individual samples.
+
+These numbers cover this workload only. We used no embeddings, model calls or network services.
+
+<details>
+<summary>Reproduce the measurement</summary>
+
+We used CPython 3.12.14 and Node.js 24.22.1 on Linux x86-64 with an AMD EPYC 9V74 and a four-CPU quota. The [Python probe](../equivalence/targets/current/latency.py) and [Node.js worker](../equivalence/targets/current/latency.mjs) alternate the order of the two implementations. Each of five trials starts with empty indexes, discards the first pair and ten warmups, then measures 100 pairs. The JSON contains all 500 pairs and separate setup times.
+
+Run from the repository root with Node.js 24.22.1, npm and uv installed.
+
+```sh
+runtime=$(mktemp -d)
+gzip -dc equivalence/targets/current/npm-lock.json.gz > "$runtime/package-lock.json"
+echo '{"private":true,"dependencies":{"openclaw":"2026.12.4"}}' > "$runtime/package.json"
+npm ci --prefix "$runtime" --ignore-scripts --no-audit --no-fund
+uv run --isolated --no-project --python 3.12.14 --with memory-remains==0.2.0 \
+  python equivalence/targets/current/latency.py node "$runtime/node_modules/openclaw" > latency.json
+```
+
+</details>

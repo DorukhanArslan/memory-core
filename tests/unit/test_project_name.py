@@ -140,6 +140,19 @@ def test_full_rename_updates_the_install_command_and_preserves_repository_links(
     assert "https://github.com/DorukhanArslan/memory-core/" in readme
 
 
+def test_distribution_name_in_public_labels_follows_the_new_display_name():
+    old = rename_project.ProjectName("sample-dist", "Sample SDK", "sample_sdk")
+    shared = rename_project.ProjectName.for_rename("sample-dist", "sample-dist")
+    new = rename_project.ProjectName.for_rename(PROBE_DIST, PROBE_DISPLAY)
+    for label in ("# {}", '<img alt="{}">', '<img alt="{} logo">', "<title>{}</title>", '<text x="3">{}</text>'):
+        text = label.format(old.dist)
+        assert rename_project.rewrite_text(text, old, new, python=False) == label.format(new.display)
+        assert rename_project.rewrite_text(text, shared, new, python=False) == label.format(new.display)
+    for install in ("pip install {}==1.0", "https://pypi.org/project/{}/", "Install `{}`"):
+        text = install.format(old.dist)
+        assert rename_project.rewrite_text(text, old, new, python=False) == install.format(new.dist)
+
+
 def test_dreaming_job_protocol_preserves_only_the_upstream_spellings():
     old = rename_project.ProjectName.for_rename(UPSTREAM_COMPONENT, UPSTREAM_COMPONENT)
     new = rename_project.ProjectName.for_rename(PROBE_DIST, PROBE_DISPLAY)

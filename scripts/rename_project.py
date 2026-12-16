@@ -148,6 +148,7 @@ _ALNUM = _UPPER_OR_DIGIT | _LOWER
 _IDENTIFIER_CHAR = re.compile(r"[A-Za-z0-9_]")
 _IDENTIFIER_START = re.compile(r"[A-Za-z_]")
 _IMPORT_BEFORE = re.compile(r"(?:^|[`'\"(;])\s*(?:from|import)\s+$")
+_LABEL_BEFORE = re.compile(r"""(?:^#{1,6}\s+|\balt=["']|<(?:title|text)\b[^>]*>)$""")
 
 
 @dataclass(frozen=True)
@@ -300,6 +301,11 @@ def python_name_spans(text: str) -> frozenset[tuple[int, int]]:
 
 def classify(text: str, start: int, end: int, forms: frozenset[str], identifier: bool) -> str:
     """The form one occurrence stands for, from its neighbours (module docstring)."""
+    line_prefix = text[text.rfind("\n", 0, start) + 1 : start]
+    # A project can use its PyPI name as the public label even when the runtime
+    # has a different display name. Keep labels consistent across repeated renames.
+    if "distribution" in forms and _LABEL_BEFORE.search(line_prefix):
+        return "display"
     before, before2 = text[start - 1 : start], text[max(start - 2, 0) : max(start - 1, 0)]
     after, after2 = text[end : end + 1], text[end + 1 : end + 2]
     candidates: list[str] = []
@@ -319,7 +325,7 @@ def classify(text: str, start: int, end: int, forms: frozenset[str], identifier:
         before == "." and _IDENTIFIER_CHAR.match(before2)
     ):
         candidates += ["snake"]
-    if after == "/" or _IMPORT_BEFORE.search(text[text.rfind("\n", 0, start) + 1 : start]):
+    if after == "/" or _IMPORT_BEFORE.search(line_prefix):
         candidates += ["snake"]
     if text.startswith("==", end) or after == "[":
         candidates += ["distribution", "kebab"]

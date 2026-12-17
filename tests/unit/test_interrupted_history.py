@@ -3,11 +3,11 @@ from copy import deepcopy
 
 import pytest
 
-from memory_core.compaction_replay import ReplayModel
-from memory_core.host import ProviderTurnExecutor
-from memory_core.host.recovery_history import recovered_session_messages
-from memory_core.replay_repair import DEFAULT_MISSING_TOOL_RESULT_TEXT
-from memory_core.session_context import build_session_context, convert_to_llm
+from memory_remains.compaction_replay import ReplayModel
+from memory_remains.host import ProviderTurnExecutor
+from memory_remains.host.recovery_history import recovered_session_messages
+from memory_remains.replay_repair import DEFAULT_MISSING_TOOL_RESULT_TEXT
+from memory_remains.session_context import build_session_context, convert_to_llm
 from tests.unit.test_host_publication_settlement import ID, KEY, _interrupted_turn, _runner
 
 

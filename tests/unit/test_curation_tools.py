@@ -1,4 +1,4 @@
-"""Curation tool specs and dispatcher (memory-core extension)."""
+"""Curation tool specs and dispatcher (memory-remains extension)."""
 
 from __future__ import annotations
 
@@ -7,8 +7,8 @@ import os
 
 import pytest
 
-from memory_core.bootstrap import EXTENDED_WORKSPACE_LAYOUT, OPENCLAW_COMPAT_LAYOUT
-from memory_core.curation import (
+from memory_remains.bootstrap import EXTENDED_WORKSPACE_LAYOUT, OPENCLAW_COMPAT_LAYOUT
+from memory_remains.curation import (
     ADD_MEMORY_ENTRY,
     CURATION_OPERATIONS,
     SET_PROACTIVE_PREFERENCES,
@@ -17,8 +17,8 @@ from memory_core.curation import (
     CurationUnavailableError,
     MemoryCurator,
 )
-from memory_core.flags import FeatureFlags
-from memory_core.tools.common import MemoryToolInputError
+from memory_remains.flags import FeatureFlags
+from memory_remains.tools.common import MemoryToolInputError
 
 MEMORY_MD = (
     "# Long-Term Memory\n"

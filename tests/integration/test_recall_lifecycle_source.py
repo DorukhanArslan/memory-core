@@ -3,11 +3,11 @@
 import json
 from pathlib import Path
 
-from memory_core import MemoryConfig
-from memory_core.consolidation.forget import forget_memory_entries
-from memory_core.consolidation.origins import MemoryEntryOriginLedger
-from memory_core.consolidation.recall import record_short_term_recalls
-from memory_core.consolidation.store import read_canonical_recall_store, recall_store_path
+from memory_remains import MemoryConfig
+from memory_remains.consolidation.forget import forget_memory_entries
+from memory_remains.consolidation.origins import MemoryEntryOriginLedger
+from memory_remains.consolidation.recall import record_short_term_recalls
+from memory_remains.consolidation.store import read_canonical_recall_store, recall_store_path
 
 NOW = 1797076800000
 DAY = 86_400_000

@@ -1,4 +1,4 @@
-"""A LangGraph agent with memory from memory-core, over the host kit.
+"""A LangGraph agent with memory from memory-remains, over the host kit.
 
 The graph is host code a LangGraph app copies. ``prepare`` asks the kit for the turn's system
 prompt and memory tools, ``agent`` calls the host's chat model bound to them, ``tools``
@@ -7,7 +7,7 @@ turn and, when the memory flush is due, runs the flush turn on the same model wi
 append-only ``write`` tool. ``/new`` and ``/reset`` save the ending session through the kit
 and start the next one in the same thread. The session's memory state lives in the graph
 state, so the checkpointer keeps it across turns; one thread is one session key. The adapter
-helpers (``memory_core.adapters.langgraph``) convert messages and answer tool calls; they
+helpers (``memory_remains.adapters.langgraph``) convert messages and answer tool calls; they
 import no framework. See docs/integrations/langgraph.md for setup.
 
 ``main`` is a terminal chat against any OpenAI-compatible endpoint (``pip install
@@ -40,7 +40,7 @@ from langgraph.graph.message import REMOVE_ALL_MESSAGES, add_messages
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.runtime import Runtime
 
-from memory_core import (
+from memory_remains import (
     FeatureFlags,
     FlushOutcome,
     FlushRequest,
@@ -51,7 +51,7 @@ from memory_core import (
     ToolCallRepair,
     TurnState,
 )
-from memory_core.adapters.langgraph import (
+from memory_remains.adapters.langgraph import (
     ToolCallRepairer,
     has_tool_calls,
     repair_tool_calls,
@@ -59,7 +59,7 @@ from memory_core.adapters.langgraph import (
     transcript_rows,
     turn_usage,
 )
-from memory_core.project_name import DIST_NAME
+from memory_remains.project_name import DIST_NAME
 
 # A turn's model calls with tool calls (host policy, like the Lab's MAX_TOOL_ROUNDS): the next
 # call gets no tools, and a reply that still asks for tools fails the turn. LangGraph's default

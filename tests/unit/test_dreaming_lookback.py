@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from memory_core.consolidation import dreaming
+from memory_remains.consolidation import dreaming
 
 NOW_MS = int(datetime(2026, 4, 15, 12, tzinfo=UTC).timestamp() * 1000)
 STALE = "2026-03-01T00:00:00.000Z"

@@ -2,7 +2,7 @@
 
 import json
 
-from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
+from memory_remains.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
 from tests.unit.test_host_kit_flush import NOW_MS, TARGET, _kit, _session
 
 
@@ -24,7 +24,7 @@ def test_append_and_trust_match_tagged_daily_writer(tmp_path, run_openclaw_probe
         (workspace / TARGET).write_bytes(old.encode())
         (workspace / other).write_bytes(b"Operator control file.\n")
     store = MemoryArtifactProvenanceStore(sdk_root / "provenance.sqlite")
-    monkeypatch.setattr("memory_core.memory_write_provenance.time.time_ns", lambda: NOW_MS * 1_000_000)
+    monkeypatch.setattr("memory_remains.memory_write_provenance.time.time_ns", lambda: NOW_MS * 1_000_000)
     tainted = False
     flush = _kit(sdk_root, artifact_provenance=store).request_flush(
         _session(), transcript=(), untrusted_turn=lambda: tainted)

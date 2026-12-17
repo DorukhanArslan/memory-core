@@ -1,10 +1,10 @@
-"""Offline checks of ``memory_core.redact``; the oracle comparison is
+"""Offline checks of ``memory_remains.redact``; the oracle comparison is
 ``tests/integration/test_redact_oracle.py``."""
 
 import pytest
 
-from memory_core import redact
-from memory_core.session_entry import build_session_entry
+from memory_remains import redact
+from memory_remains.session_entry import build_session_entry
 
 LONG = "abcdefghijklmnopqrstuvwxyz0123456789"
 

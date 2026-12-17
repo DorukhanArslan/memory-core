@@ -14,9 +14,9 @@ from uuid import UUID
 
 import pytest
 
-from memory_core.automation import AUTOMATION_STORE_PARTS, FileAutomationStore
-from memory_core.heartbeat_migration import migrate_heartbeat_md
-from memory_core.heartbeat_scratch import HeartbeatMonitorEnrollmentConflictError
+from memory_remains.automation import AUTOMATION_STORE_PARTS, FileAutomationStore
+from memory_remains.heartbeat_migration import migrate_heartbeat_md
+from memory_remains.heartbeat_scratch import HeartbeatMonitorEnrollmentConflictError
 
 
 NOW = 2_000_000_000_000
@@ -279,7 +279,7 @@ def test_invalid_delete_generation_is_refused_without_changing_bytes(tmp_path, g
 def test_concurrent_real_process_ensure_calls_reuse_one_durable_enrollment(tmp_path):
     script = """
 import json,sys
-from memory_core.automation import FileAutomationStore
+from memory_remains.automation import FileAutomationStore
 sys.stdin.readline()
 owner=FileAutomationStore(sys.argv[1],require_monitor_owner=True).ensure_heartbeat_monitor('main')
 print(json.dumps({'agent':owner.agent_id,'job':owner.job_id,'generation':owner.generation}),flush=True)

@@ -4,15 +4,15 @@ import sqlite3
 import threading
 import time
 
-from memory_core.config import MemoryConfig
-from memory_core.consolidation.forget import forget_memory_entries
-from memory_core.consolidation.origins import MemoryEntryOrigin, MemoryEntryOriginLedger
-from memory_core.consolidation.store import read_recall_store, recall_store_path
-from memory_core.flags import FeatureFlags
-from memory_core.index.sqlite_store import SQLiteMemoryStore, _source_filter_clause
-from memory_core.tools.memory_search import MemorySearchToolContext
-from memory_core.tools.search_factory import create_memory_search_tool
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation.forget import forget_memory_entries
+from memory_remains.consolidation.origins import MemoryEntryOrigin, MemoryEntryOriginLedger
+from memory_remains.consolidation.store import read_recall_store, recall_store_path
+from memory_remains.flags import FeatureFlags
+from memory_remains.index.sqlite_store import SQLiteMemoryStore, _source_filter_clause
+from memory_remains.tools.memory_search import MemorySearchToolContext
+from memory_remains.tools.search_factory import create_memory_search_tool
+from memory_remains.workspace import MemoryWorkspace
 
 NOW = 1794614400000
 QUERY = "aurorafresh"
@@ -22,7 +22,7 @@ def _owners(tmp_path, *, retained_matches=False, wal=True):
     root = tmp_path / "workspace"
     (root / "memory").mkdir(parents=True)
     (root / "MEMORY.md").write_text(
-        "# Notes\n\n<!-- memory-core-memory-promotion:chosen -->\n"
+        "# Notes\n\n<!-- memory-remains-memory-promotion:chosen -->\n"
         f"- A durable {QUERY} preference.\n", encoding="utf8")
     (root / "memory/retained.md").write_text(
         f"- Independent {QUERY if retained_matches else 'retainedcontrol'} preference.\n", encoding="utf8")

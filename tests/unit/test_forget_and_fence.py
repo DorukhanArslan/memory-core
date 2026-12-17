@@ -15,9 +15,9 @@ from typing import Any
 
 import pytest
 
-from memory_core.client import Memory
-from memory_core.config import MemoryConfig
-from memory_core.consolidation.forget import (
+from memory_remains.client import Memory
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation.forget import (
     SessionArchive,
     SessionInstance,
     forget_memory_entries,
@@ -25,16 +25,16 @@ from memory_core.consolidation.forget import (
     resolve_memory_session_targets,
     scrub_memory_content,
 )
-from memory_core.consolidation.origins import (
+from memory_remains.consolidation.origins import (
     MemoryEntryOrigin,
     MemoryEntryOriginLedger,
     MemoryIndexRevisionConflictError,
 )
-from memory_core.flags import FeatureFlags
-from memory_core.index.sqlite_store import SQLiteMemoryStore
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.flags import FeatureFlags
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.workspace import MemoryWorkspace
 
-PRE = "memory-core-memory-promotion:"
+PRE = "memory-remains-memory-promotion:"
 
 
 def _ledger(tmp_path: Path, name: str = "ledger") -> MemoryEntryOriginLedger:
@@ -137,7 +137,7 @@ def test_both_marker_prefixes_and_a_lineage_marker_leave_with_their_entry(tmp_pa
     ledger.record("a", [_origin("k1", "a", "s1"), _origin("k2", "a", "s1")])
     (workspace / "MEMORY.md").write_text(
         "# Memory\n\n"
-        f"<!-- memory-core-memory-lineage:lin -->\n<!-- {PRE}k1 -->\n- First fact.\n  continued\n"
+        f"<!-- memory-remains-memory-lineage:lin -->\n<!-- {PRE}k1 -->\n- First fact.\n  continued\n"
         "<!-- openclaw-memory-promotion:k2 -->\n- Second fact.\n"
         "<!-- openclaw-memory-promotion:keep -->\n- Kept fact.\n",
         "utf-8",
@@ -180,7 +180,7 @@ def test_a_lineage_that_changes_while_planning_plans_again(tmp_path: Path) -> No
 
 
 def test_a_changed_file_is_not_overwritten(tmp_path: Path) -> None:
-    from memory_core.consolidation.forget import MemoryWriteConflictError, commit_memory_content
+    from memory_remains.consolidation.forget import MemoryWriteConflictError, commit_memory_content
 
     path = tmp_path / "f.md"
     path.write_text("planned", "utf-8")

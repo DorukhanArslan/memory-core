@@ -4,8 +4,8 @@ from dataclasses import FrozenInstanceError
 
 import pytest
 
-from memory_core.memory_paths import MemoryPathNotAllowedError, MemoryReadPathError
-from memory_core.tools.get_paths import resolve_memory_get_path, resolve_memory_get_read_path
+from memory_remains.memory_paths import MemoryPathNotAllowedError, MemoryReadPathError
+from memory_remains.tools.get_paths import resolve_memory_get_path, resolve_memory_get_read_path
 
 
 @pytest.fixture
@@ -196,8 +196,8 @@ def test_admission_preserves_the_exact_selected_root_and_link_policy(roots):
 
 
 def test_get_factory_accepts_trusted_pattern_mapping_configuration(roots):
-    from memory_core.config import MemoryConfig
-    from memory_core.tools.get_factory import create_memory_get_tool
+    from memory_remains.config import MemoryConfig
+    from memory_remains.tools.get_factory import create_memory_get_tool
 
     workspace, outside = roots
     tool = create_memory_get_tool(

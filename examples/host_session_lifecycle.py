@@ -11,12 +11,12 @@ import json
 from pathlib import Path
 import tempfile
 
-from memory_core import (
+from memory_remains import (
     HostModelResult, HostSessionRunner, SessionState, TurnUsage,
 )
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.session_catalog import MemorySessionCatalog
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.session_catalog import MemorySessionCatalog
 
 
 def assistant_call(turn, name, arguments, call_id):
@@ -31,19 +31,27 @@ async def demonstrate(workspace: Path) -> dict:
     runner = HostSessionRunner.open(workspace, config=config, catalog=catalog,
         session=SessionState.new(session_key="agent:main:dm:example", session_id="example-conversation"))
 
+    files = {}
+
     async def scripted_save(turn):
-        # This small scripted callback reads the actual admitted user text.
-        text = turn.messages[-1]["content"]
-        note = text.removeprefix("Remember that ").rstrip(".") + "."
-        arguments = {"text": note}
-        assistant_call(turn, "append_daily_note", arguments, "save-note")
-        await turn.dispatch_async("save-note", "append_daily_note", arguments)
-        turn.record_message({"role": "assistant", "content": [{"type": "text", "text": "Saved the note."}]})
+        # The script knows the order of these three lines. In a chat app the model chooses the tools.
+        instruction, decision, event = turn.messages[-1]["content"].splitlines()
+        for call_id, name, arguments in (
+            ("preference", "upsert_user_directive", {"text": instruction}),
+            ("decision", "add_memory_entry", {"section": "Atlas", "text": decision}),
+            ("event", "append_daily_note", {"text": event}),
+        ):
+            assistant_call(turn, name, arguments, call_id)
+            receipt = await turn.dispatch_async(call_id, name, arguments)
+            if receipt.get("status") != "ok" or receipt.get("afterWriteError"):
+                raise RuntimeError(f"{name} did not finish successfully")
+            files[call_id] = receipt["path"]
+        turn.record_message({"role": "assistant", "content": [{"type": "text", "text": "Saved all three."}]})
         return HostModelResult(TurnUsage(20, 3))
 
     hits = []
     async def scripted_recall(turn):
-        arguments = {"query": "calibration token", "corpus": "memory", "minScore": 0}
+        arguments = {"query": "Atlas port", "corpus": "memory"}
         assistant_call(turn, "memory_search", arguments, "find-note")
         actual = await turn.dispatch_async("find-note", "memory_search", arguments)
         hits.extend(actual["results"])
@@ -51,15 +59,20 @@ async def demonstrate(workspace: Path) -> dict:
         turn.record_message({"role": "assistant", "content": [{"type": "text", "text": text}]})
         return HostModelResult(TurnUsage(20, 3))
 
-    saved = await runner.run_turn("Remember that my calibration token is ZEPHYR-482.", execute=scripted_save)
-    recalled = await runner.run_turn("Find my saved calibration token.", execute=scripted_recall)
-    if not saved.ready or not recalled.ready or not hits:
-        raise RuntimeError(f"The actual lifecycle failed: {saved.failures!r}; {recalled.failures!r}")
+    saved = await runner.run_turn(
+        "Answer in English.\nThe Atlas API uses port 8421.\nWe moved staging to Dublin today.",
+        execute=scripted_save,
+    )
+    if not saved.ready:
+        raise RuntimeError(f"Save failed: {saved.failures!r}")
+    recalled = await runner.run_turn("Which port does Atlas use?", execute=scripted_recall)
+    if not recalled.ready or not hits:
+        raise RuntimeError(f"Recall failed: {recalled.failures!r}")
     reopened = MemorySessionCatalog(catalog.path).read_continuation("example-conversation",
         session_key="agent:main:dm:example")
     return {"model": "scripted offline callback", "workspace": str(workspace),
         "firstTurn": {"ready": saved.ready, "memoryCommitted": saved.memory_writes_committed,
-                      "index": saved.index_status},
+                      "index": saved.index_status, "files": files},
         "immediateFollowup": {"ready": recalled.ready, "actualHits": hits},
         "reopenedTranscriptEvents": len(reopened["events"])}
 

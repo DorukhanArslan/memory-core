@@ -1,4 +1,4 @@
-from memory_core.preemptive_compaction import (
+from memory_remains.preemptive_compaction import (
     estimate_pre_prompt_tokens,
     estimate_tool_result_reduction_potential,
     should_preemptively_compact_before_prompt,

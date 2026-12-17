@@ -4,14 +4,14 @@ from pathlib import Path
 
 import pytest
 
-from memory_core import Memory, MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.session_corpus import MemoryCoreSessionCorpus
-from memory_core.session_visibility import (
+from memory_remains import Memory, MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.session_corpus import MemoryRemainsSessionCorpus
+from memory_remains.session_visibility import (
     SessionAgentSelectionRequiredError, SessionVisibilityContext, SessionVisibilityPolicy,
 )
-from memory_core.tools.memory_search import MemorySearchToolContext, execute_memory_search_tool
+from memory_remains.tools.memory_search import MemorySearchToolContext, execute_memory_search_tool
 
 
 def test_archive_enumeration_follows_native_scandir_order_before_admission(tmp_path, monkeypatch):
@@ -28,7 +28,7 @@ def test_archive_enumeration_follows_native_scandir_order_before_admission(tmp_p
         return iter((legacy, prior)) if path == directory else original(path)
 
     monkeypatch.setattr(Path, 'iterdir', entries)
-    corpus = MemoryCoreSessionCorpus(tmp_path / 'state', catalog=catalog)
+    corpus = MemoryRemainsSessionCorpus(tmp_path / 'state', catalog=catalog)
     assert [Path(row['sessionFile']).name for row in corpus.discover_entries()] == [prior.name, legacy.name]
     assert [Path(row['sessionFile']).name for row in corpus.discover_admitted_entries()] == [prior.name, legacy.name]
 
@@ -70,7 +70,7 @@ def test_tool_owner_resolution_precedes_invalid_model_arguments_and_search(tmp_p
         workspace_dir=tmp_path, flags=FeatureFlags(vector_search=False),
     ))
     monkeypatch.setattr(memory.store, 'search', lambda *_args, **_kwargs: pytest.fail('Search must not run'))
-    monkeypatch.setattr('memory_core.tools.memory_search.record_memory_search_tool_cooldown',
+    monkeypatch.setattr('memory_remains.tools.memory_search.record_memory_search_tool_cooldown',
                        lambda *_args, **_kwargs: pytest.fail('Owner errors must not record cooldown'))
     with pytest.raises(SessionAgentSelectionRequiredError) as caught:
         execute_memory_search_tool(memory.config, memory.store, {'query': None, 'corpus': 'memory'},

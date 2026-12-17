@@ -4,17 +4,17 @@ from pathlib import Path
 
 import pytest
 
-import memory_core.tools.memory_search as memory_search_module
-from memory_core.cancellation import CancellationSignal, OperationAbortedError
-from memory_core.config import MemoryConfig
-from memory_core.embeddings.base import FakeEmbeddingProvider
-from memory_core.flags import FeatureFlags
-from memory_core.index.sqlite_store import SQLiteMemoryStore
-from memory_core.project_name import DISPLAY_NAME
-from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY, MEMORY_CORE_RUNTIME_IDENTITY
-from memory_core.tools.common import format_error_message
-from memory_core.tools.deadline import MemoryToolDeadlineContext
-from memory_core.tools.memory_search import (
+import memory_remains.tools.memory_search as memory_search_module
+from memory_remains.cancellation import CancellationSignal, OperationAbortedError
+from memory_remains.config import MemoryConfig
+from memory_remains.embeddings.base import FakeEmbeddingProvider
+from memory_remains.flags import FeatureFlags
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.project_name import DISPLAY_NAME
+from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY, MEMORY_REMAINS_RUNTIME_IDENTITY
+from memory_remains.tools.common import format_error_message
+from memory_remains.tools.deadline import MemoryToolDeadlineContext
+from memory_remains.tools.memory_search import (
     MEMORY_SEARCH_TOOL_COOLDOWN_MS,
     MEMORY_SEARCH_TOOL_TIMEOUT_MS,
     MemorySearchToolContext,
@@ -26,7 +26,7 @@ from memory_core.tools.memory_search import (
     record_memory_search_tool_cooldown,
     resolve_memory_search_tool_cooldown_key,
 )
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.workspace import MemoryWorkspace
 
 
 class _ControlledProvider(FakeEmbeddingProvider):
@@ -124,12 +124,12 @@ def test_unavailable_result_classifies_quota_and_sqlite_reasons():
     assert quota["action"] == "Top up or switch embedding provider, then retry memory_search."
 
     reason = "No such built-in module: node:sqlite"
-    memory_core = build_memory_search_unavailable_result(reason)
+    memory_remains = build_memory_search_unavailable_result(reason)
     compat = build_memory_search_unavailable_result(
         reason, runtime_identity=OPENCLAW_COMPAT_RUNTIME_IDENTITY
     )
-    assert memory_core["warning"] == MEMORY_CORE_RUNTIME_IDENTITY.memory_search_sqlite_unavailable_warning
-    assert DISPLAY_NAME in memory_core["warning"] and "OpenClaw" not in memory_core["action"]
+    assert memory_remains["warning"] == MEMORY_REMAINS_RUNTIME_IDENTITY.memory_search_sqlite_unavailable_warning
+    assert DISPLAY_NAME in memory_remains["warning"] and "OpenClaw" not in memory_remains["action"]
     assert compat["warning"] == (
         "Memory search is unavailable because this OpenClaw Node runtime does not provide "
         "SQLite support."

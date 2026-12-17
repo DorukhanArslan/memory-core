@@ -40,17 +40,17 @@ from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer  # noqa: E402
 from pydantic import Field  # noqa: E402
 
 import examples.langgraph_agent as example  # noqa: E402
-from memory_core import (  # noqa: E402
+from memory_remains import (  # noqa: E402
     FeatureFlags,
     HostKit,
     MemoryConfig,
     SessionState,
     ToolCallRepair,
 )
-from memory_core._transcript_repair_constants import DEFAULT_MISSING_TOOL_RESULT_TEXT  # noqa: E402
-from memory_core.adapters.langgraph import transcript_rows  # noqa: E402
-from memory_core.bootstrap import format_session_reset_transcript_prompt  # noqa: E402
-from memory_core.runtime_identity import MEMORY_CORE_RUNTIME_IDENTITY  # noqa: E402
+from memory_remains._transcript_repair_constants import DEFAULT_MISSING_TOOL_RESULT_TEXT  # noqa: E402
+from memory_remains.adapters.langgraph import transcript_rows  # noqa: E402
+from memory_remains.bootstrap import format_session_reset_transcript_prompt  # noqa: E402
+from memory_remains.runtime_identity import MEMORY_REMAINS_RUNTIME_IDENTITY  # noqa: E402
 
 NOW_MS = int(datetime(2026, 9, 29, 12, tzinfo=timezone.utc).timestamp() * 1000)
 TODAY = "2026-09-29"
@@ -222,7 +222,7 @@ def test_runtime_context_reaches_the_model_and_is_optional(tmp_path: Path):
         system, runtime, user = call.messages[:3]
         assert isinstance(system, SystemMessage)
         assert isinstance(runtime, HumanMessage)
-        assert MEMORY_CORE_RUNTIME_IDENTITY.runtime_context_begin in runtime.content
+        assert MEMORY_REMAINS_RUNTIME_IDENTITY.runtime_context_begin in runtime.content
         assert "Channel: terminal" in runtime.content
         assert user.content == "Hello."
     # Without context= the next turn has no block, and none reached the transcript.
@@ -532,7 +532,7 @@ def test_bare_new_saves_session_memory_and_runs_the_reset_turn(tmp_path: Path, m
     assert saved == new.saved.path
     assert 'user: "Our codename is velvetkiwi."' in saved.read_text(encoding="utf-8")
     assert "/new" not in saved.read_text(encoding="utf-8")
-    row = format_session_reset_transcript_prompt("new", MEMORY_CORE_RUNTIME_IDENTITY)
+    row = format_session_reset_transcript_prompt("new", MEMORY_REMAINS_RUNTIME_IDENTITY)
     assert new.reset.transcript_prompt == row
     assert [(message.type, message.content) for message in state["messages"]][0] == ("human", row)
     assert state["messages"][-1].content == "reply 2"
@@ -609,7 +609,7 @@ def _reset_turn(tmp_path: Path, **reset: str):
     )
     fields = {
         "model_prompt": "the model prompt",
-        "transcript_prompt": "[memory-core session new]",
+        "transcript_prompt": "[memory-remains session new]",
         "bootstrap_mode": "full",
         "startup_context": None,
         "prompt": "the model prompt",
@@ -625,7 +625,7 @@ def _no_repair(rows):
 def test_model_input_replaces_only_the_transcript_prompt(tmp_path: Path):
     # Upstream's guard (attempt-llm-boundary.ts:384-460): only a non-blank model prompt that
     # differs from the row, and only while the active user message's text is the row.
-    row = "[memory-core session new]"
+    row = "[memory-remains session new]"
     history = [HumanMessage(row), AIMessage("done")]
 
     def texts(turn, messages):
@@ -650,7 +650,7 @@ def test_model_input_reads_dict_rows(tmp_path: Path):
     turn = _reset_turn(tmp_path)
     call = {"name": "memory_search", "args": {"query": "x"}, "id": "call-1"}
     messages = [
-        HumanMessage("[memory-core session new]"),
+        HumanMessage("[memory-remains session new]"),
         AIMessage("", tool_calls=[call]),
         {"role": "tool", "tool_call_id": "call-1", "content": "{}", "name": "memory_search"},
     ]
@@ -682,7 +682,7 @@ def test_new_keeps_the_session_key_and_rotates_the_session_id(tmp_path: Path):
     assert (old.session_key, old.session_id) == ("thread-1", "id-1")
     assert (new.session_key, new.session_id) == ("thread-1", "id-2")
     assert after["messages"][0].content == format_session_reset_transcript_prompt(
-        "reset", MEMORY_CORE_RUNTIME_IDENTITY
+        "reset", MEMORY_REMAINS_RUNTIME_IDENTITY
     )
     # The new session is a new compaction cycle: its due turn flushes again.
     assert old.entry["memoryFlush"] == new.entry["memoryFlush"]
@@ -838,7 +838,7 @@ def test_model_input_repairs_the_history_before_placing_the_prompts(tmp_path: Pa
     turn = _reset_turn(tmp_path)
     kit = _kit(tmp_path)
     call = {"name": "memory_search", "args": {"query": "x"}, "id": "call-1"}
-    messages = [HumanMessage("[memory-core session new]"), AIMessage("", tool_calls=[call])]
+    messages = [HumanMessage("[memory-remains session new]"), AIMessage("", tool_calls=[call])]
 
     sent = example.model_input(turn, messages, kit.repair_tool_calls)
 
@@ -1209,7 +1209,7 @@ def test_langgraph_doc_usage_runs_the_graph(tmp_path: Path, monkeypatch, capsys)
 
 
 def test_langgraph_doc_lists_the_adapter_exports():
-    import memory_core.adapters as adapters
+    import memory_remains.adapters as adapters
 
     table = _doc().split("### Adapter\n", 1)[1].split("\n### ", 1)[0]
     names = set(re.findall(r"^\| `(\w+)", table, flags=re.MULTILINE))
@@ -1224,7 +1224,7 @@ def test_langgraph_doc_lists_the_adapter_exports():
 
 
 def _trust_kit(root: Path):
-    from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
+    from memory_remains.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
 
     trust = MemoryArtifactProvenanceStore(root.parent / "trust.sqlite")
     kit = HostKit.open(
@@ -1355,8 +1355,8 @@ def test_trust_survives_preparation_or_reset_failure(tmp_path: Path, monkeypatch
 
 
 def test_graph_untrusted_flush_is_quarantined_by_dreaming(tmp_path: Path):
-    from memory_core.consolidation.dreaming import DreamingIngestion, run_dreaming_sweep
-    from memory_core.consolidation.store import read_recall_store, recall_store_path
+    from memory_remains.consolidation.dreaming import DreamingIngestion, run_dreaming_sweep
+    from memory_remains.consolidation.store import read_recall_store, recall_store_path
 
     root = tmp_path / "workspace"
     kit, trust = _trust_kit(root)
@@ -1406,17 +1406,17 @@ def test_graph_flush_retry_exhaustion_or_recovery(tmp_path: Path, recover):
 
 
 def test_graph_host_ingestion_forget_and_fenced_rebuild(tmp_path: Path, monkeypatch):
-    from memory_core import Memory
-    from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
-    from memory_core.consolidation.dreaming import DreamingIngestion, run_dreaming_sweep
-    from memory_core.consolidation.forget import SessionInstance, forget_memory_entries
-    from memory_core.consolidation.origins import (
+    from memory_remains import Memory
+    from memory_remains.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
+    from memory_remains.consolidation.dreaming import DreamingIngestion, run_dreaming_sweep
+    from memory_remains.consolidation.forget import SessionInstance, forget_memory_entries
+    from memory_remains.consolidation.origins import (
         MemoryEntryOriginLedger, MemoryIndexRevisionConflictError,
     )
-    from memory_core.consolidation.session_ingestion import (
+    from memory_remains.consolidation.session_ingestion import (
         SessionCorpusEntry, ingest_session_transcript_signals,
     )
-    from memory_core.session_catalog import MemorySessionCatalog
+    from memory_remains.session_catalog import MemorySessionCatalog
 
     root, host = tmp_path / "workspace", tmp_path / "host"
     # This fixed-clock lineage fixture should not depend on a recency score gate.
@@ -1548,8 +1548,8 @@ def test_graph_memory_search_emits_host_recall_events(tmp_path: Path):
 
 
 def test_host_forget_reports_and_retains_the_session_snapshot(tmp_path: Path):
-    from memory_core.consolidation.forget import forget_memory_entries
-    from memory_core.consolidation.origins import MemoryEntryOriginLedger
+    from memory_remains.consolidation.forget import forget_memory_entries
+    from memory_remains.consolidation.origins import MemoryEntryOriginLedger
 
     root = tmp_path / "workspace"
     kit, trust = _trust_kit(root)

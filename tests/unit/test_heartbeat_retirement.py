@@ -6,13 +6,13 @@ import sys
 
 import pytest
 
-from memory_core.automation import (
+from memory_remains.automation import (
     AutomationJob,
     FileAutomationStore,
     heartbeat_task_declaration_key,
 )
-from memory_core.heartbeat_migration import migrate_heartbeat_md, migrate_heartbeat_tasks
-from memory_core.heartbeat_retirement import retire_heartbeat
+from memory_remains.heartbeat_migration import migrate_heartbeat_md, migrate_heartbeat_tasks
+from memory_remains.heartbeat_retirement import retire_heartbeat
 
 NOW = 2_000_000_000_000
 SOURCE = "Keep this note.\n\ntasks:\n  - name: inbox\n    interval: 1h\n    prompt: Check inbox\n"
@@ -109,7 +109,7 @@ def test_ambiguous_session_id_is_rejected_before_any_write(tmp_path, agent_id):
     assert list(tmp_path.iterdir()) == []
 
 def test_concurrent_repair_command_schedules_each_task_once(tmp_path, monkeypatch):
-    from memory_core.heartbeat_repair import main
+    from memory_remains.heartbeat_repair import main
 
     store = FileAutomationStore(tmp_path)
     source = tmp_path / "HEARTBEAT.md"

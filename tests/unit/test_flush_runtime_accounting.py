@@ -5,15 +5,15 @@ from dataclasses import replace
 
 import pytest
 
-from memory_core.client import Memory
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.host import HostKit, SessionState, TurnUsage
-from memory_core.memory_flush import (
+from memory_remains.client import Memory
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.host import HostKit, SessionState, TurnUsage
+from memory_remains.memory_flush import (
     build_memory_flush_plan,
     resolve_memory_flush_runtime_accounting,
 )
-from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
+from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
 
 NOW = 1_790_375_400_000
 
@@ -56,7 +56,7 @@ def test_empty_maintenance_prompt_does_not_read_output_for_fresh_totals(monkeypa
     def forbidden(_):
         pytest.fail("fresh maintenance unexpectedly scanned transcript usage")
 
-    monkeypatch.setattr("memory_core.usage_normalization.normalize_usage", forbidden)
+    monkeypatch.setattr("memory_remains.usage_normalization.normalize_usage", forbidden)
     result = accounting(fresh(), [event({"input": 175_990, "output": 100_000})])
     assert not result.read_transcript_usage
     assert result.decision.total_tokens == 175_990

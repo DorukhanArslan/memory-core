@@ -1,4 +1,4 @@
-"""Quickstart: an agent host loop with memory from memory-core, for any framework.
+"""Quickstart: an agent host loop with memory from memory-remains, for any framework.
 
 A terminal chat over the host kit. Each turn the kit builds the system prompt and offers the
 memory tools, answers the model's tool calls, and after the reply decides the memory flush: a
@@ -12,7 +12,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any
 
-from memory_core import FeatureFlags, HostKit, MemoryConfig, SessionState, TurnUsage
+from memory_remains import FeatureFlags, HostKit, MemoryConfig, SessionState, TurnUsage
 
 
 def call_my_llm(

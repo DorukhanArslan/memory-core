@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Import the SDK as `memory_remains`. The original `memory_core` import still works.
+- New workspaces use `.memory-remains`. Existing workspaces keep using `.memory-core` without moving files.
+- Use `MEMORY_REMAINS_NOTEBOOK_DIR` for the console. The original `MEMORY_CORE_NOTEBOOK_DIR` setting remains a fallback.
+
 ## 0.2.0
 
 Install `memory-remains` and import `memory_core`. Existing workspaces keep their `.memory-core` state directory.

@@ -2,7 +2,7 @@ from dataclasses import asdict
 
 import pytest
 
-from memory_core.session_catalog import MemorySessionCatalog
+from memory_remains.session_catalog import MemorySessionCatalog
 
 
 def _message(text="Saved fact", *, entry_id="m1"):
@@ -137,7 +137,7 @@ def test_archive_binding_is_a_persisted_identity_not_a_filename_guess(tmp_path):
 
 
 def test_queued_turn_repair_replays_metadata_once_and_rejects_stale_parent(tmp_path):
-    from memory_core.session_transcript_append import SqliteTranscriptMutationConflictError
+    from memory_remains.session_transcript_append import SqliteTranscriptMutationConflictError
 
     catalog = MemorySessionCatalog(tmp_path / "catalog.sqlite", clock_ms=lambda: 1000)
     session_id, key = "test-repair", "agent:main:main"

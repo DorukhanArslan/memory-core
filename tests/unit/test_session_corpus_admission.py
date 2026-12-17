@@ -3,12 +3,12 @@ import os
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.index.sqlite_store import SQLiteMemoryStore
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.session_corpus import MemoryCoreSessionCorpus, is_memory_session_indexable
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.session_corpus import MemoryRemainsSessionCorpus, is_memory_session_indexable
+from memory_remains.workspace import MemoryWorkspace
 
 
 def _message(text="Nebula archive fact", *, system=False):
@@ -24,7 +24,7 @@ def _catalog(tmp_path, **options):
     store.parent.mkdir(parents=True)
     catalog = MemorySessionCatalog(tmp_path / "catalog.sqlite", store_path=store,
                                    clock_ms=lambda: 1000, **options)
-    return catalog, MemoryCoreSessionCorpus(state, catalog=catalog)
+    return catalog, MemoryRemainsSessionCorpus(state, catalog=catalog)
 
 
 def test_catalog_enumeration_and_manager_admission_are_distinct_real_owners(tmp_path):
@@ -96,7 +96,7 @@ def test_nondefault_agent_main_aliases_preserve_the_registered_key_and_canonical
                                    clock_ms=lambda: 1000)
     catalog.upsert_session("agent:main:main", {"sessionId": "legacy-main", "updatedAt": 10})
     catalog.append_events("legacy-main", [_message()])
-    corpus = MemoryCoreSessionCorpus(state, agent_id="ops", catalog=catalog)
+    corpus = MemoryRemainsSessionCorpus(state, agent_id="ops", catalog=catalog)
     entry, = corpus.discover_entries()
     assert entry["agentId"] == "ops"
     assert entry["sessionKey"] == entry["sessionFile"] == "agent:main:main"
@@ -110,7 +110,7 @@ def test_shared_store_unscoped_keys_use_the_actual_configured_default_owner(tmp_
     catalog.upsert_session("agent:ops:direct:alice", {"sessionId": "ops-owned"})
     catalog.append_events("main-owned", [_message()])
     catalog.append_events("ops-owned", [_message()])
-    corpus = MemoryCoreSessionCorpus(tmp_path / "state", agent_id="ops", catalog=catalog)
+    corpus = MemoryRemainsSessionCorpus(tmp_path / "state", agent_id="ops", catalog=catalog)
     assert [entry["sessionId"] for entry in corpus.discover_entries()] == ["ops-owned"]
 
 

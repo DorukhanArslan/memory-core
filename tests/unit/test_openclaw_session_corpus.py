@@ -1,8 +1,8 @@
 import json
 from pathlib import Path
 
-from memory_core.session_corpus import MemoryCoreSessionCorpus
-from memory_core.transcript_tree import select_session_transcript_leaf_controlled_path
+from memory_remains.session_corpus import MemoryRemainsSessionCorpus
+from memory_remains.transcript_tree import select_session_transcript_leaf_controlled_path
 
 
 def test_openclaw_session_corpus_discovers_visible_session_transcripts(tmp_path: Path):
@@ -24,7 +24,7 @@ def test_openclaw_session_corpus_discovers_visible_session_transcripts(tmp_path:
         encoding="utf-8",
     )
 
-    corpus = MemoryCoreSessionCorpus(tmp_path / ".openclaw-state", agent_id="main")
+    corpus = MemoryRemainsSessionCorpus(tmp_path / ".openclaw-state", agent_id="main")
 
     files = corpus.discover_files()
 
@@ -52,7 +52,7 @@ def test_openclaw_session_corpus_renders_chat_text_for_indexing(tmp_path: Path):
         '{"agent:main:session-nebula":{"sessionId":"session-nebula","sessionFile":"session-nebula.jsonl"}}\n',
         encoding="utf-8",
     )
-    corpus = MemoryCoreSessionCorpus(tmp_path / ".openclaw-state", agent_id="main")
+    corpus = MemoryRemainsSessionCorpus(tmp_path / ".openclaw-state", agent_id="main")
 
     text = corpus.read_index_text(corpus.discover_files()[0])
 
@@ -68,7 +68,7 @@ def test_openclaw_session_corpus_indexes_all_branches_in_file_order(tmp_path: Pa
     Mirrors OpenClaw memory ingestion
     (packages/memory-host-sdk/src/host/session-files.ts buildSessionEntry), which
     never calls the transcript-tree helpers. The active-branch view stays
-    available to readers through memory_core.transcript_tree
+    available to readers through memory_remains.transcript_tree
     (src/agents/cli-runner/session-history.ts reader pattern).
     """
     sessions_dir = tmp_path / ".openclaw-state" / "agents" / "main" / "sessions"
@@ -90,7 +90,7 @@ def test_openclaw_session_corpus_indexes_all_branches_in_file_order(tmp_path: Pa
         '{"agent:main:session-branchy":{"sessionId":"session-branchy","sessionFile":"session-branchy.jsonl"}}\n',
         encoding="utf-8",
     )
-    corpus = MemoryCoreSessionCorpus(tmp_path / ".openclaw-state", agent_id="main")
+    corpus = MemoryRemainsSessionCorpus(tmp_path / ".openclaw-state", agent_id="main")
 
     file = corpus.discover_files()[0]
 
@@ -126,7 +126,7 @@ def test_openclaw_session_corpus_indexes_side_append_entries_in_file_order(tmp_p
         '{"agent:main:session-side":{"sessionId":"session-side","sessionFile":"session-side.jsonl"}}\n',
         encoding="utf-8",
     )
-    corpus = MemoryCoreSessionCorpus(tmp_path / ".openclaw-state", agent_id="main")
+    corpus = MemoryRemainsSessionCorpus(tmp_path / ".openclaw-state", agent_id="main")
 
     text = corpus.read_index_text(corpus.discover_files()[0])
 
@@ -155,7 +155,7 @@ def test_openclaw_session_corpus_keeps_file_order_without_leaf_controls(tmp_path
         '{"agent:main:session-flat":{"sessionId":"session-flat","sessionFile":"session-flat.jsonl"}}\n',
         encoding="utf-8",
     )
-    corpus = MemoryCoreSessionCorpus(tmp_path / ".openclaw-state", agent_id="main")
+    corpus = MemoryRemainsSessionCorpus(tmp_path / ".openclaw-state", agent_id="main")
 
     text = corpus.read_index_text(corpus.discover_files()[0])
 
@@ -175,7 +175,7 @@ def test_openclaw_session_corpus_ignores_unregistered_transcripts(tmp_path: Path
     )
     (sessions_dir / "sessions.json").write_text("{}\n", encoding="utf-8")
 
-    corpus = MemoryCoreSessionCorpus(tmp_path / ".openclaw-state", agent_id="main")
+    corpus = MemoryRemainsSessionCorpus(tmp_path / ".openclaw-state", agent_id="main")
 
     assert corpus.discover_files() == []
 
@@ -198,8 +198,8 @@ def _write_single_session(state_dir: Path, rows: list[tuple[str, object]]) -> No
 
 
 def test_openclaw_session_corpus_drops_heartbeat_rows(tmp_path: Path):
-    from memory_core.heartbeat import HEARTBEAT_PROMPT
-    from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
+    from memory_remains.heartbeat import HEARTBEAT_PROMPT
+    from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
 
     state_dir = tmp_path / ".openclaw-state"
     _write_single_session(
@@ -207,7 +207,7 @@ def test_openclaw_session_corpus_drops_heartbeat_rows(tmp_path: Path):
         [
             ("user", HEARTBEAT_PROMPT),
             ("assistant", "HEARTBEAT_OK"),
-            ("user", "[memory-core heartbeat poll]"),
+            ("user", "[memory-remains heartbeat poll]"),
             ("assistant", [{"type": "text", "text": " HEARTBEAT_OK "}]),
             ("user", "[OpenClaw heartbeat poll]"),
             ("assistant", "**HEARTBEAT_OK**"),
@@ -216,8 +216,8 @@ def test_openclaw_session_corpus_drops_heartbeat_rows(tmp_path: Path):
         ],
     )
 
-    default_corpus = MemoryCoreSessionCorpus(state_dir)
-    compat_corpus = MemoryCoreSessionCorpus(
+    default_corpus = MemoryRemainsSessionCorpus(state_dir)
+    compat_corpus = MemoryRemainsSessionCorpus(
         state_dir, runtime_identity=OPENCLAW_COMPAT_RUNTIME_IDENTITY
     )
 
@@ -228,7 +228,7 @@ def test_openclaw_session_corpus_drops_heartbeat_rows(tmp_path: Path):
         "User: What is Project Nebula?\n"
     )
     assert compat_corpus.read_index_text(compat_corpus.discover_files()[0]) == (
-        "User: [memory-core heartbeat poll]\n"
+        "User: [memory-remains heartbeat poll]\n"
         "Assistant: **HEARTBEAT_OK**\n"
         f"User: {HEARTBEAT_PROMPT} Also check the queue.\n"
         "User: What is Project Nebula?\n"
@@ -249,7 +249,7 @@ def test_openclaw_session_corpus_drops_silent_replies(tmp_path: Path):
             ("assistant", "Here is a helpful response.\n\nNO_REPLY"),
         ],
     )
-    corpus = MemoryCoreSessionCorpus(state_dir)
+    corpus = MemoryRemainsSessionCorpus(state_dir)
 
     assert corpus.read_index_text(corpus.discover_files()[0]) == (
         "User: Check the queue.\n"

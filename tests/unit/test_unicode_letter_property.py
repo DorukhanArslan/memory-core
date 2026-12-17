@@ -8,10 +8,10 @@ import re
 
 import pytest
 
-from memory_core import _unicode_letter_ranges as facts
-from memory_core.project_name import PACKAGE_NAME
-from memory_core.redact_user_patterns import compile_config_regex
-from memory_core.unicode_letter_property import LETTER_PROPERTY_ALIASES, letter_property_class_body
+from memory_remains import _unicode_letter_ranges as facts
+from memory_remains.project_name import PACKAGE_NAME
+from memory_remains.redact_user_patterns import compile_config_regex
+from memory_remains.unicode_letter_property import LETTER_PROPERTY_ALIASES, letter_property_class_body
 from scripts.generate_unicode_letter_ranges import render_module
 
 

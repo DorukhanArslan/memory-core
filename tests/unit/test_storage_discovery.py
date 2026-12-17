@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from equivalence.storage_discovery import build_storage_discovery_cases, run_storage_discovery
-from memory_core.workspace import MemorySourceScanError, MemoryWorkspace, list_memory_files
+from memory_remains.workspace import MemorySourceScanError, MemoryWorkspace, list_memory_files
 
 
 def test_user_profile_is_a_default_indexed_root(tmp_path: Path):

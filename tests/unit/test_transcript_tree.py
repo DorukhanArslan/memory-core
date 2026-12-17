@@ -1,6 +1,6 @@
 """Check transcript branch selection and reset boundaries."""
 
-from memory_core.transcript_tree import (
+from memory_remains.transcript_tree import (
     UNSET,
     is_canonical_session_transcript_entry,
     is_session_transcript_leaf_control,

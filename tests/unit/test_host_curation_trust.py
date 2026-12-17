@@ -5,13 +5,13 @@ import threading
 
 import pytest
 
-import memory_core.curation as curation_module
-from memory_core.client import Memory
-from memory_core.config import MemoryConfig
-from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
-from memory_core.flags import FeatureFlags
-from memory_core.host import HostKit, SessionState
-from memory_core.memory_write_provenance import MemoryWriteProvenanceObserver
+import memory_remains.curation as curation_module
+from memory_remains.client import Memory
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
+from memory_remains.flags import FeatureFlags
+from memory_remains.host import HostKit, SessionState
+from memory_remains.memory_write_provenance import MemoryWriteProvenanceObserver
 
 
 NOW = 1_794_182_400_000

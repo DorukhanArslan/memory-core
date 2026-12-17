@@ -4,7 +4,7 @@ from collections.abc import AsyncIterable, AsyncIterator, Callable, Mapping
 from pathlib import Path
 from typing import Any, Literal, assert_type
 
-from memory_core import (
+from memory_remains import (
     EmbeddingProvider,
     FeatureFlags,
     HostKit,
@@ -20,15 +20,15 @@ from memory_core import (
     TurnState,
     TurnUsage,
 )
-from memory_core.adapters.langgraph import tool_messages, transcript_rows, turn_usage
-from memory_core.host import FlushOutcome, FlushRequest
-from memory_core.host.managed_index import ManagedSQLiteMemoryStore
-from memory_core.host.managed_session import ManagedHostSession, ManagedHostSessionRunner, ManagedHostTurnOutcome
-from memory_core.host.session_publication import SessionPublicationController
-from memory_core.index.hybrid import HybridResult
-from memory_core.workspace import MemoryWorkspace
-from memory_core.session_catalog import MemorySessionCatalog, SessionTranscriptChange
-from memory_core.live import (
+from memory_remains.adapters.langgraph import tool_messages, transcript_rows, turn_usage
+from memory_remains.host import FlushOutcome, FlushRequest
+from memory_remains.host.managed_index import ManagedSQLiteMemoryStore
+from memory_remains.host.managed_session import ManagedHostSession, ManagedHostSessionRunner, ManagedHostTurnOutcome
+from memory_remains.host.session_publication import SessionPublicationController
+from memory_remains.index.hybrid import HybridResult
+from memory_remains.workspace import MemoryWorkspace
+from memory_remains.session_catalog import MemorySessionCatalog, SessionTranscriptChange
+from memory_remains.live import (
     JsonlTraceSink,
     LiveTurnContext,
     LiveTurnEvent,

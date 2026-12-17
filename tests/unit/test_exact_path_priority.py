@@ -5,13 +5,13 @@ import sqlite3
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.index.keyword_search import (
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.index.keyword_search import (
     KeywordHit, limit_keyword_search_hits, merge_keyword_search_hits,
     normalized_literal_contains, prepare_exact_path_matcher,
 )
-from memory_core.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
 
 
 @pytest.mark.parametrize("query,path,specificity", [
@@ -162,7 +162,7 @@ def test_path_source_filter_and_first_chunk_order_own_the_projected_payload(tmp_
 
 
 def test_path_and_first_chunk_payload_share_the_statement_snapshot(tmp_path, monkeypatch):
-    import memory_core.index.sqlite_store as owner
+    import memory_remains.index.sqlite_store as owner
 
     store = make_store(tmp_path)
     with store.connect() as db:

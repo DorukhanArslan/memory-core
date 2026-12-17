@@ -9,8 +9,8 @@ from typing import Any
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.consolidation import (
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation import (
     DeepConsolidation,
     LlmConsolidationOptions,
     append_consolidation_skipped_summary,
@@ -20,19 +20,19 @@ from memory_core.consolidation import (
     record_short_term_recalls,
     run_dreaming_sweep,
 )
-from memory_core.consolidation.policy import DeepDreamingPolicy
-from memory_core.consolidation.llm_consolidation import (
+from memory_remains.consolidation.policy import DeepDreamingPolicy
+from memory_remains.consolidation.llm_consolidation import (
     ConsolidationRequest,
     _normalize_comparable_fact,
 )
-from memory_core.consolidation.markers import (
-    MEMORY_CORE_PROMOTION_MARKER_PREFIX,
+from memory_remains.consolidation.markers import (
+    MEMORY_REMAINS_PROMOTION_MARKER_PREFIX,
     OPENCLAW_PROMOTION_MARKER_PREFIX,
     extract_promotion_markers,
 )
-from memory_core.embeddings.base import FakeEmbeddingProvider
-from memory_core.index.sqlite_store import SQLiteMemoryStore
-from memory_core.consolidation.curated_annotations import extract_project_keys_from_curated_entry
+from memory_remains.embeddings.base import FakeEmbeddingProvider
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.consolidation.curated_annotations import extract_project_keys_from_curated_entry
 
 NOW_MS = 1779811200000
 KEY = "memory:memory/2026-05-08.md:3:3"
@@ -299,7 +299,7 @@ def test_non_unicode_ignore_case_does_not_fold_non_ascii() -> None:
 def test_curated_project_annotation_and_markers_fold_like_js() -> None:
     keys = extract_project_keys_from_curated_entry("- fact <!-- PROJECT: alpha -->")
     assert keys.keys == ("alpha",)
-    assert extract_promotion_markers(f"<!-- {MEMORY_CORE_PROMOTION_MARKER_PREFIX}abc -->") == ["abc"]
+    assert extract_promotion_markers(f"<!-- {MEMORY_REMAINS_PROMOTION_MARKER_PREFIX}abc -->") == ["abc"]
     assert extract_promotion_markers(f"<!-- {OPENCLAW_PROMOTION_MARKER_PREFIX.upper()}abc -->") == [
         "abc"
     ]
@@ -308,7 +308,7 @@ def test_curated_project_annotation_and_markers_fold_like_js() -> None:
 
 @pytest.mark.parametrize("separator", ["\r\n", "\r"])
 def test_real_consolidation_preimage_keeps_original_line_endings_and_hash(tmp_path, separator):
-    from memory_core.consolidation.llm_consolidation import hash_memory_content
+    from memory_remains.consolidation.llm_consolidation import hash_memory_content
 
     before = MEMORY.replace("\n", separator)
     config, store = _workspace(tmp_path, memory=before)

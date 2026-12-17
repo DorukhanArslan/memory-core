@@ -5,7 +5,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
-from memory_core import FeatureFlags, Memory, MemoryConfig
+from memory_remains import FeatureFlags, Memory, MemoryConfig
 
 
 def open_memory(root: Path) -> Memory:

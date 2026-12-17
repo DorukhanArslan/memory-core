@@ -12,17 +12,17 @@ import threading
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.consolidation.forget import forget_memory_entries
-from memory_core.consolidation.origins import MemoryEntryOrigin, MemoryEntryOriginLedger
-from memory_core.flags import FeatureFlags
-from memory_core.host.managed_index import ManagedSQLiteMemoryStore
-from memory_core.index.identity import INDEX_SYNC_TABLE, MEMORY_INDEX_META_KEY
-from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.tools.memory_search import MemorySearchToolContext
-from memory_core.tools.search_factory import create_memory_search_tool
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation.forget import forget_memory_entries
+from memory_remains.consolidation.origins import MemoryEntryOrigin, MemoryEntryOriginLedger
+from memory_remains.flags import FeatureFlags
+from memory_remains.host.managed_index import ManagedSQLiteMemoryStore
+from memory_remains.index.identity import INDEX_SYNC_TABLE, MEMORY_INDEX_META_KEY
+from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.tools.memory_search import MemorySearchToolContext
+from memory_remains.tools.search_factory import create_memory_search_tool
+from memory_remains.workspace import MemoryWorkspace
 
 
 NOW = 1_794_614_400_000
@@ -87,14 +87,14 @@ def test_fresh_process_query_pins_the_purged_generation_before_its_full_backgrou
     source = """
 import json,sys,threading
 from pathlib import Path
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.host.managed_index import ManagedSQLiteMemoryStore
-from memory_core.index.identity import INDEX_SYNC_TABLE
-from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
-from memory_core.tools.memory_search import MemorySearchToolContext
-from memory_core.tools.search_factory import create_memory_search_tool
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.host.managed_index import ManagedSQLiteMemoryStore
+from memory_remains.index.identity import INDEX_SYNC_TABLE
+from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
+from memory_remains.tools.memory_search import MemorySearchToolContext
+from memory_remains.tools.search_factory import create_memory_search_tool
+from memory_remains.workspace import MemoryWorkspace
 config=MemoryConfig(Path(sys.argv[1]),store_path=Path(sys.argv[2]),citation_mode='off',
     session_search=False,flags=FeatureFlags(vector_search=False,temporal_decay=False))
 workspace=MemoryWorkspace(config.workspace_dir,index_sources=['memory'])

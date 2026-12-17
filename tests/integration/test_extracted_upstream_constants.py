@@ -5,12 +5,12 @@ from pathlib import Path
 
 import pytest
 
-from memory_core._memory_flush_constants import (
+from memory_remains._memory_flush_constants import (
     DEFAULT_MEMORY_FLUSH_PROMPT,
     DEFAULT_MEMORY_FLUSH_SOFT_TOKENS,
     SESSION_TOTAL_TOKENS_VERSION,
 )
-from memory_core.index.identity import MEMORY_CHUNKING_VERSION
+from memory_remains.index.identity import MEMORY_CHUNKING_VERSION
 
 
 @pytest.mark.skipif(not os.environ.get("OPENCLAW_ORACLE_REPO"), reason="requires the OpenClaw source checkout")

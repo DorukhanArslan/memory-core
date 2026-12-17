@@ -3,14 +3,14 @@
 import json
 from dataclasses import replace
 
-from memory_core import FeatureFlags, Memory, MemoryConfig
-from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
-from memory_core.consolidation.managed_dreaming import (
+from memory_remains import FeatureFlags, Memory, MemoryConfig
+from memory_remains.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
+from memory_remains.consolidation.managed_dreaming import (
     DREAMING_EVENT_TEXT, DreamingWorkspace, ManagedDreamingOptions, run_managed_dreaming_turn,
 )
-from memory_core.consolidation.policy import DeepDreamingPolicy
-from memory_core.consolidation.store import phase_signal_store_path, read_canonical_phase_signal_store
-from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
+from memory_remains.consolidation.policy import DeepDreamingPolicy
+from memory_remains.consolidation.store import phase_signal_store_path, read_canonical_phase_signal_store
+from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
 
 NOW = 1797076800000
 DAY = "2026-12-12"
@@ -116,7 +116,7 @@ def test_cron_dispatch_rejection_is_local_to_each_workspace(tmp_path, caplog):
         if len(submissions) <= 2:
             raise RuntimeError("queue full")
 
-    caplog.set_level("INFO", logger="memory_core.consolidation.managed_dreaming")
+    caplog.set_level("INFO", logger="memory_remains.consolidation.managed_dreaming")
     result = run_managed_dreaming_turn(
         trigger="cron", cleaned_body=DREAMING_EVENT_TEXT, workspaces=targets, now_ms=lambda: NOW,
         options=ManagedDreamingOptions(separate_reports=True), submit_narrative=submit,

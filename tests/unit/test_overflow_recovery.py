@@ -1,4 +1,4 @@
-from memory_core.overflow_recovery import (
+from memory_remains.overflow_recovery import (
     MAX_OVERFLOW_COMPACTION_ATTEMPTS,
     classify_overflow_error,
     decide_provider_overflow_recovery,
@@ -119,7 +119,7 @@ def test_provider_overflow_recovery_gives_up_after_three_compaction_attempts():
 
 
 def test_provider_request_size_ceiling_gives_up_without_compaction():
-    from memory_core.overflow_recovery import is_provider_request_size_ceiling_error
+    from memory_remains.overflow_recovery import is_provider_request_size_ceiling_error
 
     text = "Rate limit: TPM limit 30,000, requested 45,000 tokens: context overflow: prompt too large"
     assert is_provider_request_size_ceiling_error(text) is True
@@ -132,7 +132,7 @@ def test_provider_request_size_ceiling_gives_up_without_compaction():
 
 
 def test_replay_unsafe_attempt_continues_from_transcript_and_cautions_on_give_up():
-    from memory_core.overflow_recovery import CONTINUATION_PROMPT, SIDE_EFFECT_CAUTION
+    from memory_remains.overflow_recovery import CONTINUATION_PROMPT, SIDE_EFFECT_CAUTION
 
     retry = decide_provider_overflow_recovery(
         error_text="Context overflow: prompt too large for the model.",

@@ -2,9 +2,9 @@
 
 import pytest
 
-from memory_core import MemoryConfig
-from memory_core.consolidation.recall import record_short_term_phase_signals, record_short_term_recalls
-from memory_core.consolidation.store import phase_signal_store_path, recall_store_path
+from memory_remains import MemoryConfig
+from memory_remains.consolidation.recall import record_short_term_phase_signals, record_short_term_recalls
+from memory_remains.consolidation.store import phase_signal_store_path, recall_store_path
 
 NOW = 1_800_000_000_000
 

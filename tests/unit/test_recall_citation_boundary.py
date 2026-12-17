@@ -4,8 +4,8 @@ from copy import deepcopy
 
 import pytest
 
-from memory_core.consolidation.recall import undecorate_search_results
-from memory_core.tools.citations import build_memory_search_presentation
+from memory_remains.consolidation.recall import undecorate_search_results
+from memory_remains.tools.citations import build_memory_search_presentation
 
 
 def _row():

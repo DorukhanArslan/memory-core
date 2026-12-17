@@ -16,13 +16,13 @@ from fastapi import HTTPException
 
 from demo.console import as_data
 from demo.provider import observe, request_key
-from memory_core.project_name import STATE_DIRNAME
+from memory_remains.project_name import workspace_state_dir
 
 MAX_DIFF_BYTES = 96 * 1024
 
 
 def connect(console):
-    return sqlite3.connect(console.root / STATE_DIRNAME / "console-history.sqlite", timeout=30)
+    return sqlite3.connect(workspace_state_dir(console.root) / "console-history.sqlite", timeout=30)
 
 
 def initialize(console):

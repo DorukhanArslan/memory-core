@@ -4,9 +4,9 @@ from pathlib import Path
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.supplements import RegisteredMemoryCorpusSupplement, StaticMemoryCorpusSupplement
-from memory_core.tools.memory_get import (
+from memory_remains.config import MemoryConfig
+from memory_remains.supplements import RegisteredMemoryCorpusSupplement, StaticMemoryCorpusSupplement
+from memory_remains.tools.memory_get import (
     build_memory_read_result,
     build_memory_read_result_from_slice,
     execute_memory_get_tool,

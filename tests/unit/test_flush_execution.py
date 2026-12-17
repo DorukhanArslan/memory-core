@@ -6,11 +6,11 @@ from copy import deepcopy
 
 import pytest
 
-from memory_core.client import Memory
-from memory_core.config import MemoryConfig
-from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
-from memory_core.flags import FeatureFlags
-from memory_core.host import HostKit, SessionState, TurnUsage
+from memory_remains.client import Memory
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
+from memory_remains.flags import FeatureFlags
+from memory_remains.host import HostKit, SessionState, TurnUsage
 
 
 NOW_MS = 1_790_375_400_000

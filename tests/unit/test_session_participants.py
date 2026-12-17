@@ -6,8 +6,8 @@ import sqlite3
 
 import pytest
 
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.tools.common import MemoryToolError
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.tools.common import MemoryToolError
 
 KEY = 'agent:main:dm:alice'
 
@@ -200,11 +200,11 @@ def test_admission_metadata_projects_source_facts_and_excludes_participation_agg
     {'acp': {}},
 ])
 def test_omitted_window_source_facts_survive_metadata_replacement_and_retention(tmp_path, facts):
-    from memory_core.session_corpus import MemoryCoreSessionCorpus
+    from memory_remains.session_corpus import MemoryRemainsSessionCorpus
 
     state = tmp_path / 'state'
     catalog = MemorySessionCatalog(tmp_path / 'c.db', clock_ms=lambda: 1000)
-    corpus = MemoryCoreSessionCorpus(state, catalog=catalog)
+    corpus = MemoryRemainsSessionCorpus(state, catalog=catalog)
     event = {'type': 'message', 'message': {'role': 'user', 'content': 'Cedar private history'}}
     catalog.upsert_session(KEY, {'sessionId': 'old', 'updatedAt': 10, 'label': 'old label', **facts})
     catalog.replace_events('old', [event])

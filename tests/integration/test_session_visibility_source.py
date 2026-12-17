@@ -2,8 +2,8 @@
 
 import json
 
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.session_visibility import (
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.session_visibility import (
     SessionVisibilityContext,
     SessionVisibilityPolicy,
     filter_memory_search_hits_by_session_visibility,

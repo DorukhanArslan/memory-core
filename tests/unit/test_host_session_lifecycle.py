@@ -8,13 +8,13 @@ import threading
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.host.lifecycle import HostModelResult, HostSessionRunner
-from memory_core.host.session import SessionState, TurnUsage
-from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.turn_tool_dispatch import TurnTool
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.host.lifecycle import HostModelResult, HostSessionRunner
+from memory_remains.host.session import SessionState, TurnUsage
+from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.turn_tool_dispatch import TurnTool
 
 
 NOW = 1_794_182_400_000
@@ -79,7 +79,7 @@ def test_daily_note_date_in_model_request_and_file(tmp_path, options, date_args,
 
 
 def test_public_model_failure_masks_registered_credentials(tmp_path):
-    from memory_core import secret_registry
+    from memory_remains import secret_registry
 
     assert not secret_registry.capture_secret_redaction_registry_snapshot().values
     secret_registry.register_secret_value_for_redaction("fixture-secret-7")

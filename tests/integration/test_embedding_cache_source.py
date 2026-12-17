@@ -4,9 +4,9 @@ import json
 
 import httpx
 
-from memory_core import Memory, MemoryConfig
-from memory_core.embeddings.openai_compatible import OpenAICompatibleEmbeddingProvider
-from memory_core.index.embedding_cache import decode_memory_embedding, encode_memory_embedding
+from memory_remains import Memory, MemoryConfig
+from memory_remains.embeddings.openai_compatible import OpenAICompatibleEmbeddingProvider
+from memory_remains.index.embedding_cache import decode_memory_embedding, encode_memory_embedding
 
 
 def test_embedding_reuse_and_dimension_repair(tmp_path, monkeypatch, run_openclaw_probe):

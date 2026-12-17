@@ -11,13 +11,13 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
-from memory_core.model_tool_result import sanitize_tool_result
-from memory_core.redact import LoggingConfig
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.session_context import convert_to_llm
-from memory_core.tool_result_persistence import settle_session_tool_result
-from memory_core.turn_tool_dispatch import TurnTool, TurnToolDispatcher
-from memory_core.turn_trust import TurnTrust, build_tool_execution_error_result, build_tool_result_message
+from memory_remains.model_tool_result import sanitize_tool_result
+from memory_remains.redact import LoggingConfig
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.session_context import convert_to_llm
+from memory_remains.tool_result_persistence import settle_session_tool_result
+from memory_remains.turn_tool_dispatch import TurnTool, TurnToolDispatcher
+from memory_remains.turn_trust import TurnTrust, build_tool_execution_error_result, build_tool_result_message
 
 
 def _ensure_session(catalog: MemorySessionCatalog, session_key: str, session_id: str, now_ms: int) -> None:

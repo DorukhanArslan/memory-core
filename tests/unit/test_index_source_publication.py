@@ -10,19 +10,19 @@ import threading
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.consolidation.origins import MemoryEntryOriginLedger, MemoryIndexRevisionConflictError
-from memory_core.embeddings.base import FakeEmbeddingProvider
-from memory_core.flags import FeatureFlags
-from memory_core.index.identity import INDEX_SYNC_TABLE, MEMORY_INDEX_META_KEY
-from memory_core.index.sqlite_store import (
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation.origins import MemoryEntryOriginLedger, MemoryIndexRevisionConflictError
+from memory_remains.embeddings.base import FakeEmbeddingProvider
+from memory_remains.flags import FeatureFlags
+from memory_remains.index.identity import INDEX_SYNC_TABLE, MEMORY_INDEX_META_KEY
+from memory_remains.index.sqlite_store import (
     MemoryIndexRequiresFullReindexError,
     MemoryIndexSourceChangedError,
     SQLiteMemoryStore,
 )
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.session_corpus import MemoryCoreSessionCorpus
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.session_corpus import MemoryRemainsSessionCorpus
+from memory_remains.workspace import MemoryWorkspace
 
 
 NOW = 1_794_182_400_000
@@ -118,13 +118,13 @@ def test_source_wide_reconciliation_removes_stale_sessions_and_adds_real_new_one
 def test_selection_reads_no_unselected_memory_or_transcript_projection(tmp_path, monkeypatch):
     store, workspace, catalog = _owner(tmp_path)
     _append(catalog, "first", "Selected original source changed.", "first-two")
-    original = MemoryCoreSessionCorpus.read_index_entry
+    original = MemoryRemainsSessionCorpus.read_index_entry
 
     def selected_only(corpus, file, **options):
         assert file.rel_path == "sessions/main/first.jsonl"
         return original(corpus, file, **options)
 
-    monkeypatch.setattr(MemoryCoreSessionCorpus, "read_index_entry", selected_only)
+    monkeypatch.setattr(MemoryRemainsSessionCorpus, "read_index_entry", selected_only)
     monkeypatch.setattr(workspace, "discover_memory_files", lambda: pytest.fail("An unselected memory corpus was read"))
 
     assert store.reindex_sources(workspace, sources={"sessions"}, paths={"sessions/main/first.jsonl"}) == 1

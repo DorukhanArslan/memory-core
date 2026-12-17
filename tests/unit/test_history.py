@@ -1,4 +1,4 @@
-from memory_core.history import get_history_limit_from_session_key, limit_history_turns
+from memory_remains.history import get_history_limit_from_session_key, limit_history_turns
 
 
 def _message(role: str, text: str) -> dict[str, object]:

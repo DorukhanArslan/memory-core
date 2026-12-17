@@ -5,21 +5,21 @@ import threading
 
 import pytest
 
-import memory_core.tools.memory_search as search_module
-from memory_core.client import Memory
-from memory_core.config import MemoryConfig
-from memory_core.consolidation.origins import MemoryEntryOriginLedger
-from memory_core.consolidation.store import read_recall_store, recall_store_path
-from memory_core.flags import FeatureFlags
-from memory_core.embeddings.base import FakeEmbeddingProvider
-from memory_core.host import HostKit, SessionState
-from memory_core.runtime_identity import MEMORY_CORE_RUNTIME_IDENTITY, OPENCLAW_COMPAT_RUNTIME_IDENTITY
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.session_visibility import SessionVisibilityContext, SessionVisibilityPolicy
-from memory_core.supplements import StaticMemoryCorpusSupplement
-from memory_core.tools.memory_search import MemorySearchToolContext, execute_memory_search_tool, reset_memory_search_tool_cooldowns
-from memory_core.tools.common import MemoryToolError
-from memory_core.tools.search_factory import create_memory_search_tool
+import memory_remains.tools.memory_search as search_module
+from memory_remains.client import Memory
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation.origins import MemoryEntryOriginLedger
+from memory_remains.consolidation.store import read_recall_store, recall_store_path
+from memory_remains.flags import FeatureFlags
+from memory_remains.embeddings.base import FakeEmbeddingProvider
+from memory_remains.host import HostKit, SessionState
+from memory_remains.runtime_identity import MEMORY_REMAINS_RUNTIME_IDENTITY, OPENCLAW_COMPAT_RUNTIME_IDENTITY
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.session_visibility import SessionVisibilityContext, SessionVisibilityPolicy
+from memory_remains.supplements import StaticMemoryCorpusSupplement
+from memory_remains.tools.memory_search import MemorySearchToolContext, execute_memory_search_tool, reset_memory_search_tool_cooldowns
+from memory_remains.tools.common import MemoryToolError
+from memory_remains.tools.search_factory import create_memory_search_tool
 
 NOW = 1794614400000
 REQUESTER = "agent:main:direct:requester"
@@ -46,7 +46,7 @@ def _entries(memory):
     return read_recall_store(recall_store_path(memory.workspace.root), NOW)["entries"]
 
 
-@pytest.mark.parametrize("identity", [MEMORY_CORE_RUNTIME_IDENTITY, OPENCLAW_COMPAT_RUNTIME_IDENTITY])
+@pytest.mark.parametrize("identity", [MEMORY_REMAINS_RUNTIME_IDENTITY, OPENCLAW_COMPAT_RUNTIME_IDENTITY])
 def test_factory_default_records_raw_surfaced_hit_once_with_actual_event_and_timezone(memory, identity):
     events = []
     tool = _tool(memory, runtime_identity=identity, on_event=events.append, dreaming_timezone="America/Los_Angeles")

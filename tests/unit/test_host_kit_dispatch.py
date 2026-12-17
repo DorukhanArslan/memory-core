@@ -8,18 +8,18 @@ import threading
 
 import pytest
 
-import memory_core.host.kit as kit_module
-import memory_core.tools.search_factory as search_factory_module
-from memory_core.client import Memory
-from memory_core.config import MemoryConfig
-from memory_core.consolidation import record_short_term_recalls, undecorate_search_results
-from memory_core.consolidation.store import recall_store_path
-from memory_core.flags import FeatureFlags
-from memory_core.host import HostKit, SessionState
-from memory_core.tools.common import MemoryToolError, MemoryToolInputError
-from memory_core.tools.memory_get import execute_memory_get_tool
-from memory_core.tools.memory_search import MemorySearchToolContext, execute_memory_search_tool
-from memory_core.tools.search_factory import create_memory_search_tool
+import memory_remains.host.kit as kit_module
+import memory_remains.tools.search_factory as search_factory_module
+from memory_remains.client import Memory
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation import record_short_term_recalls, undecorate_search_results
+from memory_remains.consolidation.store import recall_store_path
+from memory_remains.flags import FeatureFlags
+from memory_remains.host import HostKit, SessionState
+from memory_remains.tools.common import MemoryToolError, MemoryToolInputError
+from memory_remains.tools.memory_get import execute_memory_get_tool
+from memory_remains.tools.memory_search import MemorySearchToolContext, execute_memory_search_tool
+from memory_remains.tools.search_factory import create_memory_search_tool
 
 NOW_MS = 1_790_375_400_000  # 2026-09-25 22:30 UTC
 SESSION = SessionState.new(session_key="agent:main:main", session_id="s1")
@@ -63,7 +63,7 @@ def _files(root) -> dict[str, bytes]:
     return {
         path.relative_to(root).as_posix(): path.read_bytes()
         for path in sorted(root.rglob("*"))
-        if path.is_file() and ".memory-core" not in path.parts
+        if path.is_file() and ".memory-remains" not in path.parts
     }
 
 

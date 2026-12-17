@@ -1,1 +1,1 @@
-"""Runnable examples for memory-core."""
+"""Runnable examples for memory-remains."""

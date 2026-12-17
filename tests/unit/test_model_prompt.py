@@ -6,18 +6,18 @@ import json
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.current_time import format_current_time_line, resolve_cron_style_now
-from memory_core.flags import FeatureFlags
-from memory_core.host import HistoryReplayContext, HostModelResult, HostSessionRunner, RuntimePromptInput, SessionState
-from memory_core.compaction_replay import ReplayModel
-from memory_core.model_prompt import normalize_model_messages, serialize_model_tool_json
-from memory_core.runtime_context_prompt import project_runtime_context_fragments, resolve_runtime_context_prompt_parts
-from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY as IDENTITY
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.session_visibility import resolve_memory_search_source_policy
-from memory_core.tools.get_factory import create_memory_get_tool
-from memory_core.turn_tool_dispatch import TurnTool
+from memory_remains.config import MemoryConfig
+from memory_remains.current_time import format_current_time_line, resolve_cron_style_now
+from memory_remains.flags import FeatureFlags
+from memory_remains.host import HistoryReplayContext, HostModelResult, HostSessionRunner, RuntimePromptInput, SessionState
+from memory_remains.compaction_replay import ReplayModel
+from memory_remains.model_prompt import normalize_model_messages, serialize_model_tool_json
+from memory_remains.runtime_context_prompt import project_runtime_context_fragments, resolve_runtime_context_prompt_parts
+from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY as IDENTITY
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.session_visibility import resolve_memory_search_source_policy
+from memory_remains.tools.get_factory import create_memory_get_tool
+from memory_remains.turn_tool_dispatch import TurnTool
 
 NOW = 1_767_225_600_000
 KEY, SESSION = "agent:main:main", "model-prompt-session"

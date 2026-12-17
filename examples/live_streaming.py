@@ -5,15 +5,15 @@ from collections.abc import AsyncIterator
 import json
 from pathlib import Path
 
-from memory_core.bootstrap import initialize_agent_workspace
-from memory_core.live import (
+from memory_remains.bootstrap import initialize_agent_workspace
+from memory_remains.live import (
     JsonlTraceSink,
     LiveIdentityStore,
     LiveSDKConfig,
     LiveTurnContext,
     SubjectMemory,
 )
-from memory_core.project_name import RUNTIME_SLUG
+from memory_remains.project_name import workspace_state_dir
 
 
 async def fake_streaming_llm(messages: list[dict[str, str]]) -> AsyncIterator[str]:
@@ -94,7 +94,7 @@ async def record_session_summary(workspace_dir: str | Path) -> str:
 
 
 def seed_identity(workspace_dir: str | Path) -> None:
-    # Seed the default memory-core layout with this example's own text. Files without
+    # Seed the default memory-remains layout with this example's own text. Files without
     # a template are created empty and are not injected; seed_bootstrap=False
     # skips BOOTSTRAP.md because a live host has no first-run ritual.
     initialize_agent_workspace(
@@ -113,7 +113,7 @@ def seed_identity(workspace_dir: str | Path) -> None:
 
 
 async def main() -> None:
-    workspace_dir = Path(f".{RUNTIME_SLUG}-live-example")
+    workspace_dir = workspace_state_dir(Path.cwd(), suffix="-live-example")
     seed_identity(workspace_dir)
 
     sentences = await run_live_turn(workspace_dir)

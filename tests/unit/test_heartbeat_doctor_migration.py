@@ -12,9 +12,9 @@ import time
 
 import pytest
 
-from memory_core.automation import FileAutomationStore
-from memory_core import heartbeat_migration as migration
-from memory_core.heartbeat_scratch import hash_heartbeat_scratch_source
+from memory_remains.automation import FileAutomationStore
+from memory_remains import heartbeat_migration as migration
+from memory_remains.heartbeat_scratch import hash_heartbeat_scratch_source
 
 NOW = 2_000_000_000_000
 CONTENT = "- Real source instructions\n"
@@ -397,7 +397,7 @@ def test_real_single_thread_zombie_claim_is_recovered_but_live_owner_is_held(tmp
 
 @pytest.mark.parametrize("status", ["State:\tZ (zombie)\n", "State:\tZ (zombie)\nThreads:\t2\n"])
 def test_missing_or_multiple_thread_evidence_does_not_revoke_a_live_claim(monkeypatch, status):
-    from memory_core.consolidation import file_lock
+    from memory_remains.consolidation import file_lock
 
     monkeypatch.setattr(file_lock.os, "kill", lambda *args: None)
     monkeypatch.setattr(file_lock.Path, "read_text", lambda *args, **kwargs: status)
@@ -409,7 +409,7 @@ def test_missing_or_multiple_thread_evidence_does_not_revoke_a_live_claim(monkey
     [PermissionError("unreadable evidence"), FileNotFoundError("unknown thread evidence")],
 )
 def test_unreadable_zombie_evidence_keeps_an_existing_process_live(monkeypatch, failure):
-    from memory_core.consolidation import file_lock
+    from memory_remains.consolidation import file_lock
 
     monkeypatch.setattr(file_lock.os, "kill", lambda *args: None)
 

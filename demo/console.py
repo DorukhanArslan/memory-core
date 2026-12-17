@@ -16,16 +16,16 @@ from uuid import uuid4
 from fastapi import HTTPException
 from pydantic import ConfigDict, create_model
 
-from memory_core import FeatureFlags, HostKit, HostSessionRunner, Memory, MemoryConfig, SessionState
-from memory_core.atomic_publication import (
+from memory_remains import FeatureFlags, HostKit, HostSessionRunner, Memory, MemoryConfig, SessionState
+from memory_remains.atomic_publication import (
     MemoryWriteConflictError,
     commit_memory_content,
     hash_memory_content,
     publish_bootstrap_file,
 )
-from memory_core.automation import AutomationJob, FileAutomationStore
-from memory_core.bootstrap.files import read_workspace_bootstrap_file
-from memory_core.consolidation import (
+from memory_remains.automation import AutomationJob, FileAutomationStore
+from memory_remains.bootstrap.files import read_workspace_bootstrap_file
+from memory_remains.consolidation import (
     MemoryArtifactProvenanceStore,
     audit_short_term_promotion_artifacts,
     ingest_daily_memory_signals,
@@ -33,9 +33,9 @@ from memory_core.consolidation import (
     run_dreaming_sweep,
     run_short_term_promotion,
 )
-from memory_core.live import LiveIdentityStore, LiveTurnContext, SubjectMemory
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.session_visibility import SessionVisibilityContext, SessionVisibilityPolicy
+from memory_remains.live import LiveIdentityStore, LiveTurnContext, SubjectMemory
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.session_visibility import SessionVisibilityContext, SessionVisibilityPolicy
 
 VERSION = "v2026.12.4"
 ZONE = "Europe/Istanbul"
@@ -529,13 +529,13 @@ class Console:
 
     @operation("session", "Inspect LangGraph transcript rows", "langgraph.transcript_rows")
     def graph_rows(self):
-        from memory_core.adapters.langgraph import transcript_rows
+        from memory_remains.adapters.langgraph import transcript_rows
 
         return transcript_rows(self.messages())
 
     @operation("session", "Redact sensitive text", "redact_sensitive_text")
     def redact(self, text: str):
-        from memory_core.redact import redact_sensitive_text
+        from memory_remains.redact import redact_sensitive_text
 
         return {"text": redact_sensitive_text(text)}
 

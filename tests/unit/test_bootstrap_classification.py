@@ -1,7 +1,7 @@
 """Real filesystem identity and persisted trust feed automatic bootstrap selection."""
 import pytest
 
-from memory_core.bootstrap import (
+from memory_remains.bootstrap import (
     OPENCLAW_COMPAT_LAYOUT,
     UnsupportedBootstrapMemoryRuntimeError,
     build_workspace_context,
@@ -9,7 +9,7 @@ from memory_core.bootstrap import (
     filter_bootstrap_files,
     load_workspace_bootstrap_files,
 )
-from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
+from memory_remains.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
 
 
 def _write(root, relative, text):
@@ -143,7 +143,7 @@ def test_complete_workspace_context_uses_the_same_real_provenance_store(tmp_path
 
 
 def test_public_host_turn_shares_the_writer_and_index_trust_store(tmp_path):
-    from memory_core import FeatureFlags, HostKit, Memory, MemoryConfig, SessionState
+    from memory_remains import FeatureFlags, HostKit, Memory, MemoryConfig, SessionState
 
     _write(tmp_path, "AGENTS.md", "Visible host instructions")
     _write(tmp_path, "MEMORY.md", "Quarantined text must stay out of the real host prompt")

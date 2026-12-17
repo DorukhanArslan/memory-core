@@ -6,17 +6,17 @@ import pytest
 
 from equivalence.compaction_assembly_inputs import inputs
 from equivalence.compaction_assembly_sdk import drive
-from memory_core.compaction_replay import ReplayModel
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.host import (
+from memory_remains.compaction_replay import ReplayModel
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.host import (
     HistoryReplayContext,
     HostSessionRunner,
     ProviderTurnExecutor,
     RuntimePromptInput,
     SessionState,
 )
-from memory_core.session_catalog import MemorySessionCatalog
+from memory_remains.session_catalog import MemorySessionCatalog
 
 
 @pytest.mark.parametrize("mode", [

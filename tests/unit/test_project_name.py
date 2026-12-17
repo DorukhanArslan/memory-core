@@ -21,7 +21,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "rename_project.py"
-# A rename through OpenClaw's own component name must preserve upstream spellings.
+# This identifier also names the legacy Python import when written with an underscore.
 UPSTREAM_COMPONENT = "memory-core"
 PROBE_DIST, PROBE_DISPLAY = "probe-kit", "Probe Kit"
 
@@ -31,6 +31,8 @@ PROBE = """
 import json
 
 import demo
+import memory_core
+import probe_kit
 from probe_kit import project_name
 from probe_kit.runtime_identity import PROBE_KIT_RUNTIME_IDENTITY as identity
 from probe_kit.bootstrap.classification import (
@@ -39,6 +41,7 @@ from probe_kit.bootstrap.classification import (
 )
 
 print(json.dumps({
+    "legacy_import": memory_core is probe_kit,
     "names": [
         project_name.DIST_NAME,
         project_name.DISPLAY_NAME,
@@ -135,9 +138,30 @@ def test_the_tree_passes_the_name_check():
 
 def test_full_rename_updates_the_install_command_and_preserves_repository_links(probe_tree):
     readme = (probe_tree / "README.md").read_text(encoding="utf-8")
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
     assert f"pip install {PROBE_DIST}==" in readme
     assert "from probe_kit import " in readme
-    assert "https://github.com/DorukhanArslan/memory-core/" in readme
+    assert "from memory_core import " in readme
+    assert project["urls"]["Repository"] + "/" in readme
+    assert "https://www.metallica.com/songs/the-memory-remains.html" in readme
+    renamed = tomllib.loads((probe_tree / "pyproject.toml").read_text())
+    assert renamed["project"]["urls"] == project["urls"]
+    targets = renamed["tool"]["hatch"]["build"]["targets"]
+    assert targets["wheel"]["packages"] == ["probe_kit", "memory_core"]
+    assert "memory_core" in targets["sdist"]["only-include"]
+
+
+def test_distribution_name_in_public_labels_follows_the_new_display_name():
+    old = rename_project.ProjectName("sample-dist", "Sample SDK", "sample_sdk")
+    shared = rename_project.ProjectName.for_rename("sample-dist", "sample-dist")
+    new = rename_project.ProjectName.for_rename(PROBE_DIST, PROBE_DISPLAY)
+    for label in ("# {}", '<img alt="{}">', '<img alt="{} logo">', "<title>{}</title>", '<text x="3">{}</text>'):
+        text = label.format(old.dist)
+        assert rename_project.rewrite_text(text, old, new, python=False) == label.format(new.display)
+        assert rename_project.rewrite_text(text, shared, new, python=False) == label.format(new.display)
+    for install in ("pip install {}==1.0", "https://pypi.org/project/{}/", "Install `{}`"):
+        text = install.format(old.dist)
+        assert rename_project.rewrite_text(text, old, new, python=False) == install.format(new.dist)
 
 
 def test_dreaming_job_protocol_preserves_only_the_upstream_spellings():
@@ -208,6 +232,7 @@ def test_a_probe_rename_renames_the_package_and_every_derived_name(probe_tree):
 
     assert probe.returncode == 0, probe.stderr
     assert json.loads(probe.stdout) == {
+        "legacy_import": True,
         "names": ["probe-kit", "Probe Kit", "probe_kit", "PROBE_KIT", "PROBE_KIT_", ".probe-kit"],
         "identity": ["<<<BEGIN_PROBE_KIT_INTERNAL_CONTEXT>>>", "[Probe Kit heartbeat poll]"],
         "console": ["Probe Kit · Memory console", "PROBE_KIT_NOTEBOOK_DIR"],
@@ -251,11 +276,11 @@ def test_a_probe_rename_leaves_no_old_spelling_and_every_upstream_spelling(probe
     }
 
 
-def test_a_rename_through_the_upstream_component_name_equals_a_direct_one(probe_tree, tmp_path):
+def test_a_chained_rename_equals_a_direct_one(probe_tree, tmp_path):
     tree = _copy_tracked_tree(tmp_path)
     for args in (
         ("--to", "probe-a", "--display", "Probe A"),
-        ("--to", UPSTREAM_COMPONENT),
+        ("--to", "probe-b"),
         ("--to", PROBE_DIST, "--display", PROBE_DISPLAY),
     ):
         result = _run(tree, *args)
@@ -265,6 +290,24 @@ def test_a_rename_through_the_upstream_component_name_equals_a_direct_one(probe_
     direct, detour = _tree_bytes(probe_tree), _tree_bytes(tree)
     assert sorted(detour) == sorted(direct)
     assert [path for path in direct if detour[path] != direct[path]] == []
+
+
+def test_a_rename_cannot_replace_the_legacy_import(tmp_path):
+    tree = _copy_tracked_tree(tmp_path)
+    result = _run(tree, "--to", UPSTREAM_COMPONENT)
+    assert result.returncode == 1
+    assert "memory_core is reserved for the legacy import" in result.stderr
+    assert subprocess.check_output(["git", "status", "--porcelain"], cwd=tree) == b""
+
+
+def test_the_name_check_requires_the_legacy_import_in_both_archives(tmp_path):
+    tree = _copy_tracked_tree(tmp_path)
+    pyproject = tree / "pyproject.toml"
+    pyproject.write_text(pyproject.read_text().replace(', "memory_core"', ""))
+    assert rename_project.check(tree) == [
+        "pyproject.toml: the wheel packages does not hold 'memory_core'",
+        "pyproject.toml: the sdist only-include does not hold 'memory_core'",
+    ]
 
 
 def test_a_rename_to_a_name_the_tree_already_spells_is_refused(tmp_path):
@@ -385,15 +428,13 @@ def test_a_rename_that_would_write_an_upstream_spelling_is_refused(tmp_path):
     assert _run(tree, "--to", "probe-a", "--display", "Probe A").returncode == 0
     _commit(tree)
     with (tree / "docs" / "feature_flags.md").open("a", encoding="utf-8") as handle:
-        handle.write("\nOpenClaw probe-a sits here.\n")
+        handle.write("\nProbe A sits here.\n")
     _commit(tree)
     lines = (tree / "docs" / "feature_flags.md").read_text(encoding="utf-8").count("\n")
 
-    result = _run(tree, "--to", UPSTREAM_COMPONENT)
+    result = _run(tree, "--to", "probe-b", "--display", f"OpenClaw {UPSTREAM_COMPONENT}")
 
     assert result.returncode == 1
-    assert result.stderr.splitlines()[1:] == [
-        f"docs/feature_flags.md:{lines}: OpenClaw {UPSTREAM_COMPONENT}"
-    ]
+    assert f"docs/feature_flags.md:{lines}: OpenClaw {UPSTREAM_COMPONENT}" in result.stderr.splitlines()
     status = ["git", "status", "--porcelain", "--untracked-files=all"]
     assert subprocess.run(status, cwd=tree, capture_output=True, check=True).stdout == b""

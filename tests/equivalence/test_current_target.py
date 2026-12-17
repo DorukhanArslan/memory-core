@@ -4,7 +4,7 @@ import sys
 import pytest
 
 from equivalence.targets.current import compare
-from memory_core.index.identity import MEMORY_CHUNKING_VERSION
+from memory_remains.index.identity import MEMORY_CHUNKING_VERSION
 from scripts import check_equivalence
 
 

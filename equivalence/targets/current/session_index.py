@@ -9,9 +9,9 @@ import sqlite3
 import sys
 from types import SimpleNamespace
 
-from memory_core import FeatureFlags, MemoryConfig
-from memory_core.host.managed_session import ManagedHostSession
-from memory_core.session_catalog import MemorySessionCatalog
+from memory_remains import FeatureFlags, MemoryConfig
+from memory_remains.host.managed_session import ManagedHostSession
+from memory_remains.session_catalog import MemorySessionCatalog
 
 
 class Clock:

@@ -7,7 +7,7 @@ from dataclasses import replace
 
 import pytest
 
-from memory_core.automation import (
+from memory_remains.automation import (
     AutomationJob,
     AutomationStore,
     FileAutomationStore,
@@ -19,7 +19,7 @@ from memory_core.automation import (
     is_job_due,
     record_automation_job_run,
 )
-from memory_core.heartbeat import HeartbeatScheduledTask
+from memory_remains.heartbeat import HeartbeatScheduledTask
 
 NOW = 2_000_000_000_000
 

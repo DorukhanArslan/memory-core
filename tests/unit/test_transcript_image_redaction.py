@@ -3,9 +3,9 @@ from copy import deepcopy
 
 import pytest
 
-from memory_core import redact
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.session_transcript_append import redact_message_for_storage
+from memory_remains import redact
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.session_transcript_append import redact_message_for_storage
 
 
 @pytest.mark.parametrize("block", [

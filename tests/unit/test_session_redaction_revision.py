@@ -6,11 +6,11 @@ import sys
 
 import pytest
 
-from memory_core import secret_registry
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.session_corpus import MemoryCoreSessionCorpus, SessionCorpusFile
-from memory_core.session_entry import build_session_entry
-from memory_core.tools.common import MemoryToolError
+from memory_remains import secret_registry
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.session_corpus import MemoryRemainsSessionCorpus, SessionCorpusFile
+from memory_remains.session_entry import build_session_entry
+from memory_remains.tools.common import MemoryToolError
 
 
 SECRET = "worker-fixture-credential"
@@ -31,7 +31,7 @@ def _catalog(tmp_path):
         "worker-fixture", {"role": "user", "content": f"Remember {SECRET}", "timestamp": 1000},
         session_key=KEY, event_id="user-1", now_ms=1000,
     )
-    corpus = MemoryCoreSessionCorpus(tmp_path, catalog=catalog)
+    corpus = MemoryRemainsSessionCorpus(tmp_path, catalog=catalog)
     return catalog, corpus, corpus.discover_files()[0]
 
 
@@ -137,7 +137,7 @@ def test_sqlite_callbacks_keep_live_policy_and_run_once_per_original_message(tmp
             secret_registry.register_secret_value_for_redaction(SECRET)
         return text
 
-    corpus = MemoryCoreSessionCorpus(tmp_path, catalog=catalog,
+    corpus = MemoryRemainsSessionCorpus(tmp_path, catalog=catalog,
                                     redact_text=redact if callback_kind == "host-redactor" else None)
     with _after_actual_preparation(lambda _ordinal: None) as prepared:
         actual = corpus.read_index_entry(file, on_transcript_message=observer if callback_kind == "transcript-observer" else None)
@@ -149,7 +149,7 @@ def test_plain_file_preparation_keeps_native_in_process_acceptance(tmp_path):
     filename = tmp_path / "recorded.jsonl"
     filename.write_text(json.dumps({"type": "message", "message": {"role": "user", "content": SECRET}}))
     file = SessionCorpusFile("sessions/main/recorded.jsonl", filename)
-    corpus = MemoryCoreSessionCorpus(tmp_path)
+    corpus = MemoryRemainsSessionCorpus(tmp_path)
     with _after_actual_preparation(lambda _ordinal: secret_registry.register_secret_value_for_redaction(SECRET)) as prepared:
         actual = corpus.read_index_entry(file)
     assert len(prepared) == 1 and actual.content == f"User: {SECRET}"

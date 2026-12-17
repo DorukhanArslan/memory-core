@@ -7,9 +7,9 @@ import multiprocessing
 
 import pytest
 
-from memory_core import FeatureFlags, MemoryConfig, SessionState, TurnUsage
-from memory_core.host.lifecycle import HostModelResult, HostSessionRunner
-from memory_core.session_catalog import MemorySessionCatalog
+from memory_remains import FeatureFlags, MemoryConfig, SessionState, TurnUsage
+from memory_remains.host.lifecycle import HostModelResult, HostSessionRunner
+from memory_remains.session_catalog import MemorySessionCatalog
 
 
 CASE = {

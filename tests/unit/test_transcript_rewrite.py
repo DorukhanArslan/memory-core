@@ -1,4 +1,4 @@
-"""Edges of memory_core/transcript_rewrite.py that the oracle fixtures cannot reach.
+"""Edges of memory_remains/transcript_rewrite.py that the oracle fixtures cannot reach.
 
 The rewrite and the in-memory manager are compared with the real TypeScript in
 ``tests/integration/test_openclaw_transcript_rewrite_oracle.py``; this file covers the host hook
@@ -12,7 +12,7 @@ from typing import Any
 
 import pytest
 
-from memory_core.transcript_rewrite import (
+from memory_remains.transcript_rewrite import (
     TranscriptSessionManager,
     rewrite_transcript_entries_in_session_manager,
 )

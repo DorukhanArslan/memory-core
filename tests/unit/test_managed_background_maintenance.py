@@ -10,16 +10,16 @@ import sys
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.host.lifecycle import FlushModelExecutor, FlushModelUnavailable, HostModelResult
-from memory_core.host.managed_maintenance import schedule_optional
-from memory_core.host.managed_session import ManagedHostSession
-from memory_core.host.session import SessionState, TurnUsage
-from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.session_visibility import resolve_memory_search_source_policy
-from memory_core.workspace import workspace_file_lock
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.host.lifecycle import FlushModelExecutor, FlushModelUnavailable, HostModelResult
+from memory_remains.host.managed_maintenance import schedule_optional
+from memory_remains.host.managed_session import ManagedHostSession
+from memory_remains.host.session import SessionState, TurnUsage
+from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.session_visibility import resolve_memory_search_source_policy
+from memory_remains.workspace import workspace_file_lock
 
 
 NOW = 1_794_182_400_000

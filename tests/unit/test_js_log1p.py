@@ -4,7 +4,7 @@ import struct
 
 import pytest
 
-from memory_core.index._js_log1p import log1p
+from memory_remains.index._js_log1p import log1p
 
 
 @pytest.mark.parametrize(("input_bits", "output_bits"), [

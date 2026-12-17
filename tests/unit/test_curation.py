@@ -1,4 +1,4 @@
-"""Curated MEMORY.md writes (memory-core extension): text edits, safety and flag behaviour."""
+"""Curated MEMORY.md writes (memory-remains extension): text edits, safety and flag behaviour."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from memory_core.bootstrap import (
+from memory_remains.bootstrap import (
     DEFAULT_WORKSPACE_LAYOUT,
     EXTENDED_WORKSPACE_LAYOUT,
     OPENCLAW_COMPAT_LAYOUT,
@@ -16,7 +16,7 @@ from memory_core.bootstrap import (
     initialize_agent_workspace,
     is_workspace_setup_completed,
 )
-from memory_core.curation import (
+from memory_remains.curation import (
     ADD_MEMORY_ENTRY,
     APPEND_DAILY_NOTE,
     CURATION_OPERATIONS,
@@ -35,11 +35,11 @@ from memory_core.curation import (
     replace_memory_entry_text,
     upsert_user_directive_text,
 )
-from memory_core.flags import FeatureFlags
-from memory_core.memory_budget import parse_memory_blocks
+from memory_remains.flags import FeatureFlags
+from memory_remains.memory_budget import parse_memory_blocks
 
 # Promotion blocks in the format the promotion pipeline writes under the compat identity
-# (short-term-promotion.ts:2322-2335; memory_core/consolidation/promotion.py
+# (short-term-promotion.ts:2322-2335; memory_remains/consolidation/promotion.py
 # _build_promotion_section with OPENCLAW_COMPAT_RUNTIME_IDENTITY).
 PROMOTION_OLD = (
     "## Promoted From Short-Term Memory (2026-04-10)\n"
@@ -121,7 +121,7 @@ def test_add_keeps_crlf_line_endings():
         ("My Notes", "one\ntwo", "text must be a single line"),
         ("My Notes", "one two", "text must be a single line"),
         ("My Notes", "<!-- openclaw-memory-promotion:x --> y", "memory promotion marker"),
-        ("My Notes", "<!-- Memory-Core-Memory-Promotion:x --> y", "memory promotion marker"),
+        ("My Notes", "<!-- Memory-Remains-Memory-Promotion:x --> y", "memory promotion marker"),
         ("My Notes", "bad\x00byte", "NUL"),
         ("My Notes", "lone \ud800 surrogate", "valid Unicode"),
         ("", "delta", "section required"),
@@ -186,13 +186,13 @@ def test_promotion_entries_and_stray_markers_are_read_only():
     assert remove_memory_entry_text(stray, "gamma") == (
         "## My Notes\n<!-- openclaw-memory-promotion:k -->\n"
     )
-    neutral = "## My Notes\n<!--memory-core-memory-promotion:k -->\n- gamma\n"
+    neutral = "## My Notes\n<!--memory-remains-memory-promotion:k -->\n- gamma\n"
     with pytest.raises(CurationError, match="promotion"):
-        remove_memory_entry_text(neutral, "<!--memory-core-memory-promotion:k -->")
+        remove_memory_entry_text(neutral, "<!--memory-remains-memory-promotion:k -->")
     with pytest.raises(CurationError, match="promotion"):
-        add_memory_entry_text(neutral, "<!-- memory-core-memory-promotion:k -->", "delta")
+        add_memory_entry_text(neutral, "<!-- memory-remains-memory-promotion:k -->", "delta")
     assert remove_memory_entry_text(neutral, "gamma") == (
-        "## My Notes\n<!--memory-core-memory-promotion:k -->\n"
+        "## My Notes\n<!--memory-remains-memory-promotion:k -->\n"
     )
 
 
@@ -780,7 +780,7 @@ def test_parallel_curated_writes_to_one_file_lose_no_edit(tmp_path, monkeypatch)
     # the file and keeps both entries.
     import threading
 
-    import memory_core.curation as curation_module
+    import memory_remains.curation as curation_module
 
     (tmp_path / "MEMORY.md").write_text("# Long-Term Memory\n\n## Notes\n- base\n", encoding="utf-8")
     curator = MemoryCurator(tmp_path)

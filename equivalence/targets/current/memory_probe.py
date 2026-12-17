@@ -6,18 +6,18 @@ import sys
 from pathlib import Path
 from unittest.mock import patch
 
-from memory_core import FeatureFlags, Memory, MemoryConfig
-from memory_core.consolidation.audit import repair_short_term_promotion_artifacts
-from memory_core.consolidation.forget import forget_memory_entries, scrub_memory_content
-from memory_core.consolidation.origins import MemoryEntryOriginLedger
-from memory_core.consolidation.promotion import (
+from memory_remains import FeatureFlags, Memory, MemoryConfig
+from memory_remains.consolidation.audit import repair_short_term_promotion_artifacts
+from memory_remains.consolidation.forget import forget_memory_entries, scrub_memory_content
+from memory_remains.consolidation.origins import MemoryEntryOriginLedger
+from memory_remains.consolidation.promotion import (
     rank_short_term_promotion_candidates,
     run_short_term_promotion,
 )
-from memory_core.consolidation.store import recall_store_path
-from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
-from memory_core.tools.memory_get import memory_get
-from memory_core.workspace import list_memory_files
+from memory_remains.consolidation.store import recall_store_path
+from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
+from memory_remains.tools.memory_get import memory_get
+from memory_remains.workspace import list_memory_files
 
 
 def measure(directory, fixture):
@@ -45,7 +45,7 @@ def measure(directory, fixture):
         def now(cls, tz=None):
             return cls.fromtimestamp(fixture["nowMs"] / 1000, tz=tz)
 
-    with patch("memory_core.index.temporal_decay.datetime", FixtureClock):
+    with patch("memory_remains.index.temporal_decay.datetime", FixtureClock):
         native_rows = memory.store.search(fixture["query"], max_results=3, min_score=0)
         rows["keywordSearch"] = [
             dict(

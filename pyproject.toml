@@ -31,7 +31,7 @@ demo = [
   "jinja2>=3.1",
   "uvicorn>=0.30",
 ]
-# The stack memory_core.adapters.langgraph is tested against (it imports none of it) and
+# The stack memory_remains.adapters.langgraph is tested against (it imports none of it) and
 # examples/langgraph_agent.py imports; the host adds its chat model provider.
 langgraph = [
   "langgraph>=1.2",
@@ -49,17 +49,17 @@ dev = [
 ]
 
 # The table key identifies the Python package independently of the PyPI name.
-[tool.memory_core]
-display-name = "memory-core"
+[tool.memory_remains]
+display-name = "memory-remains"
 
 [tool.hatch.version]
-path = "memory_core/__init__.py"
+path = "memory_remains/__init__.py"
 
 [tool.hatch.build.targets.wheel]
-packages = ["memory_core"]
+packages = ["memory_remains", "memory_core"]
 
 [tool.hatch.build.targets.sdist]
-only-include = ["memory_core", "README.md", "CHANGELOG.md", "LICENSE", "LICENSE.openclaw", "LICENSE.unicode", "LICENSE.v8"]
+only-include = ["memory_remains", "memory_core", "README.md", "CHANGELOG.md", "LICENSE", "LICENSE.openclaw", "LICENSE.unicode", "LICENSE.v8"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

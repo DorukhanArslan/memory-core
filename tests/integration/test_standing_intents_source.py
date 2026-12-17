@@ -2,9 +2,9 @@
 
 import json
 
-from memory_core import FeatureFlags, MemoryConfig, SessionState
-from memory_core.host import HostKit
-from memory_core.standing_intents import IntentAudience
+from memory_remains import FeatureFlags, MemoryConfig, SessionState
+from memory_remains.host import HostKit
+from memory_remains.standing_intents import IntentAudience
 
 START = 1_800_000_000_000
 OWNER = {"provider": "chat", "accountId": "work", "conversationId": "room", "senderId": "alice"}
@@ -108,7 +108,7 @@ def compare_lifecycle(tmp_path, run_openclaw_probe, steps):
             observed.append({**result, "intent": normalized(rec)})
         elif action == "match":
             # Inspect the same records claimed by the prompt hook, before a second call can change them.
-            from memory_core.standing_intents import render_standing_intents
+            from memory_remains.standing_intents import render_standing_intents
 
             rows = kit._intents.match(step["text"], audience, now)
             observed.append(

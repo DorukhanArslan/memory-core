@@ -7,13 +7,13 @@ import threading
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
-from memory_core.flags import FeatureFlags
-from memory_core.host.managed_session import ManagedHostSession
-from memory_core.index.sqlite_store import MemoryIndexSourceChangedError
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.workspace import workspace_index_lock
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
+from memory_remains.flags import FeatureFlags
+from memory_remains.host.managed_session import ManagedHostSession
+from memory_remains.index.sqlite_store import MemoryIndexSourceChangedError
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.workspace import workspace_index_lock
 
 
 NOW = 1_794_182_400_000

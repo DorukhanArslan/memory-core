@@ -12,10 +12,10 @@ from pathlib import Path
 
 import pytest
 
-from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
-from memory_core.memory_paths import UnsafeMemoryPathError
-from memory_core.memory_write_provenance import MemoryWriteProvenanceObserver
-from memory_core.workspace import append_daily_memory_file, append_memory_flush_file
+from memory_remains.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
+from memory_remains.memory_paths import UnsafeMemoryPathError
+from memory_remains.memory_write_provenance import MemoryWriteProvenanceObserver
+from memory_remains.workspace import append_daily_memory_file, append_memory_flush_file
 
 
 TARGET = "memory/2026-09-25.md"

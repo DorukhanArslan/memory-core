@@ -6,11 +6,11 @@ import threading
 
 import pytest
 
-from memory_core.client import Memory
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.host import HostKit, SessionState
-from memory_core.tools.memory_search import (
+from memory_remains.client import Memory
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.host import HostKit, SessionState
+from memory_remains.tools.memory_search import (
     MemorySearchToolContext, execute_memory_search_tool, memory_search_tool_definition,
 )
 
@@ -18,7 +18,7 @@ from memory_core.tools.memory_search import (
 _ALPHA = "github.com/acme/Alpha"
 _BETA = "github.com/acme/Beta"
 _SESSION = SessionState.new(session_key="agent:main:main", session_id="project-host")
-_TOOLS = importlib.import_module("memory_core.tools.memory_search")
+_TOOLS = importlib.import_module("memory_remains.tools.memory_search")
 
 
 class _ConstantEmbedding:

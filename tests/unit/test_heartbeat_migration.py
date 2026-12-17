@@ -7,8 +7,8 @@ import stat
 
 import pytest
 
-from memory_core.automation import FileAutomationStore, is_heartbeat_task_job
-from memory_core.heartbeat_migration import (
+from memory_remains.automation import FileAutomationStore, is_heartbeat_task_job
+from memory_remains.heartbeat_migration import (
     analyze_legacy_heartbeat_tasks,
     heartbeat_md_migration_findings,
     heartbeat_migration_archive_dir,
@@ -16,7 +16,7 @@ from memory_core.heartbeat_migration import (
     migrate_heartbeat_md,
     migrate_heartbeat_tasks,
 )
-from memory_core.heartbeat_scratch import hash_heartbeat_scratch_source
+from memory_remains.heartbeat_scratch import hash_heartbeat_scratch_source
 
 NOW = 2_000_000_000_000
 OPERATIONS = """# Operations

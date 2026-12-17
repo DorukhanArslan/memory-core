@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 import pytest
 
-from memory_core.index.mmr import apply_mmr_to_hybrid_results
+from memory_remains.index.mmr import apply_mmr_to_hybrid_results
 
 
 @dataclass(frozen=True)
@@ -68,7 +68,7 @@ def test_disabled_mmr_keeps_unmodified_input_order():
     assert all(item is hit for item, hit in zip(ranked, original, strict=True))
 
 def test_december_tokenizer_preserves_word_marks_and_cjk_boundaries():
-    from memory_core.index.mmr import tokenize
+    from memory_remains.index.mmr import tokenize
 
     text = "\u0301Cafe\u0301 我A你 Привет"
     assert tokenize(text) == {"café", "我", "a", "你", "привет"}

@@ -4,8 +4,8 @@ import sqlite3
 
 import pytest
 
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.session_corpus import MemoryCoreSessionCorpus
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.session_corpus import MemoryRemainsSessionCorpus
 
 
 def _event(text="Saved fact"):
@@ -102,7 +102,7 @@ def test_replacements_advance_recorded_activity_and_retained_corpus_mtime(tmp_pa
 
     catalog.upsert_session(key, {"sessionId": "new", "updatedAt": 1000})
     catalog.replace_events("new", [_event("Current")], session_key=key)
-    corpus = MemoryCoreSessionCorpus(tmp_path / "state", catalog=catalog)
+    corpus = MemoryRemainsSessionCorpus(tmp_path / "state", catalog=catalog)
     retained = next(entry for entry in corpus.discover_entries(include_retained_sqlite=True)
                     if entry["sessionId"] == "old")
     assert retained["artifactKind"] == "retained-session"

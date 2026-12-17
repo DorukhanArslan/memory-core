@@ -5,9 +5,9 @@ from pathlib import Path
 import subprocess
 import sys
 
-from memory_core import Memory, MemoryConfig
-from memory_core.consolidation.forget import forget_memory_entries
-from memory_core.consolidation.origins import MemoryEntryOriginLedger, MemoryIndexRevisionConflictError
+from memory_remains import Memory, MemoryConfig
+from memory_remains.consolidation.forget import forget_memory_entries
+from memory_remains.consolidation.origins import MemoryEntryOriginLedger, MemoryIndexRevisionConflictError
 
 
 def measure(phase, directory, fixture_file):

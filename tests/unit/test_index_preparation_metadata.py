@@ -3,8 +3,8 @@ from dataclasses import replace
 
 import pytest
 
-from memory_core.index.chunking import chunk_markdown
-from memory_core.index.preparation import (
+from memory_remains.index.chunking import chunk_markdown
+from memory_remains.index.preparation import (
     INVALID_PROJECT_ANNOTATION_KEY,
     classify_memory_path,
     extract_curated_entry_recall_metadata,
@@ -12,7 +12,7 @@ from memory_core.index.preparation import (
     resolve_chunk_provenance,
     strip_memory_annotation_carriers,
 )
-from memory_core.index.publication import ChunkProvenance, ChunkRecallMetadata
+from memory_remains.index.publication import ChunkProvenance, ChunkRecallMetadata
 
 
 @pytest.mark.parametrize("raw,expected", [

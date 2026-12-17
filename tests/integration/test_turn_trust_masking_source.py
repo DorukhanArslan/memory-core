@@ -1,11 +1,11 @@
 """Compare stored text, diagnostics, file bytes and trust with the tagged host."""
 import json
 
-from memory_core import redact
-from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.tools.common import format_error_message
-from memory_core.turn_trust import TurnTrust
+from memory_remains import redact
+from memory_remains.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.tools.common import format_error_message
+from memory_remains.turn_trust import TurnTrust
 from tests.unit.test_host_kit_flush import TARGET, _kit, _session
 
 PATTERNS = [r"CUST-[0-9]{14}"]

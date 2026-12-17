@@ -8,12 +8,12 @@ import sqlite3
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.consolidation.origins import MemoryIndexRevisionConflictError
-from memory_core.embeddings import FakeEmbeddingProvider
-from memory_core.flags import FeatureFlags
-from memory_core.index.identity import INDEX_SOURCES_TABLE
-from memory_core.index.publication import (
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation.origins import MemoryIndexRevisionConflictError
+from memory_remains.embeddings import FakeEmbeddingProvider
+from memory_remains.flags import FeatureFlags
+from memory_remains.index.identity import INDEX_SOURCES_TABLE
+from memory_remains.index.publication import (
     CHUNK_DETAILS_TABLE,
     CHUNK_PROVENANCE_TABLE,
     CHUNK_RECALL_TABLE,
@@ -23,8 +23,8 @@ from memory_core.index.publication import (
     PreparedIndexRevision,
     PreparedSource,
 )
-from memory_core.index.sqlite_store import SQLiteMemoryStore
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.workspace import MemoryWorkspace
 
 
 def make_store(tmp_path, *, vector=False):
@@ -326,8 +326,8 @@ def test_reopening_legacy_metadata_invalidates_source_without_inventing_trust(tm
 
 
 def test_session_line_provenance_and_reset_partition_survive_publication(tmp_path, monkeypatch):
-    from memory_core.session_entry import SessionEntry
-    from memory_core.workspace import MemoryFile
+    from memory_remains.session_entry import SessionEntry
+    from memory_remains.workspace import MemoryFile
 
     store = make_store(tmp_path)
     workspace = MemoryWorkspace(store.config.workspace_dir)

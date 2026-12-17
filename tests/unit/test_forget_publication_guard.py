@@ -8,12 +8,12 @@ import threading
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.consolidation.origins import MemoryEntryOriginLedger, MemoryIndexRevisionConflictError
-from memory_core.flags import FeatureFlags
-from memory_core.index.publication import PreparedIndexRevision
-from memory_core.index.sqlite_store import SQLiteMemoryStore
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation.origins import MemoryEntryOriginLedger, MemoryIndexRevisionConflictError
+from memory_remains.flags import FeatureFlags
+from memory_remains.index.publication import PreparedIndexRevision
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.workspace import MemoryWorkspace
 
 
 def owner(tmp_path, *, same_database=False):
@@ -223,7 +223,7 @@ def test_repeated_actual_marker_preserves_tombstone_and_advances_revision(tmp_pa
 
 @pytest.mark.parametrize("marker_exists", [False, True])
 def test_on_search_reads_actual_marker_clock_without_an_explicit_fence(tmp_path, monkeypatch, marker_exists):
-    from memory_core.host.managed_index import ManagedSQLiteMemoryStore
+    from memory_remains.host.managed_index import ManagedSQLiteMemoryStore
 
     base, workspace, ledger = owner(tmp_path, same_database=True)
     if marker_exists:
@@ -255,7 +255,7 @@ def test_on_search_reads_actual_marker_clock_without_an_explicit_fence(tmp_path,
 
 
 def test_on_search_fencing_does_not_create_ledger_schema(tmp_path):
-    from memory_core.host.managed_index import ManagedSQLiteMemoryStore
+    from memory_remains.host.managed_index import ManagedSQLiteMemoryStore
 
     base, workspace, _ledger = owner(tmp_path)
     with closing(ManagedSQLiteMemoryStore(base.config, workspace, memory_publication="on-search")) as store:

@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import subprocess
 
-from memory_core.project_name import PACKAGE_NAME
+from memory_remains.project_name import PACKAGE_NAME
 
 PROGRAM = r'''
 import fs from 'node:fs';

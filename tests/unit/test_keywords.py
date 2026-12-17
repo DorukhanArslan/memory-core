@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import pytest
 
-from memory_core.index.keywords import extract_keywords
+from memory_remains.index.keywords import extract_keywords
 
 
 @pytest.mark.parametrize(
@@ -50,8 +50,8 @@ def test_extract_keywords_deduplicates_preserving_order():
     assert extract_keywords("glacier backups glacier") == ["glacier", "backups"]
 
 def test_december_unicode61_query_matches_precomposed_and_decomposed_notes(tmp_path):
-    from memory_core import FeatureFlags, Memory, MemoryConfig
-    from memory_core.index.fts import build_fts_query
+    from memory_remains import FeatureFlags, Memory, MemoryConfig
+    from memory_remains.index.fts import build_fts_query
 
     notes = tmp_path / "memory"
     notes.mkdir()

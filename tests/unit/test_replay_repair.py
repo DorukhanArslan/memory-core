@@ -1,10 +1,10 @@
 """Check pairing, repair and rejection of tool history."""
 
-from memory_core._transcript_repair_constants import (
+from memory_remains._transcript_repair_constants import (
     DEFAULT_MISSING_TOOL_RESULT_TEXT,
     SYNTHETIC_MISSING_TOOL_RESULT_DETAIL_KEY,
 )
-from memory_core.replay_repair import (
+from memory_remains.replay_repair import (
     is_synthetic_missing_tool_result,
     repair_tool_use_result_pairing,
     sanitize_tool_call_inputs,

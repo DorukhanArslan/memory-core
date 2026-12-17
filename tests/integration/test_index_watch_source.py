@@ -3,9 +3,9 @@
 import json
 import time
 
-from memory_core import FeatureFlags, MemoryConfig
-from memory_core.host.managed_index import ManagedSQLiteMemoryStore
-from memory_core.workspace import MemoryWorkspace
+from memory_remains import FeatureFlags, MemoryConfig
+from memory_remains.host.managed_index import ManagedSQLiteMemoryStore
+from memory_remains.workspace import MemoryWorkspace
 
 
 def test_watcher_publishes_without_search_and_keeps_reopened_rows(tmp_path, run_openclaw_probe):

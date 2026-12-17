@@ -6,12 +6,12 @@ from dataclasses import replace
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.client import Memory
-from memory_core.flags import FeatureFlags
-from memory_core.host import HostKit, HostModelResult, HostSessionRunner, SessionState
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.session_visibility import (
+from memory_remains.config import MemoryConfig
+from memory_remains.client import Memory
+from memory_remains.flags import FeatureFlags
+from memory_remains.host import HostKit, HostModelResult, HostSessionRunner, SessionState
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.session_visibility import (
     SessionVisibilityContext,
     SessionVisibilityPolicy,
     resolve_memory_search_source_policy,

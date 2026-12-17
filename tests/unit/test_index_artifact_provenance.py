@@ -6,13 +6,13 @@ from pathlib import Path
 
 import pytest
 
-from memory_core.client import Memory
-from memory_core.config import MemoryConfig
-from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
-from memory_core.embeddings import FakeEmbeddingProvider
-from memory_core.flags import FeatureFlags
-from memory_core.host import HostKit
-from memory_core.memory_write_provenance import MemoryWriteProvenanceObserver
+from memory_remains.client import Memory
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
+from memory_remains.embeddings import FakeEmbeddingProvider
+from memory_remains.flags import FeatureFlags
+from memory_remains.host import HostKit
+from memory_remains.memory_write_provenance import MemoryWriteProvenanceObserver
 
 
 def config_for(root: Path, *, vector: bool = False) -> MemoryConfig:

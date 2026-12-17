@@ -5,9 +5,9 @@ import threading
 
 import pytest
 
-from memory_core.session_catalog import MemorySessionCatalog, SessionTranscriptChange
-from memory_core.session_transcript_append import TranscriptTurnAdmissionConflictError
-from memory_core import secret_registry
+from memory_remains.session_catalog import MemorySessionCatalog, SessionTranscriptChange
+from memory_remains.session_transcript_append import TranscriptTurnAdmissionConflictError
+from memory_remains import secret_registry
 
 
 KEY = "agent:main:notifications"

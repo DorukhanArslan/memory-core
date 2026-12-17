@@ -1,4 +1,4 @@
-from memory_core.usage_normalization import has_nonzero_normalized_usage, normalize_usage
+from memory_remains.usage_normalization import has_nonzero_normalized_usage, normalize_usage
 
 
 def test_cache_buckets_are_subtracted_from_provider_input_totals():

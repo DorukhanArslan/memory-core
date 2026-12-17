@@ -106,10 +106,10 @@ def _snapshot(base: Path) -> dict[str, str]:
 
 
 def run_storage_paths(arguments: dict[str, Any]) -> dict[str, Any]:
-    from memory_core.config import MemoryConfig
-    from memory_core.tools.memory_get import _read_builtin
+    from memory_remains.config import MemoryConfig
+    from memory_remains.tools.memory_get import _read_builtin
 
-    with tempfile.TemporaryDirectory(prefix="memory-core-read-paths-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="memory-remains-read-paths-") as temporary:
         base = Path(temporary)
         root = base / "workspace"
         for entry in arguments["entries"]:

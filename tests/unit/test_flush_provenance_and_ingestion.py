@@ -14,17 +14,17 @@ from typing import Any
 
 import pytest
 
-from memory_core.client import Memory
-from memory_core.config import MemoryConfig
-from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
-from memory_core.consolidation.daily_ingestion import ingest_daily_memory_signals
-from memory_core.consolidation.dreaming import DreamingIngestion, run_dreaming_sweep
-from memory_core.consolidation.origins import MemoryEntryOriginLedger
-from memory_core.consolidation.session_ingestion import SessionCorpusEntry
-from memory_core.consolidation.store import recall_store_path
-from memory_core.consolidation._util import iso_ms
-from memory_core.flags import FeatureFlags
-from memory_core.host import HostKit, SessionState, TurnUsage
+from memory_remains.client import Memory
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
+from memory_remains.consolidation.daily_ingestion import ingest_daily_memory_signals
+from memory_remains.consolidation.dreaming import DreamingIngestion, run_dreaming_sweep
+from memory_remains.consolidation.origins import MemoryEntryOriginLedger
+from memory_remains.consolidation.session_ingestion import SessionCorpusEntry
+from memory_remains.consolidation.store import recall_store_path
+from memory_remains.consolidation._util import iso_ms
+from memory_remains.flags import FeatureFlags
+from memory_remains.host import HostKit, SessionState, TurnUsage
 
 NOW_MS = 1_790_375_400_000  # 2026-09-25 22:30 UTC
 TARGET = "memory/2026-09-25.md"
@@ -96,7 +96,7 @@ def test_a_failed_append_rolls_the_record_back(tmp_path: Path, monkeypatch: pyte
     root.mkdir()
     store = MemoryArtifactProvenanceStore(tmp_path / "prov.sqlite")
     flush = _flush(_kit(root, artifact_provenance=store))
-    from memory_core import workspace as workspace_module
+    from memory_remains import workspace as workspace_module
 
     def failing_write(_descriptor: int, _data: bytes):
         raise OSError("disk full")

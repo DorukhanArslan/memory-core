@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 from unittest.mock import patch
 
-from memory_core import FeatureFlags, Memory, MemoryConfig
+from memory_remains import FeatureFlags, Memory, MemoryConfig
 
 
 def measure(directory, fixture):
@@ -40,7 +40,7 @@ def measure(directory, fixture):
             return cls.fromtimestamp(fixture["nowMs"] / 1000, tz=tz)
 
     observations = {}
-    with patch("memory_core.index.temporal_decay.datetime", FixedClock):
+    with patch("memory_remains.index.temporal_decay.datetime", FixedClock):
         for mode in ("vector", "hybrid"):
             config = MemoryConfig(root, store_path=directory / f"{mode}.sqlite", citation_mode="on",
                                   flags=FeatureFlags(text_search=mode == "hybrid"))

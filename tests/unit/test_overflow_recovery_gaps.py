@@ -1,4 +1,4 @@
-from memory_core.overflow_recovery import (
+from memory_remains.overflow_recovery import (
     decide_provider_overflow_recovery,
     extract_observed_overflow_token_count,
     is_context_overflow_error,

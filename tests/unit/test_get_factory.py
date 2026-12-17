@@ -3,11 +3,11 @@ import json
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.supplements import RegisteredMemoryCorpusSupplement, StaticMemoryCorpusSupplement
-from memory_core.tools.common import MemoryToolError, MemoryToolInputError
-from memory_core.tools.get_factory import create_memory_get_tool, serialize_get_tool_result
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.supplements import RegisteredMemoryCorpusSupplement, StaticMemoryCorpusSupplement
+from memory_remains.tools.common import MemoryToolError, MemoryToolInputError
+from memory_remains.tools.get_factory import create_memory_get_tool, serialize_get_tool_result
 
 
 @pytest.fixture

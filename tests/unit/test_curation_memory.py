@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-from memory_core import FeatureFlags, Memory, MemoryConfig, MemoryToolInputError
-from memory_core.bootstrap import EXTENDED_WORKSPACE_LAYOUT
-from memory_core.curation import CurationUnavailableError, MemoryCurator
-from memory_core.embeddings import FakeEmbeddingProvider
-from memory_core.tools.memory_search import execute_memory_search_tool
+from memory_remains import FeatureFlags, Memory, MemoryConfig, MemoryToolInputError
+from memory_remains.bootstrap import EXTENDED_WORKSPACE_LAYOUT
+from memory_remains.curation import CurationUnavailableError, MemoryCurator
+from memory_remains.embeddings import FakeEmbeddingProvider
+from memory_remains.tools.memory_search import execute_memory_search_tool
 
 NOW_MS = 1790375400000  # 2026-09-25 22:30 UTC
 

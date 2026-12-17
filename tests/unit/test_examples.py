@@ -5,10 +5,11 @@ import textwrap
 from pathlib import Path
 
 import examples.basic_usage as basic_usage
+import examples.host_session_lifecycle as host_session_lifecycle
 import examples.live_streaming as live_streaming
 import examples.quickstart as quickstart
-from memory_core import TurnUsage
-from memory_core.live import LiveIdentityStore
+from memory_remains import TurnUsage
+from memory_remains.live import LiveIdentityStore
 
 
 class _FakeProvider:
@@ -196,26 +197,60 @@ def test_readme_quickstart_saves_and_recalls_without_a_provider(tmp_path: Path, 
     memory = namespace["reopened"]
     assert memory.store.flags.vector_search is False
     assert memory.store.embeddings is None
-    (hit,) = namespace["result"]["results"]
-    assert hit["path"] == namespace["path"]
-    assert "I prefer technical answers in English." in hit["snippet"]
-    assert hit["citation"] == f"{namespace['path']}#L1-L2"
-    assert (memory.workspace.root / hit["path"]).is_file()
+    (decision,) = namespace["result"]["results"]
+    (preference,) = memory.search("English")["results"]
+    (event,) = memory.search("Dublin")["results"]
+    assert decision["path"] == "MEMORY.md"
+    assert preference["path"] == "USER.md"
+    assert re.fullmatch(r"memory/\d{4}-\d{2}-\d{2}\.md", event["path"])
+    for hit, expected in (
+        (decision, "The Atlas API uses port 8421."),
+        (preference, "Answer in English."),
+        (event, "Moved staging to Dublin."),
+    ):
+        start, end = hit["startLine"], hit["endLine"]
+        assert hit["citation"] == f"{hit['path']}#L{start}-L{end}"
+        assert expected in hit["snippet"]
+        assert hit["citation"] in hit["snippet"]
+        lines = (memory.workspace.root / hit["path"]).read_text(encoding="utf-8").splitlines()
+        assert expected in "\n".join(lines[start - 1:end])
+
+    assert decision["citation"] == "MEMORY.md#L7-L10"
+    assert event["citation"] == f"{event['path']}#L1-L2"
+    assert capsys.readouterr().out.strip() == decision["snippet"]
+
+    exec(_python_block("docs/usage.md"), namespace)
     output = capsys.readouterr().out
-    assert "I prefer technical answers in English." in output
-    assert hit["citation"] in output
+    assert "The Atlas API uses port 8421." in output
+    assert decision["citation"] in output
+
+
+def test_offline_chat_routes_one_message_to_three_files_and_recalls_the_decision(tmp_path: Path):
+    demo = asyncio.run(host_session_lifecycle.demonstrate(tmp_path))
+    first = demo["firstTurn"]
+    assert first["ready"] and first["memoryCommitted"] and first["index"] == "ready"
+    files = first["files"]
+    assert files["preference"] == "USER.md"
+    assert files["decision"] == "MEMORY.md"
+    assert re.fullmatch(r"memory/\d{4}-\d{2}-\d{2}\.md", files["event"])
+    assert "Answer in English." in (tmp_path / files["preference"]).read_text(encoding="utf-8")
+    assert "Dublin" in (tmp_path / files["event"]).read_text(encoding="utf-8")
+    (hit,) = demo["immediateFollowup"]["actualHits"]
+    assert hit["path"] == files["decision"]
+    assert "8421" in hit["snippet"] and hit["citation"] in hit["snippet"]
+    assert demo["reopenedTranscriptEvents"] > 0
 
 
 def test_configuration_hybrid_snippet_imports_what_it_uses(tmp_path: Path, monkeypatch):
     # Use a test-only embedder; execute the complete public configuration example.
-    import memory_core
+    import memory_remains
 
     guide = (Path(quickstart.__file__).parents[1] / "docs/feature_flags.md").read_text(encoding="utf-8")
     snippet = guide.split("\n### Hybrid search\n", 1)[1]
     code = textwrap.dedent(snippet.split("```python\n", 1)[1].split("```\n", 1)[0])
     monkeypatch.setenv("OPENAI_API_KEY", "test-key")
     monkeypatch.setattr(
-        memory_core, "OpenAICompatibleEmbeddingProvider", lambda **kwargs: _FakeProvider(base_url="", **kwargs)
+        memory_remains, "OpenAICompatibleEmbeddingProvider", lambda **kwargs: _FakeProvider(base_url="", **kwargs)
     )
     monkeypatch.chdir(tmp_path)
     namespace = {}

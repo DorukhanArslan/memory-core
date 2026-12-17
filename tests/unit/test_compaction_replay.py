@@ -1,9 +1,9 @@
-from memory_core.compaction_replay import (
+from memory_remains.compaction_replay import (
     is_compaction_replay_checkpoint,
     replace_compaction_replay_owner_content,
     strip_compaction_replay_checkpoint,
 )
-from memory_core.replay_history import normalize_assistant_replay_content
+from memory_remains.replay_history import normalize_assistant_replay_content
 
 
 def _owner(replay):

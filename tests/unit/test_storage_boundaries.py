@@ -1,10 +1,10 @@
 """Real filesystem/index regressions at selected workspace ownership boundaries."""
 import pytest
 
-from memory_core import Memory, MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core._memory_glob import matches_posix_glob
-from memory_core.workspace import MemoryWorkspace, list_memory_files
+from memory_remains import Memory, MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains._memory_glob import matches_posix_glob
+from memory_remains.workspace import MemoryWorkspace, list_memory_files
 
 
 def test_direct_workspace_cannot_reuse_another_config_owner_or_overwrite_its_index(tmp_path):

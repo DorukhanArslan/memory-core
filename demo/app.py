@@ -14,12 +14,12 @@ from fastapi.responses import RedirectResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
-from demo import CONSOLE_TITLE, NOTEBOOK_DIR_ENV
+from demo import CONSOLE_TITLE, LEGACY_NOTEBOOK_DIR_ENV, NOTEBOOK_DIR_ENV
 from demo.console import Console, GROUPS, VERSION
 from demo.provider import check_model_access, configured_key, model_name
 from demo import conversation
-from memory_core import CurationError, __version__
-from memory_core.project_name import DISPLAY_NAME, STATE_DIRNAME
+from memory_remains import CurationError, __version__
+from memory_remains.project_name import DISPLAY_NAME, workspace_state_dir
 
 HERE = Path(__file__).resolve().parent
 Book = Literal["personal", "work"]
@@ -77,7 +77,9 @@ def entries(memory):
 def create_app(workspace: Path | None = None, *, api_key: str | None = None) -> FastAPI:
     """Build the SDK console with an optional server-side OpenAI-compatible API key."""
     root = workspace or Path(
-        os.environ.get(NOTEBOOK_DIR_ENV) or Path.home() / STATE_DIRNAME / "notebook"
+        os.environ.get(NOTEBOOK_DIR_ENV)
+        or os.environ.get(LEGACY_NOTEBOOK_DIR_ENV)
+        or workspace_state_dir(Path.home()) / "notebook"
     )
     app = FastAPI(title=CONSOLE_TITLE, docs_url=None, redoc_url=None, openapi_url=None)
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")

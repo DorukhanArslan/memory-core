@@ -6,20 +6,20 @@ import sqlite3
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.index.hybrid import (
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.index.hybrid import (
     HYBRID_METADATA_MISSING,
     HybridResult,
     HybridVectorResult,
     apply_importance_multiplier,
     apply_project_ranking,
 )
-from memory_core.index.identity import INDEX_SOURCES_TABLE
-from memory_core.index.keyword_search import KeywordHit
-from memory_core.index.publication import CHUNK_PROVENANCE_TABLE, CHUNK_RECALL_TABLE
-from memory_core.index.sqlite_store import SQLiteMemoryStore
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.index.identity import INDEX_SOURCES_TABLE
+from memory_remains.index.keyword_search import KeywordHit
+from memory_remains.index.publication import CHUNK_PROVENANCE_TABLE, CHUNK_RECALL_TABLE
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.workspace import MemoryWorkspace
 
 
 class ConstantEmbedding:

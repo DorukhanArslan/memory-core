@@ -3,9 +3,9 @@ from __future__ import annotations
 
 import pytest
 
-from memory_core import HostKit, Memory, MemoryConfig, SessionState
-from memory_core.flags import FeatureFlags
-from memory_core.session_catalog import MemorySessionCatalog
+from memory_remains import HostKit, Memory, MemoryConfig, SessionState
+from memory_remains.flags import FeatureFlags
+from memory_remains.session_catalog import MemorySessionCatalog
 
 
 def _catalog(tmp_path):
@@ -31,7 +31,7 @@ def _config(root):
 
 
 def test_memory_search_uses_captured_catalog_policy_and_actual_requester(tmp_path):
-    from memory_core.session_visibility import SessionVisibilityContext, SessionVisibilityPolicy
+    from memory_remains.session_visibility import SessionVisibilityContext, SessionVisibilityPolicy
 
     catalog = _catalog(tmp_path)
     policy = SessionVisibilityContext.from_catalog(catalog, policy=SessionVisibilityPolicy(visibility='self'))
@@ -46,7 +46,7 @@ def test_memory_search_uses_captured_catalog_policy_and_actual_requester(tmp_pat
 
 
 def test_host_dispatch_uses_session_state_and_ignores_model_authority_fields(tmp_path):
-    from memory_core.session_visibility import SessionVisibilityContext, SessionVisibilityPolicy
+    from memory_remains.session_visibility import SessionVisibilityContext, SessionVisibilityPolicy
 
     catalog = _catalog(tmp_path)
     policy = SessionVisibilityContext.from_catalog(catalog, policy=SessionVisibilityPolicy(visibility='self'))
@@ -70,8 +70,8 @@ def test_public_open_rejects_another_agent_catalog_before_workspace_initializati
 
 
 def test_remember_only_sources_are_indexed_but_require_trusted_recall_context(tmp_path):
-    from memory_core.session_visibility import resolve_memory_search_source_policy
-    from memory_core.tools.memory_search import MemorySearchToolContext
+    from memory_remains.session_visibility import resolve_memory_search_source_policy
+    from memory_remains.tools.memory_search import MemorySearchToolContext
 
     catalog = _catalog(tmp_path)
     policy = resolve_memory_search_source_policy(remember_across_conversations=True)

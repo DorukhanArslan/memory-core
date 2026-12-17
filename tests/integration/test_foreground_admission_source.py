@@ -2,10 +2,10 @@
 import asyncio
 import json
 
-from memory_core import FeatureFlags, MemoryConfig, SessionState
-from memory_core.host import HostModelResult, HostSessionRunner
-from memory_core.overflow_recovery import decide_provider_overflow_recovery, resolve_context_overflow_error
-from memory_core.session_catalog import MemorySessionCatalog
+from memory_remains import FeatureFlags, MemoryConfig, SessionState
+from memory_remains.host import HostModelResult, HostSessionRunner
+from memory_remains.overflow_recovery import decide_provider_overflow_recovery, resolve_context_overflow_error
+from memory_remains.session_catalog import MemorySessionCatalog
 
 OVERFLOW = "Context window exceeded: requested 12000 tokens"
 CASES = {

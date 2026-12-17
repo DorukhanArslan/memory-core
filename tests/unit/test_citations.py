@@ -1,4 +1,4 @@
-from memory_core.tools.citations import clamp_text, source_label
+from memory_remains.tools.citations import clamp_text, source_label
 
 
 def test_source_label_uses_path_and_start_line():

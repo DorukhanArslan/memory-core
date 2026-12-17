@@ -1,12 +1,12 @@
-from memory_core.index.fts import bm25_rank_to_score, build_fts_query
-from memory_core.index.hybrid import (
+from memory_remains.index.fts import bm25_rank_to_score, build_fts_query
+from memory_remains.index.hybrid import (
     HybridKeywordResult,
     HybridResult,
     HybridVectorResult,
     merge_hybrid_results,
 )
-from memory_core.index.mmr import mmr_rerank, tokenize
-from memory_core.index.temporal_decay import calculate_temporal_decay_multiplier
+from memory_remains.index.mmr import mmr_rerank, tokenize
+from memory_remains.index.temporal_decay import calculate_temporal_decay_multiplier
 
 
 def test_fts_query_quotes_tokens_with_and():

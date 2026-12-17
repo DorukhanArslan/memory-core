@@ -22,10 +22,10 @@ from equivalence.automation_job_state import wire
 from equivalence.automation_job_state_native import _digest
 
 
-from memory_core.automation import AutomationJob, FileAutomationStore
+from memory_remains.automation import AutomationJob, FileAutomationStore
 
 
-from memory_core.consolidation.dreaming_automation import reconcile_dreaming_jobs, repair_dreaming_jobs
+from memory_remains.consolidation.dreaming_automation import reconcile_dreaming_jobs, repair_dreaming_jobs
 
 
 def _check(case):
@@ -199,7 +199,7 @@ def validate_raw(case, raw, output, *, original, retained_directory=None, record
     for spec, source, observed in zip(case["input"]["scenarios"], raw["scenarios"], output["scenarios"], strict=True):
         store = Path(source["store"])
         if recorded is not None:
-            suffix = Path(spec["name"]) / ("state/cron/jobs.json" if original else ".memory-core/automation.json")
+            suffix = Path(spec["name"]) / ("state/cron/jobs.json" if original else ".memory-remains/automation.json")
             valid = {suffix, Path("managed-dreaming") / suffix} if original else {suffix}
             if store.relative_to(recorded) not in valid:
                 raise ValueError("Dreaming source store escaped its recorded scenario")

@@ -6,10 +6,10 @@ import json
 
 import pytest
 
-from memory_core.client import Memory
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.host import HostKit, ResetTurn, SessionState, TurnState
+from memory_remains.client import Memory
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.host import HostKit, ResetTurn, SessionState, TurnState
 
 NOW_MS = 1_790_375_400_000  # 2026-09-25 22:30 UTC
 
@@ -36,7 +36,7 @@ def _session() -> SessionState:
 def _reset() -> ResetTurn:
     return ResetTurn(
         model_prompt="startup context\n\nthe reset prompt",
-        transcript_prompt="[memory-core session new]",
+        transcript_prompt="[memory-remains session new]",
         bootstrap_mode="none",
         startup_context="startup context",
         prompt="the reset prompt",
@@ -96,7 +96,7 @@ def test_turn_state_carries_the_reset_turn(tmp_path):
 
     assert data["reset"] == {
         "modelPrompt": "startup context\n\nthe reset prompt",
-        "transcriptPrompt": "[memory-core session new]",
+        "transcriptPrompt": "[memory-remains session new]",
         "bootstrapMode": "none",
         "startupContext": "startup context",
         "prompt": "the reset prompt",
@@ -192,7 +192,7 @@ def test_reset_turn_round_trips_json():
     reset = _reset()
     without_startup = ResetTurn(
         model_prompt="the reset prompt",
-        transcript_prompt="[memory-core session reset]",
+        transcript_prompt="[memory-remains session reset]",
         bootstrap_mode="full",
         startup_context=None,
         prompt="the reset prompt",

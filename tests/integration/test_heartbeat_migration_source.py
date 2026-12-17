@@ -12,8 +12,8 @@ import pytest
 
 from equivalence.harness import _validate_reference
 from equivalence.targets.current.compare import PIN, _run_native_suite
-from memory_core.automation import FileAutomationStore
-from memory_core.heartbeat_retirement import retire_heartbeat
+from memory_remains.automation import FileAutomationStore
+from memory_remains.heartbeat_retirement import retire_heartbeat
 
 NOW = 2_000_000_000_000
 TASK = "inbox"

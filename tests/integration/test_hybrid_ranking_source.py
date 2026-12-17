@@ -2,13 +2,13 @@
 
 import json
 
-from memory_core.index.hybrid import (
+from memory_remains.index.hybrid import (
     HybridKeywordResult,
     HybridVectorResult,
     merge_hybrid_results,
     select_hybrid_search_results,
 )
-from memory_core.index.temporal_decay import TemporalDecayConfig
+from memory_remains.index.temporal_decay import TemporalDecayConfig
 
 
 def candidate(path, snippet, line=1, **fields):

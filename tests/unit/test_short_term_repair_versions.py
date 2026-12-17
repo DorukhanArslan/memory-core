@@ -3,13 +3,13 @@ from datetime import UTC, datetime
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.consolidation import (
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation import (
     audit_short_term_promotion_artifacts,
     repair_short_term_promotion_artifacts,
 )
-from memory_core.consolidation.store import phase_signal_store_path, recall_store_path
-from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY as IDENTITY
+from memory_remains.consolidation.store import phase_signal_store_path, recall_store_path
+from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY as IDENTITY
 
 
 NOW = int(datetime(2026, 5, 8, 12, tzinfo=UTC).timestamp() * 1000)

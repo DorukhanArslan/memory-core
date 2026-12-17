@@ -5,8 +5,8 @@ import threading
 
 import pytest
 
-from memory_core.host import memory_watcher
-from memory_core.index.identity import INDEX_SYNC_TABLE, MEMORY_INDEX_META_KEY
+from memory_remains.host import memory_watcher
+from memory_remains.index.identity import INDEX_SYNC_TABLE, MEMORY_INDEX_META_KEY
 
 from tests.unit.test_managed_memory_watcher import _owner, _texts, _wait
 

@@ -5,12 +5,12 @@ import threading
 
 import pytest
 
-from memory_core.cancellation import CancellationSignal
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.supplements import RegisteredMemoryCorpusSupplement, StaticMemoryCorpusSupplement
-from memory_core.tools.deadline import MemoryToolDeadlineContext
-from memory_core.tools.memory_search import (
+from memory_remains.cancellation import CancellationSignal
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.supplements import RegisteredMemoryCorpusSupplement, StaticMemoryCorpusSupplement
+from memory_remains.tools.deadline import MemoryToolDeadlineContext
+from memory_remains.tools.memory_search import (
     MemorySearchToolContext,
     execute_memory_search_tool,
     memory_search_tool_cooldown_key,

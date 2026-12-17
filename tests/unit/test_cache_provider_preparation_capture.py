@@ -3,10 +3,10 @@ from __future__ import annotations
 
 import pytest
 
-from memory_core.config import EmbeddingInputFormat, MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.index.sqlite_store import SQLiteMemoryStore
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.config import EmbeddingInputFormat, MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.workspace import MemoryWorkspace
 
 
 class BoundedProvider:

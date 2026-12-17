@@ -5,10 +5,10 @@ from pathlib import Path
 
 import pytest
 
-from memory_core import session_memory
-from memory_core._intl_zone_names import en_us_short_time_zone_name, localized_gmt_name
-from memory_core.bootstrap import build_startup_context
-from memory_core.session_memory import (
+from memory_remains import session_memory
+from memory_remains._intl_zone_names import en_us_short_time_zone_name, localized_gmt_name
+from memory_remains.bootstrap import build_startup_context
+from memory_remains.session_memory import (
     SessionTimestamp,
     build_session_memory_entry,
     format_local_session_timestamp,
@@ -17,7 +17,7 @@ from memory_core.session_memory import (
     resolve_session_memory_message_count,
     save_session_memory,
 )
-from memory_core.workspace import MemoryWorkspace, UnsafeMemoryPathError
+from memory_remains.workspace import MemoryWorkspace, UnsafeMemoryPathError
 
 # Scenarios follow src/hooks/bundled/session-memory/handler.test.ts.
 NOW_MS = 1767241815000  # 2026-01-01T04:30:15.000Z

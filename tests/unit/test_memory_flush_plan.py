@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from memory_core import _memory_flush_constants as extracted
-from memory_core.memory_flush import (
+from memory_remains import _memory_flush_constants as extracted
+from memory_remains.memory_flush import (
     DEFAULT_AGENT_COMPACTION_RESERVE_TOKENS_FLOOR,
     DEFAULT_MEMORY_FLUSH_FORCE_TRANSCRIPT_BYTES,
     DEFAULT_MEMORY_FLUSH_PROMPT,
@@ -196,7 +196,7 @@ def test_byte_size_units_come_from_the_extracted_upstream_table():
 @pytest.mark.parametrize("now_ms", [8_640_000_000_000_001, -8_640_000_000_000_001, float("nan"), float("inf"), None])
 def test_flush_plan_falls_back_when_the_timestamp_is_outside_date_range(monkeypatch, now_ms):
     # flush-plan.test.ts:10-18 (resolveMemoryCoreNowMs): Date.now() is mocked to 2026-05-30T12:00Z.
-    import memory_core.current_time as current_time
+    import memory_remains.current_time as current_time
 
     monkeypatch.setattr(current_time, "_date_now_ms", lambda: 1780142400000)
 
@@ -714,7 +714,7 @@ def test_format_current_time_line_supports_the_host_time_format(now_ms, time_for
         ("-05:30", "memory/2026-05-03.md", "Sunday, May 3rd, 2026 - 15:30 (-05:30)"),
         ("\u221203:00", "memory/2026-05-03.md", "Sunday, May 3rd, 2026 - 18:00 (\u221203:00)"),
         ("+23:59", "memory/2026-05-04.md", "Monday, May 4th, 2026 - 20:59 (+23:59)"),
-        # Intl rejects these; upstream then takes the host zone, memory-core UTC (deviation).
+        # Intl rejects these; upstream then takes the host zone, memory-remains UTC (deviation).
         ("+24:00", "memory/2026-05-03.md", "Sunday, May 3rd, 2026 - 21:00 (UTC)"),
         ("+03:60", "memory/2026-05-03.md", "Sunday, May 3rd, 2026 - 21:00 (UTC)"),
         ("+3", "memory/2026-05-03.md", "Sunday, May 3rd, 2026 - 21:00 (UTC)"),

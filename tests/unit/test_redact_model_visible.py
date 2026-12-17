@@ -6,8 +6,8 @@ test_openclaw_compaction_checkpoint_oracle.py; these pin the documented behaviou
 
 from __future__ import annotations
 
-from memory_core import compaction_replay as cr
-from memory_core import redact
+from memory_remains import compaction_replay as cr
+from memory_remains import redact
 
 LONG = "a1B2c3D4e5F6g7H8i9J0kLmNoPqRsTuVwXyZ"
 

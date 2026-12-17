@@ -4,8 +4,8 @@ from pathlib import Path
 
 import pytest
 
-from memory_core import FeatureFlags, Memory, MemoryConfig
-from memory_core.embeddings import FakeEmbeddingProvider
+from memory_remains import FeatureFlags, Memory, MemoryConfig
+from memory_remains.embeddings import FakeEmbeddingProvider
 
 
 class SpyEmbeddingProvider:
@@ -108,7 +108,7 @@ def test_fts_only_relaxes_min_score_when_strict_pass_is_empty(tmp_path):
 
 
 def test_fts_only_search_is_deterministic(tmp_path, monkeypatch):
-    monkeypatch.setattr("memory_core.tools.memory_search.time.time", lambda: 1.0)
+    monkeypatch.setattr("memory_remains.tools.memory_search.time.time", lambda: 1.0)
     memory = _fts_only_memory(tmp_path)
 
     first = memory.search("supervisor approval refund exception")
@@ -230,7 +230,7 @@ def test_temporal_decay_disabled_leaves_fts_only_scores_untouched(tmp_path):
 
 
 def test_missing_optional_provider_preserves_vectors_and_refuses_stale_or_foreign_reads(tmp_path):
-    from memory_core.index.sqlite_store import MemoryIndexRequiresFullReindexError
+    from memory_remains.index.sqlite_store import MemoryIndexRequiresFullReindexError
 
     owner = tmp_path / "owner"
     _seed_workspace(owner)

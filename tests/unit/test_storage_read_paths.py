@@ -5,9 +5,9 @@ from pathlib import Path
 import pytest
 
 from equivalence.storage_paths import build_storage_path_cases, run_storage_paths
-from memory_core.config import MemoryConfig
-from memory_core.tools.memory_get import memory_get
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.config import MemoryConfig
+from memory_remains.tools.memory_get import memory_get
+from memory_remains.workspace import MemoryWorkspace
 
 
 def test_read_fixtures_are_explicitly_partial_and_do_not_change_files():

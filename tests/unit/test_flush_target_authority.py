@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from memory_core.memory_flush import ensure_memory_flush_target_file
-from memory_core.memory_paths import UnsafeMemoryPathError
-from memory_core.workspace import workspace_file_lock
+from memory_remains.memory_flush import ensure_memory_flush_target_file
+from memory_remains.memory_paths import UnsafeMemoryPathError
+from memory_remains.workspace import workspace_file_lock
 
 
 RELATIVE_TARGET = "memory/2026-09-25.md"

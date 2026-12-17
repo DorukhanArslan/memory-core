@@ -2,7 +2,7 @@
 
 import json
 
-from memory_core import FeatureFlags, Memory, MemoryConfig
+from memory_remains import FeatureFlags, Memory, MemoryConfig
 
 NOTES = {
     "chinese": "本周会议安排明天公布",

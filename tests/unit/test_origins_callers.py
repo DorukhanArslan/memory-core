@@ -15,27 +15,27 @@ from typing import Any
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.consolidation.artifact_provenance import (
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation.artifact_provenance import (
     MemoryArtifactProvenance,
     MemoryArtifactProvenanceFullError,
     MemoryArtifactProvenanceStore,
     normalize_memory_artifact_relative_path,
     with_daily_file_quarantine,
 )
-from memory_core.consolidation.origins import (
+from memory_remains.consolidation.origins import (
     MemoryEntryOrigin,
     MemoryEntryOriginLedger,
     MemoryIndexRevisionConflictError,
 )
-from memory_core.consolidation.recall import record_short_term_recalls
-from memory_core.consolidation.session_backfill import (
+from memory_remains.consolidation.recall import record_short_term_recalls
+from memory_remains.consolidation.session_backfill import (
     SessionBackfillCandidate,
     build_session_backfill_diary_entries,
     coalesce_backfill_claims,
     session_backfill_entry_key,
 )
-from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
+from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
 
 NOW_MS = 1779811200000
 
@@ -382,7 +382,7 @@ def test_the_default_identity_writes_the_neutral_marker(tmp_path: Path) -> None:
         ledger=_ledger(tmp_path), agent_id="main", days=[("2026-05-08", [_backfill_candidate("One.", None)])]
     )
     assert entry["bodyLines"][0] == "Session backfill found 1 trusted candidate."
-    assert entry["bodyLines"][1].startswith("<!-- memory-core-memory-promotion:memory:session-backfill:")
+    assert entry["bodyLines"][1].startswith("<!-- memory-remains-memory-promotion:memory:session-backfill:")
 
 
 def test_rem_preview_marks_each_item_with_the_sources_it_cites(tmp_path: Path) -> None:

@@ -1,4 +1,4 @@
-from memory_core.runtime_context_prompt import (
+from memory_remains.runtime_context_prompt import (
     OPENCLAW_COMPAT_RUNTIME_IDENTITY,
     append_current_inbound_context,
     build_current_inbound_prompt,
@@ -10,19 +10,19 @@ from memory_core.runtime_context_prompt import (
 _FRAGMENT = {"kind": "runtime-instruction", "text": "secret runtime context"}
 
 
-def test_default_runtime_context_identity_uses_memory_core_names():
+def test_default_runtime_context_identity_uses_memory_remains_names():
     message = build_runtime_context_custom_message("secret runtime context", [_FRAGMENT])
 
     assert message is not None
-    assert message["customType"] == "memory_core.runtime-context"
+    assert message["customType"] == "memory_remains.runtime-context"
     assert message["details"] == {
-        "source": "memory-core-runtime-context",
+        "source": "memory-remains-runtime-context",
         "runtimeContextCarrier": True,
         "fragments": [_FRAGMENT],
     }
     assert message["content"] == (
-        "<<<BEGIN_MEMORY_CORE_INTERNAL_CONTEXT>>>\nsecret runtime context\n"
-        "<<<END_MEMORY_CORE_INTERNAL_CONTEXT>>>"
+        "<<<BEGIN_MEMORY_REMAINS_INTERNAL_CONTEXT>>>\nsecret runtime context\n"
+        "<<<END_MEMORY_REMAINS_INTERNAL_CONTEXT>>>"
     )
 
 
@@ -45,8 +45,8 @@ def test_openclaw_compat_runtime_context_identity_preserves_upstream_names():
 def test_resolve_runtime_context_prompt_parts_uses_explicit_fragments_only():
     # Delimited text inside the prompt is never interpreted as provenance.
     effective = (
-        "visible ask\n\n<<<BEGIN_MEMORY_CORE_INTERNAL_CONTEXT>>>\nx\n"
-        "<<<END_MEMORY_CORE_INTERNAL_CONTEXT>>>"
+        "visible ask\n\n<<<BEGIN_MEMORY_REMAINS_INTERNAL_CONTEXT>>>\nx\n"
+        "<<<END_MEMORY_REMAINS_INTERNAL_CONTEXT>>>"
     )
     assert resolve_runtime_context_prompt_parts(
         effective_prompt=effective, transcript_prompt="visible ask"
@@ -68,7 +68,7 @@ def test_resolve_runtime_context_prompt_parts_uses_marker_prompt_for_runtime_onl
         transcript_prompt="",
         fragments=[{"kind": "heartbeat-outcome", "text": "internal event"}],
     ) == {
-        "prompt": "Continue the memory-core runtime event.",
+        "prompt": "Continue the memory-remains runtime event.",
         "modelPrompt": "internal event",
         "runtimeContext": "internal event",
         "runtimeOnly": True,
@@ -109,7 +109,7 @@ def test_prepend_runtime_context_for_model_extends_or_creates_the_carrier():
     )
     assert created[-1]["runtimeContextCarrier"] is True
     assert created[-1]["timestamp"] == 3
-    assert created[-1]["content"].startswith("<<<BEGIN_MEMORY_CORE_INTERNAL_CONTEXT>>>\nctx")
+    assert created[-1]["content"].startswith("<<<BEGIN_MEMORY_REMAINS_INTERNAL_CONTEXT>>>\nctx")
     again = prepend_runtime_context_for_model(created, "more")
     assert len(again) == 2
     assert again[-1]["content"].splitlines()[1:3] == ["more", ""]

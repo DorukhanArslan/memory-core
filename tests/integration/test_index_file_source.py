@@ -3,9 +3,9 @@
 import json
 import sqlite3
 
-from memory_core import Memory, MemoryConfig
-from memory_core.embeddings.base import FakeEmbeddingProvider
-from memory_core.index.chunking import chunk_markdown
+from memory_remains import Memory, MemoryConfig
+from memory_remains.embeddings.base import FakeEmbeddingProvider
+from memory_remains.index.chunking import chunk_markdown
 
 
 def test_chunking_and_external_file_changes(tmp_path, run_openclaw_probe):

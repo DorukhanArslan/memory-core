@@ -8,14 +8,14 @@ from types import SimpleNamespace
 import pytest
 
 from equivalence.entry_provenance_fixtures import embedding_byte_limit_inputs
-from memory_core.bootstrap._js import js_utf8_encode
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.index.embedding_limits import (
+from memory_remains.bootstrap._js import js_utf8_encode
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.index.embedding_limits import (
     enforce_embedding_max_input_tokens, resolve_embedding_max_input_tokens, split_text_to_utf8_byte_limit,
 )
-from memory_core.index.sqlite_store import SQLiteMemoryStore
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.workspace import MemoryWorkspace
 
 
 _CAPTURE = json.loads((Path(__file__).parents[1] / "fixtures/embedding-byte-limit-native.json").read_text())
@@ -53,7 +53,7 @@ def test_generic_optional_provider_metadata_and_original_defaults(provider, expe
 
 
 def test_openai_compatible_provider_exposes_optional_real_host_limit_without_a_request():
-    from memory_core.embeddings.openai_compatible import OpenAICompatibleEmbeddingProvider
+    from memory_remains.embeddings.openai_compatible import OpenAICompatibleEmbeddingProvider
 
     default = OpenAICompatibleEmbeddingProvider(api_key="fixture-only", model="fixture-model")
     limited = OpenAICompatibleEmbeddingProvider(api_key="fixture-only", model="fixture-model", max_input_tokens=16)
@@ -91,7 +91,7 @@ def test_real_provider_cap_fragments_keep_entry_provenance_annotations_and_canon
         fragments.extend(asdict(chunk) for chunk in result)
         return result
 
-    monkeypatch.setattr("memory_core.index.sqlite_store.enforce_embedding_max_input_tokens", observe)
+    monkeypatch.setattr("memory_remains.index.sqlite_store.enforce_embedding_max_input_tokens", observe)
     store = SQLiteMemoryStore(MemoryConfig(workspace_dir=tmp_path, flags=FeatureFlags(vector_search=True)), provider)
     store.reindex(MemoryWorkspace(tmp_path))
     native = reference["withProvider"]["chunks"]

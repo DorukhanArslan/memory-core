@@ -8,11 +8,11 @@ from pathlib import Path
 
 import pytest
 
-from memory_core.live import (
+from memory_remains.live import (
     JsonlTraceSink, LiveTurnContext, LiveTurnEvent, SubjectMemory,
     PROVIDER_EVENT, SESSION_SUMMARY_COMPLETED, TEXT_DELTA,
 )
-from memory_core.redact import redact_secrets, redact_sensitive_text
+from memory_remains.redact import redact_secrets, redact_sensitive_text
 
 # Existing fixtures from test_redact.py and test_live_task_demo.py, never live data.
 LONG = "abcdefghijklmnopqrstuvwxyz0123456789"

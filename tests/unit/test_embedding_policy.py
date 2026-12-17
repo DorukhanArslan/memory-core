@@ -6,17 +6,17 @@ from types import SimpleNamespace
 
 import pytest
 
-from memory_core.cancellation import CancellationSignal
-from memory_core.config import MemoryConfig
-from memory_core.embeddings.base import FakeEmbeddingProvider
-from memory_core.index.embedding_policy import (
+from memory_remains.cancellation import CancellationSignal
+from memory_remains.config import MemoryConfig
+from memory_remains.embeddings.base import FakeEmbeddingProvider
+from memory_remains.index.embedding_policy import (
     build_memory_embedding_batches,
     is_splittable_memory_embedding_batch_error,
     run_memory_embedding_batch_retry_with_split,
     run_memory_embedding_retry_loop,
 )
-from memory_core.index.sqlite_store import SQLiteMemoryStore
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.workspace import MemoryWorkspace
 
 
 def failure(message="provider failure", **fields):
@@ -203,7 +203,7 @@ def test_real_query_retries_without_adding_query_cache_entries(tmp_path, monkeyp
     store, workspace, provider = make_store(tmp_path, {"memory/a.md": "source A forest"})
     store.reindex(workspace)
     waits = []
-    monkeypatch.setattr("memory_core.index.embedding_policy._wait", lambda delay, signal: waits.append(delay))
+    monkeypatch.setattr("memory_remains.index.embedding_policy._wait", lambda delay, signal: waits.append(delay))
     provider.query_failures = 1
     store.search("forest", min_score=0)
     store.search("forest", min_score=0)
@@ -218,7 +218,7 @@ def test_refresh_retry_retains_original_provider_instance(tmp_path, monkeypatch)
     replacement = RecordingProvider()
     original = first.embed_documents
     attempts = []
-    monkeypatch.setattr("memory_core.index.embedding_policy._wait", lambda *_: None)
+    monkeypatch.setattr("memory_remains.index.embedding_policy._wait", lambda *_: None)
 
     def dispatch(texts):
         attempts.append(list(texts))
@@ -239,7 +239,7 @@ def test_query_retry_retains_original_provider_instance(tmp_path, monkeypatch):
     replacement = RecordingProvider()
     original = first.embed_query
     attempts = []
-    monkeypatch.setattr("memory_core.index.embedding_policy._wait", lambda *_: None)
+    monkeypatch.setattr("memory_remains.index.embedding_policy._wait", lambda *_: None)
 
     def dispatch(text):
         attempts.append(text)

@@ -14,8 +14,8 @@ import sys
 
 import pytest
 
-from memory_core.automation import AutomationJob, FileAutomationStore
-from memory_core.heartbeat_scratch import (
+from memory_remains.automation import AutomationJob, FileAutomationStore
+from memory_remains.heartbeat_scratch import (
     HeartbeatScratchTooLargeError,
     resolve_heartbeat_store_scratch,
 )
@@ -375,7 +375,7 @@ def test_a_real_other_process_cannot_write_after_owner_removal(tmp_path):
     store.write_job_scratch("main", owner.job_id, "initial", now_ms=NOW)
     script = """
 import json,sys
-from memory_core.automation import FileAutomationStore
+from memory_remains.automation import FileAutomationStore
 store=FileAutomationStore(sys.argv[1])
 monitor=store.read_heartbeat_monitor_scratch('main')
 print(json.dumps({'jobId':monitor.owner.job_id,'generation':monitor.owner.generation,'revision':monitor.state.current_revision}),flush=True)

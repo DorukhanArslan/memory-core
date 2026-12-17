@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from memory_core.memory_flush import (
+from memory_remains.memory_flush import (
     SESSION_TOTAL_TOKENS_VERSION, build_memory_flush_plan, resolve_memory_flush_runtime_accounting,
 )
 

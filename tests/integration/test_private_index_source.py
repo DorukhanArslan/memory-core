@@ -2,8 +2,8 @@
 
 import json
 
-from memory_core import FeatureFlags, Memory, MemoryConfig
-from memory_core.session_catalog import MemorySessionCatalog
+from memory_remains import FeatureFlags, Memory, MemoryConfig
+from memory_remains.session_catalog import MemorySessionCatalog
 
 
 def test_private_sessions_stay_out_of_sqlite_on_reopen(tmp_path, run_openclaw_probe):

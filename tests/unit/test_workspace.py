@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from memory_core.workspace import MemoryWorkspace, UnsafeMemoryPathError
+from memory_remains.workspace import MemoryWorkspace, UnsafeMemoryPathError
 
 
 def test_discovers_root_and_every_markdown_file_under_memory(tmp_path: Path):

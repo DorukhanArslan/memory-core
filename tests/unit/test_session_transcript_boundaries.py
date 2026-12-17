@@ -9,9 +9,9 @@ import sys
 
 import pytest
 
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.session_corpus import MemoryCoreSessionCorpus, SessionCorpusFile
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.session_corpus import MemoryRemainsSessionCorpus, SessionCorpusFile
+from memory_remains.workspace import MemoryWorkspace
 
 
 MTIME_NS = 1_790_000_000_123_000_000
@@ -37,7 +37,7 @@ def _source(tmp_path, data: bytes, *, compressed=False):
     os.utime(path, ns=(MTIME_NS, MTIME_NS))
     file = SessionCorpusFile(f'sessions/main/{filename}', path, session_kind='interactive',
                              artifact_kind='archive-artifact')
-    return MemoryCoreSessionCorpus(tmp_path), file
+    return MemoryRemainsSessionCorpus(tmp_path), file
 
 
 @pytest.mark.parametrize('compressed', [False, True])
@@ -125,13 +125,13 @@ def test_projection_callback_errors_are_nullable_for_file_but_operational_for_sq
         raise RuntimeError('declared projection failure')
 
     _, file = _source(tmp_path, json.dumps(_message('stored')).encode())
-    file_corpus = MemoryCoreSessionCorpus(tmp_path, redact_text=fail)
+    file_corpus = MemoryRemainsSessionCorpus(tmp_path, redact_text=fail)
     with pytest.raises(RuntimeError, match="declared projection failure"):
         file_corpus.read_index_entry(file)
     catalog = MemorySessionCatalog(tmp_path / 'catalog.sqlite', clock_ms=lambda: 1000)
     catalog.upsert_session('agent:main:main', {'sessionId': 's1'})
     catalog.append_events('s1', [_message('stored')])
-    corpus = MemoryCoreSessionCorpus(tmp_path, catalog=catalog, redact_text=fail)
+    corpus = MemoryRemainsSessionCorpus(tmp_path, catalog=catalog, redact_text=fail)
     sqlite = corpus.discover_files()[0]
     with pytest.raises(RuntimeError, match='declared projection failure'):
         corpus.read_index_entry(sqlite)
@@ -139,7 +139,7 @@ def test_projection_callback_errors_are_nullable_for_file_but_operational_for_sq
 
 def test_missing_sqlite_snapshot_is_absence_and_accessor_exceptions_propagate(tmp_path, monkeypatch):
     catalog = MemorySessionCatalog(tmp_path / 'catalog.sqlite', clock_ms=lambda: 1000)
-    corpus = MemoryCoreSessionCorpus(tmp_path, catalog=catalog)
+    corpus = MemoryRemainsSessionCorpus(tmp_path, catalog=catalog)
     file = SessionCorpusFile('sessions/main/missing.jsonl', Path('agent:main:main'),
                              session_id='missing', transcript_source='sqlite')
     assert corpus.read_index_entry(file) is None
@@ -164,7 +164,7 @@ def test_raw_sqlite_snapshot_retains_abandoned_and_side_append_branches(tmp_path
         {**_message('side', 'side', role='assistant', parent='root'), 'appendMode': 'side'},
     ]
     catalog.replace_events('s1', records)
-    corpus = MemoryCoreSessionCorpus(tmp_path, catalog=catalog)
+    corpus = MemoryRemainsSessionCorpus(tmp_path, catalog=catalog)
     file, = corpus.discover_files()
     entry = corpus.read_index_entry(file)
     assert entry.content == 'User: root\nAssistant: abandoned\nAssistant: active\nAssistant: side'
@@ -178,7 +178,7 @@ def test_real_projection_observer_runs_after_a_coherent_sqlite_snapshot_closes(t
     catalog.replace_events('s1', [
         _message('first', 'first'), _message('second', 'second', role='assistant'),
     ])
-    corpus = MemoryCoreSessionCorpus(tmp_path, catalog=catalog)
+    corpus = MemoryRemainsSessionCorpus(tmp_path, catalog=catalog)
     file, = corpus.discover_files()
     observed = []
 
@@ -200,7 +200,7 @@ def test_observer_failure_preserves_file_absence_vs_sqlite_error_boundary(tmp_pa
     corpus, file = _source(tmp_path, json.dumps(_message('stored')).encode())
     with pytest.raises(RuntimeError, match="declared observer failure"):
         corpus.read_index_entry(file, on_transcript_message=fail)
-    december = MemoryCoreSessionCorpus(tmp_path)
+    december = MemoryRemainsSessionCorpus(tmp_path)
     with pytest.raises(RuntimeError, match='declared observer failure'):
         december.read_index_entry(file, on_transcript_message=fail)
     file.abs_path.unlink()
@@ -208,7 +208,7 @@ def test_observer_failure_preserves_file_absence_vs_sqlite_error_boundary(tmp_pa
     catalog = MemorySessionCatalog(tmp_path / 'catalog.sqlite', clock_ms=lambda: 1000)
     catalog.upsert_session('agent:main:main', {'sessionId': 's1'})
     catalog.append_events('s1', [_message('stored')])
-    sqlite_corpus = MemoryCoreSessionCorpus(tmp_path, catalog=catalog)
+    sqlite_corpus = MemoryRemainsSessionCorpus(tmp_path, catalog=catalog)
     with pytest.raises(RuntimeError, match='declared observer failure'):
         sqlite_corpus.read_index_entry(sqlite_corpus.discover_files()[0], on_transcript_message=fail)
 
@@ -224,7 +224,7 @@ def test_real_sqlite_reset_projection_preserves_full_text_and_actual_cutoff(tmp_
     catalog.upsert_session('agent:main:main', {'sessionId': 's1'})
     catalog.replace_events('s1', [_message('before', 'before'), _message('kept', 'kept'), boundary,
                                   _message('after', 'after')])
-    corpus = MemoryCoreSessionCorpus(tmp_path, catalog=catalog)
+    corpus = MemoryRemainsSessionCorpus(tmp_path, catalog=catalog)
     entry = corpus.read_index_entry(corpus.discover_files()[0])
     assert entry.content == 'User: before\nUser: kept\nUser: after'
     assert entry.line_map == [1, 2, 4]

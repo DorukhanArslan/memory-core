@@ -9,20 +9,20 @@ from pathlib import Path
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.index.hybrid import HybridResult
-from memory_core.index.sqlite_store import SQLiteMemoryStore
-from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
-from memory_core.supplements import StaticMemoryCorpusSupplement
-from memory_core.tools.common import MemoryToolError
-from memory_core.tools.memory_search import (
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.index.hybrid import HybridResult
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
+from memory_remains.supplements import StaticMemoryCorpusSupplement
+from memory_remains.tools.common import MemoryToolError
+from memory_remains.tools.memory_search import (
     MEMORY_SEARCH_SESSION_MIGRATION_CODE,
     MemorySearchToolContext,
     build_memory_search_unavailable_result,
     execute_memory_search_tool,
 )
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.workspace import MemoryWorkspace
 
 
 def indexed_store(tmp_path: Path, **overrides) -> tuple[MemoryConfig, SQLiteMemoryStore]:

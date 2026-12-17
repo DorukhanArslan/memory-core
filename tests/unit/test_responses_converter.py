@@ -12,11 +12,11 @@ from typing import Any
 
 import pytest
 
-from memory_core import compaction_replay as cr
-from memory_core import preemptive_compaction as pc
-from memory_core import responses_converter as rc
-from memory_core import tool_result_text as trt
-from memory_core import transcript_transform as tt
+from memory_remains import compaction_replay as cr
+from memory_remains import preemptive_compaction as pc
+from memory_remains import responses_converter as rc
+from memory_remains import tool_result_text as trt
+from memory_remains import transcript_transform as tt
 
 MODEL = cr.ReplayModel("openai", "openai-responses", "gpt-x", "https://api.openai.com/v1")
 REASONING = cr.ReplayModel(

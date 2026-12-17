@@ -1,8 +1,8 @@
-"""One host time format for every Current time line (memory_core.current_time).
+"""One host time format for every Current time line (memory_remains.current_time).
 
 Upstream builds the flush prompt's, the heartbeat Body's and the bare reset prompt's
 ``Current time:`` line with the same ``resolveCronStyleNow`` and one detected host format
-(edecdbd05ef #111527). memory-core takes the host's ``time_format`` instead; these tests pin that
+(edecdbd05ef #111527). memory-remains takes the host's ``time_format`` instead; these tests pin that
 the flush plan, the heartbeat turn and the reset prompt format the same instant identically for
 the same host setting.
 """
@@ -11,20 +11,20 @@ from __future__ import annotations
 
 import pytest
 
-import memory_core.bootstrap.startup as startup
-import memory_core.heartbeat as heartbeat
-import memory_core.memory_flush as memory_flush
-from memory_core.bootstrap import append_cron_style_current_time_line as bootstrap_append
-from memory_core.bootstrap import build_bare_session_reset_prompt
-from memory_core.current_time import (
+import memory_remains.bootstrap.startup as startup
+import memory_remains.heartbeat as heartbeat
+import memory_remains.memory_flush as memory_flush
+from memory_remains.bootstrap import append_cron_style_current_time_line as bootstrap_append
+from memory_remains.bootstrap import build_bare_session_reset_prompt
+from memory_remains.current_time import (
     DEFAULT_TIME_FORMAT,
     append_cron_style_current_time_line,
     format_current_time_line,
     resolve_time_format,
 )
-from memory_core.heartbeat import prepare_heartbeat_turn
-from memory_core.heartbeat_scratch import HeartbeatScratch, HeartbeatScratchState
-from memory_core.memory_flush import build_memory_flush_plan
+from memory_remains.heartbeat import prepare_heartbeat_turn
+from memory_remains.heartbeat_scratch import HeartbeatScratch, HeartbeatScratchState
+from memory_remains.memory_flush import build_memory_flush_plan
 
 PM_MS = 1_790_445_900_000  # 2026-09-26T18:05:00Z (21:05 in Istanbul)
 AM_MS = 1_790_388_300_000  # 2026-09-26T02:05:00Z (05:05 in Istanbul)

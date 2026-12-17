@@ -1,7 +1,7 @@
 """Configured Unicode regexes retain native UTF-16 hint boundaries."""
 import pytest
 
-from memory_core import redact, secret_registry
+from memory_remains import redact, secret_registry
 
 
 @pytest.fixture(autouse=True)

@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from memory_core.automation import AutomationJob, FileAutomationStore
-from memory_core.automation_reply import resolve_automation_reply
+from memory_remains.automation import AutomationJob, FileAutomationStore
+from memory_remains.automation_reply import resolve_automation_reply
 
 START = 2_000_000_000_000
 OWNER = "agent:main:main"

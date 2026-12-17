@@ -3,8 +3,8 @@ import time
 
 import pytest
 
-from memory_core._js_date import date_parse_profile
-from memory_core.session_entry import (
+from memory_remains._js_date import date_parse_profile
+from memory_remains.session_entry import (
     build_session_entry,
     js_date_parse,
     matches_session_entry_prefix_hash,

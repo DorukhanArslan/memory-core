@@ -5,13 +5,13 @@ from pathlib import Path
 
 import pytest
 
-from memory_core import redact, secret_registry
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.tool_result_persistence import (
+from memory_remains import redact, secret_registry
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.tool_result_persistence import (
     BoundedJsonBytes, bounded_json_utf8_bytes, cap_tool_result_for_persistence,
     normalize_persisted_tool_result_name, redact_persisted_detail_string, sanitize_tool_result_details_for_persistence,
 )
-from memory_core.turn_tool_dispatch import TurnTool
+from memory_remains.turn_tool_dispatch import TurnTool
 
 
 @pytest.fixture(autouse=True)
@@ -109,7 +109,7 @@ def test_cap_preserves_unchanged_content_but_applies_diagnostic_detail_policy():
 
 
 def test_guard_normalizes_tool_identity_before_caps_without_mutating_the_live_result(tmp_path):
-    from memory_core.tool_result_persistence import settle_session_tool_result
+    from memory_remains.tool_result_persistence import settle_session_tool_result
 
     catalog = MemorySessionCatalog(tmp_path / "catalog.sqlite", clock_ms=lambda: 1000)
     catalog.upsert_session("agent:main:dm:session-1", {"sessionId": "session-1", "updatedAt": 1000})

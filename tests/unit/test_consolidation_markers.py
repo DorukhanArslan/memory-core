@@ -1,15 +1,17 @@
-"""Q22 dual core reader and the explicitly qualified compatibility writer/reader."""
+"""Default readers recognize earlier SDK releases and OpenClaw markers."""
 
 from __future__ import annotations
 
 import json
 from pathlib import Path
 
-from memory_core.config import MemoryConfig
-from memory_core.consolidation import (
+import pytest
+
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation import (
     OPENCLAW_PROMOTION_MARKER_PREFIX,
     PROMOTION_MARKER_PREFIXES,
-    MEMORY_CORE_PROMOTION_MARKER_PREFIX,
+    MEMORY_REMAINS_PROMOTION_MARKER_PREFIX,
     extract_promotion_markers,
     format_promotion_marker,
     is_contaminated_dreaming_snippet,
@@ -17,11 +19,11 @@ from memory_core.consolidation import (
     run_dreaming_sweep,
     run_short_term_promotion,
 )
-from memory_core.embeddings.base import FakeEmbeddingProvider
-from memory_core.index.sqlite_store import SQLiteMemoryStore
-from memory_core.runtime_identity import (
+from memory_remains.embeddings.base import FakeEmbeddingProvider
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.runtime_identity import (
     OPENCLAW_COMPAT_RUNTIME_IDENTITY,
-    MEMORY_CORE_RUNTIME_IDENTITY,
+    MEMORY_REMAINS_RUNTIME_IDENTITY,
 )
 
 NOW_MS = 1779811200000  # 2026-05-26T16:00:00Z
@@ -70,25 +72,26 @@ def _promoted_at(config: MemoryConfig) -> dict[str, str | None]:
 
 
 def test_identities_carry_the_neutral_and_the_upstream_prefix():
-    assert MEMORY_CORE_RUNTIME_IDENTITY.promotion_marker_prefix == "memory-core-memory-promotion:"
+    assert MEMORY_REMAINS_RUNTIME_IDENTITY.promotion_marker_prefix == "memory-remains-memory-promotion:"
     assert OPENCLAW_COMPAT_RUNTIME_IDENTITY.promotion_marker_prefix == (
         "openclaw-memory-promotion:"
     )
     assert PROMOTION_MARKER_PREFIXES == (
-        MEMORY_CORE_PROMOTION_MARKER_PREFIX,
+        MEMORY_REMAINS_PROMOTION_MARKER_PREFIX,
         OPENCLAW_PROMOTION_MARKER_PREFIX,
+        "memory-core-memory-promotion:",
     )
-    assert format_promotion_marker("k") == "<!-- memory-core-memory-promotion:k -->"
+    assert format_promotion_marker("k") == "<!-- memory-remains-memory-promotion:k -->"
     assert format_promotion_marker("k", OPENCLAW_COMPAT_RUNTIME_IDENTITY) == (
         "<!-- openclaw-memory-promotion:k -->"
     )
 
 
-def test_reader_accepts_both_prefixes_with_upstream_spacing_and_case_rules():
+def test_reader_accepts_known_prefixes_with_upstream_spacing_and_case_rules():
     text = (
-        "<!-- memory-core-memory-promotion:memory:memory/a b.md:1:1 -->\n"
+        "<!-- memory-remains-memory-promotion:memory:memory/a b.md:1:1 -->\n"
         "<!--OPENCLAW-MEMORY-PROMOTION:legacy-->\n"
-        "<!--   Memory-Core-Memory-Promotion:spaced   -->\n"
+        "<!--   Memory-Remains-Memory-Promotion:spaced   -->\n"
         "<!-- other-memory-promotion:ignored -->\n"
     )
 
@@ -103,7 +106,7 @@ def test_default_promotion_writes_the_neutral_marker_and_no_upstream_brand(tmp_p
 
     memory = (tmp_path / "MEMORY.md").read_text(encoding="utf-8")
     assert run.appended == 1
-    assert f"<!-- memory-core-memory-promotion:{KEY_ONE} -->" in memory
+    assert f"<!-- memory-remains-memory-promotion:{KEY_ONE} -->" in memory
     assert "openclaw" not in memory.lower()
 
 
@@ -115,16 +118,16 @@ def test_compat_identity_writes_the_upstream_marker(tmp_path: Path):
 
     memory = (tmp_path / "MEMORY.md").read_text(encoding="utf-8")
     assert f"<!-- openclaw-memory-promotion:{KEY_ONE} -->" in memory
-    assert "memory-core-memory-promotion" not in memory
+    assert "memory-remains-memory-promotion" not in memory
 
 
-def test_upstream_marker_written_before_the_switch_reconciles_without_duplicate(tmp_path: Path):
-    # Migration: a MEMORY.md promoted with upstream's marker keeps its markers.
+@pytest.mark.parametrize("prefix", ["openclaw", "memory-core"])
+def test_existing_marker_reconciles_without_duplicate(tmp_path: Path, prefix: str):
     config = _workspace(tmp_path)
     legacy = (
         "# Long-Term Memory\n\n"
         "## Promoted From Short-Term Memory (2026-05-20)\n\n"
-        f"<!-- openclaw-memory-promotion:{KEY_ONE} -->\n"
+        f"<!-- {prefix}-memory-promotion:{KEY_ONE} -->\n"
         "- Move backups to S3 Glacier. [score=0.900 recalls=5 avg=1.000 "
         f"source={DAILY}:3-3]\n"
     )
@@ -138,12 +141,12 @@ def test_upstream_marker_written_before_the_switch_reconciles_without_duplicate(
     assert (run.appended, run.reconciled_existing) == (1, 1)
     assert memory.startswith(legacy)
     assert extract_promotion_markers(memory) == [KEY_ONE, KEY_TWO]
-    assert memory.count(f"<!-- memory-core-memory-promotion:{KEY_TWO} -->") == 1
+    assert memory.count(f"<!-- memory-remains-memory-promotion:{KEY_TWO} -->") == 1
     assert memory.count("Move backups to S3 Glacier.") == 1
     assert all(_promoted_at(config).values())
 
 
-def test_core_remains_dual_but_compatibility_reconciles_only_its_own_marker(tmp_path: Path):
+def test_compatibility_reconciles_only_its_own_marker(tmp_path: Path):
     config = _workspace(tmp_path)
     _recall(config, 3, "- Move backups to S3 Glacier.")
     _promote(config)
@@ -158,9 +161,9 @@ def test_core_remains_dual_but_compatibility_reconciles_only_its_own_marker(tmp_
     assert (run.appended, run.reconciled_existing) == (1, 0)
     after_compatibility = (tmp_path / "MEMORY.md").read_text(encoding="utf-8")
     assert after_compatibility.startswith(after_neutral)
-    assert after_compatibility.count(format_promotion_marker(KEY_ONE, MEMORY_CORE_RUNTIME_IDENTITY)) == 1
+    assert after_compatibility.count(format_promotion_marker(KEY_ONE, MEMORY_REMAINS_RUNTIME_IDENTITY)) == 1
     assert after_compatibility.count(format_promotion_marker(KEY_ONE, OPENCLAW_COMPAT_RUNTIME_IDENTITY)) == 1
-    for identity in (MEMORY_CORE_RUNTIME_IDENTITY, OPENCLAW_COMPAT_RUNTIME_IDENTITY):
+    for identity in (MEMORY_REMAINS_RUNTIME_IDENTITY, OPENCLAW_COMPAT_RUNTIME_IDENTITY):
         store = json.loads(store_path.read_text(encoding="utf-8"))
         del store["entries"][KEY_ONE]["promotedAt"]
         store_path.write_text(json.dumps(store), encoding="utf-8")
@@ -169,7 +172,7 @@ def test_core_remains_dual_but_compatibility_reconciles_only_its_own_marker(tmp_
         assert (tmp_path / "MEMORY.md").read_text(encoding="utf-8") == after_compatibility
 
 
-def test_snippets_carrying_either_marker_are_never_recorded(tmp_path: Path):
+def test_snippets_carrying_any_marker_are_never_recorded(tmp_path: Path):
     config = _workspace(tmp_path)
     for prefix in PROMOTION_MARKER_PREFIXES:
         snippet = f"<!-- {prefix}{KEY_ONE} -->"
@@ -215,19 +218,18 @@ def test_deep_dreaming_passes_the_identity_to_promotion(tmp_path: Path):
 
 
 def test_curated_edits_leave_a_neutral_promotion_section_and_its_markers_intact(tmp_path: Path):
-    # Promotion (default identity) and curation share memory_core.memory_budget's block
-    # parser and read both marker prefixes, so a neutral-prefix section stays read-only.
-    import pytest
+    # Promotion (default identity) and curation share memory_remains.memory_budget's block
+    # parser and read all known marker prefixes, so a neutral-prefix section stays read-only.
 
-    from memory_core.curation import CurationError, MemoryCurator
-    from memory_core.memory_budget import parse_memory_blocks
+    from memory_remains.curation import CurationError, MemoryCurator
+    from memory_remains.memory_budget import parse_memory_blocks
 
     config = _workspace(tmp_path)
     _recall(config, 3, "- Move backups to S3 Glacier.")
     assert _promote(config).appended == 1
     memory_path = tmp_path / "MEMORY.md"
     promoted = memory_path.read_text(encoding="utf-8")
-    marker = f"<!-- memory-core-memory-promotion:{KEY_ONE} -->"
+    marker = f"<!-- memory-remains-memory-promotion:{KEY_ONE} -->"
     promoted_line = next(
         line for line in promoted.splitlines() if line.startswith("- Move backups")
     )

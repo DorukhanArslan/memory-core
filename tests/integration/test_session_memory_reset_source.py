@@ -9,11 +9,11 @@ import pytest
 
 from equivalence.harness import _validate_reference
 from equivalence.targets.current.compare import PIN, _run_native_suite
-from memory_core import FeatureFlags, MemoryConfig, SessionState
-from memory_core.bootstrap import build_startup_context
-from memory_core.client import Memory
-from memory_core.host import HostKit
-from memory_core.session_memory import save_session_memory
+from memory_remains import FeatureFlags, MemoryConfig, SessionState
+from memory_remains.bootstrap import build_startup_context
+from memory_remains.client import Memory
+from memory_remains.host import HostKit
+from memory_remains.session_memory import save_session_memory
 
 NOW = 1_797_076_800_000
 CASES = [

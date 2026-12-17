@@ -49,18 +49,18 @@ def validate_result(result: subprocess.CompletedProcess[str], fixture: Path) -> 
 def check_consumer(python_executable: Path) -> None:
     env = {key: value for key, value in os.environ.items() if key not in {"PYTHONPATH", "MYPYPATH"}}
     env["PYTHONDONTWRITEBYTECODE"] = "1"
-    with tempfile.TemporaryDirectory(prefix="memory-core-types-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="memory-remains-types-") as temporary:
         scratch = Path(temporary)
         probe = subprocess.run(
             [str(python_executable), "-I", "-B", "-c",
              "import importlib.util, json, sys; "
-             "spec = importlib.util.find_spec('memory_core'); "
+             "spec = importlib.util.find_spec('memory_remains'); "
              "print(json.dumps({'origin': spec.origin if spec else None, 'prefix': sys.prefix}))"],
             cwd=scratch, env=env, capture_output=True, text=True, check=True, timeout=30,
         )
         installed = json.loads(probe.stdout)
         if not installed["origin"]:
-            raise RuntimeError("memory_core is not installed in the consumer environment")
+            raise RuntimeError("memory_remains is not installed in the consumer environment")
         origin = Path(installed["origin"]).resolve()
         if origin.is_relative_to(ROOT) or not origin.is_relative_to(Path(installed["prefix"]).resolve()):
             raise RuntimeError("consumer environment must import an isolated installed artifact")

@@ -1,7 +1,7 @@
 """The LangGraph agent of examples/langgraph_agent.py against a real chat model.
 
-Opt-in: MEMORY_CORE_LIVE_OPENAI=1 with OPENAI_API_KEY and OPENAI_MODEL (OPENAI_BASE_URL for an
-endpoint other than OpenAI's). memory-core picks no model, so the test skips without
+Opt-in: MEMORY_REMAINS_LIVE_OPENAI=1 with OPENAI_API_KEY and OPENAI_MODEL (OPENAI_BASE_URL for an
+endpoint other than OpenAI's). memory-remains picks no model, so the test skips without
 OPENAI_MODEL. A real model writes a fact in local keyword-search mode. A fresh agent must
 retrieve that fact with a memory tool before answering.
 """
@@ -15,13 +15,13 @@ from pathlib import Path
 
 import pytest
 
-from memory_core import FeatureFlags, HostKit, MemoryConfig, SessionState
-from memory_core.project_name import ENV_PREFIX
+from memory_remains import FeatureFlags, HostKit, MemoryConfig, SessionState
+from memory_remains.project_name import ENV_PREFIX
 
 LIVE_FLAG = f"{ENV_PREFIX}LIVE_OPENAI"
 
 pytestmark = pytest.mark.skipif(
-    os.environ.get(LIVE_FLAG) != "1"
+    os.environ.get(LIVE_FLAG, os.environ.get("MEMORY_CORE_LIVE_OPENAI")) != "1"
     or not os.environ.get("OPENAI_API_KEY")
     or not os.environ.get("OPENAI_MODEL"),
     reason=f"{LIVE_FLAG}=1, OPENAI_API_KEY and OPENAI_MODEL are required for the live agent test",

@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from memory_core.automation import AutomationJob, FileAutomationStore
-from memory_core.automation_reply import AutomationReply
+from memory_remains.automation import AutomationJob, FileAutomationStore
+from memory_remains.automation_reply import AutomationReply
 
 START = 1_797_033_600_000
 INTERVAL = 3600000

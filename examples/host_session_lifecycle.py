@@ -38,7 +38,7 @@ async def demonstrate(workspace: Path) -> dict:
         instruction, decision, event = turn.messages[-1]["content"].splitlines()
         for call_id, name, arguments in (
             ("preference", "upsert_user_directive", {"text": instruction}),
-            ("decision", "add_memory_entry", {"section": "Atlas", "text": decision}),
+            ("decision", "add_memory_entry", {"section": "Schedule", "text": decision}),
             ("event", "append_daily_note", {"text": event}),
         ):
             assistant_call(turn, name, arguments, call_id)
@@ -51,7 +51,7 @@ async def demonstrate(workspace: Path) -> dict:
 
     hits = []
     async def scripted_recall(turn):
-        arguments = {"query": "Atlas port", "corpus": "memory"}
+        arguments = {"query": "mornings", "corpus": "memory"}
         assistant_call(turn, "memory_search", arguments, "find-note")
         actual = await turn.dispatch_async("find-note", "memory_search", arguments)
         hits.extend(actual["results"])
@@ -60,12 +60,12 @@ async def demonstrate(workspace: Path) -> dict:
         return HostModelResult(TurnUsage(20, 3))
 
     saved = await runner.run_turn(
-        "Answer in English.\nThe Atlas API uses port 8421.\nWe moved staging to Dublin today.",
+        "Keep replies short.\nI keep mornings free for focused work.\nFinished the first draft.",
         execute=scripted_save,
     )
     if not saved.ready:
         raise RuntimeError(f"Save failed: {saved.failures!r}")
-    recalled = await runner.run_turn("Which port does Atlas use?", execute=scripted_recall)
+    recalled = await runner.run_turn("Should I suggest a morning or afternoon call?", execute=scripted_recall)
     if not recalled.ready or not hits:
         raise RuntimeError(f"Recall failed: {recalled.failures!r}")
     reopened = MemorySessionCatalog(catalog.path).read_continuation("example-conversation",

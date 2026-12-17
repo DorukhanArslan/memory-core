@@ -42,7 +42,7 @@ The baseline measures 54 outputs on identical inputs. **50 matched and four show
 
 Run **Current OpenClaw memory comparison** with the full option. Download `current-memory-comparison/comparison.json` from the run. It contains the measured outputs, test names and release verdict for the selected commit. [Workflow](../.github/workflows/equivalence-december.yml) · [Release procedure](release.md)
 
-The live test uses OpenRouter. On SDK [`1406e67`](https://github.com/DorukhanArslan/memory-core/commit/1406e67944079fa89ff140a7d1e5839ad9de6c1b), `openai/gpt-4.1-mini` saved a codename and a fresh agent retrieved it with source lines. A query with `openai/text-embedding-3-small` returned the indexed file. The release run records both models against the final commit. [Agent](../tests/integration/test_langgraph_agent_live.py) · [Embeddings](../tests/integration/test_openai_embedding_live.py)
+The live test uses OpenRouter. On SDK [`1406e67`](https://github.com/DorukhanArslan/memory-remains/commit/1406e67944079fa89ff140a7d1e5839ad9de6c1b), `openai/gpt-4.1-mini` saved a codename and a fresh agent retrieved it with source lines. A query with `openai/text-embedding-3-small` returned the indexed file. The release run records both models against the final commit. [Agent](../tests/integration/test_langgraph_agent_live.py) · [Embeddings](../tests/integration/test_openai_embedding_live.py)
 
 ## Local search latency
 

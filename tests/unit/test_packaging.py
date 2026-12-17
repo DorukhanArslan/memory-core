@@ -21,7 +21,7 @@ def _project() -> dict:
 
 def test_distribution_name_and_runtime_identity():
     assert _project()["name"] == DIST_NAME == "memory-remains"
-    assert _project()["urls"]["Repository"] == "https://github.com/DorukhanArslan/memory-core"
+    assert _project()["urls"]["Repository"] == "https://github.com/DorukhanArslan/memory-remains"
     assert (PACKAGE_NAME, ENV_PREFIX, STATE_DIRNAME) == ("memory_remains", "MEMORY_REMAINS_", ".memory-remains")
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert f"python -m pip install {DIST_NAME}=={__version__}" in readme

@@ -1,7 +1,8 @@
 <h1 align="center">
   <picture>
-    <source srcset="docs/banner.svg">
-    <img alt="memory-remains — Local agent memory" src="https://raw.githubusercontent.com/DorukhanArslan/memory-core/main/docs/banner.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/banner.svg">
+    <img alt="memory-remains — Local agent memory" src="https://raw.githubusercontent.com/DorukhanArslan/memory-remains/main/docs/banner.svg">
   </picture>
 </h1>
 
@@ -10,19 +11,19 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/DorukhanArslan/memory-core/actions/workflows/offline.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/DorukhanArslan/memory-core/offline.yml?branch=main&amp;label=CI&amp;style=flat-square"></a>
+  <a href="https://github.com/DorukhanArslan/memory-remains/actions/workflows/offline.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/DorukhanArslan/memory-remains/offline.yml?branch=main&amp;label=CI&amp;style=flat-square"></a>
   <a href="https://pypi.org/project/memory-remains/"><img alt="PyPI version" src="https://img.shields.io/pypi/v/memory-remains?label=PyPI&amp;style=flat-square&amp;color=147D81"></a>
   <a href="https://www.python.org/downloads/"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square"></a>
-  <a href="https://github.com/DorukhanArslan/memory-core/blob/main/LICENSE"><img alt="Original SDK code, MIT license" src="https://img.shields.io/badge/SDK%20code-MIT-17834C?style=flat-square"></a>
+  <a href="https://github.com/DorukhanArslan/memory-remains/blob/main/LICENSE"><img alt="Original SDK code, MIT license" src="https://img.shields.io/badge/SDK%20code-MIT-17834C?style=flat-square"></a>
 </p>
 
 An unofficial Python port of [OpenClaw’s memory system](https://github.com/openclaw/openclaw). Store notes in Markdown and search them with SQLite.
 
-> **You** · Answer in English. The Atlas API uses port 8421. We moved staging to Dublin today.<br>
-> **You, next session** · Which port does Atlas use?<br>
-> **Agent** · 8421. See `MEMORY.md#L7-L10`.
+> **You** · I keep mornings free for focused work.<br>
+> **You, next session** · Should I suggest a morning or afternoon call?<br>
+> **Agent** · Afternoon. You keep mornings free for focused work. `MEMORY.md#L7-L10`
 
-**[Demo](https://github.com/DorukhanArslan/memory-core/blob/main/examples/host_session_lifecycle.py)** · [LangGraph](https://github.com/DorukhanArslan/memory-core/blob/main/docs/integrations/langgraph.md) · [Streaming](https://github.com/DorukhanArslan/memory-core/blob/main/examples/live_streaming.py) · [FastAPI](https://github.com/DorukhanArslan/memory-core/blob/main/docs/release.md#run-the-console) · [Docs](https://github.com/DorukhanArslan/memory-core/blob/main/docs/README.md)
+**[Demo](https://github.com/DorukhanArslan/memory-remains/blob/main/examples/host_session_lifecycle.py)** · [LangGraph](https://github.com/DorukhanArslan/memory-remains/blob/main/docs/integrations/langgraph.md) · [Streaming](https://github.com/DorukhanArslan/memory-remains/blob/main/examples/live_streaming.py) · [FastAPI](https://github.com/DorukhanArslan/memory-remains/blob/main/docs/release.md#run-the-console) · [Docs](https://github.com/DorukhanArslan/memory-remains/blob/main/docs/README.md)
 
 ## Quickstart
 
@@ -44,67 +45,55 @@ memory = Memory.from_workspace(root)
 notes = memory.curator()
 
 # USER.md — a standing instruction
-notes.upsert_user_directive("Answer in English.")
+notes.upsert_user_directive("Keep replies short.")
 
-# MEMORY.md — a lasting decision
-notes.add_memory_entry("Atlas", "The Atlas API uses port 8421.")
+# MEMORY.md — a routine
+notes.add_memory_entry("Schedule", "I keep mornings free for focused work.")
 
 # memory/YYYY-MM-DD.md — today's event
-notes.append_daily_note("Moved staging to Dublin.")
+notes.append_daily_note("Finished the first draft.")
 
 reopened = Memory.from_workspace(root)
-result = reopened.search("Atlas port")
+result = reopened.search("mornings")
 print(result["results"][0]["snippet"])
 ```
 
-Each write updates the index. Search for `"Dublin"` or `"English"` to find the other notes. Use `reopened.get()` to read the [cited lines](https://github.com/DorukhanArslan/memory-core/blob/main/docs/usage.md#read-a-citation).
+Each write updates the index. Search for `"draft"` or `"replies"` to find the other notes. Use `reopened.get()` to read the [cited lines](https://github.com/DorukhanArslan/memory-remains/blob/main/docs/usage.md#read-a-citation).
 
 ## Integrate a chat agent
 
 1. **Isolate users.** Give each authenticated user a separate workspace. All sessions in it share notes.
-2. **Keep history.** Use [`HostSessionRunner`](https://github.com/DorukhanArslan/memory-core/blob/main/docs/host_kit.md#persist-a-conversation) with a persistent `MemorySessionCatalog`. If your app stores its own transcript, use [`HostKit`](https://github.com/DorukhanArslan/memory-core/blob/main/examples/quickstart.py).
-3. **Connect your model.** Send it the SDK prompt and permitted tools. Dispatch `memory_search` for recall, `memory_get` for Markdown and [write tools](https://github.com/DorukhanArslan/memory-core/blob/main/docs/usage.md#choose-where-to-write) for changes. Send results back to the model.
-4. **Verify persistence.** Run the [two-user example](https://github.com/DorukhanArslan/memory-core/blob/main/examples/portable_memory.py). It tests citations, edits, deletion and isolation across process restarts.
+2. **Keep history.** Use [`HostSessionRunner`](https://github.com/DorukhanArslan/memory-remains/blob/main/docs/host_kit.md#persist-a-conversation) with a persistent `MemorySessionCatalog`. If your app stores its own transcript, use [`HostKit`](https://github.com/DorukhanArslan/memory-remains/blob/main/examples/quickstart.py).
+3. **Connect your model.** Send it the SDK prompt and permitted tools. Dispatch `memory_search` for recall, `memory_get` for Markdown and [write tools](https://github.com/DorukhanArslan/memory-remains/blob/main/docs/usage.md#choose-where-to-write) for changes. Send results back to the model.
+4. **Verify persistence.** Run the [two-user example](https://github.com/DorukhanArslan/memory-remains/blob/main/examples/portable_memory.py). It tests citations, edits, deletion and isolation across process restarts.
 
 ## Features
 
 | Feature | What it does |
 | --- | --- |
-| [Workspace context](https://github.com/DorukhanArslan/memory-core/blob/main/docs/host_kit.md#workspace-context) | Build the prompt from agent instructions, identity, user preferences and long-term memory. |
-| [Hybrid search](https://github.com/DorukhanArslan/memory-core/blob/main/docs/feature_flags.md#hybrid-search) | Combine keywords and embeddings. Rank results by recency and diversity. |
-| [Project recall](https://github.com/DorukhanArslan/memory-core/blob/main/docs/host_kit.md#project-memory) | Add cited facts from active projects before a direct reply to the owner. |
-| [Session recovery](https://github.com/DorukhanArslan/memory-core/blob/main/docs/host_kit.md#persist-a-conversation) | Reopen history and resume interrupted work. Use `ManagedHostSession` for background transcript indexing. |
-| [Flush and compaction](https://github.com/DorukhanArslan/memory-core/blob/main/docs/openclaw-2026-12-4.md#flush-and-heartbeat) | Supply `execute_flush` to save facts before shortening history. Replay completed tool calls without executing them again. |
-| [Consolidation](https://github.com/DorukhanArslan/memory-core/blob/main/docs/usage.md#consolidate-notes) | Schedule a dreaming sweep to promote recurring facts to `MEMORY.md`. |
-| [Reminders and heartbeat](https://github.com/DorukhanArslan/memory-core/blob/main/docs/host_kit.md#reminders-and-scheduled-jobs) | Match reminders to incoming messages or run scheduled checks when the host wakes the agent. |
-| [Privacy](https://github.com/DorukhanArslan/memory-core/blob/main/docs/openclaw-2026-12-4.md#release-boundaries) | Restrict transcript access, use the in-memory catalog for incognito sessions and mask registered secrets during replay. |
+| [Workspace context](https://github.com/DorukhanArslan/memory-remains/blob/main/docs/host_kit.md#workspace-context) | Build the prompt from agent instructions, identity, user preferences and long-term memory. |
+| [Hybrid search](https://github.com/DorukhanArslan/memory-remains/blob/main/docs/feature_flags.md#hybrid-search) | Combine keywords and embeddings. Rank results by recency and diversity. |
+| [Project recall](https://github.com/DorukhanArslan/memory-remains/blob/main/docs/host_kit.md#project-memory) | Add cited facts from active projects before a direct reply to the owner. |
+| [Session recovery](https://github.com/DorukhanArslan/memory-remains/blob/main/docs/host_kit.md#persist-a-conversation) | Reopen history and resume interrupted work. Use `ManagedHostSession` for background transcript indexing. |
+| [Flush and compaction](https://github.com/DorukhanArslan/memory-remains/blob/main/docs/openclaw-2026-12-4.md#flush-and-heartbeat) | Supply `execute_flush` to save facts before shortening history. Replay completed tool calls without executing them again. |
+| [Consolidation](https://github.com/DorukhanArslan/memory-remains/blob/main/docs/usage.md#consolidate-notes) | Schedule a dreaming sweep to promote recurring facts to `MEMORY.md`. |
+| [Reminders and heartbeat](https://github.com/DorukhanArslan/memory-remains/blob/main/docs/host_kit.md#reminders-and-scheduled-jobs) | Match reminders to incoming messages or run scheduled checks when the host wakes the agent. |
+| [Privacy](https://github.com/DorukhanArslan/memory-remains/blob/main/docs/openclaw-2026-12-4.md#release-boundaries) | Restrict transcript access, use the in-memory catalog for incognito sessions and mask registered secrets during replay. |
 
-## Why port OpenClaw to Python?
+## Why a Python port?
 
-I chose [OpenClaw’s memory design](https://github.com/openclaw/openclaw/blob/ba32dcf00fb71074f3e8bac94d14c1cb009430a0/docs/concepts/memory.md#how-it-works) because I can see what an agent remembers and correct it. If the Atlas port changes, I can edit `MEMORY.md`. The agent can point me to the exact lines it used.
+[OpenClaw](https://github.com/openclaw/openclaw/blob/ba32dcf00fb71074f3e8bac94d14c1cb009430a0/docs/concepts/memory.md#how-it-works) keeps long-term memory in the workspace. The agent searches the same Markdown files you can read, edit and version. You can switch models or rebuild the search index without migrating your notes.
 
-Starting OpenClaw’s TypeScript plugin was slow in my Python projects. I ported the memory tools so a Python app can call them directly, keep its own model and session store, and run without Node.js.
+This port lets a Python agent use that memory layer on its own. Your application keeps its model, tool loop and session store. In our integration with OpenClaw, searching for a note and reading the cited lines took two round trips to a Node.js worker. Here, both are local Python calls.
 
-In a [local test with 1,000 notes](https://github.com/DorukhanArslan/memory-core/blob/main/docs/openclaw-2026-12-4.md#local-search-latency), the SDK started faster and built the index sooner. Once both indexes were ready, OpenClaw searched faster and the SDK read cited lines faster.
+[Compare startup, indexing and retrieval on 1,000 notes](https://github.com/DorukhanArslan/memory-remains/blob/main/docs/openclaw-2026-12-4.md#local-search-latency)
 
 ## Compatibility and license
 
-[OpenClaw v2026.12.4](https://github.com/DorukhanArslan/memory-core/blob/main/docs/openclaw-2026-12-4.md) is our starting point. Future releases will diverge where Python apps have different needs. We’ll keep testing against this baseline and document those differences.
+[OpenClaw v2026.12.4](https://github.com/DorukhanArslan/memory-remains/blob/main/docs/openclaw-2026-12-4.md) is our starting point. Future releases will diverge where Python apps have different needs. We’ll keep testing against this baseline and document those differences.
 
-Version 0.2.0 passed [91 checks](https://github.com/DorukhanArslan/memory-core/actions/runs/49576119438). The SDK matched 50 of 54 baseline outputs. In the other four, it masked registered secrets.
+Version 0.2.0 passed [91 checks](https://github.com/DorukhanArslan/memory-remains/actions/runs/49576119438). The SDK matched 50 of 54 baseline outputs. In the other four, it masked registered secrets.
 
 Thanks to Peter Steinberger and the [OpenClaw contributors](https://github.com/openclaw/openclaw/graphs/contributors) for the original implementation.
 
-Original SDK code uses the [MIT license](https://github.com/DorukhanArslan/memory-core/blob/main/LICENSE). See the notices for [OpenClaw](https://github.com/DorukhanArslan/memory-core/blob/main/LICENSE.openclaw), [Unicode](https://github.com/DorukhanArslan/memory-core/blob/main/LICENSE.unicode) and [V8 and fdlibm](https://github.com/DorukhanArslan/memory-core/blob/main/LICENSE.v8).
-
-<details>
-<summary>♫ <code>memory.search("chorus")</code></summary>
-
-La, da, da, da, la, da, da, da, la, da, da, da\
-La, da, da, da, la, da, da, da, la, da, da, da\
-La, da, da, da, la, da, da, da, la, da, da, da\
-La, da, da, da, la, da, da, da, la, da, da, da
-
-[*The Memory Remains*](https://www.metallica.com/songs/the-memory-remains.html) · Metallica featuring Marianne Faithfull · *ReLoad* (1997)
-
-</details>
+Original SDK code uses the [MIT license](https://github.com/DorukhanArslan/memory-remains/blob/main/LICENSE). See the notices for [OpenClaw](https://github.com/DorukhanArslan/memory-remains/blob/main/LICENSE.openclaw), [Unicode](https://github.com/DorukhanArslan/memory-remains/blob/main/LICENSE.unicode) and [V8 and fdlibm](https://github.com/DorukhanArslan/memory-remains/blob/main/LICENSE.v8).

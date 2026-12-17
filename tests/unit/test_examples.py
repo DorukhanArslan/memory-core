@@ -198,15 +198,15 @@ def test_readme_quickstart_saves_and_recalls_without_a_provider(tmp_path: Path, 
     assert memory.store.flags.vector_search is False
     assert memory.store.embeddings is None
     (decision,) = namespace["result"]["results"]
-    (preference,) = memory.search("English")["results"]
-    (event,) = memory.search("Dublin")["results"]
+    (preference,) = memory.search("replies")["results"]
+    (event,) = memory.search("draft")["results"]
     assert decision["path"] == "MEMORY.md"
     assert preference["path"] == "USER.md"
     assert re.fullmatch(r"memory/\d{4}-\d{2}-\d{2}\.md", event["path"])
     for hit, expected in (
-        (decision, "The Atlas API uses port 8421."),
-        (preference, "Answer in English."),
-        (event, "Moved staging to Dublin."),
+        (decision, "I keep mornings free for focused work."),
+        (preference, "Keep replies short."),
+        (event, "Finished the first draft."),
     ):
         start, end = hit["startLine"], hit["endLine"]
         assert hit["citation"] == f"{hit['path']}#L{start}-L{end}"
@@ -221,7 +221,7 @@ def test_readme_quickstart_saves_and_recalls_without_a_provider(tmp_path: Path, 
 
     exec(_python_block("docs/usage.md"), namespace)
     output = capsys.readouterr().out
-    assert "The Atlas API uses port 8421." in output
+    assert "I keep mornings free for focused work." in output
     assert decision["citation"] in output
 
 
@@ -233,11 +233,11 @@ def test_offline_chat_routes_one_message_to_three_files_and_recalls_the_decision
     assert files["preference"] == "USER.md"
     assert files["decision"] == "MEMORY.md"
     assert re.fullmatch(r"memory/\d{4}-\d{2}-\d{2}\.md", files["event"])
-    assert "Answer in English." in (tmp_path / files["preference"]).read_text(encoding="utf-8")
-    assert "Dublin" in (tmp_path / files["event"]).read_text(encoding="utf-8")
+    assert "Keep replies short." in (tmp_path / files["preference"]).read_text(encoding="utf-8")
+    assert "Finished the first draft." in (tmp_path / files["event"]).read_text(encoding="utf-8")
     (hit,) = demo["immediateFollowup"]["actualHits"]
     assert hit["path"] == files["decision"]
-    assert "8421" in hit["snippet"] and hit["citation"] in hit["snippet"]
+    assert "I keep mornings free for focused work." in hit["snippet"] and hit["citation"] in hit["snippet"]
     assert demo["reopenedTranscriptEvents"] > 0
 
 

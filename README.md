@@ -1,9 +1,12 @@
 <h1 align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="docs/banner.svg">
+  <a href="https://github.com/DorukhanArslan/memory-remains#gh-dark-mode-only"><picture>
+    <source srcset="docs/banner-dark.svg">
     <img alt="memory-remains — Local agent memory" src="https://raw.githubusercontent.com/DorukhanArslan/memory-remains/main/docs/banner-dark.svg">
-  </picture>
+  </picture></a>
+  <a href="https://github.com/DorukhanArslan/memory-remains#gh-light-mode-only" aria-label="memory-remains — Local agent memory"><picture>
+    <source srcset="docs/banner.svg">
+    <img alt="">
+  </picture></a>
 </h1>
 
 <p align="center">

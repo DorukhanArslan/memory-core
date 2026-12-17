@@ -1,4 +1,4 @@
-"""Install ``memory-remains`` first. Each stage starts in a new Python process."""
+"""Run ``python -m pip install .`` from the repository root. Each stage starts in a new Python process."""
 
 from pathlib import Path
 import subprocess

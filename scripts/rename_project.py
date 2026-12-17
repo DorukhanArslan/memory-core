@@ -72,7 +72,6 @@ UNTOUCHED = ("LICENSE.openclaw", "scripts/rename_project.py", "tests/unit/test_p
 # migrate existing workspaces.
 PROTECTED = (
     r"DorukhanArslan/memory-(?:core|remains)(?![\w-])",
-    r"www\.metallica\.com/songs/the-memory-remains\.html\b",
     r"(?<![\w-])\.memory-core(?![\w-])",
     r'LEGACY_PACKAGE_NAME = "memory_core"',
     # Paths in the OpenClaw checkout and its package name.

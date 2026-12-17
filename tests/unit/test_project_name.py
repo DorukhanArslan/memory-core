@@ -143,7 +143,6 @@ def test_full_rename_updates_the_install_command_and_preserves_repository_links(
     assert "from probe_kit import " in readme
     assert "from memory_core import " in readme
     assert project["urls"]["Repository"] + "/" in readme
-    assert "https://www.metallica.com/songs/the-memory-remains.html" in readme
     renamed = tomllib.loads((probe_tree / "pyproject.toml").read_text())
     assert renamed["project"]["urls"] == project["urls"]
     targets = renamed["tool"]["hatch"]["build"]["targets"]

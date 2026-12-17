@@ -20,9 +20,9 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = "https://github.com/DorukhanArslan/memory-core"
-Documentation = "https://github.com/DorukhanArslan/memory-core/tree/main/docs"
-Changelog = "https://github.com/DorukhanArslan/memory-core/releases"
+Repository = "https://github.com/DorukhanArslan/memory-remains"
+Documentation = "https://github.com/DorukhanArslan/memory-remains/tree/main/docs"
+Changelog = "https://github.com/DorukhanArslan/memory-remains/releases"
 
 [project.optional-dependencies]
 demo = [

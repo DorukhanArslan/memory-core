@@ -1,13 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="156" viewBox="0 0 1000 156" role="img">
   <title>memory-remains</title>
-  <style>@media (prefers-color-scheme: dark) { #wordmark { fill: #f1f5fa } }</style>
-  <g transform="translate(64.01 1.14) scale(.1191)"><style>
-    @media (prefers-color-scheme:dark) {
-      .crest {stop-color:#9aacc6}
-      .base {stop-color:#62738e}
-      .hooves {fill:#7587a2}
-    }
-  </style>
+  <g transform="translate(64.01 1.14) scale(.1191)">
   <defs>
     <radialGradient id="coat" cx=".52" cy=".01" r="1">
       <stop stop-color="#ffcc21"/><stop offset=".5" stop-color="#ffb516"/>

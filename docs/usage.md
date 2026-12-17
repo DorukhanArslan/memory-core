@@ -10,9 +10,9 @@ Open the workspace with `memory = Memory.from_workspace(root)`. Your app or mode
 
 | What the user says | File | Method |
 | --- | --- | --- |
-| "Always answer in English." | `USER.md` | `upsert_user_directive()` |
-| "The Atlas API uses port 8421." | `MEMORY.md` | `add_memory_entry()` |
-| "We moved staging to Dublin today." | `memory/YYYY-MM-DD.md` | `append_daily_note()` |
+| "Keep replies short." | `USER.md` | `upsert_user_directive()` |
+| "I keep mornings free for focused work." | `MEMORY.md` | `add_memory_entry()` |
+| "Finished the first draft." | `memory/YYYY-MM-DD.md` | `append_daily_note()` |
 
 To change a directive, pass the old text in `supersede`. To correct or delete a fact in `MEMORY.md`, call `replace_memory_entry()` or `remove_memory_entry()` with the old entry. The [two-user example](../examples/portable_memory.py) checks both operations across restarts.
 

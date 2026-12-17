@@ -1,4 +1,4 @@
-"""memory_core.host: SessionState, HostKit construction and tools() (docs/host_kit.md, Task 1)."""
+"""memory_remains.host: SessionState, HostKit construction and tools() (docs/host_kit.md, Task 1)."""
 
 from __future__ import annotations
 
@@ -7,19 +7,19 @@ import json
 
 import pytest
 
-from memory_core.bootstrap import (
+from memory_remains.bootstrap import (
     bootstrap_status,
     initialize_agent_workspace,
     read_workspace_setup_state,
 )
-from memory_core.client import Memory
-from memory_core.config import MemoryConfig
-from memory_core.curation import APPEND_DAILY_NOTE, CurationPolicy, MemoryCurator
-from memory_core.flags import FeatureFlags
-from memory_core.host import HostKit, SessionState, TurnUsage
-from memory_core.memory_flush import has_already_flushed_for_current_compaction
-from memory_core.tools.memory_get import memory_get_tool_definition
-from memory_core.tools.memory_search import memory_search_tool_definition
+from memory_remains.client import Memory
+from memory_remains.config import MemoryConfig
+from memory_remains.curation import APPEND_DAILY_NOTE, CurationPolicy, MemoryCurator
+from memory_remains.flags import FeatureFlags
+from memory_remains.host import HostKit, SessionState, TurnUsage
+from memory_remains.memory_flush import has_already_flushed_for_current_compaction
+from memory_remains.tools.memory_get import memory_get_tool_definition
+from memory_remains.tools.memory_search import memory_search_tool_definition
 
 NOW_MS = 1_790_375_400_000  # 2026-09-25 22:30 UTC
 

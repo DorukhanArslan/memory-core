@@ -13,16 +13,16 @@ import threading
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.host.lifecycle import HostModelResult
-from memory_core.host.managed_session import ManagedHostSession
-from memory_core.host.session import SessionState, TurnUsage
-from memory_core.index.identity import MEMORY_INDEX_META_KEY
-from memory_core.index.sqlite_store import SQLiteMemoryStore
-from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.session_visibility import resolve_memory_search_source_policy
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.host.lifecycle import HostModelResult
+from memory_remains.host.managed_session import ManagedHostSession
+from memory_remains.host.session import SessionState, TurnUsage
+from memory_remains.index.identity import MEMORY_INDEX_META_KEY
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.session_visibility import resolve_memory_search_source_policy
 
 
 NOW = 1_794_182_400_000

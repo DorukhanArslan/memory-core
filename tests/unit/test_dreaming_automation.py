@@ -7,8 +7,8 @@ import pytest
 
 from equivalence.automation_job_dreaming import run_sdk, validate_raw
 from equivalence.automation_job_dreaming_inputs import dreaming_input
-from memory_core.automation import FileAutomationStore
-from memory_core.consolidation.dreaming_automation import KEY, repair_dreaming_jobs
+from memory_remains.automation import FileAutomationStore
+from memory_remains.consolidation.dreaming_automation import KEY, repair_dreaming_jobs
 
 
 def test_preview_of_absent_store_leaves_workspace_empty(tmp_path):

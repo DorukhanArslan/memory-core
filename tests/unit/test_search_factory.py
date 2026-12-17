@@ -4,17 +4,17 @@ import json
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.index.sqlite_store import SQLiteMemoryStore
-from memory_core.tools.common import MemoryToolError, MemoryToolInputError
-from memory_core.tools.memory_search import MemorySearchToolContext, reset_memory_search_tool_cooldowns
-from memory_core.tools.search_factory import (
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.tools.common import MemoryToolError, MemoryToolInputError
+from memory_remains.tools.memory_search import MemorySearchToolContext, reset_memory_search_tool_cooldowns
+from memory_remains.tools.search_factory import (
     create_memory_search_tool,
     prepare_memory_search_arguments,
     serialize_search_tool_result,
 )
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.workspace import MemoryWorkspace
 
 
 @pytest.fixture

@@ -4,11 +4,11 @@ from dataclasses import replace
 
 import pytest
 
-from memory_core.client import Memory
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.session_visibility import (
+from memory_remains.client import Memory
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.session_visibility import (
     SessionOwnershipLookup,
     SessionVisibilityContext,
     SessionVisibilityPolicy,
@@ -18,9 +18,9 @@ from memory_core.session_visibility import (
     resolve_session_tool_access,
     session_visibility_decision,
 )
-from memory_core.tools.common import MemoryToolError
-from memory_core.tools.deadline import MemoryToolDeadlineContext
-from memory_core.tools.memory_search import MemorySearchToolContext, execute_memory_search_tool
+from memory_remains.tools.common import MemoryToolError
+from memory_remains.tools.deadline import MemoryToolDeadlineContext
+from memory_remains.tools.memory_search import MemorySearchToolContext, execute_memory_search_tool
 
 
 ALICE = "agent:main:direct:alice"

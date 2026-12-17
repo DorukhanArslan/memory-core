@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from memory_core import FeatureFlags, MemoryConfig
-from memory_core.live import SubjectMemory
-from memory_core.live.consolidation import SubjectConsolidation, SubjectPromotionDisabledError
+from memory_remains import FeatureFlags, MemoryConfig
+from memory_remains.live import SubjectMemory
+from memory_remains.live.consolidation import SubjectConsolidation, SubjectPromotionDisabledError
 
 DAY_MS = 86_400_000
 NOW_MS = 1779811200000  # 2026-05-26T16:00:00Z
@@ -80,7 +80,7 @@ def test_subject_promotion_writes_only_the_subject_workspace(tmp_path: Path):
     key = f"memory:{DAILY}:1:4"
     assert run.appended == 1
     assert [candidate.key for candidate in run.applied_candidates] == [key]
-    assert f"<!-- memory-core-memory-promotion:{key} -->" in memory
+    assert f"<!-- memory-remains-memory-promotion:{key} -->" in memory
     assert "Alice prefers morning appointments before 10am." in memory
     # Recorded hits are the raw ones: memory_search's "Source:" citation is not an entry.
     assert [evaluation.key for evaluation in run.evaluated_candidates] == [key]
@@ -126,7 +126,7 @@ def test_flags_and_a_shared_config_cannot_be_combined(tmp_path: Path):
 
 
 def test_subject_promotion_never_reads_another_subject_through_a_hit_path(tmp_path: Path):
-    # memory-core hardening (no upstream check): a `..` hit path must not reach bob's notes.
+    # memory-remains hardening (no upstream check): a `..` hit path must not reach bob's notes.
     alice = _enabled(tmp_path, "alice")
     bob = _open(tmp_path, "bob")
     secret = "- B secret: account PIN hint is blue."

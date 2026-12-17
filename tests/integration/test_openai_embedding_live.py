@@ -3,14 +3,15 @@ from pathlib import Path
 
 import pytest
 
-from memory_core import Memory
-from memory_core.embeddings.openai_compatible import OpenAICompatibleEmbeddingProvider
+from memory_remains import Memory
+from memory_remains.embeddings.openai_compatible import OpenAICompatibleEmbeddingProvider
 
 
 @pytest.mark.skipif(
-    os.environ.get("MEMORY_CORE_LIVE_OPENAI") != "1" or not os.environ.get("OPENAI_API_KEY"),
+    os.environ.get("MEMORY_REMAINS_LIVE_OPENAI", os.environ.get("MEMORY_CORE_LIVE_OPENAI")) != "1"
+    or not os.environ.get("OPENAI_API_KEY"),
     reason=(
-        "MEMORY_CORE_LIVE_OPENAI=1 and OPENAI_API_KEY are required for live "
+        "MEMORY_REMAINS_LIVE_OPENAI=1 and OPENAI_API_KEY are required for live "
         "OpenAI-compatible embedding smoke"
     ),
 )

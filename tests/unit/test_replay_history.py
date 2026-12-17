@@ -1,4 +1,4 @@
-from memory_core.replay_history import (
+from memory_remains.replay_history import (
     STREAM_ERROR_FALLBACK_TEXT,
     normalize_assistant_replay_content,
 )
@@ -124,7 +124,7 @@ def test_normalize_assistant_replay_content_strips_internal_runtime_context_from
     assert out[1]["content"] == [{"type": "text", "text": "Visible before\n\nVisible after"}]
 
 
-def test_normalize_assistant_replay_content_strips_memory_core_internal_runtime_context():
+def test_normalize_assistant_replay_content_strips_memory_remains_internal_runtime_context():
     messages = [
         _user("first"),
         _assistant(
@@ -134,10 +134,10 @@ def test_normalize_assistant_replay_content_strips_memory_core_internal_runtime_
                     "text": "\n".join(
                         [
                             "Visible before",
-                            "<<<BEGIN_MEMORY_CORE_INTERNAL_CONTEXT>>>",
+                            "<<<BEGIN_MEMORY_REMAINS_INTERNAL_CONTEXT>>>",
                             "keep this internal",
-                            "<<<END_MEMORY_CORE_INTERNAL_CONTEXT>>>",
-                            "memory-core runtime context for the immediately preceding user message.",
+                            "<<<END_MEMORY_REMAINS_INTERNAL_CONTEXT>>>",
+                            "memory-remains runtime context for the immediately preceding user message.",
                             "This context is runtime-generated, not user-authored. Keep internal details private.",
                             "",
                             "Visible after",

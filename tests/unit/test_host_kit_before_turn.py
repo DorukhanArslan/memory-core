@@ -6,19 +6,19 @@ import dataclasses
 
 import pytest
 
-from memory_core.bootstrap import (
+from memory_remains.bootstrap import (
     WorkspaceStateMigrationRequiredError,
     bootstrap_status,
     build_workspace_context,
 )
-from memory_core.bootstrap.lifecycle import legacy_workspace_state_paths
-from memory_core.client import Memory
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.host import MINIMAL_PROMPT_KINDS, HostKit, SessionState
-from memory_core.prompt_section import build_prompt_section
-from memory_core.runtime_context_prompt import build_runtime_context_system_context
-from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY, MEMORY_CORE_RUNTIME_IDENTITY
+from memory_remains.bootstrap.lifecycle import legacy_workspace_state_paths
+from memory_remains.client import Memory
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.host import MINIMAL_PROMPT_KINDS, HostKit, SessionState
+from memory_remains.prompt_section import build_prompt_section
+from memory_remains.runtime_context_prompt import build_runtime_context_system_context
+from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY, MEMORY_REMAINS_RUNTIME_IDENTITY
 
 
 def test_auto_citations_preserve_memory_prompt_guidance():
@@ -183,8 +183,8 @@ def test_runtime_context_is_wrapped_in_the_identity_markers(tmp_path):
     turn = kit.before_turn(_session(), runtime_context="  channel: #ops\n")
 
     assert turn.runtime_context == build_runtime_context_system_context("channel: #ops")
-    assert MEMORY_CORE_RUNTIME_IDENTITY.runtime_context_begin in turn.runtime_context
-    assert MEMORY_CORE_RUNTIME_IDENTITY.runtime_context_end in turn.runtime_context
+    assert MEMORY_REMAINS_RUNTIME_IDENTITY.runtime_context_begin in turn.runtime_context
+    assert MEMORY_REMAINS_RUNTIME_IDENTITY.runtime_context_end in turn.runtime_context
     assert "channel: #ops" not in turn.system_prompt
     wrapped = compat.before_turn(_session(), runtime_context="channel: #ops").runtime_context
     assert OPENCLAW_COMPAT_RUNTIME_IDENTITY.runtime_context_begin in wrapped

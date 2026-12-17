@@ -14,10 +14,10 @@ from typing import Any
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.consolidation import DeepConsolidation, LlmConsolidationOptions
-from memory_core.consolidation.artifacts import update_dreams_file
-from memory_core.consolidation.file_lock import (
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation import DeepConsolidation, LlmConsolidationOptions
+from memory_remains.consolidation.artifacts import update_dreams_file
+from memory_remains.consolidation.file_lock import (
     FileLockOptions,
     FileLockStaleError,
     FileLockTimeoutError,
@@ -25,31 +25,31 @@ from memory_core.consolidation.file_lock import (
     retry_delay_ms,
     with_file_lock,
 )
-from memory_core.consolidation.origins import (
+from memory_remains.consolidation.origins import (
     MemoryEntryOrigin,
     MemoryEntryOriginLedger,
     reserve_memory_entry_origins,
 )
-from memory_core.consolidation.promotion import (
+from memory_remains.consolidation.promotion import (
     PromotionCandidate,
     build_promotion_applied_event,
     rank_short_term_promotion_candidates,
     run_short_term_promotion,
 )
-from memory_core.consolidation.store import (
+from memory_remains.consolidation.store import (
     MemoryWorkspaceLockHeldError,
     acquire_short_term_promotion_lock,
     memory_workspace_lock,
     recall_store_path,
     workspace_lock_held,
 )
-from memory_core.embeddings.base import FakeEmbeddingProvider
-from memory_core.index.sqlite_store import SQLiteMemoryStore
-from memory_core.flags import FeatureFlags
-from memory_core.host.managed_index import ManagedSQLiteMemoryStore
-from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.embeddings.base import FakeEmbeddingProvider
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.flags import FeatureFlags
+from memory_remains.host.managed_index import ManagedSQLiteMemoryStore
+from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.workspace import MemoryWorkspace
 
 NOW_MS = 1779811200000
 KEY = "memory:memory/2026-05-08.md:3:3"
@@ -384,7 +384,7 @@ def test_default_lock_location_and_cleanup(tmp_path: Path) -> None:
 
 
 def test_held_file_lock_stops_the_run_without_writing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    from memory_core.consolidation import promotion
+    from memory_remains.consolidation import promotion
 
     config = _workspace(tmp_path)
     monkeypatch.setattr(
@@ -567,7 +567,7 @@ def test_reserve_failure_rolls_back_what_it_added(tmp_path: Path) -> None:
 
 
 def test_preimage_rotation_dedupes_a_repeated_snapshot(tmp_path: Path) -> None:
-    from memory_core.consolidation.artifacts import read_memory_preimages, store_memory_preimage
+    from memory_remains.consolidation.artifacts import read_memory_preimages, store_memory_preimage
 
     workspace = tmp_path / "ws"
     workspace.mkdir()

@@ -11,12 +11,12 @@ import json
 from pathlib import Path
 import tempfile
 
-from memory_core import (
+from memory_remains import (
     HostModelResult, HostSessionRunner, SessionState, TurnUsage,
 )
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.session_catalog import MemorySessionCatalog
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.session_catalog import MemorySessionCatalog
 
 
 def assistant_call(turn, name, arguments, call_id):

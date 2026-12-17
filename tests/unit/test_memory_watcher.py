@@ -8,8 +8,8 @@ import time
 
 import pytest
 
-from memory_core.host import memory_watcher as module
-from memory_core.host.memory_watcher import MemoryFileWatcher
+from memory_remains.host import memory_watcher as module
+from memory_remains.host.memory_watcher import MemoryFileWatcher
 
 
 def _files(root):

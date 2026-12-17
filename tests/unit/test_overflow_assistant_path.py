@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from memory_core.overflow_recovery import (
+from memory_remains.overflow_recovery import (
     ContextOverflowError,
     PreparedProviderFailoverOwner,
     is_context_overflow_error,

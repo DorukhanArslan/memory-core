@@ -3,7 +3,7 @@ import sys
 
 import pytest
 
-from memory_core.session_archive_codec import read_session_transcript_bytes
+from memory_remains.session_archive_codec import read_session_transcript_bytes
 
 
 def _compress(data):
@@ -61,10 +61,10 @@ def test_invalid_compressed_archive_is_an_error_instead_of_an_empty_projection(t
 def test_compat_archive_reopen_strict_freshness_and_forget(tmp_path, monkeypatch, forget_authority):
     import os
     import tempfile
-    from memory_core.consolidation.origins import MemoryEntryOriginLedger
-    from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
-    from memory_core.session_catalog import MemorySessionCatalog
-    from memory_core.session_corpus import MemoryCoreSessionCorpus, SessionCorpusFile
+    from memory_remains.consolidation.origins import MemoryEntryOriginLedger
+    from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
+    from memory_remains.session_catalog import MemorySessionCatalog
+    from memory_remains.session_corpus import MemoryRemainsSessionCorpus, SessionCorpusFile
 
     monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
     catalog = MemorySessionCatalog(tmp_path / "catalog.sqlite")
@@ -80,7 +80,7 @@ def test_compat_archive_reopen_strict_freshness_and_forget(tmp_path, monkeypatch
         return frame
 
     def corpus():
-        return MemoryCoreSessionCorpus(tmp_path, agent_id=" MAIN " if forget_authority == "catalog" else "main", catalog=catalog,
+        return MemoryRemainsSessionCorpus(tmp_path, agent_id=" MAIN " if forget_authority == "catalog" else "main", catalog=catalog,
                                        runtime_identity=OPENCLAW_COMPAT_RUNTIME_IDENTITY,
                                        archive_origins_path=ledger.database_path("main"))
 

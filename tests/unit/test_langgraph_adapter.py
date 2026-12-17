@@ -1,4 +1,4 @@
-"""memory_core.adapters.langgraph: the framework-free glue a LangGraph host uses with the kit.
+"""memory_remains.adapters.langgraph: the framework-free glue a LangGraph host uses with the kit.
 
 The adapter reads LangChain messages by their attributes and returns plain dicts; these tests
 feed it real ``langchain_core`` messages and check what the kit and LangChain make of its output.
@@ -9,16 +9,16 @@ from pathlib import Path
 
 import pytest
 
-from memory_core import FeatureFlags, HostKit, MemoryConfig, SessionState, TurnUsage
-from memory_core._transcript_repair_constants import DEFAULT_MISSING_TOOL_RESULT_TEXT
-from memory_core.adapters.langgraph import (
+from memory_remains import FeatureFlags, HostKit, MemoryConfig, SessionState, TurnUsage
+from memory_remains._transcript_repair_constants import DEFAULT_MISSING_TOOL_RESULT_TEXT
+from memory_remains.adapters.langgraph import (
     has_tool_calls,
     repair_tool_calls,
     tool_messages,
     transcript_rows,
     turn_usage,
 )
-from memory_core.session_memory import get_recent_session_projection_from_events
+from memory_remains.session_memory import get_recent_session_projection_from_events
 
 messages = pytest.importorskip("langchain_core.messages")
 AIMessage = messages.AIMessage

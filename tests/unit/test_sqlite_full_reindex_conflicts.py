@@ -6,14 +6,15 @@ import sqlite3
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.consolidation.forget import IndexPlan, plan_memory_index, purge_memory_index
-from memory_core.consolidation.origins import MemoryEntryOriginLedger, MemoryIndexRevisionConflictError
-from memory_core.embeddings.base import FakeEmbeddingProvider
-from memory_core.flags import FeatureFlags
-from memory_core.index.identity import INDEX_SOURCES_TABLE
-from memory_core.index.sqlite_store import MemoryIndexSourceChangedError, SQLiteMemoryStore
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation.forget import IndexPlan, plan_memory_index, purge_memory_index
+from memory_remains.consolidation.origins import MemoryEntryOriginLedger, MemoryIndexRevisionConflictError
+from memory_remains.embeddings.base import FakeEmbeddingProvider
+from memory_remains.flags import FeatureFlags
+from memory_remains.index.identity import INDEX_SOURCES_TABLE
+from memory_remains.index.sqlite_store import MemoryIndexSourceChangedError, SQLiteMemoryStore
+from memory_remains.project_name import LEGACY_PACKAGE_NAME
+from memory_remains.workspace import MemoryWorkspace
 
 
 class RowMutationStore(SQLiteMemoryStore):
@@ -202,7 +203,8 @@ def test_legacy_enrollment_does_not_invent_prior_mutation_history(tmp_path):
     legacy.reindex(workspace)
     before = legacy.read_published_index()
     with legacy.connect() as db:
-        assert db.execute("SELECT name FROM sqlite_schema WHERE name='memory_core_index_mutation_state'").fetchall() == []
+        assert db.execute("SELECT name FROM sqlite_schema WHERE name=?",
+                          (f"{LEGACY_PACKAGE_NAME}_index_mutation_state",)).fetchall() == []
     enrolled = RowMutationStore(legacy.config, None)
     assert enrolled.read_published_index() == before
     assert mutation_revision(enrolled) == 0

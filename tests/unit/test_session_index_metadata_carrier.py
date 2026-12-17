@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from memory_core.session_corpus import MemoryCoreSessionCorpus, SessionCorpusFile
-from memory_core.session_entry import hash_session_entry_snapshot
-from memory_core.workspace import MemoryFile, MemoryWorkspace
+from memory_remains.session_corpus import MemoryRemainsSessionCorpus, SessionCorpusFile
+from memory_remains.session_entry import hash_session_entry_snapshot
+from memory_remains.workspace import MemoryFile, MemoryWorkspace
 
 
 def _write_store(state: Path, rows: dict, transcript: bytes | None = None) -> Path:
@@ -64,7 +64,7 @@ def test_workspace_carries_exact_projection_hash_coordinates_and_provenance(tmp_
 def test_compatibility_text_keeps_newline_without_polluting_native_entry(tmp_path):
     transcript = (json.dumps(_message("user", "Keep this")) + "\n").encode()
     _write_store(tmp_path, {"agent:main:main": {"sessionFile": "s1.jsonl"}}, transcript)
-    corpus = MemoryCoreSessionCorpus(tmp_path)
+    corpus = MemoryRemainsSessionCorpus(tmp_path)
     file, = corpus.discover_files()
 
     assert corpus.read_index_text(file) == "User: Keep this\n"
@@ -73,7 +73,7 @@ def test_compatibility_text_keeps_newline_without_polluting_native_entry(tmp_pat
 
 def test_identical_rendered_text_with_changed_origin_has_a_new_source_hash(tmp_path):
     path = _write_store(tmp_path, {"agent:main:main": {"sessionFile": "s1.jsonl"}}) / "s1.jsonl"
-    corpus = MemoryCoreSessionCorpus(tmp_path)
+    corpus = MemoryRemainsSessionCorpus(tmp_path)
     file, = corpus.discover_files()
     path.write_text(json.dumps(_message("user", "Same words", owner=True)), encoding="utf-8")
     fixed_ns = 1_767_225_600_123_000_000
@@ -95,7 +95,7 @@ def test_identical_rendered_text_with_changed_origin_has_a_new_source_hash(tmp_p
 def test_store_classification_changes_hash_without_changing_file_or_text(tmp_path):
     rows = {"agent:main:main": {"sessionFile": "s1.jsonl"}}
     _write_store(tmp_path, rows, (json.dumps(_message("user", "Same words")) + "\n").encode())
-    corpus = MemoryCoreSessionCorpus(tmp_path)
+    corpus = MemoryRemainsSessionCorpus(tmp_path)
     before = corpus.read_index_entry(corpus.discover_files()[0])
     rows["agent:main:main"]["heartbeatIsolatedBaseSessionKey"] = "agent:main:main"
     _write_store(tmp_path, rows)
@@ -123,7 +123,7 @@ def test_store_classification_changes_hash_without_changing_file_or_text(tmp_pat
 ])
 def test_session_kind_comes_from_authoritative_store_lineage(tmp_path, key, metadata, kind, dreaming, cron):
     _write_store(tmp_path, {key: {"sessionFile": "s1.jsonl", **metadata}})
-    file, = MemoryCoreSessionCorpus(tmp_path).discover_files()
+    file, = MemoryRemainsSessionCorpus(tmp_path).discover_files()
 
     assert file.session_key == key
     assert file.session_kind == kind
@@ -139,7 +139,7 @@ def test_cron_lineage_propagates_across_registered_parent_and_terminates_cycles(
         "agent:main:cycle-a": {"sessionFile": "cycle-a.jsonl", "parentSessionKey": "agent:main:cycle-b"},
         "agent:main:cycle-b": {"sessionFile": "cycle-b.jsonl", "parentSessionKey": "agent:main:cycle-a"},
     })
-    files = {file.session_key: file for file in MemoryCoreSessionCorpus(tmp_path).discover_files()}
+    files = {file.session_key: file for file in MemoryRemainsSessionCorpus(tmp_path).discover_files()}
 
     assert files["agent:main:child"].generated_by_cron_run
     assert files["agent:main:grandchild"].session_kind == "cron"
@@ -151,7 +151,7 @@ def test_unmapped_file_does_not_infer_interactive_or_cron_from_its_name(tmp_path
     path = tmp_path / "cron-run.jsonl"
     path.write_text(json.dumps(_message("user", "Fact")), encoding="utf-8")
     file = SessionCorpusFile("sessions/main/cron-run.jsonl", path)
-    entry = MemoryCoreSessionCorpus(tmp_path).read_index_entry(file)
+    entry = MemoryRemainsSessionCorpus(tmp_path).read_index_entry(file)
 
     assert entry.session_kind == "unknown"
     assert entry.content == "User: Fact"
@@ -161,7 +161,7 @@ def test_unmapped_file_does_not_infer_interactive_or_cron_from_its_name(tmp_path
 def test_jsonl_decode_matches_replacement_semantics_and_retains_raw_line_ordinals(tmp_path):
     transcript = b'\r\n{"type":"message","message":{"role":"user","content":"invalid \xff"}}\r\n'
     _write_store(tmp_path, {"agent:main:main": {"sessionFile": "s1.jsonl"}}, transcript)
-    corpus = MemoryCoreSessionCorpus(tmp_path)
+    corpus = MemoryRemainsSessionCorpus(tmp_path)
     entry = corpus.read_index_entry(corpus.discover_files()[0])
 
     assert entry.content == "User: invalid \ufffd"
@@ -178,8 +178,8 @@ def test_explicit_host_file_projection_remains_optional_for_legacy_callers(tmp_p
 def test_authoritative_transcript_metadata_never_stats_a_logical_sqlite_locator(
     tmp_path, monkeypatch, mtime, size,
 ):
-    from memory_core.index.sqlite_store import read_index_source
-    from memory_core.session_entry import build_session_entry
+    from memory_remains.index.sqlite_store import read_index_source
+    from memory_remains.session_entry import build_session_entry
 
     locator = tmp_path / "agent:main:dm:reader"
     entry = build_session_entry([
@@ -204,10 +204,10 @@ def test_authoritative_transcript_metadata_never_stats_a_logical_sqlite_locator(
 
 
 def test_explicit_session_activity_reaches_the_published_index(tmp_path):
-    from memory_core.config import MemoryConfig
-    from memory_core.flags import FeatureFlags
-    from memory_core.index.sqlite_store import SQLiteMemoryStore
-    from memory_core.session_entry import build_session_entry
+    from memory_remains.config import MemoryConfig
+    from memory_remains.flags import FeatureFlags
+    from memory_remains.index.sqlite_store import SQLiteMemoryStore
+    from memory_remains.session_entry import build_session_entry
 
     activity = 1_790_000_000_123
     entry = build_session_entry([

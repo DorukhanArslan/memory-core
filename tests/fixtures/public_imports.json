@@ -1,5 +1,5 @@
 {
-  "memory_core.automation": [
+  "memory_remains.automation": [
     "AutomationJob",
     "AutomationStore",
     "due_automation_jobs",
@@ -7,7 +7,7 @@
     "heartbeat_scheduled_tasks",
     "record_automation_job_run"
   ],
-  "memory_core.bootstrap": [
+  "memory_remains.bootstrap": [
     "bootstrap_status",
     "build_bootstrap_context_files",
     "build_startup_context",
@@ -21,11 +21,11 @@
     "WorkspaceInitResult",
     "WorkspaceSetupState"
   ],
-  "memory_core.client": [
+  "memory_remains.client": [
     "DEFAULT_MEMORY_MD_TEMPLATE",
-    "initialize_memory_core_workspace"
+    "initialize_memory_remains_workspace"
   ],
-  "memory_core.consolidation": [
+  "memory_remains.consolidation": [
     "audit_short_term_promotion_artifacts",
     "DeepDreamingPolicy",
     "DreamingSweepResult",
@@ -36,21 +36,21 @@
     "run_dreaming_sweep",
     "run_short_term_promotion"
   ],
-  "memory_core.context_engine_lifecycle": [
+  "memory_remains.context_engine_lifecycle": [
     "assemble_context_engine_messages",
     "build_context_engine_conversation_snapshot",
     "strip_runtime_context_custom_messages"
   ],
-  "memory_core.curation": [
+  "memory_remains.curation": [
     "CurationPolicy",
     "CurationResult",
     "CurationUnavailableError",
     "MemoryCurator"
   ],
-  "memory_core.embeddings": [
+  "memory_remains.embeddings": [
     "FakeEmbeddingProvider"
   ],
-  "memory_core.heartbeat": [
+  "memory_remains.heartbeat": [
     "decide_heartbeat_reply",
     "HEARTBEAT_PROMPT",
     "HEARTBEAT_TOKEN",
@@ -61,15 +61,15 @@
     "resolve_heartbeat_interval_ms",
     "strip_heartbeat_token"
   ],
-  "memory_core.heartbeat_scratch": [
+  "memory_remains.heartbeat_scratch": [
     "HeartbeatScratchState",
     "HeartbeatScratchStore"
   ],
-  "memory_core.history": [
+  "memory_remains.history": [
     "get_history_limit_from_session_key",
     "limit_history_turns"
   ],
-  "memory_core.live": [
+  "memory_remains.live": [
     "IdentityLoadError",
     "JsonlTraceSink",
     "LIVE_TURN_COMPLETED",
@@ -99,11 +99,11 @@
     "TraceSink",
     "UnknownIdentityFilePolicy"
   ],
-  "memory_core.live.consolidation": [
+  "memory_remains.live.consolidation": [
     "SubjectConsolidation",
     "SubjectPromotionDisabledError"
   ],
-  "memory_core.memory_flush": [
+  "memory_remains.memory_flush": [
     "build_memory_flush_plan",
     "build_memory_flush_plan_from_config",
     "DEFAULT_AGENT_COMPACTION_RESERVE_TOKENS_FLOOR",
@@ -127,7 +127,7 @@
     "UnsafeMemoryFlushTargetError",
     "validate_daily_memory_target"
   ],
-  "memory_core.overflow_recovery": [
+  "memory_remains.overflow_recovery": [
     "classify_overflow_error",
     "decide_provider_overflow_recovery",
     "extract_observed_overflow_token_count",
@@ -137,7 +137,7 @@
     "OverflowClassification",
     "ProviderOverflowRecoveryDecision"
   ],
-  "memory_core.preemptive_compaction": [
+  "memory_remains.preemptive_compaction": [
     "estimate_pre_prompt_tokens",
     "estimate_tool_result_reduction_potential",
     "PreemptiveCompactionDecision",
@@ -147,58 +147,58 @@
     "truncate_oversized_tool_results_in_session_file",
     "truncate_tool_result_text"
   ],
-  "memory_core.replay_history": [
+  "memory_remains.replay_history": [
     "normalize_assistant_replay_content",
     "STREAM_ERROR_FALLBACK_TEXT"
   ],
-  "memory_core.replay_repair": [
+  "memory_remains.replay_repair": [
     "repair_tool_use_result_pairing",
     "sanitize_tool_use_result_pairing",
     "ToolUseRepairReport"
   ],
-  "memory_core.runtime_context_prompt": [
+  "memory_remains.runtime_context_prompt": [
     "build_current_inbound_prompt",
     "build_current_inbound_prompt_context_prefix",
     "build_runtime_context_custom_message",
     "build_runtime_context_system_context",
     "build_runtime_event_system_context",
     "resolve_runtime_context_prompt_parts",
-    "MEMORY_CORE_RUNTIME_CONTEXT_CUSTOM_TYPE"
+    "MEMORY_REMAINS_RUNTIME_CONTEXT_CUSTOM_TYPE"
   ],
-  "memory_core.runtime_identity": [
+  "memory_remains.runtime_identity": [
     "OPENCLAW_COMPAT_RUNTIME_IDENTITY",
     "RuntimeIdentity",
-    "MEMORY_CORE_RUNTIME_IDENTITY"
+    "MEMORY_REMAINS_RUNTIME_IDENTITY"
   ],
-  "memory_core.session_corpus": [
+  "memory_remains.session_corpus": [
     "SessionCorpusFile",
-    "MemoryCoreSessionCorpus"
+    "MemoryRemainsSessionCorpus"
   ],
-  "memory_core.session_memory": [
+  "memory_remains.session_memory": [
     "is_session_memory_trigger",
     "save_session_memory",
     "SessionMemoryResult"
   ],
-  "memory_core.supplements": [
+  "memory_remains.supplements": [
     "MemoryCorpusResult",
     "MemoryCorpusSupplement",
     "sort_corpus_results",
     "StaticMemoryCorpusSupplement"
   ],
-  "memory_core.tools.common": [
+  "memory_remains.tools.common": [
     "to_tool_error"
   ],
-  "memory_core.tools.memory_get": [
+  "memory_remains.tools.memory_get": [
     "execute_memory_get_tool",
     "memory_get",
     "memory_get_tool_definition"
   ],
-  "memory_core.tools.memory_search": [
+  "memory_remains.tools.memory_search": [
     "execute_memory_search_tool",
     "memory_search",
     "memory_search_tool_definition"
   ],
-  "memory_core.workspace": [
+  "memory_remains.workspace": [
     "MemoryFile",
     "MemoryReadResult",
     "MemoryWorkspace"

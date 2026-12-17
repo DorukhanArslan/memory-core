@@ -5,19 +5,19 @@ from types import SimpleNamespace
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.consolidation.forget import (
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation.forget import (
     IndexPlan,
     forget_memory_entries,
     plan_memory_index,
     purge_memory_index,
 )
-from memory_core.consolidation.origins import MemoryEntryOriginLedger
-from memory_core.embeddings import FakeEmbeddingProvider
-from memory_core.index.embedding_cache import upsert_memory_embedding_cache
-from memory_core.index.identity import INDEX_SOURCES_TABLE, INDEX_SYNC_TABLE
-from memory_core.index.sqlite_store import SQLiteMemoryStore
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.consolidation.origins import MemoryEntryOriginLedger
+from memory_remains.embeddings import FakeEmbeddingProvider
+from memory_remains.index.embedding_cache import upsert_memory_embedding_cache
+from memory_remains.index.identity import INDEX_SOURCES_TABLE, INDEX_SYNC_TABLE
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.workspace import MemoryWorkspace
 
 
 def _store(tmp_path: Path):

@@ -4,8 +4,8 @@ import json
 
 import pytest
 
-from memory_core import FeatureFlags, Memory, MemoryConfig
-from memory_core.index.sqlite_store import MemoryIndexRequiresFullReindexError
+from memory_remains import FeatureFlags, Memory, MemoryConfig
+from memory_remains.index.sqlite_store import MemoryIndexRequiresFullReindexError
 
 
 class Provider:

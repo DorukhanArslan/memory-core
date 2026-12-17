@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from memory_core.turn_trust import (
+from memory_remains.turn_trust import (
     TurnTrust, build_tool_execution_error_result, build_tool_result_message,
     is_active_turn_tainted, with_assistant_turn_taint, with_tool_result_content_source,
 )

@@ -1,8 +1,8 @@
 """Letter property tokens keep the existing syntax, flags and safety owners."""
 import pytest
 
-from memory_core.redact_user_patterns import compile_config_regex, compile_redact_pattern
-from memory_core.unicode_letter_property import LETTER_PROPERTY_ALIASES
+from memory_remains.redact_user_patterns import compile_config_regex, compile_redact_pattern
+from memory_remains.unicode_letter_property import LETTER_PROPERTY_ALIASES
 
 
 @pytest.mark.parametrize("alias", sorted(LETTER_PROPERTY_ALIASES))

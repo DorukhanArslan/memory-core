@@ -12,9 +12,9 @@ import sys
 
 import pytest
 
-from memory_core.redact import LoggingConfig
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.session_transcript_append import (
+from memory_remains.redact import LoggingConfig
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.session_transcript_append import (
     SqliteTranscriptMutationConflictError,
     TranscriptTurnAdmissionConflictError,
 )
@@ -191,9 +191,9 @@ def test_raw_navigation_revokes_anchor_until_a_bounded_import_rebuilds_projectio
 _PHASE_SCRIPT = r'''
 import json, os, sys
 from pathlib import Path
-import memory_core
-from memory_core.session_catalog import MemorySessionCatalog
-assert Path(memory_core.__file__).resolve().is_relative_to(Path(os.environ['PYTHONPATH']))
+import memory_remains
+from memory_remains.session_catalog import MemorySessionCatalog
+assert Path(memory_remains.__file__).resolve().is_relative_to(Path(os.environ['PYTHONPATH']))
 path, phase = sys.argv[1:]
 c = MemorySessionCatalog(path, clock_ms=lambda: 1000)
 k = 'agent:main:dm:durable'
@@ -269,7 +269,7 @@ def test_incognito_message_append_is_real_process_state_and_leaves_no_disk_paylo
     assert b"private kumquat" not in b"".join(p.read_bytes() for p in tmp_path.iterdir() if p.is_file())
     run = subprocess.run([
         sys.executable, "-c",
-        "from memory_core.session_catalog import MemorySessionCatalog; import sys; "
+        "from memory_remains.session_catalog import MemorySessionCatalog; import sys; "
         "c=MemorySessionCatalog(sys.argv[1]); assert c.read_transcript('first', "
         f"session_key={key!r}) is None",
         str(catalog.path),

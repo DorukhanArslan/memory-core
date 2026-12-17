@@ -2,8 +2,8 @@ from datetime import datetime
 
 import pytest
 
-from memory_core.automation import AutomationJob, compute_job_next_run_at_ms
-from memory_core.automation_schedule import canonical_absolute_time
+from memory_remains.automation import AutomationJob, compute_job_next_run_at_ms
+from memory_remains.automation_schedule import canonical_absolute_time
 
 
 def _ms(instant: str) -> int:

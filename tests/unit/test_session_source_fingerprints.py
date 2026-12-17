@@ -1,14 +1,14 @@
 """Real SQLite session revisions refresh fingerprints without replacing stable chunks."""
 from copy import deepcopy
 
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.index.identity import INDEX_SOURCES_TABLE
-from memory_core.index.sqlite_store import SQLiteMemoryStore
-from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.session_corpus import MemoryCoreSessionCorpus
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.index.identity import INDEX_SOURCES_TABLE
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.session_corpus import MemoryRemainsSessionCorpus
+from memory_remains.workspace import MemoryWorkspace
 
 
 _KEY = "agent:main:direct:fingerprint"
@@ -30,7 +30,7 @@ def _owners(tmp_path):
     store = SQLiteMemoryStore(config, None)
     memory_workspace = MemoryWorkspace(workspace, openclaw_state_dir=state, session_catalog=catalog,
                                        index_sources=["memory", "sessions"])
-    corpus = MemoryCoreSessionCorpus(state, catalog=catalog, runtime_identity=OPENCLAW_COMPAT_RUNTIME_IDENTITY)
+    corpus = MemoryRemainsSessionCorpus(state, catalog=catalog, runtime_identity=OPENCLAW_COMPAT_RUNTIME_IDENTITY)
     return clock, catalog, corpus, store, memory_workspace
 
 

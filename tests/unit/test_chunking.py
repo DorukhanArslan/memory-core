@@ -1,5 +1,5 @@
-from memory_core.index.cjk_chars import estimate_string_chars
-from memory_core.index.chunking import attach_memory_headings, chunk_markdown
+from memory_remains.index.cjk_chars import estimate_string_chars
+from memory_remains.index.chunking import attach_memory_headings, chunk_markdown
 
 
 def test_chunk_markdown_preserves_line_ranges():

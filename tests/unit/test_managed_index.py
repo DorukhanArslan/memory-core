@@ -11,23 +11,23 @@ import threading
 
 import pytest
 
-from memory_core.cancellation import CancellationSignal
-from memory_core.client import Memory
-from memory_core.config import MemoryConfig
-from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
-from memory_core.flags import FeatureFlags
-from memory_core.host import HostKit, HostModelResult, HostSessionRunner, SessionState
-from memory_core.host.managed_index import ManagedSQLiteMemoryStore
-from memory_core.host.managed_session import ManagedHostSession
-from memory_core.index.identity import MEMORY_INDEX_META_KEY
-from memory_core.index.sqlite_store import MemoryIndexRequiresFullReindexError, SQLiteMemoryStore
-from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.session_visibility import resolve_memory_search_source_policy
-from memory_core.tools.memory_search import MemorySearchToolContext
-from memory_core.tools.deadline import MemorySearchDeadlineControl
-from memory_core.tools.search_factory import create_memory_search_tool
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.cancellation import CancellationSignal
+from memory_remains.client import Memory
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
+from memory_remains.flags import FeatureFlags
+from memory_remains.host import HostKit, HostModelResult, HostSessionRunner, SessionState
+from memory_remains.host.managed_index import ManagedSQLiteMemoryStore
+from memory_remains.host.managed_session import ManagedHostSession
+from memory_remains.index.identity import MEMORY_INDEX_META_KEY
+from memory_remains.index.sqlite_store import MemoryIndexRequiresFullReindexError, SQLiteMemoryStore
+from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.session_visibility import resolve_memory_search_source_policy
+from memory_remains.tools.memory_search import MemorySearchToolContext
+from memory_remains.tools.deadline import MemorySearchDeadlineControl
+from memory_remains.tools.search_factory import create_memory_search_tool
+from memory_remains.workspace import MemoryWorkspace
 
 
 NOW = 1_794_182_400_000

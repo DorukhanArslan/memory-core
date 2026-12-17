@@ -13,8 +13,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from memory_core import FeatureFlags, Memory, MemoryConfig
-from memory_core.session_memory import save_session_memory
+from memory_remains import FeatureFlags, Memory, MemoryConfig
+from memory_remains.session_memory import save_session_memory
 
 NOW_MS = 1790433000000  # 2026-09-26T14:30:00Z
 
@@ -24,7 +24,7 @@ def _memory(root: Path, *, store_name: str = "main.sqlite", temporal_decay: bool
         root,
         config=MemoryConfig(
             workspace_dir=root,
-            store_path=root / ".memory-core" / store_name,
+            store_path=root / ".memory-remains" / store_name,
             flags=FeatureFlags(vector_search=False, temporal_decay=temporal_decay),
         ),
     )

@@ -8,12 +8,12 @@ import sys
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.index.sqlite_store import SQLiteMemoryStore
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.session_corpus import MemoryCoreSessionCorpus
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.session_corpus import MemoryRemainsSessionCorpus
+from memory_remains.workspace import MemoryWorkspace
 
 KEY = 'agent:main:dashboard:incognito-hidden'
 EVENT = {'type': 'message', 'id': 'private-message', 'message': {
@@ -62,7 +62,7 @@ def test_another_handle_shares_only_this_process_private_owner_and_reopen_keeps_
     assert reopened.snapshot().entries == {}
     script = '''
 import json,sys
-from memory_core.session_catalog import MemorySessionCatalog
+from memory_remains.session_catalog import MemorySessionCatalog
 c=MemorySessionCatalog(sys.argv[1],store_path=sys.argv[2])
 print(json.dumps({'entry':c.get_session_entry(sys.argv[3]),
                   'transcript':c.read_transcript('private',session_key=sys.argv[3]),
@@ -98,7 +98,7 @@ def test_private_owner_cannot_cross_another_path_or_agent(tmp_path):
 
 
 def test_read_only_private_miss_does_not_allocate_an_owner_or_file(tmp_path):
-    from memory_core.session_catalog import _process_catalogs
+    from memory_remains.session_catalog import _process_catalogs
     catalog = _catalog(tmp_path)
     before = set(_process_catalogs)
     assert catalog.get_session_entry(KEY) is None
@@ -126,7 +126,7 @@ def test_actual_workspace_and_index_cannot_admit_process_only_sources(tmp_path):
     catalog.upsert_session(KEY, {'sessionId': 'private'})
     catalog.replace_events('private', [EVENT], session_key=KEY)
     state = catalog.store_path.parents[3]
-    corpus = MemoryCoreSessionCorpus(state, catalog=catalog)
+    corpus = MemoryRemainsSessionCorpus(state, catalog=catalog)
     assert corpus.discover_entries(include_retained_sqlite=True) == []
     workspace = MemoryWorkspace(tmp_path / 'workspace', session_catalog=catalog)
     workspace.root.mkdir()

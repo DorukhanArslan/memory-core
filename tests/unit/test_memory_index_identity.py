@@ -2,26 +2,26 @@ import json
 import sqlite3
 from pathlib import Path
 
-from memory_core.config import MemoryConfig
-from memory_core.embeddings.base import FakeEmbeddingProvider
-from memory_core.embeddings.openai_compatible import OpenAICompatibleEmbeddingProvider
-from memory_core.flags import FeatureFlags
-from memory_core.index.identity import (
+from memory_remains.config import MemoryConfig
+from memory_remains.embeddings.base import FakeEmbeddingProvider
+from memory_remains.embeddings.openai_compatible import OpenAICompatibleEmbeddingProvider
+from memory_remains.flags import FeatureFlags
+from memory_remains.index.identity import (
     MEMORY_CHUNKING_VERSION,
     MEMORY_INDEX_META_KEY,
     MEMORY_INDEX_PROVENANCE_VERSION,
     hash_text,
     resolve_configured_scope_hash,
 )
-from memory_core.index.sqlite_store import SQLiteMemoryStore
-from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
-from memory_core.supplements import StaticMemoryCorpusSupplement
-from memory_core.tools.memory_search import (
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
+from memory_remains.supplements import StaticMemoryCorpusSupplement
+from memory_remains.tools.memory_search import (
     memory_search,
     memory_search_tool_cooldown_key,
     read_memory_search_tool_cooldown,
 )
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.workspace import MemoryWorkspace
 
 FTS_ONLY = FeatureFlags(vector_search=False)
 # A store that was never indexed: the metadata is missing, no configuration change is needed.
@@ -211,7 +211,7 @@ def test_paused_action_names_the_runtime(tmp_path):
     cfg = _config(tmp_path, flags=FTS_ONLY)
     store = SQLiteMemoryStore(cfg, None)
 
-    memory_core = memory_search(cfg, store, query="glacier", corpus="memory")
+    memory_remains = memory_search(cfg, store, query="glacier", corpus="memory")
     compat = memory_search(
         cfg,
         store,
@@ -220,19 +220,19 @@ def test_paused_action_names_the_runtime(tmp_path):
         runtime_identity=OPENCLAW_COMPAT_RUNTIME_IDENTITY,
     )
 
-    assert memory_core["action"] == (
+    assert memory_remains["action"] == (
         "Tell the user to run: SQLiteMemoryStore.reindex(workspace)."
     )
     assert compat["action"] == (
         "Tell the user to run: openclaw memory status --index --agent main. Rebuilding uses "
         "keyword indexing only and does not call an embedding provider."
     )
-    assert memory_core["debug"]["action"] == memory_core["action"]
+    assert memory_remains["debug"]["action"] == memory_remains["action"]
 
 
 def test_december_model_format_upgrade_reembeds_unchanged_text_before_reusing_cache(tmp_path):
     from dataclasses import replace
-    from memory_core.config import EmbeddingInputFormat
+    from memory_remains.config import EmbeddingInputFormat
 
     class Capture(FakeEmbeddingProvider):
         model = "local/EMBEDDINGGEMMA-300m"

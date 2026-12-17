@@ -4,17 +4,17 @@ from __future__ import annotations
 
 import pytest
 
-from memory_core import ToolCallRepair
-from memory_core._transcript_repair_constants import DEFAULT_MISSING_TOOL_RESULT_TEXT
-from memory_core.client import Memory
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.host import HostKit
-from memory_core.replay_repair import (
+from memory_remains import ToolCallRepair
+from memory_remains._transcript_repair_constants import DEFAULT_MISSING_TOOL_RESULT_TEXT
+from memory_remains.client import Memory
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.host import HostKit
+from memory_remains.replay_repair import (
     sanitize_tool_call_inputs,
     sanitize_tool_use_result_pairing_for_model,
 )
-from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
+from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
 
 NOW_MS = 1_790_375_400_000  # 2026-09-25 22:30 UTC
 

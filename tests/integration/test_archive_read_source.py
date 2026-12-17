@@ -5,7 +5,7 @@ import sys
 
 import pytest
 
-from memory_core.session_archive_codec import read_session_transcript_bytes
+from memory_remains.session_archive_codec import read_session_transcript_bytes
 
 
 def compress(data):

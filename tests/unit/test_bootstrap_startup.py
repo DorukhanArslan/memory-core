@@ -2,8 +2,8 @@ import os
 
 import pytest
 
-from memory_core.bootstrap import build_startup_context, should_apply_startup_context
-from memory_core.bootstrap.startup import build_startup_memory_date_stamps
+from memory_remains.bootstrap import build_startup_context, should_apply_startup_context
+from memory_remains.bootstrap.startup import build_startup_memory_date_stamps
 
 # 2026-09-26T21:30:00Z = 2026-09-27 00:30 in Europe/Istanbul.
 LATE_UTC_MS = 1_790_458_200_000
@@ -144,7 +144,7 @@ def test_startup_context_backs_off_a_surrogate_pair_at_the_file_cap(tmp_path):
 
 # --- bare /new and /reset prompt (session-reset-prompt.ts) -------------------------------
 
-from memory_core.bootstrap import (  # noqa: E402
+from memory_remains.bootstrap import (  # noqa: E402
     BARE_SESSION_RESET_PROMPT_BASE,
     append_cron_style_current_time_line,
     build_bare_session_reset_prompt,
@@ -152,11 +152,11 @@ from memory_core.bootstrap import (  # noqa: E402
     initialize_agent_workspace,
     resolve_bare_session_reset_prompt_state,
 )
-from memory_core.bootstrap.startup import (  # noqa: E402
+from memory_remains.bootstrap.startup import (  # noqa: E402
     BARE_SESSION_RESET_PROMPT_BOOTSTRAP_LIMITED,
     BARE_SESSION_RESET_PROMPT_BOOTSTRAP_PENDING,
 )
-from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY  # noqa: E402
+from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY  # noqa: E402
 
 RESET_NOW_MS = 1_790_435_481_770  # 2026-09-26 15:11:21Z
 TIME_LINE = (
@@ -208,7 +208,7 @@ def test_cron_style_time_line_is_appended_once_and_refreshed():
 
 
 def test_reset_transcript_row_follows_the_runtime_identity():
-    assert format_session_reset_transcript_prompt("new") == "[memory-core session new]"
+    assert format_session_reset_transcript_prompt("new") == "[memory-remains session new]"
     assert format_session_reset_transcript_prompt("reset", OPENCLAW_COMPAT_RUNTIME_IDENTITY) == (
         "[OpenClaw session reset]"
     )

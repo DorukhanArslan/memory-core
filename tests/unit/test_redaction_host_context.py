@@ -1,7 +1,7 @@
 """Host policy reaches the same full-context text owner as an explicit policy."""
 import pytest
 
-from memory_core import redact, secret_registry
+from memory_remains import redact, secret_registry
 
 
 @pytest.fixture(autouse=True)

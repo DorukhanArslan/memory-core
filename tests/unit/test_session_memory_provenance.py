@@ -8,16 +8,16 @@ from threading import Event
 
 import pytest
 
-from memory_core import session_memory
-from memory_core.client import Memory
-from memory_core.config import MemoryConfig
-from memory_core.consolidation.artifact_provenance import (
+from memory_remains import session_memory
+from memory_remains.client import Memory
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation.artifact_provenance import (
     MemoryArtifactProvenanceFullError,
     MemoryArtifactProvenanceStore,
 )
-from memory_core.flags import FeatureFlags
-from memory_core.host import HostKit, SessionState
-from memory_core.session_memory import save_session_memory
+from memory_remains.flags import FeatureFlags
+from memory_remains.host import HostKit, SessionState
+from memory_remains.session_memory import save_session_memory
 
 # Existing session-memory save fixtures from handler.test.ts.
 NOW_MS = 1767241815000

@@ -3,8 +3,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-from memory_core import Memory
-from memory_core.embeddings.openai_compatible import OpenAICompatibleEmbeddingProvider
+from memory_remains import Memory
+from memory_remains.embeddings.openai_compatible import OpenAICompatibleEmbeddingProvider
 
 
 def build_memory(workspace_dir: str | Path = ".") -> Memory:

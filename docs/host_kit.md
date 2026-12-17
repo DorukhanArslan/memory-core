@@ -14,7 +14,7 @@ Check `firstTurn.files` for the three paths and `immediateFollowup.actualHits` f
 
 To connect your model, replace the scripted callbacks.
 
-1. Open a `MemorySessionCatalog` from `memory_core.session_catalog` in a separate SQLite file in the workspace. Pass it and a `SessionState` to `HostSessionRunner.open()`. Reuse the authorized session key and ID after a restart.
+1. Open a `MemorySessionCatalog` from `memory_remains.session_catalog` in a separate SQLite file in the workspace. Pass it and a `SessionState` to `HostSessionRunner.open()`. Reuse the authorized session key and ID after a restart.
 2. Call `outcome = await runner.run_turn(text, execute=callback, execute_flush=flush, sender_is_owner=is_owner)`. Determine ownership from the authenticated sender. Use the same `request_id` for retries of one request.
 3. In the callback, send `turn.model_request()` to your provider through its adapter. Record each assistant message, including tool calls, with `turn.record_message()`. For each call, use `await turn.dispatch_async(call_id, name, arguments)`. Send the updated request back to the model until it replies.
 4. Return a `HostModelResult` with token usage. Check `outcome.ready` and `outcome.failures` after the turn.
@@ -25,7 +25,7 @@ To resume interrupted work, check the caller's current permission to run the age
 
 For incognito chats, use the in-memory session catalog directly. `HostSessionRunner` rejects incognito session keys.
 
-Use [`ManagedHostSession`](../memory_core/host/managed_session.py) to manage the catalog and index together. Searches read the last published index. New session messages normally appear after 30 seconds without writes or active turns. A five-minute background check finds missed updates.
+Use [`ManagedHostSession`](../memory_remains/host/managed_session.py) to manage the catalog and index together. Searches read the last published index. New session messages normally appear after 30 seconds without writes or active turns. A five-minute background check finds missed updates.
 
 ## Manage your own conversation history
 
@@ -54,10 +54,10 @@ On an owner's direct turn, the kit also reads trusted, indexed project facts fro
 
 ## Reminders and scheduled jobs
 
-**Message triggers.** Pass an authenticated `IntentAudience` from `memory_core.standing_intents` to `HostSessionRunner.run_turn()`. People who share an agent can use `intent` to list and cancel all its reminders. Only the creator's messages trigger a new reminder by default. The runner adds each eligible reminder to the current request once.
+**Message triggers.** Pass an authenticated `IntentAudience` from `memory_remains.standing_intents` to `HostSessionRunner.run_turn()`. People who share an agent can use `intent` to list and cancel all its reminders. Only the creator's messages trigger a new reminder by default. The runner adds each eligible reminder to the current request once.
 
 With `HostKit`, pass the same audience to `before_turn()` and `dispatcher()`. Supply `user_text` and prepend `turn.prepend_context` to the current user message.
 
 **Scheduled checks.** The host wakes the agent and delivers replies. Use `kit.run_heartbeat_task()` to reserve a heartbeat task and record its outcome.
 
-**Session jobs.** Reserve the due slot with `FileAutomationStore.claim_session_job()` from `memory_core.automation`. Pass the terminal text, recorded result and turn status to `resolve_automation_reply()` in `memory_core.automation_reply`. Check `skip_delivery` before sending. Call `store.complete_session_job()` with the claim, reply and confirmed delivery outcome.
+**Session jobs.** Reserve the due slot with `FileAutomationStore.claim_session_job()` from `memory_remains.automation`. Pass the terminal text, recorded result and turn status to `resolve_automation_reply()` in `memory_remains.automation_reply`. Check `skip_delivery` before sending. Call `store.complete_session_job()` with the claim, reply and confirmed delivery outcome.

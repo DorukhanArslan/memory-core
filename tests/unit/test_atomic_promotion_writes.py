@@ -8,16 +8,16 @@ from pathlib import Path
 
 import pytest
 
-from memory_core.atomic_publication import MemoryAtomicPublicationError, hash_memory_content
-from memory_core.consolidation.llm_consolidation import (
+from memory_remains.atomic_publication import MemoryAtomicPublicationError, hash_memory_content
+from memory_remains.consolidation.llm_consolidation import (
     ConsolidationOperation,
     DeepConsolidation,
     MemoryConsolidationPlan,
     commit_deep_consolidation,
     consolidation_candidate_fingerprint,
 )
-from memory_core.consolidation.origins import MemoryEntryOrigin, MemoryEntryOriginLedger
-from memory_core.consolidation.promotion import PromotionCandidate, _append_to_memory
+from memory_remains.consolidation.origins import MemoryEntryOrigin, MemoryEntryOriginLedger
+from memory_remains.consolidation.promotion import PromotionCandidate, _append_to_memory
 
 
 def _refuse_staging(monkeypatch, path):
@@ -93,7 +93,7 @@ def test_actual_consolidation_keeps_reserved_origins_after_dispatched_publicatio
     workspace = tmp_path / "ws"
     workspace.mkdir()
     path = workspace / "MEMORY.md"
-    before = "# Memory\n\n<!-- memory-core-memory-promotion:parent -->\n- Prior fact.\n"
+    before = "# Memory\n\n<!-- memory-remains-memory-promotion:parent -->\n- Prior fact.\n"
     path.write_text(before)
     ledger = MemoryEntryOriginLedger(lambda agent: tmp_path / f"{agent}.sqlite")
     ledger.record("main", [MemoryEntryOrigin("parent", "main", "session-a", "agent:main:session-a", "owner", 1000)])

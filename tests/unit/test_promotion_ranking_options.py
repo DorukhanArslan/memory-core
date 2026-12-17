@@ -9,8 +9,8 @@ from typing import Any
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.consolidation.promotion import (
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation.promotion import (
     PROMOTION_COMPONENT_WEIGHTS,
     evaluate_short_term_promotion_candidates,
     rank_short_term_promotion_candidates,

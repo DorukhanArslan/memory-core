@@ -6,13 +6,13 @@ import threading
 
 import pytest
 
-from memory_core.cancellation import CancellationSignal, OperationAbortedError
-from memory_core.config import MemoryConfig
-from memory_core.embeddings.base import FakeEmbeddingProvider
-from memory_core.flags import FeatureFlags
-from memory_core.index.hybrid import HYBRID_METADATA_MISSING
-from memory_core.index.sqlite_store import SQLiteMemoryStore
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.cancellation import CancellationSignal, OperationAbortedError
+from memory_remains.config import MemoryConfig
+from memory_remains.embeddings.base import FakeEmbeddingProvider
+from memory_remains.flags import FeatureFlags
+from memory_remains.index.hybrid import HYBRID_METADATA_MISSING
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.workspace import MemoryWorkspace
 
 
 class _BlockingEmbedding(FakeEmbeddingProvider):

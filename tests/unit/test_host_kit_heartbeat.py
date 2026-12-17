@@ -6,7 +6,7 @@ import dataclasses
 
 import pytest
 
-from memory_core.automation import (
+from memory_remains.automation import (
     AutomationJob,
     FileAutomationStore,
     due_automation_jobs,
@@ -14,12 +14,12 @@ from memory_core.automation import (
     heartbeat_task_declaration_key,
     record_automation_job_run,
 )
-from memory_core.bootstrap import build_workspace_context
-from memory_core.client import Memory
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.heartbeat import decide_heartbeat_reply, prepare_heartbeat_turn
-from memory_core.host import HostKit, SessionState, TurnUsage
+from memory_remains.bootstrap import build_workspace_context
+from memory_remains.client import Memory
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.heartbeat import decide_heartbeat_reply, prepare_heartbeat_turn
+from memory_remains.host import HostKit, SessionState, TurnUsage
 
 NOW_MS = 1_790_375_400_000  # 2026-09-25 22:30 UTC
 HOUR = 3_600_000
@@ -126,7 +126,7 @@ def test_heartbeat_message_equals_prepare_heartbeat_turn(tmp_path):
     )
     assert "Check the release board" in run.turn.message
     assert "Check inbox." in run.turn.message
-    assert run.transcript_prompt == "[memory-core heartbeat poll]"
+    assert run.transcript_prompt == "[memory-remains heartbeat poll]"
     assert run.started_at_ms == NOW_MS
 
 
@@ -268,7 +268,7 @@ def test_complete_records_usage_without_a_flush(tmp_path):
     assert "memoryFlush" not in outcome.session.entry
     assert not (tmp_path / "memory").exists()
     assert outcome.transcript == (
-        {"role": "user", "content": "[memory-core heartbeat poll]"},
+        {"role": "user", "content": "[memory-remains heartbeat poll]"},
         {"role": "assistant", "content": "Two builds are red."},
     )
 

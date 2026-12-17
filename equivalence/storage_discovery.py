@@ -369,9 +369,9 @@ def _raw_scan_error(error: BaseException) -> dict:
 
 def run_storage_discovery(arguments: dict[str, Any], *, evidence_directory: Path | None = None) -> dict:
     from equivalence.get_contract import map_get_fixture_paths
-    from memory_core.workspace import MemorySourceScanError, list_memory_files
+    from memory_remains.workspace import MemorySourceScanError, list_memory_files
 
-    with tempfile.TemporaryDirectory(prefix="memory-core-discovery-") as directory:
+    with tempfile.TemporaryDirectory(prefix="memory-remains-discovery-") as directory:
         root = Path(directory) / "workspace"
         _fixture(root, arguments)
         failure = arguments.get("failure")

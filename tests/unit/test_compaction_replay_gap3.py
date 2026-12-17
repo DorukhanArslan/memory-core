@@ -12,13 +12,13 @@ from typing import Any
 
 import pytest
 
-from memory_core import compaction_replay as cr
-from memory_core.inline_image import (
+from memory_remains import compaction_replay as cr
+from memory_remains.inline_image import (
     canonicalize_base64,
     sanitize_inline_image_data_url,
     sanitize_inline_image_data_url_for_storage,
 )
-from memory_core.js_url import url_hostname
+from memory_remains.js_url import url_hostname
 
 MODEL = cr.ReplayModel("openai", "openai-responses", "gpt-x", "https://api.openai.com/v1")
 PROXY = cr.ReplayModel("custom", "openai-responses", "gpt-x", "https://proxy.example/v1")

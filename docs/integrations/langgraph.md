@@ -27,7 +27,7 @@ from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph_agent import AgentContext, build_graph
 
-from memory_core import FeatureFlags, HostKit, MemoryConfig
+from memory_remains import FeatureFlags, HostKit, MemoryConfig
 
 root = Path("my-agent-app")
 kit = HostKit.open(

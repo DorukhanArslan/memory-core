@@ -110,12 +110,12 @@ def _tree(directory):
 
 
 def sdk_doctor_phase(request, *, configured_state=False):
-    import memory_core
-    from memory_core.automation import FileAutomationStore
-    from memory_core.heartbeat_migration import (
+    import memory_remains
+    from memory_remains.automation import FileAutomationStore
+    from memory_remains.heartbeat_migration import (
         migrate_heartbeat_md, heartbeat_md_migration_findings, heartbeat_migration_archive_dir,
     )
-    if not Path(memory_core.__file__).resolve().is_relative_to(ROOT):
+    if not Path(memory_remains.__file__).resolve().is_relative_to(ROOT):
         raise ValueError("Doctor baseline imported a different SDK source tree")
     root, input_value = Path(request["fixtureDirectory"]), request["input"]
     workspace = root / "workspace"
@@ -131,12 +131,12 @@ def sdk_doctor_phase(request, *, configured_state=False):
     raw = {"fixtureDirectory": str(root), "hostMapping": input_value["host"], "calls": [], "snapshots": [],
            "pid": os.getpid(), "sourceBuildReproduced": False,
            "storeConfiguration": {"root": str(workspace), **{key: str(value) for key, value in store_options.items()}},
-           "clock": {"owner": "unittest.mock", "target": "memory_core.heartbeat_migration.time.time", "nowMs": input_value["nowMs"]}}
+           "clock": {"owner": "unittest.mock", "target": "memory_remains.heartbeat_migration.time.time", "nowMs": input_value["nowMs"]}}
     def snapshot():
         monitors = {agent["id"]: value.to_json() if (value := store.read_heartbeat_monitor_scratch(agent["id"])) is not None
                     else {"type": "undefined"} for agent in input_value["agents"]}
         return {"monitors": monitors, "sourceTree": _tree(workspace), "archiveTree": _tree(heartbeat_migration_archive_dir(workspace, **state_options))}
-    with patch("memory_core.heartbeat_migration.time.time", return_value=input_value["nowMs"] / 1000):
+    with patch("memory_remains.heartbeat_migration.time.time", return_value=input_value["nowMs"] / 1000):
         raw["snapshots"].append(snapshot())
         for operation in input_value["ops"]:
             call = {"operation": operation, "clockMs": int(time.time() * 1000)}

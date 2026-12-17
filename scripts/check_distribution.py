@@ -19,15 +19,16 @@ import zipfile
 from packaging.markers import Marker
 from packaging.requirements import Requirement
 
-from memory_core.project_name import DIST_NAME, PACKAGE_NAME
+from memory_remains.project_name import DIST_NAME, LEGACY_PACKAGE_NAME, PACKAGE_NAME
 
 ROOT = Path(__file__).resolve().parents[1]
 NOTICES = ("LICENSE", "LICENSE.openclaw", "LICENSE.unicode", "LICENSE.v8")
+LEGACY_INIT = f"{LEGACY_PACKAGE_NAME}/__init__.py"
 
 
 def validate_files(files: set[str], *, kind: str) -> None:
     """Validate normalized file names without extracting an untrusted archive."""
-    required = {f"{PACKAGE_NAME}/__init__.py", f"{PACKAGE_NAME}/py.typed"}
+    required = {f"{PACKAGE_NAME}/__init__.py", f"{PACKAGE_NAME}/py.typed", LEGACY_INIT}
     if kind == "sdist":
         # Hatch always includes its VCS ignore file in an sdist.
         # https://hatch.pypa.io/latest/plugins/builder/sdist/#default-file-selection
@@ -57,7 +58,7 @@ def validate_files(files: set[str], *, kind: str) -> None:
             }
         )
         if ".." in path.parts or path.is_absolute() or not (
-            core_file or wheel_metadata or name in allowed_root
+            core_file or name == LEGACY_INIT or wheel_metadata or name in allowed_root
         ):
             raise ValueError(f"Unexpected artifact file: {name}")
     for name in sorted(required - files):
@@ -101,7 +102,7 @@ def inspect_distribution(artifact: Path, *, version: str) -> None:
             files = {p for p in archive.namelist() if not p.endswith("/")}
             validate_files(files, kind="wheel")
             info = f"{stem}.dist-info"
-            if {p.split("/")[0] for p in files} != {PACKAGE_NAME, info}:
+            if {p.split("/")[0] for p in files} != {PACKAGE_NAME, LEGACY_PACKAGE_NAME, info}:
                 raise ValueError("Unexpected wheel package or metadata directory")
             metadata = archive.read(f"{info}/METADATA")
             notices = {name: archive.read(f"{info}/licenses/{name}") for name in NOTICES}
@@ -144,8 +145,11 @@ assert Path(checkout).resolve() not in Path(core.__file__).resolve().parents
 assert Path(core.__file__).with_name("py.typed").is_file()
 for name in core.__all__:
     getattr(core, name)
+legacy = importlib.import_module(package_name + ".project_name").LEGACY_PACKAGE_NAME
+assert importlib.import_module(legacy) is core
 for module in pkgutil.walk_packages(core.__path__, core.__name__ + "."):
-    importlib.import_module(module.name)
+    current = importlib.import_module(module.name)
+    assert importlib.import_module(legacy + module.name[len(package_name):]) is current
 for optional in ("fastapi", "jinja2", "uvicorn", "langgraph", "langchain_core", "openai"):
     assert importlib.util.find_spec(optional) is None, optional
 

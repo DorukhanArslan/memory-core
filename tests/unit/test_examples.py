@@ -8,8 +8,8 @@ import examples.basic_usage as basic_usage
 import examples.host_session_lifecycle as host_session_lifecycle
 import examples.live_streaming as live_streaming
 import examples.quickstart as quickstart
-from memory_core import TurnUsage
-from memory_core.live import LiveIdentityStore
+from memory_remains import TurnUsage
+from memory_remains.live import LiveIdentityStore
 
 
 class _FakeProvider:
@@ -243,14 +243,14 @@ def test_offline_chat_routes_one_message_to_three_files_and_recalls_the_decision
 
 def test_configuration_hybrid_snippet_imports_what_it_uses(tmp_path: Path, monkeypatch):
     # Use a test-only embedder; execute the complete public configuration example.
-    import memory_core
+    import memory_remains
 
     guide = (Path(quickstart.__file__).parents[1] / "docs/feature_flags.md").read_text(encoding="utf-8")
     snippet = guide.split("\n### Hybrid search\n", 1)[1]
     code = textwrap.dedent(snippet.split("```python\n", 1)[1].split("```\n", 1)[0])
     monkeypatch.setenv("OPENAI_API_KEY", "test-key")
     monkeypatch.setattr(
-        memory_core, "OpenAICompatibleEmbeddingProvider", lambda **kwargs: _FakeProvider(base_url="", **kwargs)
+        memory_remains, "OpenAICompatibleEmbeddingProvider", lambda **kwargs: _FakeProvider(base_url="", **kwargs)
     )
     monkeypatch.chdir(tmp_path)
     namespace = {}

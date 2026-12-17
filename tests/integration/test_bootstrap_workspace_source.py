@@ -10,8 +10,8 @@ import pytest
 
 from equivalence.harness import _validate_reference
 from equivalence.targets.current.compare import PIN, _run_native_suite
-from memory_core import FeatureFlags, HostKit, Memory, MemoryConfig, SessionState
-from memory_core.bootstrap import (
+from memory_remains import FeatureFlags, HostKit, Memory, MemoryConfig, SessionState
+from memory_remains.bootstrap import (
     build_bootstrap_context_files, build_bootstrap_injection_stats, build_startup_context,
     build_workspace_context, filter_bootstrap_files_for_session, load_workspace_bootstrap_files,
 )

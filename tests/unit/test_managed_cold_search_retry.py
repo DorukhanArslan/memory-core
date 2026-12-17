@@ -7,14 +7,14 @@ import sqlite3
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.host.managed_index import ManagedSQLiteMemoryStore
-from memory_core.index.identity import MEMORY_INDEX_META_KEY
-from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
-from memory_core.tools.memory_search import MemorySearchToolContext
-from memory_core.tools.search_factory import create_memory_search_tool
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.host.managed_index import ManagedSQLiteMemoryStore
+from memory_remains.index.identity import MEMORY_INDEX_META_KEY
+from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
+from memory_remains.tools.memory_search import MemorySearchToolContext
+from memory_remains.tools.search_factory import create_memory_search_tool
+from memory_remains.workspace import MemoryWorkspace
 
 
 NOW = 1_794_268_800_000

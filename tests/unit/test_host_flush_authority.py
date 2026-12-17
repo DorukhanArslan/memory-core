@@ -9,15 +9,15 @@ import threading
 
 import pytest
 
-from memory_core.client import Memory
-from memory_core.config import MemoryConfig
-from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
-from memory_core.flags import FeatureFlags
-from memory_core.host import HostKit, SessionState, TurnUsage
-from memory_core.host import flush as flush_module
-from memory_core.host import kit as kit_module
-from memory_core import memory_flush as memory_flush_module
-from memory_core import workspace as workspace_module
+from memory_remains.client import Memory
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
+from memory_remains.flags import FeatureFlags
+from memory_remains.host import HostKit, SessionState, TurnUsage
+from memory_remains.host import flush as flush_module
+from memory_remains.host import kit as kit_module
+from memory_remains import memory_flush as memory_flush_module
+from memory_remains import workspace as workspace_module
 
 NOW_MS = 1_790_375_400_000
 TARGET = "memory/2026-09-25.md"

@@ -4,7 +4,7 @@ from multiprocessing import get_context
 
 import pytest
 
-from memory_core import curation
+from memory_remains import curation
 from tests.unit.test_host_publication_settlement import ID, KEY, _auxiliary, _interrupted_turn, _runner, _save, _target
 
 

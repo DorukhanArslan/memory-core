@@ -7,9 +7,9 @@ import sys
 
 import pytest
 
-from memory_core.atomic_publication import MemoryPublicationPathError, append_memory_content
-from memory_core.bootstrap.lifecycle import _write_file_if_missing
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.atomic_publication import MemoryPublicationPathError, append_memory_content
+from memory_remains.bootstrap.lifecycle import _write_file_if_missing
+from memory_remains.workspace import MemoryWorkspace
 
 
 def test_real_bootstrap_lifecycle_creates_private_complete_file_and_preserves_existing_winner(tmp_path):
@@ -150,8 +150,8 @@ def test_real_kernel_partial_write_retains_each_original_owner_outcome(tmp_path,
     program = r'''
 import json,resource,signal,sys
 from pathlib import Path
-from memory_core.atomic_publication import append_memory_content
-from memory_core.bootstrap.lifecycle import _write_file_if_missing
+from memory_remains.atomic_publication import append_memory_content
+from memory_remains.bootstrap.lifecycle import _write_file_if_missing
 path,operation=Path(sys.argv[1]),sys.argv[2]
 before=resource.getrlimit(resource.RLIMIT_FSIZE)
 signal.signal(signal.SIGXFSZ,signal.SIG_IGN)

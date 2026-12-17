@@ -5,12 +5,12 @@ import os
 import threading
 import time
 
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.host import managed_index
-from memory_core.host.managed_index import ManagedSQLiteMemoryStore
-from memory_core.host.memory_watcher import MemoryFileWatcher
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.host import managed_index
+from memory_remains.host.managed_index import ManagedSQLiteMemoryStore
+from memory_remains.host.memory_watcher import MemoryFileWatcher
+from memory_remains.workspace import MemoryWorkspace
 
 
 def _fast_watch(monkeypatch, *, debounce_ms=25):

@@ -1,6 +1,6 @@
 """Offline checks of the memory-budget.ts port; the oracle fixture compares it with the pin."""
 
-from memory_core.memory_budget import (
+from memory_remains.memory_budget import (
     DEFAULT_MEMORY_FILE_MAX_CHARS,
     MemoryBlock,
     compact_memory_for_budget,

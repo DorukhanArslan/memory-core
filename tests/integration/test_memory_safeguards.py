@@ -15,16 +15,16 @@ import pytest
 
 from equivalence.harness import _validate_reference
 from examples.session_tool_result import dispatch_and_persist
-from memory_core import FeatureFlags, HostKit, MemoryConfig, SessionState, TurnUsage, secret_registry
-from memory_core.atomic_publication import (
+from memory_remains import FeatureFlags, HostKit, MemoryConfig, SessionState, TurnUsage, secret_registry
+from memory_remains.atomic_publication import (
     MemoryWriteConflictError,
     commit_memory_content,
     hash_memory_content,
 )
-from memory_core.live import SubjectMemory
-from memory_core.redact import redact_sensitive_text
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.turn_tool_dispatch import TurnTool
+from memory_remains.live import SubjectMemory
+from memory_remains.redact import redact_sensitive_text
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.turn_tool_dispatch import TurnTool
 
 
 ROOT = Path(__file__).resolve().parents[2]

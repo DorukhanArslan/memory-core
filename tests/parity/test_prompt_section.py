@@ -1,6 +1,6 @@
 import pytest
 
-from memory_core.prompt_section import build_prompt_section
+from memory_remains.prompt_section import build_prompt_section
 
 # extensions/memory-core/src/memory-tool-contract.ts buildMemoryPromptSection, with the
 # tool lists it branches on; tests/integration compares every combination with the real builder.

@@ -1,21 +1,21 @@
 import json
 from pathlib import Path
 
-from memory_core.config import MemoryConfig
-from memory_core.embeddings.base import FakeEmbeddingProvider
-from memory_core.flags import FeatureFlags
-from memory_core.index.sqlite_store import SQLiteMemoryStore
-from memory_core.session_visibility import SessionVisibilityContext, SessionVisibilityPolicy
-from memory_core.supplements import StaticMemoryCorpusSupplement
-from memory_core.tools.common import MemoryToolInputError
-from memory_core.tools.memory_get import (
+from memory_remains.config import MemoryConfig
+from memory_remains.embeddings.base import FakeEmbeddingProvider
+from memory_remains.flags import FeatureFlags
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.session_visibility import SessionVisibilityContext, SessionVisibilityPolicy
+from memory_remains.supplements import StaticMemoryCorpusSupplement
+from memory_remains.tools.common import MemoryToolInputError
+from memory_remains.tools.memory_get import (
     MEMORY_GET_TOOL_DESCRIPTION,
     execute_memory_get_tool,
     memory_get,
     memory_get_tool_definition,
 )
-from memory_core.tools.memory_search import MemorySearchToolContext, memory_search, memory_search_tool_definition
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.tools.memory_search import MemorySearchToolContext, memory_search, memory_search_tool_definition
+from memory_remains.workspace import MemoryWorkspace
 
 
 def _file_session_context(sessions_dir: Path) -> MemorySearchToolContext:
@@ -543,7 +543,7 @@ def test_undated_and_session_style_notes_are_searchable_and_evergreen(tmp_path: 
     assert scores["memory/2000-01-01.md"] < scores["memory/topics/alpha.md"] * 1e-6
 
 
-from memory_core.index.mmr import apply_mmr_to_hybrid_results  # noqa: E402
+from memory_remains.index.mmr import apply_mmr_to_hybrid_results  # noqa: E402
 
 
 def test_mmr_config_is_applied_to_store_search(tmp_path: Path, monkeypatch):
@@ -565,7 +565,7 @@ def test_mmr_config_is_applied_to_store_search(tmp_path: Path, monkeypatch):
         calls.append((enabled, lambda_))
         return real_mmr(items, enabled=enabled, lambda_=lambda_)
 
-    monkeypatch.setattr("memory_core.index.hybrid.apply_mmr_to_hybrid_results", spy_mmr)
+    monkeypatch.setattr("memory_remains.index.hybrid.apply_mmr_to_hybrid_results", spy_mmr)
 
     store.search("alpha", max_results=2, min_score=0.0)
 
@@ -575,7 +575,7 @@ def test_mmr_config_is_applied_to_store_search(tmp_path: Path, monkeypatch):
 def test_equal_scores_are_ordered_by_locale_compare_not_code_points():
     # tools.ts sortMemorySearchToolResults / tools.shared.ts
     # searchMemoryCorpusSupplements: `left.path.localeCompare(right.path)`.
-    from memory_core.supplements import sort_corpus_results
+    from memory_remains.supplements import sort_corpus_results
 
     results = [
         {"path": path, "score": 1.0} for path in ("memory/B.md", "memory/a.md", "memory/_x.md")

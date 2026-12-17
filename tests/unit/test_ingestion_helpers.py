@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from memory_core.consolidation.daily_ingestion import (
+from memory_remains.consolidation.daily_ingestion import (
     day_end_ms,
     daily_ingestion_lookback_days,
     is_day_within_lookback,
@@ -15,7 +15,7 @@ from memory_core.consolidation.daily_ingestion import (
     normalize_memory_day,
     parse_daily_memory_file_name,
 )
-from memory_core.consolidation.session_ingestion import (
+from memory_remains.consolidation.session_ingestion import (
     SESSION_INGESTION_MAX_TRACKED_SCOPES,
     SessionCorpusEntry,
     append_session_corpus_text,

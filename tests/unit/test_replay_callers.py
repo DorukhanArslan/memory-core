@@ -7,10 +7,10 @@ from typing import Any
 
 import pytest
 
-from memory_core import attempt_preflight as pf
-from memory_core import compaction_replay as cr
-from memory_core import tool_result_context_guard as guard
-from memory_core.preemptive_compaction import PREEMPTIVE_OVERFLOW_ERROR_TEXT
+from memory_remains import attempt_preflight as pf
+from memory_remains import compaction_replay as cr
+from memory_remains import tool_result_context_guard as guard
+from memory_remains.preemptive_compaction import PREEMPTIVE_OVERFLOW_ERROR_TEXT
 
 RESPONSES = cr.ReplayModel("openai", "openai-responses", "gpt-x", "https://api.openai.com/v1")
 ANTHROPIC = cr.ReplayModel("anthropic", "anthropic-messages", "claude-x", "https://api.anthropic.com")

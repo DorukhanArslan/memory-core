@@ -7,15 +7,15 @@ import sqlite3
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.embeddings.base import FakeEmbeddingProvider
-from memory_core.flags import FeatureFlags
-from memory_core.index.identity import INDEX_SOURCES_TABLE
-from memory_core.index.publication import (
+from memory_remains.config import MemoryConfig
+from memory_remains.embeddings.base import FakeEmbeddingProvider
+from memory_remains.flags import FeatureFlags
+from memory_remains.index.identity import INDEX_SOURCES_TABLE
+from memory_remains.index.publication import (
     ChunkProvenance, ChunkRecallMetadata, PreparedChunk, PreparedIndexRevision, PreparedSource,
 )
-from memory_core.index.sqlite_store import SQLiteMemoryStore
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.workspace import MemoryWorkspace
 
 
 def _store(tmp_path):
@@ -33,7 +33,7 @@ def test_long_single_line_matches_original_canonical_ids_and_unchanged_input_sta
     capture = json.loads((Path(__file__).parents[1] / "fixtures/entry-provenance-long-line-native.json").read_text())
     _write(tmp_path / "MEMORY.md", capture["input"]["content"])
     store, workspace = _store(tmp_path)
-    monkeypatch.setattr("memory_core.index.sqlite_store.time.time_ns", lambda: 1800000000000000000)
+    monkeypatch.setattr("memory_remains.index.sqlite_store.time.time_ns", lambda: 1800000000000000000)
     store.reindex(workspace)
     before = store.read_published_index()
     original = capture["nativeRaw"][0]
@@ -48,7 +48,7 @@ def test_long_single_line_matches_original_canonical_ids_and_unchanged_input_sta
     assert before["recall"] == original["recall"]
     with store.connect() as db:
         assert db.execute(f"SELECT chunk_count FROM {INDEX_SOURCES_TABLE}").fetchall() == [(2,)]
-    monkeypatch.setattr("memory_core.index.sqlite_store.time.time_ns", lambda: 1800000001000000000)
+    monkeypatch.setattr("memory_remains.index.sqlite_store.time.time_ns", lambda: 1800000001000000000)
     store.reindex(workspace)
     assert store.read_published_index() == before
 
@@ -56,12 +56,12 @@ def test_long_single_line_matches_original_canonical_ids_and_unchanged_input_sta
 def test_changed_same_size_same_time_and_sibling_path_retain_full_source_identity(tmp_path, monkeypatch):
     _write(tmp_path / "MEMORY.md", "a" * 5000)
     store, workspace = _store(tmp_path)
-    monkeypatch.setattr("memory_core.index.sqlite_store.time.time_ns", lambda: 1800000000000000000)
+    monkeypatch.setattr("memory_remains.index.sqlite_store.time.time_ns", lambda: 1800000000000000000)
     store.reindex(workspace)
     before = store.read_published_index()
     _write(tmp_path / "MEMORY.md", "a" * 4999 + "b")
     _write(tmp_path / "memory/sibling.md", "a" * 4999 + "b")
-    monkeypatch.setattr("memory_core.index.sqlite_store.time.time_ns", lambda: 1800000001000000000)
+    monkeypatch.setattr("memory_remains.index.sqlite_store.time.time_ns", lambda: 1800000001000000000)
     store.reindex(workspace)
     after = store.read_published_index()
     root = [row for row in after["chunks"] if row["path"] == "MEMORY.md"]
@@ -119,7 +119,7 @@ def test_december_reuses_published_vector_and_refreshes_annotations_on_retry(tmp
     store = SQLiteMemoryStore(config, provider, embedding_cache_enabled=False)
     note = tmp_path / "MEMORY.md"
     _write(note, "- Keep this. <!--importance: 1--><!--trigger: before-->\n- Replace this.")
-    monkeypatch.setattr("memory_core.index.sqlite_store.time.time_ns", lambda: 1_800_000_000_000_000_000)
+    monkeypatch.setattr("memory_remains.index.sqlite_store.time.time_ns", lambda: 1_800_000_000_000_000_000)
     store.reindex(workspace)
     before = store.read_published_index()
     kept, removed = sorted(before["chunks"], key=lambda row: row["startLine"])
@@ -127,7 +127,7 @@ def test_december_reuses_published_vector_and_refreshes_annotations_on_retry(tmp
     assert kept["recall"] == {"importance": 1, "triggers": "before", "projectKey": None}
 
     _write(note, "- Keep this. <!--importance: 8--><!--trigger: after--><!--project: Fern-->\n- New words.")
-    monkeypatch.setattr("memory_core.index.sqlite_store.time.time_ns", lambda: 1_800_000_020_000_000_000)
+    monkeypatch.setattr("memory_remains.index.sqlite_store.time.time_ns", lambda: 1_800_000_020_000_000_000)
     with store.connect() as db:
         db.execute(f"CREATE TRIGGER refuse_changed_source BEFORE INSERT ON {INDEX_SOURCES_TABLE} "
                    "BEGIN SELECT RAISE(ABORT, 'source publication failed'); END")
@@ -162,6 +162,6 @@ def test_december_refresh_repairs_chunk_details_missing_from_an_older_store(tmp_
 
     reopened = SQLiteMemoryStore(config, None)
     assert reopened.read_published_index()["details"] == [{**original, "model": "legacy-unknown", "updatedAt": 0}]
-    monkeypatch.setattr("memory_core.index.sqlite_store.time.time_ns", lambda: 1_800_000_000_000_000_000)
+    monkeypatch.setattr("memory_remains.index.sqlite_store.time.time_ns", lambda: 1_800_000_000_000_000_000)
     reopened.reindex(workspace)
     assert reopened.read_published_index()["details"] == [{**original, "updatedAt": 1_800_000_000_000}]

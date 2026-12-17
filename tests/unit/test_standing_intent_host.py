@@ -6,10 +6,10 @@ import json
 
 import pytest
 
-from memory_core import FeatureFlags, MemoryConfig, SessionState
-from memory_core.host import HostKit, HostSessionRunner
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.standing_intents import IntentAudience
+from memory_remains import FeatureFlags, MemoryConfig, SessionState
+from memory_remains.host import HostKit, HostSessionRunner
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.standing_intents import IntentAudience
 
 NOW = 1_800_000_000_000
 ALICE = IntentAudience("chat", "alice", "room")

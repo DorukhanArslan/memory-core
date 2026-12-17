@@ -7,9 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from memory_core import FeatureFlags, MemoryConfig
-from memory_core.index.sqlite_store import SQLiteMemoryStore
-from memory_core.workspace import MemoryWorkspace
+from memory_remains import FeatureFlags, MemoryConfig
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.workspace import MemoryWorkspace
 
 
 def rows(db):

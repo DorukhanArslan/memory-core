@@ -8,13 +8,13 @@ from dataclasses import replace
 
 import pytest
 
-from memory_core.consolidation import (
+from memory_remains.consolidation import (
     LlmConsolidationOptions,
     PromotionCandidate,
     consolidate_memory,
     run_llm_consolidation,
 )
-from memory_core.consolidation.curated_annotations import (
+from memory_remains.consolidation.curated_annotations import (
     extract_project_keys_from_curated_entry,
     normalize_project_annotation_key,
 )
@@ -24,7 +24,7 @@ NOW_MS = 1782986400000
 
 @pytest.mark.parametrize("observed_at, wire", [(1.0, "1"), (-0.0, "0"), (1e-7, "1e-7")])
 def test_model_prompt_uses_javascript_number_text_for_recalled_provenance(observed_at, wire):
-    from memory_core.consolidation.llm_consolidation import build_consolidation_prompt
+    from memory_remains.consolidation.llm_consolidation import build_consolidation_prompt
 
     candidate = replace(_candidate("source-key", "- A durable preference."),
                         provenance={"originClass": "agent", "sessionKind": "unknown", "observedAt": observed_at})
@@ -117,7 +117,7 @@ def test_rejection_leaves_memory_untouched_and_warns(tmp_path, caplog):
     original = "# Memory\n\n- Old fact.\n"
     (tmp_path / "MEMORY.md").write_text(original, encoding="utf-8")
 
-    with caplog.at_level(logging.WARNING, logger="memory_core.consolidation.llm"):
+    with caplog.at_level(logging.WARNING, logger="memory_remains.consolidation.llm"):
         outcome = run_llm_consolidation(
             tmp_path,
             [_candidate("a", "New fact.")],

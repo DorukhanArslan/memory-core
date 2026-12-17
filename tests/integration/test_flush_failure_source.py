@@ -3,8 +3,8 @@
 import json
 from dataclasses import replace
 
-from memory_core.host import SessionState
-from memory_core.session_catalog import MemorySessionCatalog
+from memory_remains.host import SessionState
+from memory_remains.session_catalog import MemorySessionCatalog
 from tests.unit.test_host_kit_flush import DUE, TARGET, TRANSCRIPT, _kit
 
 

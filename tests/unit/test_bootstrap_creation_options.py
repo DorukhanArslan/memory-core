@@ -1,7 +1,7 @@
 """Actual workspace effects of distinct baseline, creation and provisioning APIs."""
 import pytest
 
-from memory_core.bootstrap import (
+from memory_remains.bootstrap import (
     OPENCLAW_COMPAT_LAYOUT,
     WorkspaceBootstrapSeedConflictError,
     initialize_agent_workspace,
@@ -80,7 +80,7 @@ def test_disabled_seeding_has_a_false_ensure_decision_even_with_pending_status(t
     assert result.bootstrap_pending is False
     assert result.bootstrap_status == "pending"
     assert result.created_files == ()
-    assert not (tmp_path / ".memory-core").exists()
+    assert not (tmp_path / ".memory-remains").exists()
 
 
 def test_disabled_seeding_can_publish_only_approved_instructions(tmp_path):

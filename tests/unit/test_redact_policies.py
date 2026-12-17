@@ -9,8 +9,8 @@ from __future__ import annotations
 
 import pytest
 
-from memory_core import redact, secret_registry
-from memory_core.redact_user_patterns import compile_redact_pattern, parse_redact_pattern_source
+from memory_remains import redact, secret_registry
+from memory_remains.redact_user_patterns import compile_redact_pattern, parse_redact_pattern_source
 
 LONG = "a1B2c3D4e5F6g7H8i9J0kLmNoPqRsTuVwXyZ"
 

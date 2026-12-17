@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from memory_core.atomic_publication import (
+from memory_remains.atomic_publication import (
     MemoryAtomicPublicationError,
     append_memory_content,
     commit_memory_content,

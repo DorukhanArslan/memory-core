@@ -4,7 +4,7 @@ import struct
 
 import pytest
 
-from memory_core.index._js_exp import exp
+from memory_remains.index._js_exp import exp
 
 
 # Actual Node.js v24.16.0 Math.exp outputs. The broader diagnostic compares

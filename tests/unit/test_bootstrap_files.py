@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from memory_core.bootstrap import (
+from memory_remains.bootstrap import (
     GENERATED_WORKSPACE_BOOTSTRAP_FILENAMES,
     OPENCLAW_COMPAT_LAYOUT,
     EXTENDED_WORKSPACE_LAYOUT,
@@ -282,7 +282,7 @@ def test_context_injection_modes():
 
 
 def test_guarded_read_accepts_exactly_the_byte_cap(tmp_path):
-    from memory_core.bootstrap.files import (
+    from memory_remains.bootstrap.files import (
         MAX_WORKSPACE_BOOTSTRAP_FILE_BYTES,
         read_workspace_file_guarded,
     )
@@ -295,7 +295,7 @@ def test_guarded_read_accepts_exactly_the_byte_cap(tmp_path):
 
 
 def test_dedupe_reports_blank_paths_like_sanitize_bootstrap_files(tmp_path):
-    from memory_core.bootstrap.files import dedupe_bootstrap_files
+    from memory_remains.bootstrap.files import dedupe_bootstrap_files
 
     warnings: list[str] = []
     files = [

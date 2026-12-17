@@ -30,14 +30,12 @@ word joined by ``-``, a dot-file name, the last part of a path, a package extra 
 name take the kebab form; any other word, the display name. Once the display name equals the
 distribution name, a quoted display name reads as the distribution name, so code that means
 the display name imports DISPLAY_NAME instead of quoting it. The rename tooling (UNTOUCHED)
-spells no project name.
+does not need to know the active project name.
 
-Upstream names. OpenClaw's memory component is itself called memory-core. A rename never
-touches the spellings PROTECTED matches (its paths and package, the plugin config key, the
-identifiers and prose that name the upstream component), so the project's own occurrences stay
-distinguishable from them. A rename *to* a name refuses while that name is spelled anywhere
-else in the tree, and while it would turn the project's own text into a protected spelling
-(which no later rename could change back).
+Fixed names. Keep the old Python import available for existing applications. Rename the
+target it imports, but reserve the alias itself. PROTECTED also preserves external links
+and OpenClaw identifiers. Refuse a rename if the new name already occurs elsewhere in
+the tree or would turn project text into a protected spelling.
 """
 
 from __future__ import annotations
@@ -63,32 +61,39 @@ ROOT = Path(__file__).resolve().parents[1]
 PYPROJECT = "pyproject.toml"
 LOCKFILE = "uv.lock"
 CONSTANT_MODULE = "project_name.py"
+LEGACY_PACKAGE = "memory_core"
 DIST_NAME_RE = re.compile(r"[a-z][a-z0-9]*(?:-[a-z][a-z0-9]*)*")
 
-# A rename leaves these byte-identical: the upstream licence notice and the rename tooling,
-# which reads the project name from the declaration and spells only upstream names. Files in a
-# hidden top-level directory (local tool configuration) are left alone as well.
+# A rename leaves the upstream licence notice, the rename tooling and files in
+# hidden top-level directories unchanged.
 UNTOUCHED = ("LICENSE.openclaw", "scripts/rename_project.py", "tests/unit/test_project_name.py")
 
-# Fixed repository and upstream spellings. Write a new mention of OpenClaw's
-# component as "OpenClaw memory-core", a path or the config key, or add its phrase here;
-# anything else reads as the project's own name once the project is called memory-core.
+# Package renames do not move GitHub repositories, change external links or
+# migrate existing workspaces.
 PROTECTED = (
-    r"DorukhanArslan/memory-core\b",
+    r"DorukhanArslan/memory-(?:core|remains)(?![\w-])",
+    r"www\.metallica\.com/songs/the-memory-remains\.html\b",
+    r"(?<![\w-])\.memory-core(?![\w-])",
+    r'LEGACY_PACKAGE_NAME = "memory_core"',
     # Paths in the OpenClaw checkout and its package name.
     r"extensions/memory-core\b",
     r"@openclaw/memory-core\b",
+    r"openclaw/plugin-sdk/memory-core-host-[\w-]+",
     # The plugin config key, plugins.entries["memory-core"].
     r'entries\??\.?\["memory-core"\]',
     r'entries\.get\("memory-core"',
     r"entries\.memory-core\b",
-    r'"entries":\s*\{\s*"memory-core"',
+    r'(?:"entries"|\bentries):\s*\{\s*"memory-core"',
+    r'(?:createPluginStateKeyedStoreForTests|registerMemoryCapability)\("memory-core"',
+    r'createTestPluginApi\(\{id: "memory-core"',
+    r'"deny": \[" MEMORY-CORE "\]',
     r'\.get\("entries", \{\}\)\s*\.get\("memory-core"',
     r'_mapping\(_mapping\(config\.get\("plugins"\)\)\.get\("entries"\)\)\.get\("memory-core"\)',
     r'OPENCLAW_BUILTIN_MEMORY_PLUGIN_ID = "memory-core"',
     # OpenClaw's dreaming-cron-contract.ts and src/memory-host-sdk/dreaming.ts.
     # Existing jobs depend on these declaration, ownership and dispatch identifiers.
     r"(?<![\w-])memory-core:memory-dreaming-promotion(?![\w-])",
+    r'"memory-core-dreaming"',
     r"\[managed-by=memory-core\.(?:short-term-promotion|dreaming\.(?:light|rem))\]",
     r"(?<!\w)__openclaw_memory_core_(?:short_term_promotion_dream|light_sleep|rem_sleep)__(?!\w)",
     # Only the plugin label of the messages returned/logged by dreaming.ts and
@@ -104,7 +109,7 @@ PROTECTED = (
     r"(?<![\w$])(?:initialize_memory_core_workspace|_memory_core_plugin_config"
     r"|test_runner_resolves_memory_core_plugin_config"
     r"|test_from_workspace_initialize_creates_memory_core_files|resolveMemoryCoreNowMs"
-    r"|resolveMemoryCorePluginConfig|configureMemoryCoreDreamingStateForTests"
+    r"|resolveMemoryCorePluginConfig|configureMemoryCoreDreamingState(?:ForTests)?"
     r"|loadMemoryCoreTestHelpers|memoryCoreConfig)(?![\w$])",
     r'(?<![\w$])memory_core(?= = _as_dict\(entries\.get\(|\.get\("config"\))',
     r"(?<![\w$])memoryCore(?= = isRecord\(entries|\??\.config\b)",
@@ -163,7 +168,12 @@ class ProjectName:
 
     @property
     def constants(self) -> dict[str, str]:
-        return {"DIST_NAME": self.dist, "PACKAGE_NAME": self.package, "DISPLAY_NAME": self.display}
+        return {
+            "DIST_NAME": self.dist,
+            "PACKAGE_NAME": self.package,
+            "DISPLAY_NAME": self.display,
+            "LEGACY_PACKAGE_NAME": LEGACY_PACKAGE,
+        }
 
     def spell(self, form: str) -> str:
         words = self.package.split("_")
@@ -445,7 +455,7 @@ def rewrite_pyproject(text: str, old: ProjectName, new: ProjectName) -> str:
         (rf'"{dist}\[demo\]"', f'"{new.dist}[demo]"'),
         (rf'"{dist}\[langgraph\]"', f'"{new.dist}[langgraph]"'),
         (rf'(?m)^path = "{package}/__init__\.py"$', f'path = "{new.package}/__init__.py"'),
-        (rf'(?m)^packages = \["{package}"\]$', f'packages = ["{new.package}"]'),
+        (rf'(?m)^packages = \["{package}",', f'packages = ["{new.package}",'),
         (rf'(?m)^only-include = \["{package}",', f'only-include = ["{new.package}",'),
     ):
         text = _replace_once(text, pattern, replacement, PYPROJECT)
@@ -476,6 +486,8 @@ def name_problems(name: ProjectName) -> list[str]:
         problems.append(f"{name.dist!r} is not lower-case words joined by '-'")
     if not re.fullmatch(r"[a-z][a-z0-9]*(?:_[a-z][a-z0-9]*)*", name.package):
         problems.append(f"invalid Python package name {name.package!r}")
+    if name.package == LEGACY_PACKAGE:
+        problems.append(f"{LEGACY_PACKAGE} is reserved for the legacy import")
     if not name.display.strip() or name.display != name.display.strip() or "\n" in name.display:
         problems.append(f"display name {name.display!r} is empty, padded or spans lines")
     return problems
@@ -580,6 +592,8 @@ def check(root: Path) -> list[str]:
 def package_problems(root: Path, name: ProjectName) -> list[str]:
     if not (root / name.package / "__init__.py").is_file():
         return [f"the package directory {name.package}/ is missing"]
+    if not (root / LEGACY_PACKAGE / "__init__.py").is_file():
+        return [f"the legacy import {LEGACY_PACKAGE}/__init__.py is missing"]
     module = f"{name.package}/{CONSTANT_MODULE}"
     if not (root / module).is_file():
         return [f"{module} is missing"]
@@ -602,23 +616,17 @@ def pyproject_problems(root: Path, name: ProjectName) -> list[str]:
     hatch = data.get("tool", {}).get("hatch", {})
     targets = hatch.get("build", {}).get("targets", {})
     dev = data.get("dependency-groups", {}).get("dev", [])
+    packages = (name.package, LEGACY_PACKAGE)
     fields = (
-        ("the dev dependency group", dev),
-        ("the dev dependency group", dev),
-        ("[tool.hatch.version] path", [hatch.get("version", {}).get("path")]),
-        ("the wheel packages", targets.get("wheel", {}).get("packages", [])),
-        ("the sdist only-include", targets.get("sdist", {}).get("only-include", [])),
-    )
-    expected = (
-        f"{name.dist}[demo]",
-        f"{name.dist}[langgraph]",
-        f"{name.package}/__init__.py",
-        name.package,
-        name.package,
+        ("the dev dependency group", dev, (f"{name.dist}[demo]", f"{name.dist}[langgraph]")),
+        ("[tool.hatch.version] path", [hatch.get("version", {}).get("path")], (f"{name.package}/__init__.py",)),
+        ("the wheel packages", targets.get("wheel", {}).get("packages", []), packages),
+        ("the sdist only-include", targets.get("sdist", {}).get("only-include", []), packages),
     )
     return [
         f"{PYPROJECT}: {field} does not hold {value!r}"
-        for (field, values), value in zip(fields, expected)
+        for field, values, expected in fields
+        for value in expected
         if value not in values
     ]
 

@@ -24,6 +24,9 @@ jobs:
       LANGCHAIN_TRACING_V2: "false"
       OPENAI_API_KEY: ""
       OPENAI_MODEL: ""
+      MEMORY_REMAINS_DEMO_OPENAI_API_KEY: ""
+      MEMORY_REMAINS_DEMO_OPENAI_EMBEDDING_API_KEY: ""
+      MEMORY_REMAINS_LIVE_OPENAI: ""
       MEMORY_CORE_DEMO_OPENAI_API_KEY: ""
       MEMORY_CORE_DEMO_OPENAI_EMBEDDING_API_KEY: ""
       OPENCLAW_ORACLE_REPO: ""
@@ -39,7 +42,7 @@ jobs:
       - name: Isolate test state
         shell: bash
         run: |
-          scratch="$(mktemp -d "${RUNNER_TEMP}/memory-core-tests.XXXXXX")"
+          scratch="$(mktemp -d "${RUNNER_TEMP}/memory-remains-tests.XXXXXX")"
           printf 'TMPDIR=%s\n' "$scratch" >> "$GITHUB_ENV"
       - name: Install frozen development stack
         run: uv sync --frozen

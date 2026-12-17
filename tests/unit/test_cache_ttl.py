@@ -1,4 +1,4 @@
-"""Cache-TTL provider hook and call-site wiring (memory_core/cache_ttl.py).
+"""Cache-TTL provider hook and call-site wiring (memory_remains/cache_ttl.py).
 
 The provider plugin hook and the ``attempt-setup.ts`` transform are not reachable from the oracle
 (no plugin can be registered from the runner; the transform is built inline in the attempt
@@ -11,8 +11,8 @@ from __future__ import annotations
 
 from typing import Any
 
-from memory_core import tool_result_projection as projection
-from memory_core.cache_ttl import (
+from memory_remains import tool_result_projection as projection
+from memory_remains.cache_ttl import (
     CacheTtlContextTransform,
     append_attempt_cache_ttl_if_needed,
     install_cache_ttl_context_transform,

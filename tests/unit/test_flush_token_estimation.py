@@ -4,8 +4,8 @@ from copy import deepcopy
 
 import pytest
 
-from memory_core.flush_token_estimation import estimate_flush_messages_tokens
-from memory_core.runtime_identity import MEMORY_CORE_RUNTIME_IDENTITY
+from memory_remains.flush_token_estimation import estimate_flush_messages_tokens
+from memory_remains.runtime_identity import MEMORY_REMAINS_RUNTIME_IDENTITY
 
 
 @pytest.mark.parametrize(
@@ -37,7 +37,7 @@ def test_compaction_token_estimate_has_no_message_overhead(message, expected):
 
 def test_runtime_context_is_removed_without_removing_other_custom_messages():
     messages = [
-        {"role": "custom", "customType": MEMORY_CORE_RUNTIME_IDENTITY.runtime_context_custom_type, "content": "secret" * 1000},
+        {"role": "custom", "customType": MEMORY_REMAINS_RUNTIME_IDENTITY.runtime_context_custom_type, "content": "secret" * 1000},
         {"role": "custom", "customType": "ordinary", "content": "1234"},
     ]
     assert estimate_flush_messages_tokens(messages) == 1

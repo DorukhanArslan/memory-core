@@ -6,44 +6,47 @@ from zipfile import ZipFile
 import pytest
 
 from scripts.check_distribution import inspect_distribution, validate_files, validate_metadata
+from memory_remains.project_name import LEGACY_PACKAGE_NAME
 
 
 NOTICES = {"LICENSE", "LICENSE.openclaw", "LICENSE.unicode", "LICENSE.v8"}
 WHEEL_NOTICES = {f"memory_remains-0.2.0.dist-info/licenses/{notice}" for notice in NOTICES}
+SHIM = f"{LEGACY_PACKAGE_NAME}/__init__.py"
+PACKAGE_FILES = {"memory_remains/__init__.py", "memory_remains/py.typed", SHIM}
 
 
 def test_wheel_metadata_directory_uses_the_distribution_name(tmp_path):
     wheel = tmp_path / "memory_remains-0.2.0-py3-none-any.whl"
     with ZipFile(wheel, "w") as archive:
-        for path in ("memory_core/__init__.py", "memory_core/py.typed"):
+        for path in PACKAGE_FILES:
             archive.writestr(path, "")
         for path in ("METADATA", *(f"licenses/{notice}" for notice in NOTICES)):
-            archive.writestr(f"memory_core-0.2.0.dist-info/{path}", "")
+            archive.writestr(f"wrong_package-0.2.0.dist-info/{path}", "")
     with pytest.raises(ValueError, match="metadata directory"):
         inspect_distribution(wheel, version="0.2.0")
 
 
 def test_wheel_rejects_private_or_checkout_files():
     valid = {
-        "memory_core/__init__.py", "memory_core/py.typed",
+        *PACKAGE_FILES,
         "memory_remains-0.2.0.dist-info/METADATA",
         *WHEEL_NOTICES,
     }
     validate_files(valid, kind="wheel")
-    for forbidden in (".env", "workspace/MEMORY.md", "demo/app.py", "trace/live.jsonl"):
+    for forbidden in (".env", "workspace/MEMORY.md", "demo/app.py", "trace/live.jsonl",
+                      f"{LEGACY_PACKAGE_NAME}/client.py"):
         with pytest.raises(ValueError, match="Unexpected artifact file"):
             validate_files(valid | {forbidden}, kind="wheel")
 
 
 def test_artifacts_require_types_and_upstream_notice():
     for kind, valid in (
-        ("wheel", {"memory_core/__init__.py", "memory_core/py.typed",
-                   *WHEEL_NOTICES}),
-        ("sdist", {"memory_core/__init__.py", "memory_core/py.typed", *NOTICES,
+        ("wheel", {*PACKAGE_FILES, *WHEEL_NOTICES}),
+        ("sdist", {*PACKAGE_FILES, *NOTICES,
                    "pyproject.toml", "README.md", "CHANGELOG.md", "PKG-INFO", ".gitignore"}),
     ):
         validate_files(valid, kind=kind)
-        for required in ("memory_core/py.typed", *(p for p in valid if p.rsplit("/", 1)[-1] in NOTICES)):
+        for required in (*PACKAGE_FILES, *(p for p in valid if p.rsplit("/", 1)[-1] in NOTICES)):
             with pytest.raises(ValueError, match="Missing artifact file"):
                 validate_files(valid - {required}, kind=kind)
 

@@ -5,12 +5,12 @@ import threading
 
 import pytest
 
-from memory_core.cancellation import CancellationSignal, OperationAbortedError
-from memory_core.config import MemoryConfig
-from memory_core.supplements import RegisteredMemoryCorpusSupplement, StaticMemoryCorpusSupplement
-from memory_core.tools.common import MemoryToolError, MemoryToolInputError
-from memory_core.tools.corpus import attempt_corpus, unavailable_corpus
-from memory_core.tools.deadline import (
+from memory_remains.cancellation import CancellationSignal, OperationAbortedError
+from memory_remains.config import MemoryConfig
+from memory_remains.supplements import RegisteredMemoryCorpusSupplement, StaticMemoryCorpusSupplement
+from memory_remains.tools.common import MemoryToolError, MemoryToolInputError
+from memory_remains.tools.corpus import attempt_corpus, unavailable_corpus
+from memory_remains.tools.deadline import (
     DeadlineWorker,
     MemorySearchDeadlineControl,
     MemoryToolDeadlineContext,
@@ -18,8 +18,8 @@ from memory_core.tools.deadline import (
     run_memory_corpus_deadline,
     run_memory_search_with_deadline,
 )
-from memory_core.tools.get_factory import create_memory_get_tool
-import memory_core.tools.memory_get as get_module
+from memory_remains.tools.get_factory import create_memory_get_tool
+import memory_remains.tools.memory_get as get_module
 
 
 class _Timers:

@@ -4,16 +4,16 @@ from copy import deepcopy
 
 import pytest
 
-from memory_core.supplements import (
+from memory_remains.supplements import (
     RegisteredMemoryCorpusSupplement,
     StaticMemoryCorpusSupplement,
 )
-from memory_core.tools.citations import (
+from memory_remains.tools.citations import (
     build_memory_search_presentation,
     resolve_memory_citations_mode,
     should_include_citations,
 )
-from memory_core.tools.common import (
+from memory_remains.tools.common import (
     MemoryToolError,
     MemoryToolInputError,
     read_corpus_param,
@@ -21,7 +21,7 @@ from memory_core.tools.common import (
     read_positive_integer_param,
     read_string_param,
 )
-from memory_core.tools.corpus import (
+from memory_remains.tools.corpus import (
     CorpusAttempt,
     compose_memory_corpus_metadata,
     settle_supplements,

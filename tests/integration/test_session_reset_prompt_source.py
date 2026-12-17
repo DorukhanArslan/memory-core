@@ -3,7 +3,7 @@
 Upstream ``src/auto-reply/reply/session-reset-prompt.ts`` builds its pending and
 limited variants from ``src/agents/bootstrap-prompt.ts``; the string literals of
 both files are extracted and composed the same way, then compared with
-``memory_core.bootstrap.startup``. Needs ``OPENCLAW_ORACLE_REPO`` (no Node run).
+``memory_remains.bootstrap.startup``. Needs ``OPENCLAW_ORACLE_REPO`` (no Node run).
 """
 
 from __future__ import annotations
@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from memory_core.bootstrap.startup import (
+from memory_remains.bootstrap.startup import (
     BARE_SESSION_RESET_PROMPT_BASE,
     BARE_SESSION_RESET_PROMPT_BOOTSTRAP_LIMITED,
     BARE_SESSION_RESET_PROMPT_BOOTSTRAP_PENDING,

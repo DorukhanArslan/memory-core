@@ -8,14 +8,14 @@ from urllib.parse import quote
 
 import pytest
 
-from memory_core import redact, secret_registry
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.index.sqlite_store import SQLiteMemoryStore
-from memory_core.supplements import RegisteredMemoryCorpusSupplement, StaticMemoryCorpusSupplement
-from memory_core.tools.common import format_error_message
-from memory_core.tools.memory_get import execute_memory_get_tool
-from memory_core.tools.memory_search import execute_memory_search_tool
+from memory_remains import redact, secret_registry
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.supplements import RegisteredMemoryCorpusSupplement, StaticMemoryCorpusSupplement
+from memory_remains.tools.common import format_error_message
+from memory_remains.tools.memory_get import execute_memory_get_tool
+from memory_remains.tools.memory_search import execute_memory_search_tool
 
 
 @pytest.fixture(autouse=True)

@@ -1,7 +1,7 @@
 import json
 
-from memory_core import tool_result_projection as projection
-from memory_core.preemptive_compaction import truncate_oversized_tool_results_in_session_file
+from memory_remains import tool_result_projection as projection
+from memory_remains.preemptive_compaction import truncate_oversized_tool_results_in_session_file
 
 
 def _result(call_id: str, text: str, timestamp: int, name: str = "read") -> dict:

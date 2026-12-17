@@ -7,14 +7,14 @@ import struct
 
 import pytest
 
-from memory_core.cancellation import CancellationSignal, OperationAbortedError
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.index.publication import (
+from memory_remains.cancellation import CancellationSignal, OperationAbortedError
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.index.publication import (
     CHUNK_DETAILS_TABLE, PreparedChunk, PreparedIndexRevision, PreparedSource,
 )
-from memory_core.index.sqlite_store import SQLiteMemoryStore
-from memory_core.index.vector import cosine_similarity, decode_memory_embedding, sqlite_vec_scorer
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.index.vector import cosine_similarity, decode_memory_embedding, sqlite_vec_scorer
 
 
 @pytest.mark.parametrize("a,b,expected", [

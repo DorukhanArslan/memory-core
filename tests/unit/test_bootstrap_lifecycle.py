@@ -6,10 +6,10 @@ from pathlib import Path
 
 import pytest
 
-from memory_core.bootstrap import (
+from memory_remains.bootstrap import (
     OPENCLAW_COMPAT_LAYOUT,
     EXTENDED_WORKSPACE_LAYOUT,
-    MEMORY_CORE_WORKSPACE_LAYOUT,
+    MEMORY_REMAINS_WORKSPACE_LAYOUT,
     WorkspaceSetupState,
     WorkspaceStateMigrationError,
     WorkspaceStateMigrationRequiredError,
@@ -28,7 +28,7 @@ NOW_ISO = "2026-09-21T14:13:20.000Z"
 
 
 def _state_file(root):
-    return root / ".memory-core" / "workspace-state.json"
+    return root / ".memory-remains" / "workspace-state.json"
 
 
 def test_fresh_default_workspace_seeds_only_the_six_role_layout(tmp_path):
@@ -135,7 +135,7 @@ def test_skill_dir_without_skill_file_is_not_evidence(tmp_path):
 
 def test_reconcile_deletes_bootstrap_once_profile_is_configured(tmp_path):
     initialize_agent_workspace(tmp_path, now_ms=NOW_MS)
-    (tmp_path / "IDENTITY.md").write_text("Name: memory-core\n", encoding="utf-8")
+    (tmp_path / "IDENTITY.md").write_text("Name: memory-remains\n", encoding="utf-8")
 
     result = initialize_agent_workspace(tmp_path, now_ms=NOW_MS + 1000)
 
@@ -300,7 +300,7 @@ def test_migrate_legacy_state_imports_archives_and_removes(tmp_path):
     assert initialize_agent_workspace(tmp_path).created_files == ("AGENTS.md",)
 
 
-def test_migrate_legacy_state_keeps_existing_memory_core_state(tmp_path):
+def test_migrate_legacy_state_keeps_existing_memory_remains_state(tmp_path):
     initialize_agent_workspace(tmp_path, seed_bootstrap=False, now_ms=NOW_MS)
     (tmp_path / "openclaw-workspace-state.json").write_text(
         json.dumps({"version": 1, "bootstrapSeededAt": "2026-01-01T00:00:00.000Z"}),
@@ -383,7 +383,7 @@ def test_whitespace_completion_is_not_complete(tmp_path):
     assert bootstrap_status(tmp_path) == "pending"
 
 
-def test_initialize_rewrites_a_corrupt_memory_core_state_file(tmp_path):
+def test_initialize_rewrites_a_corrupt_memory_remains_state_file(tmp_path):
     path = _state_file(tmp_path)
     path.parent.mkdir()
     path.write_text("not json", encoding="utf-8")
@@ -400,7 +400,7 @@ def test_initialize_rewrites_a_corrupt_memory_core_state_file(tmp_path):
 def test_reconcile_keeps_completion_when_bootstrap_cleanup_fails(tmp_path, monkeypatch):
     import os
 
-    from memory_core.bootstrap import lifecycle
+    from memory_remains.bootstrap import lifecycle
 
     initialize_agent_workspace(tmp_path, templates={"BOOTSTRAP.md": "ritual\n"}, now_ms=NOW_MS)
     (tmp_path / "USER.md").write_text("Name: Doruk\n", encoding="utf-8")
@@ -424,8 +424,8 @@ def test_reconcile_keeps_completion_when_bootstrap_cleanup_fails(tmp_path, monke
     assert result.bootstrap_status == "complete"
 
 
-def test_memory_core_state_path_that_is_a_file_reads_as_absent(tmp_path):
-    (tmp_path / ".memory-core").write_text("not a directory", encoding="utf-8")
+def test_memory_remains_state_path_that_is_a_file_reads_as_absent(tmp_path):
+    (tmp_path / ".memory-remains").write_text("not a directory", encoding="utf-8")
     (tmp_path / "AGENTS.md").write_text("rules", encoding="utf-8")
 
     assert read_workspace_setup_state(tmp_path) == WorkspaceSetupState()
@@ -464,4 +464,4 @@ def test_layout_rejects_names_that_are_not_plain_basenames(overrides):
     from dataclasses import replace
 
     with pytest.raises(ValueError, match="plain basenames"):
-        replace(MEMORY_CORE_WORKSPACE_LAYOUT, **overrides)
+        replace(MEMORY_REMAINS_WORKSPACE_LAYOUT, **overrides)

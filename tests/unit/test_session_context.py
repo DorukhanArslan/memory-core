@@ -6,14 +6,14 @@ import json
 
 import pytest
 
-from memory_core.session_context import (
+from memory_remains.session_context import (
     BRANCH_SUMMARY_PREFIX, BRANCH_SUMMARY_SUFFIX,
     COMPACTION_SUMMARY_PREFIX, COMPACTION_SUMMARY_SUFFIX,
     SessionHistoryMessage, bash_execution_to_text, build_session_context,
     convert_to_llm, create_branch_summary_message, create_compaction_summary_message,
     create_custom_message, is_session_history_prelude, iterate_session_context_messages,
 )
-from memory_core.tools.common import MemoryToolError
+from memory_remains.tools.common import MemoryToolError
 
 
 STAMP = '2026-11-09T00:00:00.123Z'

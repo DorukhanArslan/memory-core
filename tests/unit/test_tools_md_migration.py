@@ -8,13 +8,13 @@ from pathlib import Path
 
 import pytest
 
-from memory_core.bootstrap._tools_md_constants import (
+from memory_remains.bootstrap._tools_md_constants import (
     LEGACY_AGENTS_TOOLS_GUIDANCE_REWRITES,
     LEGACY_TOOLS_DEV_FALLBACK,
     LEGACY_TOOLS_DEV_MD_TEMPLATE,
     LEGACY_TOOLS_MD_TEMPLATE,
 )
-from memory_core.bootstrap.tools_md import (
+from memory_remains.bootstrap.tools_md import (
     merge_tools_md_into_agents_md,
     migrate_tools_md,
     should_merge_tools_md,
@@ -131,7 +131,7 @@ def test_interrupted_agents_temp_write_is_cleaned_up(tmp_path):
 
     assert result.warnings == ()
     assert (root / "AGENTS.md").read_text(encoding="utf-8") == f"{agents}\n{MIGRATED}\n\n{tools}"
-    assert sorted(entry.name for entry in root.iterdir()) == [".memory-core", "AGENTS.md"]
+    assert sorted(entry.name for entry in root.iterdir()) == [".memory-remains", "AGENTS.md"]
 
 
 def test_already_merged_content_is_not_appended_twice(tmp_path):
@@ -168,7 +168,7 @@ def test_tools_md_stays_when_the_archive_cannot_be_written(tmp_path):
     agents = "# Agent\n\n## Tools\n\nExisting notes.\n"
     tools = "Local camera: kitchen → wide angle\n"
     root = _workspace(tmp_path, agents, tools)
-    (root / ".memory-core").write_text("not a directory", encoding="utf-8")
+    (root / ".memory-remains").write_text("not a directory", encoding="utf-8")
 
     result = migrate_tools_md(root)
 
@@ -199,7 +199,7 @@ def test_no_tools_md_is_a_no_op(tmp_path):
     result = migrate_tools_md(root)
 
     assert (result.changes, result.warnings, result.merged) == ((), (), None)
-    assert not (root / ".memory-core").exists()
+    assert not (root / ".memory-remains").exists()
 
 
 def test_archive_name_sanitizes_the_agent_id(tmp_path):
@@ -231,19 +231,19 @@ def test_archive_mode_is_private(tmp_path):
 
     assert oct(os.stat(_only_archive(root)).st_mode & 0o777) == oct(0o600)
     # fs.mkdir(archiveDir, {recursive: true, mode: 0o700}) creates every missing level 0o700.
-    for relative in (".memory-core", ".memory-core/backups", ".memory-core/backups/tools-md-migration"):
+    for relative in (".memory-remains", ".memory-remains/backups", ".memory-remains/backups/tools-md-migration"):
         assert oct(os.stat(root / relative).st_mode & 0o777) == oct(0o700), relative
 
 
 def test_an_existing_state_dir_keeps_its_mode(tmp_path):
     root = _workspace(tmp_path, "# Agent\n", "notes\n")
-    (root / ".memory-core").mkdir(mode=0o755)
-    os.chmod(root / ".memory-core", 0o755)
+    (root / ".memory-remains").mkdir(mode=0o755)
+    os.chmod(root / ".memory-remains", 0o755)
 
     migrate_tools_md(root)
 
-    assert oct(os.stat(root / ".memory-core").st_mode & 0o777) == oct(0o755)
-    assert oct(os.stat(root / ".memory-core" / "backups").st_mode & 0o777) == oct(0o700)
+    assert oct(os.stat(root / ".memory-remains").st_mode & 0o777) == oct(0o755)
+    assert oct(os.stat(root / ".memory-remains" / "backups").st_mode & 0o777) == oct(0o700)
 
 
 def _seed_archive(root: Path, tools: str, content: str) -> Path:
@@ -309,7 +309,7 @@ def test_findings_name_a_leftover_tools_md_without_touching_anything(tmp_path):
         "path": str(root / "TOOLS.md"),
         "target": "main",
         "requirement": "legacy-tools-md",
-        "fixHint": "Run memory_core.bootstrap.migrate_tools_md() to merge TOOLS.md into AGENTS.md.",
+        "fixHint": "Run memory_remains.bootstrap.migrate_tools_md() to merge TOOLS.md into AGENTS.md.",
     }
     assert sorted(entry.name for entry in root.iterdir()) == ["AGENTS.md", "TOOLS.md"]
     assert (root / "AGENTS.md").read_text(encoding="utf-8") == agents

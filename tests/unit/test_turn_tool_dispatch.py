@@ -8,11 +8,11 @@ import sys
 
 import pytest
 
-from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore, with_daily_file_quarantine
-from memory_core.consolidation.promotion import PromotionCandidate
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.turn_tool_dispatch import TurnTool, TurnToolDispatcher
-from memory_core.turn_trust import TurnTrust
+from memory_remains.consolidation.artifact_provenance import MemoryArtifactProvenanceStore, with_daily_file_quarantine
+from memory_remains.consolidation.promotion import PromotionCandidate
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.turn_tool_dispatch import TurnTool, TurnToolDispatcher
+from memory_remains.turn_trust import TurnTrust
 
 
 def test_registered_sources_override_model_arguments_and_returned_trust_claims():
@@ -146,13 +146,13 @@ def test_dispatched_network_retry_quarantine_and_assistant_source_survive_real_p
 import json,sys
 from pathlib import Path
 from dataclasses import asdict
-from memory_core.turn_trust import TurnTrust
-from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.session_corpus import MemoryCoreSessionCorpus
+from memory_remains.turn_trust import TurnTrust
+from memory_remains.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.session_corpus import MemoryRemainsSessionCorpus
 p=Path(sys.argv[1]);w=p/'workspace'; state=TurnTrust.from_json(json.loads((p/'trusted-turn.json').read_text()),expected_turn_id='first')
 ledger=MemoryArtifactProvenanceStore(p/'provenance.sqlite'); catalog=MemorySessionCatalog(p/'state/agents/main/sessions/authority.sqlite',clock_ms=lambda:1000)
-corpus=MemoryCoreSessionCorpus(p/'state',catalog=catalog); file,=corpus.discover_files(); entry=corpus.read_source_entry(file)
+corpus=MemoryRemainsSessionCorpus(p/'state',catalog=catalog); file,=corpus.discover_files(); entry=corpus.read_source_entry(file)
 print(json.dumps({'trust':state.to_json(),'artifact':asdict(ledger.read(workspace_dir=w,relative_path='memory/2026-11-10.md')),'entry':entry,'events':list(catalog.read_transcript('session',session_key='agent:main:dm:turn').events)}))
 """
     process = subprocess.run([sys.executable, "-c", child_code, str(tmp_path)],

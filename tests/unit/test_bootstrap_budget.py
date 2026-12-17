@@ -3,7 +3,7 @@ import unicodedata
 
 import pytest
 
-from memory_core.bootstrap import (
+from memory_remains.bootstrap import (
     ContextFile,
     WorkspaceBootstrapFile,
     analyze_bootstrap_budget,
@@ -14,7 +14,7 @@ from memory_core.bootstrap import (
     clamp_to_budget,
     trim_bootstrap_content,
 )
-from memory_core.bootstrap._js import (
+from memory_remains.bootstrap._js import (
     JS_WHITESPACE,
     js_json_stringify,
     js_trim_end,
@@ -219,7 +219,7 @@ def test_agents_policy_digest_render():
 
 
 def test_agents_digest_keyword_boundaries_follow_javascript():
-    from memory_core.bootstrap.budget import _is_policy_digest_candidate
+    from memory_remains.bootstrap.budget import _is_policy_digest_candidate
 
     assert _is_policy_digest_candidate("please commit this")
     assert not _is_policy_digest_candidate("COMMİT")
@@ -236,16 +236,16 @@ def _truncated_analysis():
 
 
 def test_truncation_warning_lines_and_notice_are_verbatim():
-    from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
+    from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
 
     warning = build_bootstrap_prompt_warning(
         _truncated_analysis(), identity=OPENCLAW_COMPAT_RUNTIME_IDENTITY
     )
-    memory_core_warning = build_bootstrap_prompt_warning(_truncated_analysis())
+    memory_remains_warning = build_bootstrap_prompt_warning(_truncated_analysis())
 
     assert warning.warning_shown is True
-    assert memory_core_warning.lines == warning.lines
-    assert memory_core_warning.signature == warning.signature
+    assert memory_remains_warning.lines == warning.lines
+    assert memory_remains_warning.signature == warning.signature
     assert build_bootstrap_prompt_warning_notice(warning.lines) == (
         "[Bootstrap truncation warning]\n"
         "Some workspace bootstrap files were truncated before Project Context injection.\n"
@@ -253,7 +253,7 @@ def test_truncation_warning_lines_and_notice_are_verbatim():
         "missing."
     )
     # appendBootstrapPromptWarning is gone upstream (0b450013ea0, #130325), and so is its port.
-    import memory_core.bootstrap as bootstrap_package
+    import memory_remains.bootstrap as bootstrap_package
 
     assert not hasattr(bootstrap_package, "append_bootstrap_prompt_warning")
 
@@ -309,7 +309,7 @@ def _analysis(files, max_chars, total):
 
 
 def test_budget_analysis_reports_the_effective_file_limit_and_user_cap_lines():
-    from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
+    from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
 
     user = WorkspaceBootstrapFile("USER.md", "/w/USER.md", "u" * 5000)
     only_user = _analysis([user], 20_000, 60_000)
@@ -360,7 +360,7 @@ def test_injection_stats_match_by_path_only():
 
 
 def test_agents_digest_candidates_carry_their_framing_prose():
-    from memory_core.bootstrap.budget import _policy_digest_candidates
+    from memory_remains.bootstrap.budget import _policy_digest_candidates
 
     content = "\n".join(
         [

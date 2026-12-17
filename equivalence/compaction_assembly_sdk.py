@@ -25,22 +25,22 @@ from equivalence.automation_job_state import wire
 from equivalence.compaction_active_history import source_text
 
 
-from memory_core.compaction_replay import ReplayModel
+from memory_remains.compaction_replay import ReplayModel
 
 
-from memory_core.config import MemoryConfig
+from memory_remains.config import MemoryConfig
 
 
-from memory_core.flags import FeatureFlags
+from memory_remains.flags import FeatureFlags
 
 
-from memory_core.host import HistoryReplayContext, HostModelResult, HostSessionRunner, RuntimePromptInput, SessionState
+from memory_remains.host import HistoryReplayContext, HostModelResult, HostSessionRunner, RuntimePromptInput, SessionState
 
 
-from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
+from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
 
 
-from memory_core.session_catalog import MemorySessionCatalog
+from memory_remains.session_catalog import MemorySessionCatalog
 
 
 def digest(data):

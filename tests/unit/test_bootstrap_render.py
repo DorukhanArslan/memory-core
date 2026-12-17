@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 
-from memory_core.bootstrap import (
+from memory_remains.bootstrap import (
     DEFAULT_WORKSPACE_LAYOUT,
     OPENCLAW_COMPAT_LAYOUT,
     EXTENDED_WORKSPACE_LAYOUT,
@@ -16,8 +16,8 @@ from memory_core.bootstrap import (
     render_workspace_prompt,
     sort_context_files,
 )
-from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
+from memory_remains.workspace import MemoryWorkspace
 
 
 def _paths(files):
@@ -114,7 +114,7 @@ def test_two_user_files_keep_loader_order():
 def test_workspace_files_line_goes_through_runtime_identity():
     assert render_workspace_files_injected() == (
         "## Workspace Files (injected)\n"
-        "User-editable; memory-core loads below as Project Context."
+        "User-editable; memory-remains loads below as Project Context."
     )
     assert render_workspace_files_injected(OPENCLAW_COMPAT_RUNTIME_IDENTITY) == (
         "## Workspace Files (injected)\n"
@@ -156,7 +156,7 @@ def test_bootstrap_pending_variants():
     assert render_bootstrap_prompt_sections("none") == ""
 
 
-def test_workspace_context_for_a_pending_memory_core_workspace(tmp_path):
+def test_workspace_context_for_a_pending_memory_remains_workspace(tmp_path):
     initialize_agent_workspace(
         tmp_path,
         layout=EXTENDED_WORKSPACE_LAYOUT,
@@ -288,7 +288,7 @@ def test_prompt_text_joins_workspace_parts_in_upstream_order(tmp_path):
     )
     markers = [
         "## Bootstrap Pending\nBOOTSTRAP.md below",
-        "## Workspace Files (injected)\nUser-editable; memory-core loads below",
+        "## Workspace Files (injected)\nUser-editable; memory-remains loads below",
         "# Project Context\nLoaded project context:",
         "## AGENTS.md\n# Rules",
         "## BOOTSTRAP.md\nAsk the name.",
@@ -332,8 +332,8 @@ def _has_lone_surrogate(text: str) -> bool:
 def test_workspace_context_slices_never_split_a_surrogate_pair(tmp_path: Path):
     # The formatter uses sliceUtf16Safe for both cuts, so the budgeted text is already
     # well-formed (at the pin a plain slice split the pair and the host saw U+FFFD).
-    from memory_core.bootstrap import build_bootstrap_context_files
-    from memory_core.live import LiveIdentity
+    from memory_remains.bootstrap import build_bootstrap_context_files
+    from memory_remains.live import LiveIdentity
 
     root = tmp_path / "workspace"
     root.mkdir()
@@ -359,7 +359,7 @@ def test_workspace_context_slices_never_split_a_surrogate_pair(tmp_path: Path):
 
 
 def test_workspace_context_routes_bootstrap_by_file_access_like_the_attempt(tmp_path: Path):
-    from memory_core.bootstrap.render import (
+    from memory_remains.bootstrap.render import (
         BOOTSTRAP_IN_CONTEXT_READ_LINE,
         BOOTSTRAP_LIMITED_INTRO_LINE,
         BOOTSTRAP_READ_FILE_LINE,
@@ -397,8 +397,8 @@ def test_workspace_context_routes_bootstrap_by_file_access_like_the_attempt(tmp_
 
 
 def test_live_identity_assumes_no_read_tool_unless_the_host_says_so(tmp_path: Path):
-    from memory_core.bootstrap.render import BOOTSTRAP_LIMITED_INTRO_LINE, BOOTSTRAP_READ_FILE_LINE
-    from memory_core.live import LiveIdentity, LiveIdentityStore
+    from memory_remains.bootstrap.render import BOOTSTRAP_LIMITED_INTRO_LINE, BOOTSTRAP_READ_FILE_LINE
+    from memory_remains.live import LiveIdentity, LiveIdentityStore
 
     root = tmp_path / "workspace"
     initialize_agent_workspace(root, templates={"AGENTS.md": "Rules.\n"})  # empty BOOTSTRAP.md
@@ -412,7 +412,7 @@ def test_live_identity_assumes_no_read_tool_unless_the_host_says_so(tmp_path: Pa
 
 
 def test_workspace_context_resolves_char_limits_like_upstream_config(tmp_path: Path):
-    from memory_core.bootstrap import resolve_bootstrap_char_limit
+    from memory_remains.bootstrap import resolve_bootstrap_char_limit
 
     root = tmp_path / "workspace"
     root.mkdir()

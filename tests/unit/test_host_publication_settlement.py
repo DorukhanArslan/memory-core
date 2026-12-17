@@ -12,14 +12,14 @@ import threading
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
-from memory_core.flags import FeatureFlags
-from memory_core.host.lifecycle import HostModelResult, HostSessionRunner
-from memory_core.host.session import SessionState, TurnUsage
-from memory_core.memory_write_provenance import MemoryWriteProvenanceObserver
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.turn_tool_dispatch import TurnTool
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
+from memory_remains.flags import FeatureFlags
+from memory_remains.host.lifecycle import HostModelResult, HostSessionRunner
+from memory_remains.host.session import SessionState, TurnUsage
+from memory_remains.memory_write_provenance import MemoryWriteProvenanceObserver
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.turn_tool_dispatch import TurnTool
 
 
 NOW = 1_794_182_400_000
@@ -487,7 +487,7 @@ def test_acknowledgment_refuses_another_workspace_or_index_owner(tmp_path, monke
 
 
 def test_failed_intent_save_does_not_start_the_actual_memory_producer(tmp_path, monkeypatch):
-    import memory_core.curation as curation
+    import memory_remains.curation as curation
 
     async def scenario():
         runner = _runner(tmp_path)
@@ -739,7 +739,7 @@ def test_invalid_private_flush_arguments_do_not_leave_unresolved_intent(tmp_path
 
 
 def test_constructor_rejects_a_ledger_attached_after_the_immutable_kit_was_built(tmp_path):
-    from memory_core import HostKit, Memory
+    from memory_remains import HostKit, Memory
 
     config = MemoryConfig(tmp_path / "workspace", flags=FeatureFlags(vector_search=False))
     catalog = MemorySessionCatalog(tmp_path / "sessions.sqlite")

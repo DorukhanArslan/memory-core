@@ -4,13 +4,13 @@ import json
 
 import pytest
 
-from memory_core.consolidation.store import (
+from memory_remains.consolidation.store import (
     read_canonical_phase_signal_store,
     read_canonical_recall_store,
     read_phase_signal_store,
     read_recall_store,
 )
-from memory_core.consolidation.store_normalization import (
+from memory_remains.consolidation.store_normalization import (
     normalize_short_term_phase_signal_store,
     normalize_short_term_recall_store,
 )

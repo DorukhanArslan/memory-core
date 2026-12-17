@@ -129,10 +129,10 @@ def git(cwd: Path, *args: str) -> str:
 
 
 def check_sdk() -> dict:
-    if git(ROOT, "status", "--porcelain", "--untracked-files=all", "--", "memory_core", "equivalence", "scripts/check_equivalence.py"):
+    if git(ROOT, "status", "--porcelain", "--untracked-files=all", "--", "memory_remains", "equivalence", "scripts/check_equivalence.py"):
         raise ValueError("Commit the SDK and comparison sources before scoring.")
     return {
         "commit": git(ROOT, "rev-parse", "HEAD"),
-        "tree": git(ROOT, "rev-parse", "HEAD:memory_core"),
+        "tree": git(ROOT, "rev-parse", "HEAD:memory_remains"),
         "comparisonTree": git(ROOT, "rev-parse", "HEAD:equivalence"),
     }

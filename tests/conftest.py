@@ -1,6 +1,6 @@
 import pytest
 
-from memory_core.tools.memory_search import reset_memory_search_tool_cooldowns
+from memory_remains.tools.memory_search import reset_memory_search_tool_cooldowns
 
 
 @pytest.fixture(autouse=True)

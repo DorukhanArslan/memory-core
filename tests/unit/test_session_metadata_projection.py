@@ -2,7 +2,7 @@
 from contextlib import closing
 import json
 
-from memory_core.session_catalog import MemorySessionCatalog
+from memory_remains.session_catalog import MemorySessionCatalog
 
 
 KEY = "agent:main:dm:metadata"

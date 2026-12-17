@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from memory_core.session_memory import (
+from memory_remains.session_memory import (
     DEFAULT_SESSION_MEMORY_MESSAGE_COUNT,
     LLM_SPECIAL_TOKEN_LITERALS,
     SPECIAL_TOKEN_REPLACEMENT,

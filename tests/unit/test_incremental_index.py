@@ -16,15 +16,15 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.client import Memory
-from memory_core.consolidation.origins import MemoryEntryOriginLedger, MemoryIndexRevisionConflictError
-from memory_core.embeddings.base import FakeEmbeddingProvider
-from memory_core.flags import FeatureFlags
-from memory_core.index.embedding_cache import MALFORMED_VECTOR_RESPONSE
-from memory_core.index.identity import INDEX_SOURCES_TABLE, MEMORY_INDEX_META_KEY
-from memory_core.index.sqlite_store import MemoryIndexSourceChangedError, SQLiteMemoryStore
-from memory_core.workspace import MemoryFile, MemoryWorkspace
+from memory_remains.config import MemoryConfig
+from memory_remains.client import Memory
+from memory_remains.consolidation.origins import MemoryEntryOriginLedger, MemoryIndexRevisionConflictError
+from memory_remains.embeddings.base import FakeEmbeddingProvider
+from memory_remains.flags import FeatureFlags
+from memory_remains.index.embedding_cache import MALFORMED_VECTOR_RESPONSE
+from memory_remains.index.identity import INDEX_SOURCES_TABLE, MEMORY_INDEX_META_KEY
+from memory_remains.index.sqlite_store import MemoryIndexSourceChangedError, SQLiteMemoryStore
+from memory_remains.workspace import MemoryFile, MemoryWorkspace
 
 
 class CountingProvider(FakeEmbeddingProvider):
@@ -89,7 +89,7 @@ def test_no_change_and_fresh_store_do_not_reembed_or_reparse(tmp_path, monkeypat
     def no_reparse(*args, **kwargs):
         raise AssertionError("unchanged source must not be chunked again")
 
-    monkeypatch.setattr("memory_core.index.sqlite_store.chunk_markdown", no_reparse)
+    monkeypatch.setattr("memory_remains.index.sqlite_store.chunk_markdown", no_reparse)
     assert store.reindex(workspace) == 1
     reopened = SQLiteMemoryStore(store.config, provider)
     assert reopened.reindex(workspace) == 1
@@ -144,7 +144,7 @@ def test_empty_sources_survive_reopen_and_are_not_reparsed(tmp_path, monkeypatch
     store, workspace, _ = create_store(tmp_path, {"memory/empty.md": ""}, vector=False)
     assert store.reindex(workspace) == 1
     assert rows(store, f"SELECT path, chunk_count FROM {INDEX_SOURCES_TABLE}") == [("memory/empty.md", 0)]
-    monkeypatch.setattr("memory_core.index.sqlite_store.chunk_markdown",
+    monkeypatch.setattr("memory_remains.index.sqlite_store.chunk_markdown",
                         lambda *a, **k: (_ for _ in ()).throw(AssertionError("reparse")))
     assert SQLiteMemoryStore(store.config, None).reindex(workspace) == 1
     (workspace.root / "memory/empty.md").unlink()
@@ -244,7 +244,7 @@ def test_declared_alias_does_not_bypass_other_index_settings_or_force_rebuild(tm
 
 
 def test_default_cache_capacity_is_applied_at_store_writes(tmp_path, monkeypatch):
-    monkeypatch.setattr("memory_core.index.sqlite_store.EMBEDDING_CACHE_MAX_ENTRIES", 2)
+    monkeypatch.setattr("memory_remains.index.sqlite_store.EMBEDDING_CACHE_MAX_ENTRIES", 2)
     store, workspace, provider = create_store(tmp_path, {
         "memory/a.md": "alpha", "memory/b.md": "beta", "memory/c.md": "gamma",
     })
@@ -395,7 +395,7 @@ def test_another_store_publication_cannot_be_overwritten_by_an_old_generation(tm
     assert len(cached) == 2
     # The outer stale response must not replace the inner committed vector.
     digest = hashlib.sha256(b"new beta").hexdigest()
-    from memory_core.index.embedding_cache import decode_memory_embedding
+    from memory_remains.index.embedding_cache import decode_memory_embedding
     assert decode_memory_embedding(next(row[4] for row in cached if row[3] == digest)) == [1, 2, 3, 4]
 
 
@@ -434,7 +434,7 @@ def test_forget_revision_during_embedding_prevents_cache_retention(tmp_path):
 
 
 def test_real_forget_purge_fences_inflight_cache_without_an_external_fence(tmp_path):
-    from memory_core.consolidation.forget import forget_memory_entries
+    from memory_remains.consolidation.forget import forget_memory_entries
 
     store, workspace, provider = create_store(tmp_path, {"memory/a.md": "old alpha"})
     ledger = MemoryEntryOriginLedger(lambda agent: tmp_path / "origins.sqlite")
@@ -580,7 +580,7 @@ def test_distinct_curators_and_stores_serialize_write_through_refresh(tmp_path, 
 @pytest.mark.parametrize("factory", ["standalone", "sdk-replacement"])
 @pytest.mark.parametrize("operation", ["memory", "daily"])
 def test_custom_after_write_can_join_a_refresh_in_another_thread(tmp_path, factory, operation):
-    from memory_core.curation import MemoryCurator
+    from memory_remains.curation import MemoryCurator
 
     config = MemoryConfig(workspace_dir=tmp_path, flags=FeatureFlags(vector_search=False))
     memory = Memory.from_workspace(tmp_path, config=config)

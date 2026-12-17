@@ -1,7 +1,7 @@
 """December ranking keeps pre-decay eligibility and the original vector candidate window."""
 from dataclasses import asdict, replace
 
-from memory_core.index.hybrid import (
+from memory_remains.index.hybrid import (
     HybridKeywordResult, HybridResult, HybridVectorResult, merge_hybrid_results, select_hybrid_search_results,
 )
 

@@ -8,12 +8,12 @@ import pytest
 
 from tests.unit.test_session_publication import ManualScheduler
 
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.host.managed_index import ManagedSQLiteMemoryStore
-from memory_core.host.session_publication import SessionPublicationController
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.host.managed_index import ManagedSQLiteMemoryStore
+from memory_remains.host.session_publication import SessionPublicationController
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.workspace import MemoryWorkspace
 
 
 NOW = 1_794_182_400_000

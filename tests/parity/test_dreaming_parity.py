@@ -3,14 +3,14 @@ from __future__ import annotations
 from datetime import UTC, datetime
 from pathlib import Path
 
-from memory_core.config import MemoryConfig
-from memory_core.consolidation import (
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation import (
     SHORT_TERM_PHASE_SIGNAL_RELATIVE_PATH,
     record_short_term_recalls,
     run_dreaming_sweep,
 )
-from memory_core.embeddings.base import FakeEmbeddingProvider
-from memory_core.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.embeddings.base import FakeEmbeddingProvider
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
 
 
 def ms(dt: datetime) -> int:

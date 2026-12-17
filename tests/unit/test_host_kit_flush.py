@@ -8,14 +8,14 @@ import threading
 
 import pytest
 
-from memory_core.bootstrap import bootstrap_status, build_workspace_context
-from memory_core.client import Memory
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.host import FlushOutcome, HostKit, SessionState, TurnUsage
-from memory_core.memory_paths import UnsafeMemoryPathError
-from memory_core.runtime_context_prompt import build_runtime_context_custom_message
-from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
+from memory_remains.bootstrap import bootstrap_status, build_workspace_context
+from memory_remains.client import Memory
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.host import FlushOutcome, HostKit, SessionState, TurnUsage
+from memory_remains.memory_paths import UnsafeMemoryPathError
+from memory_remains.runtime_context_prompt import build_runtime_context_custom_message
+from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
 
 NOW_MS = 1_790_375_400_000  # 2026-09-25 22:30 UTC
 TARGET = "memory/2026-09-25.md"
@@ -476,7 +476,7 @@ def test_flush_complete_twice_raises(tmp_path):
         flush.dispatch("write", {"path": TARGET, "content": "late"})
 
 
-# --- request_flush: the forced flush (memory-core extension, decision Q6) ---------------------
+# --- request_flush: the forced flush (memory-remains extension, decision Q6) ---------------------
 
 
 @pytest.mark.parametrize(("key", "flag"), [

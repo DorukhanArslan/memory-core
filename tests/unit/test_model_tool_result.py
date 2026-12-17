@@ -9,8 +9,8 @@ import sys
 
 import pytest
 
-import memory_core.model_tool_result as owner
-from memory_core import redact, secret_registry
+import memory_remains.model_tool_result as owner
+from memory_remains import redact, secret_registry
 
 
 @pytest.fixture(autouse=True)
@@ -160,7 +160,7 @@ def test_primitive_results_and_unrelated_events_keep_their_actual_value(value):
 
 
 def test_storage_reuses_genuine_admitted_text_and_preserves_marker_on_other_field_changes():
-    from memory_core.session_transcript_append import redact_message_for_storage
+    from memory_remains.session_transcript_append import redact_message_for_storage
 
     config = redact.LoggingConfig((r"foo|\*",))
     for extra, expected_extra in [({}, {}), ({"note": "foo"}, {"note": "***"})]:
@@ -179,7 +179,7 @@ def test_storage_reuses_genuine_admitted_text_and_preserves_marker_on_other_fiel
 
 
 def test_changed_user_content_drops_stale_mentions_without_mutating_original_metadata():
-    from memory_core.session_transcript_append import redact_message_for_storage
+    from memory_remains.session_transcript_append import redact_message_for_storage
 
     mentions = [{"offset": 0, "length": 3, "person": "person-1"}]
     metadata = {"humanMentions": mentions, "senderIsOwner": True}
@@ -191,7 +191,7 @@ def test_changed_user_content_drops_stale_mentions_without_mutating_original_met
 
 
 def test_live_prepared_tool_text_survives_actual_append_and_fresh_process_read(tmp_path: Path):
-    from memory_core.session_catalog import MemorySessionCatalog
+    from memory_remains.session_catalog import MemorySessionCatalog
 
     config = redact.LoggingConfig((r"foo|\*",))
     catalog = MemorySessionCatalog(tmp_path / "catalog.sqlite", clock_ms=lambda: 1000)
@@ -206,7 +206,7 @@ def test_live_prepared_tool_text_survives_actual_append_and_fresh_process_read(t
     # Only the durable store path crosses processes; no prepared object or policy state does.
     completed = subprocess.run([sys.executable, "-c", """
 import json,sys
-from memory_core.session_catalog import MemorySessionCatalog
+from memory_remains.session_catalog import MemorySessionCatalog
 value=MemorySessionCatalog(sys.argv[1]).read_transcript('prepared')
 print(json.dumps(value.events[-1]['message']))
 """, str(catalog.path)], check=True, capture_output=True, text=True,

@@ -2,9 +2,9 @@
 
 import pytest
 
-from memory_core import heartbeat
-from memory_core.heartbeat_scratch import HeartbeatScratch, HeartbeatScratchState
-from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY, MEMORY_CORE_RUNTIME_IDENTITY
+from memory_remains import heartbeat
+from memory_remains.heartbeat_scratch import HeartbeatScratch, HeartbeatScratchState
+from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY, MEMORY_REMAINS_RUNTIME_IDENTITY
 
 
 def test_heartbeat_constants_are_upstream_verbatim():
@@ -25,12 +25,12 @@ def test_heartbeat_constants_are_upstream_verbatim():
 
 
 def test_heartbeat_transcript_prompt_brand_follows_runtime_identity():
-    assert heartbeat.HEARTBEAT_TRANSCRIPT_PROMPT == "[memory-core heartbeat poll]"
-    assert MEMORY_CORE_RUNTIME_IDENTITY.heartbeat_transcript_prompt == "[memory-core heartbeat poll]"
+    assert heartbeat.HEARTBEAT_TRANSCRIPT_PROMPT == "[memory-remains heartbeat poll]"
+    assert MEMORY_REMAINS_RUNTIME_IDENTITY.heartbeat_transcript_prompt == "[memory-remains heartbeat poll]"
     assert OPENCLAW_COMPAT_RUNTIME_IDENTITY.heartbeat_transcript_prompt == (
         "[OpenClaw heartbeat poll]"
     )
-    assert MEMORY_CORE_RUNTIME_IDENTITY.internal_wake_transcript_prompts == ("[memory-core heartbeat poll]",)
+    assert MEMORY_REMAINS_RUNTIME_IDENTITY.internal_wake_transcript_prompts == ("[memory-remains heartbeat poll]",)
     assert "[OpenClaw cron wake]" in OPENCLAW_COMPAT_RUNTIME_IDENTITY.internal_wake_transcript_prompts
 
 
@@ -401,9 +401,9 @@ def test_is_heartbeat_user_message_ignores_quoted_or_non_user_mentions():
 
 
 def test_is_heartbeat_user_message_transcript_row_follows_runtime_identity():
-    memory_core_row = {"role": "user", "content": "[memory-core heartbeat poll]"}
+    memory_remains_row = {"role": "user", "content": "[memory-remains heartbeat poll]"}
     compat_row = {"role": "user", "content": "[OpenClaw heartbeat poll]"}
-    assert heartbeat.is_heartbeat_user_message(memory_core_row)
+    assert heartbeat.is_heartbeat_user_message(memory_remains_row)
     assert not heartbeat.is_heartbeat_user_message(compat_row)
     assert heartbeat.is_heartbeat_user_message(
         compat_row, runtime_identity=OPENCLAW_COMPAT_RUNTIME_IDENTITY
@@ -412,7 +412,7 @@ def test_is_heartbeat_user_message_transcript_row_follows_runtime_identity():
         "role": "user",
         "content": [
             {"type": "text", "text": heartbeat.MESSAGE_TOOL_DELIVERY_HINTS[0]},
-            {"type": "input_text", "text": "\n\n[memory-core heartbeat poll]"},
+            {"type": "input_text", "text": "\n\n[memory-remains heartbeat poll]"},
         ],
     }
     assert heartbeat.is_heartbeat_user_message(hinted_row)

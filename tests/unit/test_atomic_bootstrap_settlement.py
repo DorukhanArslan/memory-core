@@ -9,8 +9,8 @@ import sys
 
 import pytest
 
-from memory_core import atomic_publication as publication
-from memory_core.bootstrap.lifecycle import _write_file_if_missing
+from memory_remains import atomic_publication as publication
+from memory_remains.bootstrap.lifecycle import _write_file_if_missing
 
 
 def _error(message):

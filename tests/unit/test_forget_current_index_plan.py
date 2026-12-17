@@ -10,15 +10,15 @@ import threading
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.consolidation import forget
-from memory_core.consolidation.origins import MemoryEntryOrigin, MemoryEntryOriginLedger
-from memory_core.flags import FeatureFlags
-from memory_core.host.managed_index import ManagedSQLiteMemoryStore
-from memory_core.index.identity import INDEX_SYNC_TABLE
-from memory_core.index.sqlite_store import SQLiteMemoryStore
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation import forget
+from memory_remains.consolidation.origins import MemoryEntryOrigin, MemoryEntryOriginLedger
+from memory_remains.flags import FeatureFlags
+from memory_remains.host.managed_index import ManagedSQLiteMemoryStore
+from memory_remains.index.identity import INDEX_SYNC_TABLE
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.workspace import MemoryWorkspace
 
 
 def _owner(root, index, origins, catalog_path, *, managed):
@@ -91,7 +91,7 @@ def _seed(tmp_path, *, split):
                   "agent:main:dm:forgotten", "owner", 123)])
     with (root / "MEMORY.md").open("a", encoding="utf8") as file:
         file.write("\n## Promoted From Short-Term Memory (2026-11-14)\n\n"
-                   "<!-- memory-core-memory-promotion:chosen -->\n"
+                   "<!-- memory-remains-memory-promotion:chosen -->\n"
                    "- A durable forgetmaple742 preference.\n")
     return store, workspace, ledger, catalog, origins, catalog_path
 

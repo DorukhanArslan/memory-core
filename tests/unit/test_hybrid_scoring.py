@@ -4,7 +4,7 @@ import os
 
 import pytest
 
-from memory_core.index.hybrid import (
+from memory_remains.index.hybrid import (
     HYBRID_METADATA_MISSING,
     HybridKeywordResult,
     HybridResult,
@@ -12,7 +12,7 @@ from memory_core.index.hybrid import (
     merge_hybrid_results,
     select_hybrid_search_results,
 )
-from memory_core.index.temporal_decay import DAY_MS, TemporalDecayConfig
+from memory_remains.index.temporal_decay import DAY_MS, TemporalDecayConfig
 
 
 def vector(identifier="v", score=1.0, **metadata):
@@ -187,7 +187,7 @@ def test_selector_all_lexical_fallback_excludes_negative_scores_but_keeps_zero()
 def test_december_zero_half_life_preserves_js_zero_and_nan_results():
     import math
 
-    from memory_core.index.temporal_decay import calculate_temporal_decay_multiplier
+    from memory_remains.index.temporal_decay import calculate_temporal_decay_multiplier
 
     assert calculate_temporal_decay_multiplier(
         age_in_days=3, half_life_days=0) == 0

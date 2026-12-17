@@ -1,7 +1,7 @@
 """Real catalog imports preserve the SQL writer's event identity ownership."""
 from copy import deepcopy
 
-from memory_core.session_catalog import MemorySessionCatalog
+from memory_remains.session_catalog import MemorySessionCatalog
 
 
 def test_replace_keeps_first_trimmed_identity_and_all_unidentified_rows_across_reopen(tmp_path):

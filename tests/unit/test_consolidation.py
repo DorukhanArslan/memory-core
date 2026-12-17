@@ -1,4 +1,4 @@
-"""Package-level checks of memory_core.consolidation (offline; parity literals live in tests/parity)."""
+"""Package-level checks of memory_remains.consolidation (offline; parity literals live in tests/parity)."""
 
 from __future__ import annotations
 
@@ -6,10 +6,10 @@ import ast
 from datetime import UTC, datetime
 from pathlib import Path
 
-import memory_core.consolidation as consolidation
-import memory_core.consolidation.promotion as promotion_module
-from memory_core.config import MemoryConfig
-from memory_core.consolidation import (
+import memory_remains.consolidation as consolidation
+import memory_remains.consolidation.promotion as promotion_module
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation import (
     DeepDreamingPolicy,
     record_short_term_recalls,
     repair_short_term_promotion_artifacts,
@@ -17,8 +17,8 @@ from memory_core.consolidation import (
     run_dreaming_sweep,
     run_short_term_promotion,
 )
-from memory_core.embeddings.base import FakeEmbeddingProvider
-from memory_core.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.embeddings.base import FakeEmbeddingProvider
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
 
 PACKAGE_DIR = Path(consolidation.__file__).parent
 
@@ -162,8 +162,8 @@ def test_repair_result_serializes_with_upstream_keys(tmp_path: Path):
 def test_snippet_caps_count_utf16_code_units(tmp_path: Path):
     # truncateShortTermSnippet / truncatePromotedSnippet use UTF-16 .length and .slice;
     # oracle: test_real_openclaw_oracle_snippet_caps_count_utf16_units.
-    from memory_core.consolidation.promotion import _format_promoted_snippet_for_memory
-    from memory_core.consolidation.store import truncate_short_term_snippet
+    from memory_remains.consolidation.promotion import _format_promoted_snippet_for_memory
+    from memory_remains.consolidation.store import truncate_short_term_snippet
 
     brain = "\U0001f9e0"
     assert truncate_short_term_snippet(brain * 10 + "a" * 800) == brain * 10 + "a" * 780

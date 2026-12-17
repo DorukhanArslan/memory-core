@@ -5,10 +5,10 @@ import json
 import os
 from pathlib import Path
 
-import memory_core.consolidation.concepts as concepts_module
-import memory_core.consolidation.store as store_module
-from memory_core.config import MemoryConfig
-from memory_core.consolidation import (
+import memory_remains.consolidation.concepts as concepts_module
+import memory_remains.consolidation.store as store_module
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation import (
     SHORT_TERM_LOCK_RELATIVE_PATH,
     SHORT_TERM_LOCK_STALE_MS,
     SHORT_TERM_PHASE_SIGNAL_RELATIVE_PATH,
@@ -20,10 +20,10 @@ from memory_core.consolidation import (
     repair_short_term_promotion_artifacts,
     run_short_term_promotion,
 )
-from memory_core.embeddings.base import FakeEmbeddingProvider
-from memory_core.consolidation.promotion import evaluate_short_term_promotion_candidates
-from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
-from memory_core.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.embeddings.base import FakeEmbeddingProvider
+from memory_remains.consolidation.promotion import evaluate_short_term_promotion_candidates
+from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
 
 
 def ms(dt: datetime) -> int:

@@ -26,16 +26,18 @@ An unofficial Python port of [OpenClaw’s memory system](https://github.com/ope
 
 ## Quickstart
 
-Install `memory-remains` on Python 3.11 or later. Import it as `memory_core`.
+Use Python 3.11 or later. From the repository root, install the current SDK.
 
 ```sh
-python -m pip install memory-remains==0.2.0
+python -m pip install .
 ```
+
+The current SDK supports both `memory_remains` and `memory_core`. For the published **0.2.0** release, run `python -m pip install memory-remains==0.2.0` and use `from memory_core import Memory` in the example.
 
 Run this in a new directory. The example uses local keyword search and needs no API key.
 
 ```python
-from memory_core import Memory
+from memory_remains import Memory
 
 root = "agent-memory"
 memory = Memory.from_workspace(root)

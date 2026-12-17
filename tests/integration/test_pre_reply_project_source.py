@@ -3,10 +3,10 @@ import asyncio
 import json
 import threading
 
-from memory_core import FeatureFlags, HostKit, Memory, MemoryConfig, SessionState
-from memory_core.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
-from memory_core.host import HostModelResult, HostSessionRunner
-from memory_core.session_catalog import MemorySessionCatalog
+from memory_remains import FeatureFlags, HostKit, Memory, MemoryConfig, SessionState
+from memory_remains.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
+from memory_remains.host import HostModelResult, HostSessionRunner
+from memory_remains.session_catalog import MemorySessionCatalog
 
 KEYS = ["example.org/Alpha", "example.org/Beta"]
 NOTE = "\n".join([

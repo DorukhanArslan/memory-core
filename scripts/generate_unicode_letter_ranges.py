@@ -18,7 +18,7 @@ import textwrap
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from memory_core.project_name import PACKAGE_NAME  # noqa: E402
+from memory_remains.project_name import PACKAGE_NAME  # noqa: E402
 
 
 PINNED_NODE_SHA256 = "b2959781cc5a74c357ffa02367efa8a0330cbb1c9cb347732fdfaaaca381cbcd"

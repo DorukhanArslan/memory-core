@@ -5,13 +5,13 @@ from pathlib import Path
 import sys
 from unittest.mock import patch
 
-from memory_core import FeatureFlags, MemoryConfig
-from memory_core.compaction_replay import ReplayModel
-from memory_core.history_replay import HistoryReplayContext
-from memory_core.host import HostModelResult, HostSessionRunner, SessionState
-from memory_core.model_prompt import RuntimePromptInput
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.transcript_rewrite import TranscriptSessionManager
+from memory_remains import FeatureFlags, MemoryConfig
+from memory_remains.compaction_replay import ReplayModel
+from memory_remains.history_replay import HistoryReplayContext
+from memory_remains.host import HostModelResult, HostSessionRunner, SessionState
+from memory_remains.model_prompt import RuntimePromptInput
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.transcript_rewrite import TranscriptSessionManager
 
 
 def overlap_readers(catalog, name, key):
@@ -85,7 +85,7 @@ def main():
         if name == "compaction":
             manager = TranscriptSessionManager.from_active_branch(state["visibleEvents"])
             next_checkpoint = fixture["nextCheckpoint"]
-            with patch("memory_core.transcript_rewrite._now_iso", return_value=fixture["timestamp"]):
+            with patch("memory_remains.transcript_rewrite._now_iso", return_value=fixture["timestamp"]):
                 new_id = manager.append_compaction(next_checkpoint["summary"], next_checkpoint["firstKeptEntryId"],
                                                    next_checkpoint["tokensBefore"])
             catalog.append_events(name, [manager.get_entry(new_id)], session_key=key, expected_version=state["version"])

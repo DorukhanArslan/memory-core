@@ -3,16 +3,16 @@
 from typing import Any
 from pathlib import Path
 
-from memory_core import (
+from memory_remains import (
     FeatureFlags, HostKit, HostModelResult, HostSessionRunner, HostTurn,
     SessionState, MemoryConfig,
 )
-from memory_core.host.managed_index import ManagedSQLiteMemoryStore
-from memory_core.host.managed_session import ManagedHostSession, ManagedHostSessionRunner
-from memory_core.host.session_publication import SessionPublicationController
-from memory_core.live import JsonlTraceSink, SubjectMemory
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.host.managed_index import ManagedSQLiteMemoryStore
+from memory_remains.host.managed_session import ManagedHostSession, ManagedHostSessionRunner
+from memory_remains.host.session_publication import SessionPublicationController
+from memory_remains.live import JsonlTraceSink, SubjectMemory
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.workspace import MemoryWorkspace
 
 
 def wrong_payload(payload: dict[str, Any]) -> str:

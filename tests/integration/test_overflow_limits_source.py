@@ -3,15 +3,15 @@
 import asyncio
 import json
 
-from memory_core import FeatureFlags, MemoryConfig, SessionState
-from memory_core.compaction_replay import ReplayModel
-from memory_core.host import HostSessionRunner, ProviderTurnExecutor
-from memory_core.overflow_recovery import decide_provider_overflow_recovery
-from memory_core.preemptive_compaction import (
+from memory_remains import FeatureFlags, MemoryConfig, SessionState
+from memory_remains.compaction_replay import ReplayModel
+from memory_remains.host import HostSessionRunner, ProviderTurnExecutor
+from memory_remains.overflow_recovery import decide_provider_overflow_recovery
+from memory_remains.preemptive_compaction import (
     estimate_llm_boundary_token_pressure,
     fixed_and_pending_request_tokens,
 )
-from memory_core.session_catalog import MemorySessionCatalog
+from memory_remains.session_catalog import MemorySessionCatalog
 
 CASES = [
     {"name": "below", "fixed": 1199, "pending": 1199},

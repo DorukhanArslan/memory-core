@@ -4,17 +4,17 @@ from __future__ import annotations
 
 import pytest
 
-from memory_core.bootstrap import (
+from memory_remains.bootstrap import (
     bootstrap_status,
     build_startup_context,
     format_session_reset_transcript_prompt,
     resolve_bare_session_reset_prompt_state,
 )
-from memory_core.client import Memory
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.host import HostKit, SessionState
-from memory_core.session_memory import SESSION_MEMORY_FILE_RE, save_session_memory
+from memory_remains.client import Memory
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.host import HostKit, SessionState
+from memory_remains.session_memory import SESSION_MEMORY_FILE_RE, save_session_memory
 
 NOW_MS = 1_790_375_400_000  # 2026-09-25 22:30 UTC, 2026-09-26 01:30 in Istanbul
 TRANSCRIPT = [
@@ -81,7 +81,7 @@ def test_bare_reset_returns_the_upstream_prompt_and_transcript_row(tmp_path):
     state = resolve_bare_session_reset_prompt_state(
         tmp_path, now_ms=NOW_MS, has_bootstrap_file_access=False
     )
-    assert result.reset.transcript_prompt == "[memory-core session reset]"
+    assert result.reset.transcript_prompt == "[memory-remains session reset]"
     assert result.reset.transcript_prompt == format_session_reset_transcript_prompt("reset")
     assert result.reset.bootstrap_mode == state.bootstrap_mode == "none"
     assert result.reset.prompt == state.prompt

@@ -5,9 +5,9 @@ from pathlib import Path
 
 import pytest
 
-from memory_core.config import MemoryConfig
-import memory_core.memory_read as memory_read
-from memory_core.tools.memory_get import memory_get
+from memory_remains.config import MemoryConfig
+import memory_remains.memory_read as memory_read
+from memory_remains.tools.memory_get import memory_get
 
 
 @pytest.fixture

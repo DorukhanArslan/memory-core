@@ -9,7 +9,7 @@ from pathlib import Path
 import subprocess
 import zlib
 
-from memory_core.project_name import PACKAGE_NAME
+from memory_remains.project_name import PACKAGE_NAME
 
 
 PROGRAM = r'''

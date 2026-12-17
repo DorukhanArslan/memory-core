@@ -1,89 +1,41 @@
-"""memory-core: memory for LLM agents, an unofficial Python port of OpenClaw memory-core.
+"""Keep the original import paths usable with a single SDK instance."""
 
-The package root holds what a host needs to run memory for its agent: the host kit
-(:mod:`memory_core.host`), the core handle and its configuration, the embedding provider
-interface with its OpenAI-compatible implementation, the workspace layouts and the errors a
-host handles. Every other helper is imported from its submodule (CHANGELOG.md lists where
-each name moved in 0.2.0).
-"""
+from importlib import import_module
+from importlib.machinery import ModuleSpec
+from importlib.util import find_spec
+import sys
 
-from memory_core.bootstrap import (
-    OPENCLAW_COMPAT_LAYOUT,
-    MEMORY_CORE_WORKSPACE_LAYOUT,
-    WorkspaceLayout,
-    WorkspaceStateMigrationRequiredError,
-)
-from memory_core.client import Memory
-from memory_core.config import MemoryConfig
-from memory_core.curation import CurationError
-from memory_core.embeddings import EmbeddingProvider, OpenAICompatibleEmbeddingProvider
-from memory_core.flags import FeatureFlags
-from memory_core.host import (
-    FlushOutcome,
-    FlushRequest,
-    HeartbeatOutcome,
-    HeartbeatRun,
-    HostKit,
-    HostModelResult,
-    HostSessionRunner,
-    HostTurn,
-    HostTurnFailure,
-    HostTurnOutcome,
-    NewSession,
-    ResetTurn,
-    SessionState,
-    ToolCallRepair,
-    TurnContext,
-    TurnRecord,
-    TurnState,
-    TurnUsage,
-    RuntimePromptInput,
-    HistoryReplayContext,
-)
-from memory_core.tools.common import MemoryToolError, MemoryToolInputError
-from memory_core.workspace import UnsafeMemoryPathError
+import memory_remains as _sdk
 
-__version__ = "0.2.0"
 
-__all__ = [
-    "__version__",
-    # The host kit: one HostKit per workspace, one SessionState per session, and the
-    # handles its entry points return.
-    "HostKit",
-    "HostModelResult",
-    "HostSessionRunner",
-    "HostTurn",
-    "HostTurnFailure",
-    "HostTurnOutcome",
-    "SessionState",
-    "TurnUsage",
-    "RuntimePromptInput",
-    "HistoryReplayContext",
-    "TurnContext",
-    "TurnState",
-    "TurnRecord",
-    "FlushRequest",
-    "FlushOutcome",
-    "NewSession",
-    "ResetTurn",
-    "HeartbeatRun",
-    "HeartbeatOutcome",
-    "ToolCallRepair",
-    # The core handle a kit is built on, and its configuration.
-    "Memory",
-    "MemoryConfig",
-    "FeatureFlags",
-    # Hybrid search needs an embedder.
-    "EmbeddingProvider",
-    "OpenAICompatibleEmbeddingProvider",
-    # Which workspace files exist and are injected.
-    "WorkspaceLayout",
-    "MEMORY_CORE_WORKSPACE_LAYOUT",
-    "OPENCLAW_COMPAT_LAYOUT",
-    # Errors that reach a host.
-    "MemoryToolInputError",
-    "MemoryToolError",
-    "CurationError",
-    "UnsafeMemoryPathError",
-    "WorkspaceStateMigrationRequiredError",
-]
+def _canonical(name):
+    return _sdk.__name__ + name[len(__name__):]
+
+
+class _LegacyImports:
+    """Resolve only old submodule names, including those first used after startup."""
+
+    def find_spec(self, fullname, path, target=None):
+        if not fullname.startswith(__name__ + "."):
+            return None
+        spec = find_spec(_canonical(fullname))
+        if spec is None:
+            return None
+        return ModuleSpec(fullname, self, origin=spec.origin,
+                          is_package=spec.submodule_search_locations is not None)
+
+    def create_module(self, spec):
+        # Let Python initialize a temporary module so the real one keeps its spec.
+        return None
+
+    def exec_module(self, module):
+        sys.modules[module.__name__] = import_module(_canonical(module.__name__))
+
+    def get_code(self, fullname):
+        # Support saved repair commands that use python -m with the old name.
+        name = _canonical(fullname)
+        return find_spec(name).loader.get_code(name)
+
+
+sys.meta_path.insert(0, _LegacyImports())
+sys.modules[__name__] = _sdk

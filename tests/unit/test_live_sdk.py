@@ -8,16 +8,16 @@ from pathlib import Path
 
 import pytest
 
-from memory_core.bootstrap import (
-    MEMORY_CORE_WORKSPACE_LAYOUT,
+from memory_remains.bootstrap import (
+    MEMORY_REMAINS_WORKSPACE_LAYOUT,
     OPENCLAW_COMPAT_LAYOUT,
     initialize_agent_workspace,
     trim_bootstrap_content,
 )
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.tools.common import MemoryToolInputError
-from memory_core.live import (
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.tools.common import MemoryToolInputError
+from memory_remains.live import (
     IDENTITY_FILE_ORDER,
     IdentityLoadError,
     JsonlTraceSink,
@@ -38,7 +38,7 @@ from memory_core.live import (
     SubjectMemory,
     TEXT_DELTA,
 )
-from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
+from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
 
 
 def _abs(root: Path, name: str) -> str:
@@ -69,7 +69,7 @@ def test_identity_loader_renders_project_context_through_bootstrap(tmp_path: Pat
     assert identity.to_prompt_section() == "\n".join(
         [
             "## Workspace Files (injected)",
-            "User-editable; memory-core loads below as Project Context.",
+            "User-editable; memory-remains loads below as Project Context.",
             "# Project Context",
             "Loaded project context:",
             "SOUL.md: persona/tone. Follow it unless higher-priority instructions override.",
@@ -128,7 +128,7 @@ def test_identity_loader_reports_a_leftover_tools_md(tmp_path: Path):
             "path": str(root / "TOOLS.md"),
             "target": "main",
             "requirement": "legacy-tools-md",
-            "fixHint": "Run memory_core.bootstrap.migrate_tools_md() to merge TOOLS.md into AGENTS.md.",
+            "fixHint": "Run memory_remains.bootstrap.migrate_tools_md() to merge TOOLS.md into AGENTS.md.",
         }
     ]
     assert LiveIdentityStore(root).load().migration_findings == identity.migration_findings
@@ -214,7 +214,7 @@ def test_identity_loader_can_reject_unknown_markdown_files(tmp_path: Path):
 def test_identity_loader_strict_mode_accepts_layout_and_known_workspace_files(tmp_path: Path):
     identity_dir = tmp_path / "identity"
     identity_dir.mkdir()
-    for name in (*MEMORY_CORE_WORKSPACE_LAYOUT.load_order, "BOOT.md", "DREAMS.md", "PROACTIVE_PREFERENCES.md"):
+    for name in (*MEMORY_REMAINS_WORKSPACE_LAYOUT.load_order, "BOOT.md", "DREAMS.md", "PROACTIVE_PREFERENCES.md"):
         (identity_dir / name).write_text(f"{name} text", encoding="utf-8")
     for folder in ("user", "workspace", "memory", "skills", "subjects", "notes.md"):
         (identity_dir / folder).mkdir()
@@ -293,7 +293,7 @@ def test_identity_loader_follows_bootstrap_pending_unless_overridden(tmp_path: P
 
 
 def test_identity_file_order_is_a_compatibility_view_of_the_default_layout():
-    assert tuple(name for name, _ in IDENTITY_FILE_ORDER) == MEMORY_CORE_WORKSPACE_LAYOUT.load_order
+    assert tuple(name for name, _ in IDENTITY_FILE_ORDER) == MEMORY_REMAINS_WORKSPACE_LAYOUT.load_order
     assert all(name == title for name, title in IDENTITY_FILE_ORDER)
 
 
@@ -375,7 +375,7 @@ def test_subject_memory_can_use_custom_path_builder(tmp_path: Path):
 
 def test_subject_memory_rebases_a_shared_config_onto_each_subject(tmp_path: Path):
     # One MemoryConfig reused for every subject used to point all of them at
-    # root/.memory-core/main.sqlite: reindexing one subject deleted the other's chunks,
+    # root/.memory-remains/main.sqlite: reindexing one subject deleted the other's chunks,
     # and memory_get read from the root instead of the subject directory.
     shared = MemoryConfig(workspace_dir=tmp_path, flags=FeatureFlags(vector_search=False))
     alice = SubjectMemory.open(
@@ -394,9 +394,9 @@ def test_subject_memory_rebases_a_shared_config_onto_each_subject(tmp_path: Path
     assert shared.workspace_dir == tmp_path
     assert alice.memory.config.workspace_dir == tmp_path / "subjects" / "alice"
     assert bob.memory.config.resolved_store_path() == (
-        tmp_path / "subjects" / "bob" / ".memory-core" / "main.sqlite"
+        tmp_path / "subjects" / "bob" / ".memory-remains" / "main.sqlite"
     )
-    assert not (tmp_path / ".memory-core").exists()
+    assert not (tmp_path / ".memory-remains").exists()
     assert paths(alice, "tulips") == ["memory/2026-09-04.md"]
     assert paths(alice, "orchids") == []
     assert paths(bob, "orchids") == ["memory/2026-09-04.md"]
@@ -807,7 +807,7 @@ def test_prepare_live_turn_places_workspace_files_before_recall(tmp_path: Path):
     system = prepared.messages[0]["content"]
     assert system.startswith(
         "## Workspace Files (injected)\n"
-        "User-editable; memory-core loads below as Project Context.\n"
+        "User-editable; memory-remains loads below as Project Context.\n"
         "# Project Context\n"
     )
     assert "OpenClaw" not in system
@@ -1122,15 +1122,15 @@ def test_stream_live_turn_accepts_sdk_config_defaults(tmp_path: Path):
 
 
 def test_identity_file_names_alias_stays_exported():
-    from memory_core.live import IDENTITY_FILE_NAMES
+    from memory_remains.live import IDENTITY_FILE_NAMES
 
-    assert IDENTITY_FILE_NAMES == frozenset(MEMORY_CORE_WORKSPACE_LAYOUT.load_order)
+    assert IDENTITY_FILE_NAMES == frozenset(MEMORY_REMAINS_WORKSPACE_LAYOUT.load_order)
 
 
 def test_session_summary_skip_reasons_are_a_closed_literal():
     import typing
 
-    from memory_core.live import SessionSummarySkipReason
+    from memory_remains.live import SessionSummarySkipReason
 
     assert typing.get_args(SessionSummarySkipReason) == ("silent", "empty", "unstructured")
 

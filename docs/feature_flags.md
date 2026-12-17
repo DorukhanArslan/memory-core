@@ -5,7 +5,7 @@ With default settings, the SDK uses the embedding provider supplied by the host.
 ```python
 from pathlib import Path
 
-from memory_core import FeatureFlags, Memory, MemoryConfig
+from memory_remains import FeatureFlags, Memory, MemoryConfig
 
 config = MemoryConfig(workspace_dir=Path("."), flags=FeatureFlags(vector_search=False))
 memory = Memory.from_workspace(".", config=config)
@@ -19,7 +19,7 @@ Supply an embedding provider to combine keyword and vector scores.
 import os
 from pathlib import Path
 
-from memory_core import HostKit, OpenAICompatibleEmbeddingProvider
+from memory_remains import HostKit, OpenAICompatibleEmbeddingProvider
 
 kit = HostKit.open(
     Path("agent-memory"),

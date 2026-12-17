@@ -5,11 +5,11 @@ import stat
 
 import pytest
 
-from memory_core.atomic_publication import (
+from memory_remains.atomic_publication import (
     MemoryAtomicPublicationError, MemoryWriteConflictError, commit_memory_content, hash_memory_content,
 )
-from memory_core.consolidation.forget import commit_memory_content as forget_commit
-from memory_core.curation import ADD_MEMORY_ENTRY, CurationPublicationError, MemoryCurator
+from memory_remains.consolidation.forget import commit_memory_content as forget_commit
+from memory_remains.curation import ADD_MEMORY_ENTRY, CurationPublicationError, MemoryCurator
 
 
 class LiteralIOError(OSError):
@@ -158,9 +158,9 @@ def test_preimage_change_uses_original_conflict_contract_and_removes_private_tem
 
 
 def test_host_dispatch_keeps_the_production_publication_marker_in_the_model_tool_payload(tmp_path, monkeypatch):
-    from memory_core import Memory, MemoryConfig
-    from memory_core.flags import FeatureFlags
-    from memory_core.host import HostKit, SessionState
+    from memory_remains import Memory, MemoryConfig
+    from memory_remains.flags import FeatureFlags
+    from memory_remains.host import HostKit, SessionState
 
     path = _file(tmp_path, '# Memory\n\n## Notes\n- original\n')
     memory = Memory.from_workspace(tmp_path, initialize=False,

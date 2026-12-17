@@ -10,8 +10,8 @@ from urllib.parse import quote
 import httpx
 from fastapi import HTTPException
 
-from memory_core import Memory, MemoryConfig, OpenAICompatibleEmbeddingProvider, TurnUsage
-from memory_core.project_name import STATE_DIRNAME
+from memory_remains import Memory, MemoryConfig, OpenAICompatibleEmbeddingProvider, TurnUsage
+from memory_remains.project_name import workspace_state_dir
 
 
 request_key = ContextVar("console_request_key", default=None)
@@ -169,7 +169,7 @@ def chat_messages(prompt):
 
 def chat_turn(console, text):
     credentials()
-    from memory_core import HostModelResult
+    from memory_remains import HostModelResult
 
     receipts = []
     reply = ""
@@ -275,7 +275,7 @@ def hybrid_search(root: Path, query: str):
     )
 
     config = MemoryConfig(
-        root, store_path=root / STATE_DIRNAME / "hybrid.sqlite")
+        root, store_path=workspace_state_dir(root) / "hybrid.sqlite")
     try:
         return Memory.from_workspace(root, config=config, embedding_provider=provider).search(
             query, corpus="memory"

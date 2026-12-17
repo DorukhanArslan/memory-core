@@ -7,7 +7,7 @@ import struct
 
 import pytest
 
-from memory_core.index.embedding_cache import (
+from memory_remains.index.embedding_cache import (
     clear_memory_embedding_cache_identities,
     collect_memory_cached_embeddings,
     decode_memory_embedding,

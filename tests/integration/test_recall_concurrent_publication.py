@@ -5,11 +5,11 @@ from unittest.mock import patch
 
 import pytest
 
-from memory_core import MemoryConfig
-from memory_core.consolidation import recall
-from memory_core.consolidation.forget import forget_memory_entries
-from memory_core.consolidation.origins import MemoryEntryOriginLedger
-from memory_core.consolidation.store import read_recall_store, recall_store_path
+from memory_remains import MemoryConfig
+from memory_remains.consolidation import recall
+from memory_remains.consolidation.forget import forget_memory_entries
+from memory_remains.consolidation.origins import MemoryEntryOriginLedger
+from memory_remains.consolidation.store import read_recall_store, recall_store_path
 
 NOW = 1797076800000
 

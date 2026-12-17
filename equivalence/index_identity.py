@@ -133,7 +133,7 @@ def build_index_identity_cases() -> list[dict[str, Any]]:
 
 def run_index_identity(arguments: dict[str, Any]) -> Any:
     """Call the public Python identity functions with translated argument names."""
-    from memory_core.index.identity import (
+    from memory_remains.index.identity import (
         resolve_configured_scope_hash,
         resolve_configured_sources_for_meta,
         resolve_memory_index_identity_state,

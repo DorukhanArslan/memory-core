@@ -1,7 +1,7 @@
 import pytest
 
-from memory_core.embeddings.base import FakeEmbeddingProvider
-from memory_core.embeddings.openai_compatible import OpenAICompatibleEmbeddingProvider
+from memory_remains.embeddings.base import FakeEmbeddingProvider
+from memory_remains.embeddings.openai_compatible import OpenAICompatibleEmbeddingProvider
 
 
 def test_fake_embedding_provider_is_deterministic():
@@ -78,7 +78,7 @@ def test_openai_provider_posts_embedding_request_and_sorts_by_index(monkeypatch)
         captured["timeout"] = timeout
         return FakeResponse()
 
-    monkeypatch.setattr("memory_core.embeddings.openai_compatible.httpx.post", fake_post)
+    monkeypatch.setattr("memory_remains.embeddings.openai_compatible.httpx.post", fake_post)
     provider = OpenAICompatibleEmbeddingProvider(
         api_key="test-key",
         model="text-embedding-3-small",

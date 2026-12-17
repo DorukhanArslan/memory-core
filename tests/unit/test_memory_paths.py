@@ -2,14 +2,14 @@ from pathlib import Path
 
 import pytest
 
-from memory_core.memory_flush import UnsafeMemoryFlushTargetError, validate_daily_memory_target
-from memory_core.memory_paths import (
+from memory_remains.memory_flush import UnsafeMemoryFlushTargetError, validate_daily_memory_target
+from memory_remains.memory_paths import (
     UnsafeMemoryPathError,
     is_daily_memory_path,
     parse_dated_memory_path,
     validate_daily_memory_path,
 )
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.workspace import MemoryWorkspace
 
 
 def test_flush_target_error_is_the_shared_memory_path_error():

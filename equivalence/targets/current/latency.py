@@ -45,6 +45,7 @@ def check(i, result, source):
 
 def open_sdk(root):
     start = ms()
+    # The benchmark installs the published 0.2.0 wheel in an isolated environment.
     from memory_core import Memory, __version__
 
     loaded = ms()

@@ -1,6 +1,8 @@
 # Use memory
 
-Give each authenticated user a separate workspace. All sessions that use the same directory share its Markdown files. The default search index for the main agent is `.memory-core/main.sqlite`.
+Give each authenticated user a separate workspace. All sessions that use the same directory share its Markdown files.
+
+The default search index for a new workspace is `.memory-remains/main.sqlite`. If the workspace already has a `.memory-core` directory, the SDK continues to use it in place. Keep the entire directory when you move a workspace. It also contains reminder state and deletion records. If both directory names exist, the SDK stops to avoid combining unrelated state. Back up both directories and identify the correct one before reopening the workspace.
 
 ## Choose where to write
 
@@ -16,7 +18,7 @@ To change a directive, pass the old text in `supersede`. To correct or delete a 
 
 The curator updates the index after each of these writes. If the result has an `after_write_error`, the file has already changed. Fix the error and run `memory.store.reindex(memory.workspace)` without repeating the write. Also refresh the index after a manual edit. Opening the workspace does this by default.
 
-With `EXTENDED_WORKSPACE_LAYOUT` from `memory_core.bootstrap.layout`, you can also call `memory.curator(layout=EXTENDED_WORKSPACE_LAYOUT).set_proactive_preferences(text)`. This replaces `PROACTIVE_PREFERENCES.md` without adding it to search.
+With `EXTENDED_WORKSPACE_LAYOUT` from `memory_remains.bootstrap.layout`, you can also call `memory.curator(layout=EXTENDED_WORKSPACE_LAYOUT).set_proactive_preferences(text)`. This replaces `PROACTIVE_PREFERENCES.md` without adding it to search.
 
 ## Read a citation
 
@@ -36,4 +38,4 @@ For vector search, see [hybrid search](feature_flags.md#hybrid-search).
 
 ## Consolidate notes
 
-To promote recurring facts into `MEMORY.md`, use [`memory_core.consolidation`](../memory_core/consolidation/__init__.py). The host records search hits with `record_short_term_recalls()` and schedules `run_dreaming_sweep()`. The light and REM phases collect signals. The deep phase selects eligible entries by score, recall count and query diversity. You can also set an age limit or supply a model for consolidation.
+To promote recurring facts into `MEMORY.md`, use [`memory_remains.consolidation`](../memory_remains/consolidation/__init__.py). The host records search hits with `record_short_term_recalls()` and schedules `run_dreaming_sweep()`. The light and REM phases collect signals. The deep phase selects eligible entries by score, recall count and query diversity. You can also set an age limit or supply a model for consolidation.

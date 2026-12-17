@@ -1,4 +1,4 @@
-from memory_core.context_engine_lifecycle import (
+from memory_remains.context_engine_lifecycle import (
     OPENCLAW_COMPAT_RUNTIME_IDENTITY,
     assemble_context_engine_messages,
     build_context_engine_conversation_snapshot,
@@ -13,10 +13,10 @@ def _message(role: str, text: str, timestamp: int) -> dict:
 def _runtime_context_message(text: str, timestamp: int) -> dict:
     return {
         "role": "custom",
-        "customType": "memory_core.runtime-context",
+        "customType": "memory_remains.runtime-context",
         "content": text,
         "display": False,
-        "details": {"source": "memory-core-runtime-context"},
+        "details": {"source": "memory-remains-runtime-context"},
         "timestamp": timestamp,
     }
 

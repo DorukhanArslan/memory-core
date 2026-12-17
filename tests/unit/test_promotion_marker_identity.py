@@ -4,10 +4,10 @@ import sqlite3
 
 import pytest
 
-from memory_core.consolidation.artifacts import read_memory_preimages, store_memory_preimage
-from memory_core.consolidation.markers import extract_promotion_markers, format_promotion_marker
-from memory_core.consolidation.origins import MemoryEntryOrigin, MemoryEntryOriginLedger, prune_memory_entry_origins
-from memory_core.runtime_identity import MEMORY_CORE_RUNTIME_IDENTITY as CORE, OPENCLAW_COMPAT_RUNTIME_IDENTITY as NATIVE
+from memory_remains.consolidation.artifacts import read_memory_preimages, store_memory_preimage
+from memory_remains.consolidation.markers import extract_promotion_markers, format_promotion_marker
+from memory_remains.consolidation.origins import MemoryEntryOrigin, MemoryEntryOriginLedger, prune_memory_entry_origins
+from memory_remains.runtime_identity import MEMORY_REMAINS_RUNTIME_IDENTITY as CORE, OPENCLAW_COMPAT_RUNTIME_IDENTITY as NATIVE
 
 
 @pytest.mark.parametrize("identity,expected", [(None, ["core", "native"]), (CORE, ["core"]), (NATIVE, ["native"])])

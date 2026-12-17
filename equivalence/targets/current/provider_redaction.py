@@ -5,17 +5,17 @@ import json
 from pathlib import Path
 import sys
 
-from memory_core import FeatureFlags, MemoryConfig, secret_registry
-from memory_core.compaction_replay import ReplayModel
-from memory_core.host import (
+from memory_remains import FeatureFlags, MemoryConfig, secret_registry
+from memory_remains.compaction_replay import ReplayModel
+from memory_remains.host import (
     HistoryReplayContext,
     HostSessionRunner,
     ProviderTurnExecutor,
     RuntimePromptInput,
     SessionState,
 )
-from memory_core.session_catalog import MemorySessionCatalog
-from memory_core.turn_tool_dispatch import TurnTool
+from memory_remains.session_catalog import MemorySessionCatalog
+from memory_remains.turn_tool_dispatch import TurnTool
 
 
 def observation(messages, secret):

@@ -6,14 +6,14 @@ from pathlib import Path
 import pytest
 
 from equivalence.promotion_apply_reconcile_fixtures import build_promotion_apply_reconcile_cases
-from memory_core.config import MemoryConfig
-from memory_core.consolidation import DeepConsolidation, LlmConsolidationOptions
-from memory_core.consolidation import promotion
-from memory_core.consolidation.file_lock import FileLockOptions, resolve_memory_promotion_lock_target, with_file_lock
-from memory_core.consolidation.store import read_canonical_recall_store, recall_store_path, write_recall_store
-from memory_core.flags import FeatureFlags
-from memory_core.index.sqlite_store import SQLiteMemoryStore
-from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation import DeepConsolidation, LlmConsolidationOptions
+from memory_remains.consolidation import promotion
+from memory_remains.consolidation.file_lock import FileLockOptions, resolve_memory_promotion_lock_target, with_file_lock
+from memory_remains.consolidation.store import read_canonical_recall_store, recall_store_path, write_recall_store
+from memory_remains.flags import FeatureFlags
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
 
 
 def _setup(tmp_path: Path, *, blocked_origin=False):

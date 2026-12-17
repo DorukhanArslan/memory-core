@@ -2,9 +2,9 @@
 
 import json
 
-from memory_core.config import MemoryConfig
-from memory_core.tools.common import MemoryToolInputError
-from memory_core.tools.memory_get import execute_memory_get_tool
+from memory_remains.config import MemoryConfig
+from memory_remains.tools.common import MemoryToolInputError
+from memory_remains.tools.memory_get import execute_memory_get_tool
 
 
 def test_memory_get_handles_utf16_paging_and_read_scope(tmp_path, run_openclaw_probe):

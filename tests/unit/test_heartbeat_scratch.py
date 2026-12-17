@@ -8,8 +8,8 @@ import stat
 
 import pytest
 
-from memory_core.automation import FileAutomationStore
-from memory_core.heartbeat_scratch import (
+from memory_remains.automation import FileAutomationStore
+from memory_remains.heartbeat_scratch import (
     CRON_JOB_SCRATCH_MAX_BYTES,
     HeartbeatScratchState,
     HeartbeatScratchTooLargeError,
@@ -110,7 +110,7 @@ def test_scratch_is_kept_per_agent_in_a_private_file(tmp_path):
     store.write_scratch("main", "- Check status\n", now_ms=5)
     store.write_scratch("ops", "- Check queue\n", now_ms=6)
     assert store.read_scratch("ops").content == "- Check queue\n"
-    assert store.path == tmp_path / ".memory-core" / "automation.json"
+    assert store.path == tmp_path / ".memory-remains" / "automation.json"
     assert stat.S_IMODE(os.stat(store.path).st_mode) == 0o600
     data = json.loads(store.path.read_text(encoding="utf-8"))
     assert set(data["scratch"]) == {"main", "ops"}

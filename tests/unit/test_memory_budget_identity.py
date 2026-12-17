@@ -3,13 +3,13 @@ from dataclasses import replace
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.consolidation.promotion import run_short_term_promotion
-from memory_core.consolidation.recall import record_short_term_recalls
-from memory_core.flags import FeatureFlags
-from memory_core.index.sqlite_store import SQLiteMemoryStore
-from memory_core.memory_budget import build_budgeted_memory_append, compact_memory_for_budget, parse_memory_blocks
-from memory_core.runtime_identity import MEMORY_CORE_RUNTIME_IDENTITY, OPENCLAW_COMPAT_RUNTIME_IDENTITY
+from memory_remains.config import MemoryConfig
+from memory_remains.consolidation.promotion import run_short_term_promotion
+from memory_remains.consolidation.recall import record_short_term_recalls
+from memory_remains.flags import FeatureFlags
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.memory_budget import build_budgeted_memory_append, compact_memory_for_budget, parse_memory_blocks
+from memory_remains.runtime_identity import MEMORY_REMAINS_RUNTIME_IDENTITY, OPENCLAW_COMPAT_RUNTIME_IDENTITY
 
 
 def _block(prefix):
@@ -17,12 +17,12 @@ def _block(prefix):
 
 
 @pytest.mark.parametrize("identity,prefix,generated", [
-    (None, MEMORY_CORE_RUNTIME_IDENTITY.promotion_marker_prefix, True),
+    (None, MEMORY_REMAINS_RUNTIME_IDENTITY.promotion_marker_prefix, True),
     (None, OPENCLAW_COMPAT_RUNTIME_IDENTITY.promotion_marker_prefix, True),
-    (MEMORY_CORE_RUNTIME_IDENTITY, MEMORY_CORE_RUNTIME_IDENTITY.promotion_marker_prefix, True),
-    (MEMORY_CORE_RUNTIME_IDENTITY, OPENCLAW_COMPAT_RUNTIME_IDENTITY.promotion_marker_prefix, False),
+    (MEMORY_REMAINS_RUNTIME_IDENTITY, MEMORY_REMAINS_RUNTIME_IDENTITY.promotion_marker_prefix, True),
+    (MEMORY_REMAINS_RUNTIME_IDENTITY, OPENCLAW_COMPAT_RUNTIME_IDENTITY.promotion_marker_prefix, False),
     (OPENCLAW_COMPAT_RUNTIME_IDENTITY, OPENCLAW_COMPAT_RUNTIME_IDENTITY.promotion_marker_prefix, True),
-    (OPENCLAW_COMPAT_RUNTIME_IDENTITY, MEMORY_CORE_RUNTIME_IDENTITY.promotion_marker_prefix, False),
+    (OPENCLAW_COMPAT_RUNTIME_IDENTITY, MEMORY_REMAINS_RUNTIME_IDENTITY.promotion_marker_prefix, False),
 ])
 def test_parser_compaction_and_append_obey_the_same_owned_prefix(identity, prefix, generated):
     existing = _block(prefix)
@@ -37,7 +37,7 @@ def test_parser_compaction_and_append_obey_the_same_owned_prefix(identity, prefi
 
 
 def test_custom_identity_prefix_is_literal_and_does_not_expand_regex_syntax():
-    custom = replace(MEMORY_CORE_RUNTIME_IDENTITY, promotion_marker_prefix="host.[owned]+:")
+    custom = replace(MEMORY_REMAINS_RUNTIME_IDENTITY, promotion_marker_prefix="host.[owned]+:")
     owned = _block(custom.promotion_marker_prefix)
     other = _block("host.o:")
     assert parse_memory_blocks(owned, identity=custom)[0].kind == "promotion"
@@ -65,7 +65,7 @@ def test_ascii_case_still_folds_and_non_ascii_custom_prefix_remains_literal():
     existing = _block(own).replace(own, own.upper())
     assert compact_memory_for_budget(existing_memory=existing, new_section="", budget_chars=1,
         identity=OPENCLAW_COMPAT_RUNTIME_IDENTITY).compacted == ""
-    custom = replace(MEMORY_CORE_RUNTIME_IDENTITY, promotion_marker_prefix="host.\u03a3+:")
+    custom = replace(MEMORY_REMAINS_RUNTIME_IDENTITY, promotion_marker_prefix="host.\u03a3+:")
     assert compact_memory_for_budget(existing_memory=_block(custom.promotion_marker_prefix), new_section="", budget_chars=1,
         identity=custom).compacted == ""
     lookalike = _block("host.\u03c3+:")
@@ -74,9 +74,9 @@ def test_ascii_case_still_folds_and_non_ascii_custom_prefix_remains_literal():
 
 
 @pytest.mark.parametrize("identity,prefix,drops", [
-    (OPENCLAW_COMPAT_RUNTIME_IDENTITY, MEMORY_CORE_RUNTIME_IDENTITY.promotion_marker_prefix, False),
-    (MEMORY_CORE_RUNTIME_IDENTITY, MEMORY_CORE_RUNTIME_IDENTITY.promotion_marker_prefix, True),
-    (MEMORY_CORE_RUNTIME_IDENTITY, OPENCLAW_COMPAT_RUNTIME_IDENTITY.promotion_marker_prefix, True),
+    (OPENCLAW_COMPAT_RUNTIME_IDENTITY, MEMORY_REMAINS_RUNTIME_IDENTITY.promotion_marker_prefix, False),
+    (MEMORY_REMAINS_RUNTIME_IDENTITY, MEMORY_REMAINS_RUNTIME_IDENTITY.promotion_marker_prefix, True),
+    (MEMORY_REMAINS_RUNTIME_IDENTITY, OPENCLAW_COMPAT_RUNTIME_IDENTITY.promotion_marker_prefix, True),
 ])
 def test_real_promotion_caller_keeps_core_legacy_dual_and_compatibility_strict(tmp_path, identity, prefix, drops):
     target = tmp_path / "MEMORY.md"
@@ -107,8 +107,8 @@ def test_real_promotion_caller_keeps_core_legacy_dual_and_compatibility_strict(t
     "# Personal notes\rOnly bare CR separates these user lines.\r",
 ])
 def test_real_promotion_preserves_original_line_endings_and_publication_preimage(tmp_path, monkeypatch, before):
-    import memory_core.atomic_publication as publication
-    from memory_core.consolidation._util import read_text_if_exists
+    import memory_remains.atomic_publication as publication
+    from memory_remains.consolidation._util import read_text_if_exists
 
     target = tmp_path / "MEMORY.md"
     encoded = before.encode("utf-8")
@@ -144,7 +144,7 @@ def test_real_promotion_preserves_original_line_endings_and_publication_preimage
 
 
 def test_optional_preserving_reader_keeps_missing_and_strict_utf8_policy(tmp_path):
-    from memory_core.consolidation._util import read_text_if_exists
+    from memory_remains.consolidation._util import read_text_if_exists
 
     target = tmp_path / "MEMORY.md"
     assert read_text_if_exists(target) == read_text_if_exists(target, preserve_newlines=True) == ""

@@ -11,8 +11,8 @@ import threading
 
 import pytest
 
-from memory_core.host.reindex_lease import _ReindexLease, memory_index_producer_guard
-from memory_core.workspace import workspace_index_lock
+from memory_remains.host.reindex_lease import _ReindexLease, memory_index_producer_guard
+from memory_remains.workspace import workspace_index_lock
 
 
 def _hold_lease(root, index, ready, release):
@@ -153,12 +153,12 @@ def test_disabled_profile_uses_workspace_guard_without_creating_lease(tmp_path):
 
 
 def _managed_lease_owner(root, index, origins, catalog_path):
-    from memory_core.config import MemoryConfig
-    from memory_core.consolidation.origins import MemoryEntryOriginLedger
-    from memory_core.flags import FeatureFlags
-    from memory_core.host.managed_index import ManagedSQLiteMemoryStore
-    from memory_core.session_catalog import MemorySessionCatalog
-    from memory_core.workspace import MemoryWorkspace
+    from memory_remains.config import MemoryConfig
+    from memory_remains.consolidation.origins import MemoryEntryOriginLedger
+    from memory_remains.flags import FeatureFlags
+    from memory_remains.host.managed_index import ManagedSQLiteMemoryStore
+    from memory_remains.session_catalog import MemorySessionCatalog
+    from memory_remains.workspace import MemoryWorkspace
 
     ledger = MemoryEntryOriginLedger(lambda _agent: Path(origins))
     catalog = MemorySessionCatalog(Path(catalog_path))
@@ -173,7 +173,7 @@ def _managed_lease_owner(root, index, origins, catalog_path):
 
 
 def _managed_producer_process(root, index, origins, catalog, connection, *, hold_prepared):
-    from memory_core.consolidation.origins import MemoryIndexRevisionConflictError
+    from memory_remains.consolidation.origins import MemoryIndexRevisionConflictError
 
     store = None
     send_guard = threading.Lock()
@@ -264,15 +264,15 @@ def _finish_managed_process(process, connection, *, release=False):
 
 @pytest.mark.parametrize("split_origins", [False, True])
 def test_real_managed_processes_preserve_forget_and_queued_foreground_query(tmp_path, split_origins):
-    from memory_core.consolidation.forget import forget_memory_entries
-    from memory_core.consolidation.origins import MemoryEntryOrigin
-    from memory_core.index.sqlite_store import SQLiteMemoryStore
+    from memory_remains.consolidation.forget import forget_memory_entries
+    from memory_remains.consolidation.origins import MemoryEntryOrigin
+    from memory_remains.index.sqlite_store import SQLiteMemoryStore
 
     root, index, catalog_path = tmp_path / "workspace", tmp_path / "index.sqlite", tmp_path / "catalog.sqlite"
     origins = tmp_path / "origins.sqlite" if split_origins else index
     (root / "memory").mkdir(parents=True)
     (root / "MEMORY.md").write_text(
-        "# Memory\n\n<!-- memory-core-memory-promotion:chosen -->\n"
+        "# Memory\n\n<!-- memory-remains-memory-promotion:chosen -->\n"
         "- A durable forgetmaple742 preference.\n", encoding="utf8",
     )
     (root / "memory/retained.md").write_text("A durable keeppine853 preference.\n", encoding="utf8")

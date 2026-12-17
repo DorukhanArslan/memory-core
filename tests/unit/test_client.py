@@ -2,8 +2,8 @@ from pathlib import Path
 
 import pytest
 
-from memory_core import Memory, MemoryToolInputError
-from memory_core.embeddings.base import FakeEmbeddingProvider
+from memory_remains import Memory, MemoryToolInputError
+from memory_remains.embeddings.base import FakeEmbeddingProvider
 
 
 def test_from_workspace_reads_host_memory_files(tmp_path: Path):
@@ -22,13 +22,13 @@ def test_from_workspace_reads_host_memory_files(tmp_path: Path):
 
     assert memory.workspace.root == tmp_path
     assert memory.config.workspace_dir == tmp_path
-    assert memory.store.path == tmp_path / ".memory-core" / "main.sqlite"
+    assert memory.store.path == tmp_path / ".memory-remains" / "main.sqlite"
     # MEMORY.md chunks per entry (the heading and the entry are two chunks).
     assert result["results"][0]["path"] == "MEMORY.md"
     assert any("Doruk" in hit["snippet"] for hit in result["results"])
 
 
-def test_from_workspace_initialize_creates_memory_core_files(tmp_path: Path):
+def test_from_workspace_initialize_creates_workspace_files(tmp_path: Path):
     memory = Memory.from_workspace(
         tmp_path,
         embedding_provider=FakeEmbeddingProvider(),
@@ -37,8 +37,8 @@ def test_from_workspace_initialize_creates_memory_core_files(tmp_path: Path):
 
     assert (tmp_path / "MEMORY.md").read_text(encoding="utf-8").startswith("# MEMORY.md")
     assert (tmp_path / "memory").is_dir()
-    assert (tmp_path / ".memory-core").is_dir()
-    assert memory.store.path == tmp_path / ".memory-core" / "main.sqlite"
+    assert (tmp_path / ".memory-remains").is_dir()
+    assert memory.store.path == tmp_path / ".memory-remains" / "main.sqlite"
 
 
 def test_from_workspace_initialize_does_not_overwrite_existing_memory(tmp_path: Path):

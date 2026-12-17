@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import pytest
 
-from memory_core.client import Memory
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.host import DEFAULT_CONTEXT_WINDOW_TOKENS, HostKit, SessionState, TurnUsage
-from memory_core.memory_flush import build_memory_flush_plan, explain_memory_flush_trigger
+from memory_remains.client import Memory
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.host import DEFAULT_CONTEXT_WINDOW_TOKENS, HostKit, SessionState, TurnUsage
+from memory_remains.memory_flush import build_memory_flush_plan, explain_memory_flush_trigger
 
 NOW_MS = 1_790_375_400_000  # 2026-09-25 22:30 UTC, 2026-09-26 01:30 in Istanbul
 

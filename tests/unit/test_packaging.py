@@ -5,8 +5,8 @@ import sys
 import tomllib
 from pathlib import Path
 
-from memory_core import __version__
-from memory_core.project_name import DIST_NAME, ENV_PREFIX, PACKAGE_NAME, STATE_DIRNAME
+from memory_remains import __version__
+from memory_remains.project_name import DIST_NAME, ENV_PREFIX, PACKAGE_NAME, STATE_DIRNAME
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -22,7 +22,7 @@ def _project() -> dict:
 def test_distribution_name_and_runtime_identity():
     assert _project()["name"] == DIST_NAME == "memory-remains"
     assert _project()["urls"]["Repository"] == "https://github.com/DorukhanArslan/memory-core"
-    assert (PACKAGE_NAME, ENV_PREFIX, STATE_DIRNAME) == ("memory_core", "MEMORY_CORE_", ".memory-core")
+    assert (PACKAGE_NAME, ENV_PREFIX, STATE_DIRNAME) == ("memory_remains", "MEMORY_REMAINS_", ".memory-remains")
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     assert f"python -m pip install {DIST_NAME}=={__version__}" in readme
     assert f"from {PACKAGE_NAME} import " in readme
@@ -51,7 +51,7 @@ def _third_party_import_roots() -> set[str]:
     return roots - set(sys.stdlib_module_names) - {PACKAGE_NAME}
 
 
-def test_core_dependencies_are_exactly_what_memory_core_imports():
+def test_core_dependencies_are_exactly_what_memory_remains_imports():
     names = {re.split(r"[\s<>=!~;\[]", spec, maxsplit=1)[0] for spec in _project()["dependencies"]}
 
     imports_by_distribution = {
@@ -91,7 +91,7 @@ def test_demo_and_langgraph_are_the_only_extras_and_dev_tools_a_group():
 def test_importing_the_langgraph_adapter_loads_no_framework():
     script = (
         "import sys\n"
-        "import memory_core.adapters.langgraph\n"
+        "import memory_remains.adapters.langgraph\n"
         "frameworks = {'langchain_core', 'langgraph', 'langchain_openai', 'openai'}\n"
         "loaded = frameworks & set(sys.modules)\n"
         "assert not loaded, loaded\n"
@@ -107,10 +107,10 @@ def test_importing_the_langgraph_adapter_loads_no_framework():
     assert completed.returncode == 0, completed.stderr
 
 
-def test_importing_memory_core_loads_no_demo_dependency():
+def test_importing_memory_remains_loads_no_demo_dependency():
     script = (
         "import sys\n"
-        "import memory_core, memory_core.host\n"
+        "import memory_remains, memory_remains.host\n"
         "loaded = {'fastapi', 'starlette', 'jinja2', 'uvicorn', 'pydantic'} & set(sys.modules)\n"
         "assert not loaded, loaded\n"
     )
@@ -128,9 +128,9 @@ def test_importing_memory_core_loads_no_demo_dependency():
 def test_the_adapter_and_the_package_import_in_either_order():
     # The adapter imports the host kit, so no module the kit imports may import the adapter.
     for script in (
-        "import memory_core.adapters.langgraph, memory_core",
-        "import memory_core, memory_core.adapters.langgraph",
-        "import memory_core.host, memory_core.adapters",
+        "import memory_remains.adapters.langgraph, memory_remains",
+        "import memory_remains, memory_remains.adapters.langgraph",
+        "import memory_remains.host, memory_remains.adapters",
     ):
         completed = subprocess.run(
             [sys.executable, "-B", "-c", script],

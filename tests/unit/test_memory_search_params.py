@@ -4,12 +4,12 @@ from pathlib import Path
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.flags import FeatureFlags
-from memory_core.index.sqlite_store import SQLiteMemoryStore
-from memory_core.session_visibility import SessionVisibilityContext, SessionVisibilityPolicy
-from memory_core.supplements import StaticMemoryCorpusSupplement
-from memory_core.tools.common import (
+from memory_remains.config import MemoryConfig
+from memory_remains.flags import FeatureFlags
+from memory_remains.index.sqlite_store import SQLiteMemoryStore
+from memory_remains.session_visibility import SessionVisibilityContext, SessionVisibilityPolicy
+from memory_remains.supplements import StaticMemoryCorpusSupplement
+from memory_remains.tools.common import (
     MemoryToolError,
     MemoryToolInputError,
     read_finite_number_param,
@@ -18,14 +18,14 @@ from memory_core.tools.common import (
     resolve_snake_case_param_key,
     to_tool_error,
 )
-from memory_core.tools.memory_search import (
+from memory_remains.tools.memory_search import (
     MemorySearchParams,
     MemorySearchToolContext,
     execute_memory_search_tool,
     memory_search,
     read_memory_search_params,
 )
-from memory_core.workspace import MemoryWorkspace
+from memory_remains.workspace import MemoryWorkspace
 
 
 def test_reads_numeric_strings_with_the_strict_token_regex():

@@ -12,18 +12,18 @@ import threading
 
 import pytest
 
-from memory_core.config import MemoryConfig
-from memory_core.client import Memory
-from memory_core.consolidation.forget import plan_memory_index, purge_memory_index
-from memory_core.consolidation.origins import MemoryIndexRevisionConflictError
-from memory_core.flags import FeatureFlags
-from memory_core.host.managed_index import ManagedSQLiteMemoryStore
-from memory_core.index.identity import MEMORY_INDEX_META_KEY
-from memory_core.index.sqlite_store import MemoryIndexSourceChangedError, SQLiteMemoryStore
-from memory_core.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
-from memory_core.tools.memory_search import MemorySearchToolContext
-from memory_core.tools.search_factory import create_memory_search_tool
-from memory_core.workspace import MemoryWorkspace, workspace_file_lock, workspace_index_lock
+from memory_remains.config import MemoryConfig
+from memory_remains.client import Memory
+from memory_remains.consolidation.forget import plan_memory_index, purge_memory_index
+from memory_remains.consolidation.origins import MemoryIndexRevisionConflictError
+from memory_remains.flags import FeatureFlags
+from memory_remains.host.managed_index import ManagedSQLiteMemoryStore
+from memory_remains.index.identity import MEMORY_INDEX_META_KEY
+from memory_remains.index.sqlite_store import MemoryIndexSourceChangedError, SQLiteMemoryStore
+from memory_remains.runtime_identity import OPENCLAW_COMPAT_RUNTIME_IDENTITY
+from memory_remains.tools.memory_search import MemorySearchToolContext
+from memory_remains.tools.search_factory import create_memory_search_tool
+from memory_remains.workspace import MemoryWorkspace, workspace_file_lock, workspace_index_lock
 
 
 OLD = "# Note\n\nThe old marker is boundarycedar642.\n"

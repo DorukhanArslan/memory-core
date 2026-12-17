@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="156" viewBox="0 0 1000 156" role="img">
   <title>memory-remains</title>
+  <rect width="1000" height="156" rx="16" fill="#0d1117"/>
   <g transform="translate(64.01 1.14) scale(.1191)">
   <defs>
     <radialGradient id="coat" cx=".52" cy=".01" r="1">

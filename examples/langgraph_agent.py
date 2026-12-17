@@ -10,12 +10,11 @@ state, so the checkpointer keeps it across turns; one thread is one session key.
 helpers (``memory_remains.adapters.langgraph``) convert messages and answer tool calls; they
 import no framework. See docs/integrations/langgraph.md for setup.
 
-``main`` is a terminal chat against any OpenAI-compatible endpoint (``pip install
-"memory-remains[langgraph]" langchain-openai``): set ``OPENAI_API_KEY`` and ``OPENAI_MODEL``, and
-``OPENAI_BASE_URL`` for an endpoint other than OpenAI's; ``--max-tokens`` caps each reply
-(``DEFAULT_MAX_TOKENS``). The workspace is ``my-agent-app/`` in
-the working directory, searched FTS-only (no embedder); the checkpointer is in memory, so a
-restart starts a new thread state.
+From the repository root, run ``python -m pip install ".[langgraph]" langchain-openai``.
+For terminal chat, set ``OPENAI_API_KEY`` and ``OPENAI_MODEL``. Set ``OPENAI_BASE_URL``
+for another OpenAI-compatible endpoint. Use ``--max-tokens`` to cap each reply.
+The example searches ``my-agent-app/`` by keyword. The checkpointer keeps thread
+state in memory, so a restart starts a new thread.
 """
 
 from __future__ import annotations
@@ -59,7 +58,6 @@ from memory_remains.adapters.langgraph import (
     transcript_rows,
     turn_usage,
 )
-from memory_remains.project_name import DIST_NAME
 
 # A turn's model calls with tool calls (host policy, like the Lab's MAX_TOOL_ROUNDS): the next
 # call gets no tools, and a reply that still asks for tools fails the turn. LangGraph's default
@@ -467,7 +465,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     try:
         from langchain_openai import ChatOpenAI
     except ImportError as exc:
-        raise SystemExit(f'pip install "{DIST_NAME}[langgraph]" langchain-openai') from exc
+        raise SystemExit("python -m pip install langchain-openai") from exc
     # stream_usage: a custom base URL turns streamed usage off, and the flush gate needs it.
     model = ChatOpenAI(
         model=os.environ["OPENAI_MODEL"],

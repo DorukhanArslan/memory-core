@@ -1066,6 +1066,16 @@ def test_example_main_requires_the_model_environment(tmp_path: Path, monkeypatch
     assert list(tmp_path.iterdir()) == []
 
 
+def test_example_main_only_requests_the_missing_provider(monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setenv("OPENAI_MODEL", "test-model")
+    monkeypatch.setitem(sys.modules, "langchain_openai", None)
+
+    with pytest.raises(SystemExit) as error:
+        example.main([])
+    assert error.value.code == "python -m pip install langchain-openai"
+
+
 def test_example_main_requires_a_window_the_profile_does_not_give(tmp_path: Path, monkeypatch):
     pytest.importorskip("langchain_openai")
     monkeypatch.chdir(tmp_path)

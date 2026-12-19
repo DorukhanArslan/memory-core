@@ -66,6 +66,7 @@ __all__ = [
     "HeartbeatStripResult",
     "HeartbeatTurn",
     "build_heartbeat_run_prompt",
+    "decide_automation_heartbeat_reply",
     "decide_heartbeat_reply",
     "is_heartbeat_acknowledgement_text",
     "is_heartbeat_content_effectively_empty",
@@ -653,6 +654,39 @@ class HeartbeatReplyDecision:
         if self.deliver:
             return {"kind": "delivery", "text": self.text, "silent": self.silent}
         return {"kind": "ack", "eventStatus": self.event_status, "silent": self.silent}
+
+
+def decide_automation_heartbeat_reply(text: str | None) -> HeartbeatReplyDecision:
+    """Prepare a raw text reply for direct delivery from an ordinary agentTurn job.
+
+    OpenClaw prepares the terminal NO_REPLY control once, before cron receives the
+    payload. Direct cron delivery preserves literal HEARTBEAT_OK and notify=false.
+    """
+    if not text or not js_trim(text):
+        return HeartbeatReplyDecision(False, "", "ok-empty", False)
+
+    raw = text
+    while match := _TAGGED_REASONING_PREFIX_RE.match(raw):
+        raw = raw[match.end() :]
+    envelope = re.fullmatch(r"\s*<final>(.*)</final>\s*", raw, re.IGNORECASE | re.DOTALL)
+    if envelope:
+        raw = envelope.group(1)
+    if js_trim(raw).upper() == SILENT_REPLY_TOKEN:
+        return HeartbeatReplyDecision(False, "", "ok-token", False)
+
+    prefix = SILENT_REPLY_TOKEN + "\n"
+    if (raw if envelope else text)[: len(prefix)].upper() == prefix:
+        raw = raw[len(prefix) :]
+    elif not envelope:
+        raw = js_trim_end(raw)
+        last_break = max(raw.rfind("\r"), raw.rfind("\n"))
+        if last_break >= 0 and js_trim_start(raw[last_break + 1 :]).upper() == SILENT_REPLY_TOKEN:
+            raw = raw[:last_break]
+    # Preserve a leading Markdown code indent and all internal whitespace.
+    visible = js_trim_end(raw) if raw.startswith(("    ", "\t")) else js_trim(raw)
+    if not visible:
+        return HeartbeatReplyDecision(False, "", "ok-empty", False)
+    return HeartbeatReplyDecision(True, visible, None, False)
 
 
 def decide_heartbeat_reply(

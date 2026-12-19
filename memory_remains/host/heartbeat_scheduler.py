@@ -1,24 +1,25 @@
-"""An opt-in timer for the explicit heartbeat tasks of one agent."""
+"""An opt-in timer for one session's ordinary automation jobs."""
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
+from dataclasses import replace
 from inspect import isasyncgenfunction, iscoroutinefunction, isgeneratorfunction
 import logging
 from threading import Event, Lock, Thread, current_thread
 from typing import TYPE_CHECKING
-from uuid import uuid4
 
 from memory_remains.automation import (
     AutomationJob,
-    AutomationJobConflictError,
     FileAutomationStore,
-    heartbeat_task_declaration_key,
-    is_heartbeat_task_job,
+    admission_time_ms,
     is_job_due,
 )
+from memory_remains.automation_reply import AutomationReply, resolve_automation_reply
 from memory_remains.heartbeat import DEFAULT_HEARTBEAT_EVERY, resolve_heartbeat_interval_ms
-from memory_remains.host.heartbeat_run import HeartbeatRun
+from memory_remains.heartbeat_policy import validate_active_hours, within_active_hours
+from memory_remains.host.agent_activity import activity_key, admit, busy, subscribe
+from memory_remains.host.heartbeat_run import HeartbeatRun, ScheduledHeartbeatWake, _require_sync
 from memory_remains.host.session import SessionState
 from memory_remains.session_visibility import (
     is_incognito_session_key,
@@ -32,13 +33,14 @@ if TYPE_CHECKING:
 
 _log = logging.getLogger(__name__)
 # Recheck changes made by other processes and wall-clock adjustments.
-_RESCAN_SECONDS = 30.0
+_RESCAN_SECONDS = 60.0
+_BUSY_RECHECK_SECONDS = 0.25
 
 
 class HeartbeatScheduler:
     """Run this agent's saved heartbeat tasks serially while the application is open.
 
-    Constructing the scheduler starts no thread. Use one scheduler per agent and workspace.
+    Constructing the scheduler starts no thread. Use one scheduler per target session.
     The callbacks run on the worker thread. The host controls the model and destination.
     """
 
@@ -49,14 +51,20 @@ class HeartbeatScheduler:
         *,
         reply: Callable[[HeartbeatRun], str | None],
         send: Callable[[str], object] | None = None,
+        is_agent_busy: Callable[[], bool] | None = None,
     ) -> None:
+        from memory_remains.host.heartbeat_jobs import HeartbeatJobs
+
         agent = kit.memory.config.agent_id
-        session_agent = resolve_session_agent_id(session.session_key, agent)
-        if session_agent != normalize_session_agent_id(agent):
+        key = activity_key(normalize_session_agent_id(agent), session.session_key)
+        if not key.startswith("agent:"):
+            raise ValueError("Use a named session for scheduled checks")
+        session = replace(session, session_key=key)
+        if resolve_session_agent_id(key) != normalize_session_agent_id(agent):
             raise ValueError("The heartbeat session belongs to a different agent")
         if is_incognito_session_key(session.session_key) or session.entry.get("incognito") is True:
             raise ValueError("An incognito session cannot run persistent heartbeat tasks")
-        callbacks = (reply,) if send is None else (reply, send)
+        callbacks = [reply, *(fn for fn in (send, is_agent_busy) if fn is not None)]
         for callback in callbacks:
             for fn in (callback, getattr(callback, "__call__", None)):
                 if (
@@ -71,6 +79,8 @@ class HeartbeatScheduler:
         self._kit = kit
         self._agent = agent
         self._store = kit._automation_store
+        self._jobs = HeartbeatJobs(self._store, agent, session.session_key)
+        self._is_agent_busy = is_agent_busy
         self._session = session
         self._reply = reply
         self._send = send
@@ -78,19 +88,22 @@ class HeartbeatScheduler:
         self._wake = Event()
         self._closed = False
         self._worker: Thread | None = None
+        self._removed_by_callback: str | None = None
 
     @property
     def session(self) -> SessionState:
-        """Latest session snapshot, including the last successfully delivered alert."""
+        """Latest session snapshot. Delivery receipts belong to individual jobs."""
         return self._session
 
-    def _tasks(self) -> list[AutomationJob]:
-        return [
-            job for job in self._store.list_jobs(agent_id=self._agent) if is_heartbeat_task_job(job)
-        ]
+    def _ensure_open(self) -> None:
+        if self._closed:
+            raise RuntimeError("The heartbeat scheduler is closed")
 
-    def _task(self, key: str) -> AutomationJob | None:
-        return next((job for job in self._tasks() if job.declaration_key == key), None)
+    def setup(self) -> AutomationJob | None:
+        """Provision the owner's disabled default monitor once during application setup."""
+        with self._lock:
+            self._ensure_open()
+            return self._jobs.setup(self._kit._clock())
 
     def schedule(
         self,
@@ -98,71 +111,55 @@ class HeartbeatScheduler:
         prompt: str,
         *,
         every: str = DEFAULT_HEARTBEAT_EVERY,
+        idle_only: bool = True,
+        active_hours: Mapping[str, str] | None = None,
     ) -> AutomationJob:
-        """Persist an interval task. Repeating the same declaration keeps its due time."""
+        """Persist an interval job. Identical declarations retain the original deadline."""
         interval = resolve_heartbeat_interval_ms(every)
         if not name.strip() or not prompt.strip() or interval is None:
             raise ValueError("Supply a task name, a prompt and a positive interval")
-        name = name.strip()
-        key = heartbeat_task_declaration_key(self._agent, name)
+        if not isinstance(idle_only, bool):
+            raise TypeError("idle_only must be a boolean")
+        if active_hours is not None:
+            validate_active_hours(active_hours)
         with self._lock:
-            if self._closed:
-                raise RuntimeError("The heartbeat scheduler is closed")
-            now = self._kit._clock()
-            job = AutomationJob(
-                id=str(uuid4()),
-                name=name,
-                text=prompt,
-                agent_id=self._agent,
-                declaration_key=key,
-                every_ms=interval,
-                created_at_ms=now,
-                updated_at_ms=now,
-                next_run_at_ms=now + interval,
+            self._ensure_open()
+            job = self._jobs.schedule(
+                name.strip(),
+                prompt,
+                interval,
+                self._kit._clock(),
+                idle_only=idle_only,
+                hours=active_hours,
             )
-            try:
-                self._store.save_jobs([job], expected_jobs=[(None, job)])
-            except AutomationJobConflictError:
-                existing = self._task(key)
-                if existing is None:
-                    raise
-                if existing.text != prompt or existing.every_ms != interval:
-                    raise ValueError(
-                        "Cancel the existing task before changing its definition"
-                    ) from None
-                job = existing
             self._wake.set()
             return job
 
+    def set_enabled(self, name: str, enabled: bool) -> bool:
+        """Pause or resume an existing job without replacing its history."""
+        if not isinstance(enabled, bool):
+            raise TypeError("enabled must be a boolean")
+        return self._update(name, enabled)
+
     def cancel(self, name: str) -> bool:
-        """Remove a saved schedule. A callback already in progress can finish."""
-        key = heartbeat_task_declaration_key(self._agent, name.strip())
+        """Remove a schedule. A callback already in progress can finish."""
+        return self._update(name, None)
+
+    def _update(self, name: str, enabled: bool | None) -> bool:
         with self._lock:
-            if self._closed:
-                raise RuntimeError("The heartbeat scheduler is closed")
-            job = self._task(key)
-            while job is not None:
-                try:
-                    self._store.save_jobs([], remove=[job.id], expected_jobs=[(job, job)])
-                except AutomationJobConflictError:
-                    # A claim or completion can race cancellation. Never delete a replacement.
-                    current = self._task(key)
-                    if current is None or current.id != job.id:
-                        return False
-                    if current == job:
-                        raise
-                    job = current
-                else:
-                    self._wake.set()
-                    return True
-            return False
+            self._ensure_open()
+            updated = self._jobs.update(name.strip(), self._kit._clock(), enabled=enabled)
+            if updated and enabled is None and current_thread() is self._worker:
+                self._removed_by_callback = name.strip()
+            self._wake.set()
+            return updated
 
     def start(self) -> HeartbeatScheduler:
-        """Start one background worker and immediately check for overdue tasks."""
+        """Recover interrupted claims, spread missed slots and start the worker."""
         with self._lock:
-            if self._closed:
-                raise RuntimeError("The heartbeat scheduler is closed")
+            self._ensure_open()
             if self._worker is None:
+                self._jobs.start(self._kit._clock())
                 worker = Thread(target=self._run, name="heartbeat-scheduler", daemon=True)
                 worker.start()
                 self._worker = worker
@@ -183,45 +180,145 @@ class HeartbeatScheduler:
     def __exit__(self, *exc: object) -> None:
         self.close()
 
-    def _dispatch(self, run: HeartbeatRun) -> dict[str, str | None]:
-        result = run.dispatch(self._reply, send=self._send)
-        self._session = result.session
-        return {"status": result.status, "reason": result.reason}
-
     def _run(self) -> None:
-        while True:
-            self._wake.clear()
-            if self._closed:
-                return
-            try:
-                delay = self._check()
-            except Exception as exc:
-                _log.warning("Heartbeat scheduler check failed: %s", format_error_message(exc))
-                delay = _RESCAN_SECONDS
-            self._wake.wait(delay)
+        unsubscribe = subscribe(self._kit._root, self._agent, self._wake.set)
+        try:
+            while True:
+                self._wake.clear()
+                if self._closed:
+                    return
+                try:
+                    delay = self._check()
+                except Exception as exc:
+                    _log.warning("Heartbeat scheduler check failed: %s", format_error_message(exc))
+                    delay = _RESCAN_SECONDS
+                self._wake.wait(delay)
+        finally:
+            unsubscribe()
 
     def _check(self) -> float:
-        tasks = self._tasks()
-        now = self._kit._clock()
         delay = _RESCAN_SECONDS
-        for job in tasks:
+        for job in sorted(self._jobs.tasks(), key=lambda job: job.next_run_at_ms or 0):
             if self._closed:
                 break
-            if self._wake.is_set():
-                return 0.0
-            at = job.next_run_at_ms
+            at = admission_time_ms(job)
             if at is None or not is_job_due(job, at):
                 continue
+            now = self._kit._clock()
             if at > now:
                 delay = min(delay, (at - now) / 1000)
                 continue
-            # Revalidate under the store lock. A competing worker may have taken this slot.
             try:
-                self._kit.run_heartbeat_task(self._session, job.id, self._dispatch)
+                delay = min(delay, self._try_run(job, now))
             except Exception as exc:
-                # A stale or unreadable job must not delay the rest of the batch.
-                _log.warning("Heartbeat task reservation failed: %s", format_error_message(exc))
-                continue
-            # A callback can change other schedules or run past the next deadline.
-            delay = 0.0
+                # An invalid job must not hold up unrelated checks.
+                _log.warning("Heartbeat admission failed: %s", format_error_message(exc))
         return delay
+
+    def _try_run(self, job: AutomationJob, now: int) -> float:
+        idle_only = job.options.get("idleOnly") is True
+        root, key = self._kit._root, self._session.session_key
+        external_busy = False
+        if idle_only and self._is_agent_busy is not None:
+            if busy(root, self._agent, key, idle_only=False):
+                return _RESCAN_SECONDS
+            if not within_active_hours(job, now, self._kit._timezone):
+                return self._outside_hours(job, now)
+            external_busy = self._is_agent_busy()
+            _require_sync(external_busy)
+            if type(external_busy) is not bool:
+                raise TypeError("is_agent_busy must return a boolean")
+            now = self._kit._clock()
+
+        # A conversation can start while the external probe is waiting. Reserve
+        # only after it returns so the target still takes priority over a retry.
+        with admit(root, self._agent, key, idle_only=idle_only) as blocker:
+            if self._closed or blocker == "target":
+                return _RESCAN_SECONDS
+            if not within_active_hours(job, now, self._kit._timezone):
+                return self._outside_hours(job, now)
+            if blocker == "agent" or external_busy:
+                return self._jobs.defer(job, now, self._kit._timezone)
+            claim = self._claim(job, now)
+            if claim == "agent-busy":
+                return self._jobs.defer(job, now, self._kit._timezone)
+            if isinstance(claim, str):
+                return _BUSY_RECHECK_SECONDS
+            self._execute(claim, now)
+            return 0.0
+
+    def _claim(self, job: AutomationJob, now: int) -> AutomationJob | str:
+        from memory_remains.host.lifecycle import _writer_process
+
+        return self._store.claim_session_job(
+            self._agent,
+            self._session.session_key,
+            job.id,
+            now,
+            expected=job,
+            worker=_writer_process(),
+        )
+
+    def _outside_hours(self, job: AutomationJob, now: int) -> float:
+        if (job.calendar_schedule or {}).get("kind") == "at":
+            return self._jobs.defer(job, now, self._kit._timezone, outside_hours=True)
+        self._jobs.skip_outside_hours(job, now)
+        return 0.0
+
+    def _execute(self, claim: AutomationJob, now: int) -> None:
+        wake = ScheduledHeartbeatWake(claim)
+        delivered = None
+        error = None
+        text = ""
+        empty_checklist = False
+        self._removed_by_callback = None
+
+        def notify(text: str) -> object:
+            # A check can retire itself and send its final message. Withdrawal
+            # by another turn or replacement of its owner revokes delivery.
+            if self._removed_by_callback != claim.name and not self._jobs.can_deliver(claim):
+                raise RuntimeError("The scheduled check was withdrawn before delivery")
+            assert self._send is not None
+            return self._send(text)
+
+        try:
+            run = self._kit._prepare_heartbeat_run(
+                self._session,
+                due=[claim],
+                started_at=now,
+                source="interval",
+                reason=wake.reason,
+                context_mode="full",
+                runtime_context=None,
+                offer_tools=True,
+                ensure=True,
+                scheduled_wake=wake,
+            )
+            announce = claim.options.get("delivery", {}).get("mode") == "announce"
+            result = run.dispatch(
+                self._reply, send=notify if announce and self._send is not None else None
+            )
+            self._session = result.session
+            delivered = run.delivered
+            if result.status == "failed":
+                error = result.reason
+            elif result.status == "skipped":
+                empty_checklist = True
+                delivered = False
+            elif result.outcome and result.outcome.decision.deliver:
+                text = format_error_message(result.outcome.decision.text)
+            else:
+                delivered = False
+        except Exception as exc:
+            error = format_error_message(exc)
+        if empty_checklist:
+            reply = AutomationReply("ok", "Automation scratch is explicitly empty", None, "empty")
+        else:
+            reply = resolve_automation_reply(text, error=error, terminal_silent=not text)
+        self._store.complete_session_job(
+            claim,
+            reply,
+            ended_at_ms=self._kit._clock(),
+            delivered=delivered,
+            delivery_error=error if delivered is False else None,
+        )

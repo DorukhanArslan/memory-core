@@ -59,7 +59,7 @@ from memory_remains.curation import CurationPolicy, MemoryCurator
 from memory_remains.embeddings.base import EmbeddingProvider
 from memory_remains.heartbeat import prepare_heartbeat_turn, resolve_message_text
 from memory_remains.heartbeat_events import HeartbeatSystemEvent
-from memory_remains.heartbeat_scratch import resolve_heartbeat_store_scratch
+from memory_remains.heartbeat_scratch import HeartbeatScratchState, resolve_heartbeat_store_scratch
 from memory_remains.host._calls import ToolCallRefused, read_tool_call, tool_error
 from memory_remains.host.flush import FlushRequest
 from memory_remains.host.heartbeat_run import HeartbeatRun, ScheduledHeartbeatWake
@@ -86,7 +86,9 @@ from memory_remains.session_catalog import MemorySessionCatalog
 from memory_remains.session_memory import SessionMemoryResult, SlugGenerator, save_session_memory
 from memory_remains.project_name import workspace_state_dir
 from memory_remains.standing_intents import IntentAudience, StandingIntentStore, execute_intent, intent_tool_definition, render_standing_intents
-from memory_remains.session_visibility import SessionVisibilityContext, is_incognito_session_key, resolve_session_agent_id
+from memory_remains.session_visibility import (
+    SessionVisibilityContext, is_incognito_session_key, normalize_session_agent_id, resolve_session_agent_id,
+)
 from memory_remains.tools.common import MemoryToolError, format_error_message, to_tool_error
 from memory_remains.tools.search_factory import create_memory_search_tool, prepare_memory_search_arguments
 from memory_remains.tools.memory_get import (
@@ -919,16 +921,26 @@ class HostKit:
             reset=reset,
         )
 
+    def agent_activity(self, session: SessionState):
+        """Count work outside the SDK session runners until the context exits."""
+        from memory_remains.host.agent_activity import agent_activity
+
+        agent = self._memory.config.agent_id
+        if resolve_session_agent_id(session.session_key, agent) != normalize_session_agent_id(agent):
+            raise ValueError("The session belongs to a different agent")
+        return agent_activity(self._root, agent, session.session_key)
+
     def heartbeat_scheduler(
         self, session: SessionState, *, reply: Callable[[HeartbeatRun], str | None],
         send: Callable[[str], object] | None = None,
+        is_agent_busy: Callable[[], bool] | None = None,
     ) -> HeartbeatScheduler:
-        """Prepare an in-process worker for this agent's explicit heartbeat tasks.
+        """Prepare a worker for the scheduled checks of this session.
 
         Use the scheduler as a context manager or call start() and close() explicitly.
-        Both callbacks run synchronously on its worker thread.
+        All callbacks run synchronously on its worker thread.
         """
-        return HeartbeatScheduler(self, session, reply=reply, send=send)
+        return HeartbeatScheduler(self, session, reply=reply, send=send, is_agent_busy=is_agent_busy)
 
     def heartbeat_prompt(
         self,
@@ -1054,7 +1066,18 @@ class HostKit:
     ) -> HeartbeatRun:
         agent_id = self._memory.config.agent_id
         store = self._automation_store
-        scratch, scratch_owner = resolve_heartbeat_store_scratch(store, agent_id)
+        payload = scheduled_wake.job.agent_turn if scheduled_wake else None
+        if payload and not payload.get("skipIfScratchEmpty"):
+            scratch, scratch_owner = HeartbeatScratchState(), None
+        else:
+            scratch, scratch_owner = resolve_heartbeat_store_scratch(store, agent_id)
+        if payload and scheduled_wake:
+            if payload.get("skipIfScratchEmpty") and (
+                not scratch_owner or scratch_owner.job_id != scheduled_wake.job.id
+                or scratch_owner.generation != scheduled_wake.job.runtime_state.get("runningMonitorGeneration")
+            ):
+                raise RuntimeError("The scheduled monitor no longer owns this checklist")
+            prompt = payload["message"]
         turn = prepare_heartbeat_turn(
             now_ms=self._clock(),
             scratch=scratch,
@@ -1067,6 +1090,8 @@ class HostKit:
             time_format=self._time_format,
         )
         in_turn = {task.job_id for task in turn.scheduled_tasks}
+        if payload and scheduled_wake:
+            in_turn.add(scheduled_wake.job.id)
         context = (
             None
             if turn.skip_reason
@@ -1092,7 +1117,7 @@ class HostKit:
             scratch_owner=scratch_owner,
             scheduled_wake=scheduled_wake,
             scratch_revision=scratch.current_revision,
-            owned_scratch=bool(getattr(store, "heartbeat_ownership_enabled", False)),
+            owned_scratch=bool(payload or getattr(store, "heartbeat_ownership_enabled", False)),
         )
 
     def _flush_plan(self, context_window_tokens: int) -> MemoryFlushPlan | None:

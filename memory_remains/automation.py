@@ -4,7 +4,7 @@ A retired heartbeat becomes an ordinary agent turn with a recurring schedule. Us
 `memory_remains.heartbeat_retirement.retire_heartbeat` for that transfer. The store can
 also read and claim a system-event task that has yet to complete the migration.
 
-Hosts can start the SDK's HeartbeatScheduler for explicit heartbeat tasks or supply their
+Hosts can start the SDK's HeartbeatScheduler for registered session checks or supply their
 own timers. Both use decisions ported from ``src/cron/service/jobs-scheduling.ts`` and
 ``src/cron/schedule.ts``:
 
@@ -34,7 +34,7 @@ tasks out of the scratch and into jobs in one write (upstream: one state-DB tran
 The SDK also accepts absolute one-shot and cron calendar schedules, including timezones,
 DST transitions and deterministic stagger. Hosts can reserve one memory task by id, record its
 settlement and migrate old interval timestamps. Gateway triggers, notification delivery,
-configurable retry/auto-disable policies and startup recovery remain host integrations. FileAutomationStore optionally persists monitor
+and configurable retry and auto-disable policies remain host integrations. FileAutomationStore optionally persists monitor
 ownership and job-keyed scratch without constructing or running a scheduler.
 """
 
@@ -81,9 +81,12 @@ __all__ = [
     "AutomationStore",
     "FileAutomationStore",
     "SkippedAutomationJobRow",
+    "admission_time_ms",
     "assert_automation_jobs_can_persist",
     "compute_job_next_run_at_ms",
     "due_automation_jobs",
+    "error_backoff_ms",
+    "has_running_job",
     "heartbeat_scheduled_tasks",
     "heartbeat_task_declaration_key",
     "is_heartbeat_task_job",
@@ -345,11 +348,41 @@ def compute_job_next_run_at_ms(job: AutomationJob, now_ms: float) -> int | None:
     return _next_every_run_at_ms(every, anchor, now_ms)
 
 
+def admission_time_ms(job: AutomationJob) -> int | None:
+    """Keep the original slot while honoring an unstarted occurrence's retry time."""
+    if job.next_run_at_ms is None:
+        return None
+    deferred = job.runtime_state.get("admissionDeferred")
+    retry = deferred.get("retryAtMs") if isinstance(deferred, dict) else None
+    if _as_safe_integer_in_range(retry, 0, _MAX_DATE_TIMESTAMP_MS):
+        return max(job.next_run_at_ms, retry)
+    return job.next_run_at_ms
+
+
 def is_job_due(job: AutomationJob, now_ms: float, *, forced: bool = False) -> bool:
     """Whether a recurring job can be admitted at the due boundary."""
-    next_run = _as_date_timestamp_ms(job.next_run_at_ms)
+    next_run = _as_date_timestamp_ms(admission_time_ms(job))
     active = any(type(marker) in (float, int) for marker in (job.queued_at_ms, job.running_at_ms))
     return not active and (forced or (job.enabled and next_run is not None and next_run > 0 and now_ms >= next_run))
+
+
+def has_running_job(
+    jobs: Sequence[AutomationJob], agent_id: str, session_key: str, *, idle_only: bool,
+) -> bool:
+    """A target session must be free. Idle-only checks also wait for sibling work."""
+    for job in jobs:
+        if (job.agent_id != agent_id or job.running_at_ms is None
+                or job.runtime_state.get("admissionDeferred")):
+            continue
+        target = job.runtime_state.get("runningReceiptSessionKey") or job.options.get("sessionKey")
+        if target is None:
+            if job.session_target == "main":
+                target = f"agent:{agent_id}:main"
+            elif job.session_target.startswith("session:"):
+                target = job.session_target.removeprefix("session:")
+        if idle_only or target == session_key:
+            return True
+    return False
 
 
 def is_heartbeat_task_job(job: AutomationJob) -> bool:
@@ -404,6 +437,12 @@ def heartbeat_scheduled_tasks(jobs: Sequence[AutomationJob]) -> tuple[HeartbeatS
     return tuple(sorted(tasks, key=lambda task: locale_sort_key(task.job_id)))
 
 
+def error_backoff_ms(consecutive_errors: int) -> int:
+    """Return the retry floor shared by finished and interrupted jobs."""
+    delays = (30_000, 60_000, 300_000, 900_000, 3_600_000)
+    return delays[min(max(consecutive_errors - 1, 0), len(delays) - 1)]
+
+
 def record_automation_job_run(
     job: AutomationJob, *, started_at_ms: int, ended_at_ms: int | None = None,
     status: Literal["ok", "skipped", "error"] = "ok", error: str | None = None, forced: bool = False,
@@ -413,7 +452,8 @@ def record_automation_job_run(
     ended = started_at_ms if ended_at_ms is None else ended_at_ms
     state = dict(job.runtime_state)
     preserved = job.next_run_at_ms
-    for key in ("forcePreservedNextRunAtMs", "pacedNextRunAtMs", "runningReceiptId", "runningReceiptSessionKey", "runningScheduleChangeId",
+    for key in ("startupCatchupAtMs", "admissionDeferred", "heartbeatWorker", "runningMonitorGeneration",
+                "forcePreservedNextRunAtMs", "pacedNextRunAtMs", "runningReceiptId", "runningReceiptSessionKey", "runningScheduleChangeId",
                 "lastError", "lastErrorReason", "lastDiagnostics", "lastDiagnosticSummary"):
         state.pop(key, None)
     state.update(lastRunStatus=status, lastStatus=status, lastDurationMs=max(0, ended - started_at_ms),
@@ -443,8 +483,7 @@ def record_automation_job_run(
         return replace(ran, enabled=False, next_run_at_ms=None)
     next_at = compute_job_next_run_at_ms(ran, ended)
     if next_at is not None and status == "error":
-        delays = (30_000, 60_000, 300_000, 900_000, 3_600_000)
-        lower_bound = ended + delays[min(state["consecutiveErrors"] - 1, len(delays) - 1)]
+        lower_bound = ended + error_backoff_ms(state["consecutiveErrors"])
         if next_at < lower_bound and ran.calendar_schedule:
             next_at = compute_job_next_run_at_ms(ran, lower_bound - 1)
         else:
@@ -650,6 +689,7 @@ class FileAutomationStore:
 
     def _enroll_heartbeat_monitor_unlocked(
         self, data: dict[str, Any], agent_id: str, job_id: str, *, adopt_legacy_scratch: bool,
+        persist: bool = True,
     ) -> HeartbeatMonitorOwner:
         """Apply explicit enrollment while the caller holds this store's lock."""
         value = _owners.catalog(data, create=True)
@@ -668,7 +708,8 @@ class FileAutomationStore:
         value["owners"][job_id] = {"agentId": agent_id, "generation": generation, "active": True}
         if adopt_legacy_scratch and previous is None and agent_id in data["scratch"]:
             value["scratch"][job_id] = data["scratch"].pop(agent_id)
-        self._save(data)
+        if persist:
+            self._save(data)
         return HeartbeatMonitorOwner(agent_id, job_id, generation)
 
     def read_heartbeat_monitor_scratch(self, agent_id: str) -> HeartbeatMonitorScratch | None:
@@ -830,10 +871,12 @@ class FileAutomationStore:
 
     # -- jobs
 
-    def _load_jobs(self) -> tuple[list[AutomationJob], list[SkippedAutomationJobRow]]:
+    def _load_jobs(self, data: dict[str, Any] | None = None) -> tuple[list[AutomationJob], list[SkippedAutomationJobRow]]:
         jobs: list[AutomationJob] = []
         skipped: list[SkippedAutomationJobRow] = []
-        for index, item in enumerate(self._load()["jobs"]):
+        if data is None:
+            data = self._load()
+        for index, item in enumerate(data["jobs"]):
             raw_id = item.get("id") if isinstance(item, dict) else None
             job_id = raw_id if isinstance(raw_id, str) else None
             try:
@@ -860,20 +903,27 @@ class FileAutomationStore:
         """Atomically reserve one due task. Other host invocations see its running marker."""
         return self._claim_due_job(agent_id, job_id, now_ms, forced=forced, session_key=None)
 
-    def claim_session_job(self, agent_id: str, session_key: str, job_id: str, now_ms: int) -> AutomationJob | str:
+    def claim_session_job(
+        self, agent_id: str, session_key: str, job_id: str, now_ms: int, *,
+        expected: AutomationJob | None = None, worker: dict[str, Any] | None = None,
+    ) -> AutomationJob | str:
         """Reserve a due ordinary agent turn for the host that admitted this session.
 
         A successful reservation carries the stored message and session target. Settle it
         with ``complete_claimed_job``. A concurrent or repeated request runs no second turn.
         """
-        from memory_remains.session_visibility import resolve_session_agent_id
+        from memory_remains.session_visibility import normalize_session_agent_id, resolve_session_agent_id
 
-        if not session_key.startswith("agent:") or resolve_session_agent_id(session_key) != agent_id:
+        if not session_key.startswith("agent:") or resolve_session_agent_id(session_key) != normalize_session_agent_id(agent_id):
             return "not-due"
-        return self._claim_due_job(agent_id, job_id, now_ms, forced=False, session_key=session_key)
+        return self._claim_due_job(
+            agent_id, job_id, now_ms, forced=False, session_key=session_key,
+            expected=expected, worker=worker,
+        )
 
     def _claim_due_job(
         self, agent_id: str, job_id: str, now_ms: int, *, forced: bool, session_key: str | None,
+        expected: AutomationJob | None = None, worker: dict[str, Any] | None = None,
     ) -> AutomationJob | str:
         with self._locked() as data:
             for index, row in enumerate(data["jobs"]):
@@ -892,13 +942,36 @@ class FileAutomationStore:
                     return "already-running"
                 if not is_job_due(job, now_ms, forced=forced):
                     return "not-due"
+                if expected is not None and job != expected:
+                    return "not-due"
+                if session_key is not None:
+                    if worker is not None and not _owners.owns_schedule(
+                            data, agent_id, job.id, session_key,
+                            monitor=bool((job.agent_turn or {}).get("skipIfScratchEmpty"))):
+                        return "not-due"
+                    if worker and self._repair_heartbeat_claims(data, agent_id, now_ms):
+                        self._save(data)
+                    jobs = self._load_jobs(data)[0]
+                    if has_running_job(jobs, agent_id, session_key, idle_only=False):
+                        return "busy"
+                    if job.options.get("idleOnly") is True and has_running_job(
+                            jobs, agent_id, session_key, idle_only=True):
+                        return "agent-busy" if worker else "busy"
                 reservation = {**job.runtime_state, "runningReceiptId": str(uuid.uuid4())}
+                reservation.pop("admissionDeferred", None)
+                if worker is not None:
+                    reservation["heartbeatWorker"] = worker
+                    generation = data["heartbeatSchedules"][job.id].get("generation")
+                    if generation is not None:
+                        reservation["runningMonitorGeneration"] = generation
                 if session_key is not None:
                     reservation["runningReceiptSessionKey"] = session_key
                 claimed = replace(job, running_at_ms=now_ms, runtime_state=reservation)
                 data["jobs"][index] = claimed.to_json()
                 self._save(data)
                 return claimed
+            if expected is not None:
+                return "not-due"
             raise ValueError(f"unknown cron job id: {job_id}")
 
     def complete_session_job(
@@ -984,6 +1057,49 @@ class FileAutomationStore:
             raise ValueError("Invalid automation run history")
         return rows
 
+    def _append_session_run(
+        self, data: dict[str, Any], current: AutomationJob, completed: AutomationJob, session_key: str,
+        receipt: str, *, reply: AutomationReply | None = None, summary: str | None = None,
+    ) -> None:
+        state = completed.runtime_state
+        history = self._history(data)
+        record = {
+            "action": "finished", "jobId": current.id, "runId": receipt, "agentId": current.agent_id,
+            "sessionKey": session_key, "runAtMs": current.running_at_ms, "ts": completed.updated_at_ms,
+            "durationMs": state.get("lastDurationMs"), "status": state.get("lastRunStatus"),
+            "error": state.get("lastError"), "summary": reply.summary if reply else summary,
+            "result": dict(reply.result) if reply and reply.result else None,
+            "delivered": state.get("lastDelivered"),
+            "deliveryStatus": state.get("lastDeliveryStatus"), "deliveryError": state.get("lastDeliveryError"),
+            "deliverySuppressionReason": state.get("deliverySuppressionReason"),
+            "nextRunAtMs": completed.next_run_at_ms,
+        }
+        history.append({key: value for key, value in record.items() if value is not None})
+
+    def _repair_heartbeat_claims(self, data: dict[str, Any], agent_id: str, now_ms: int) -> bool:
+        """Recover dead workers across the agent before checking any one session."""
+        from memory_remains.heartbeat_policy import recover_interrupted
+
+        changed = False
+        for index, row in enumerate(data["jobs"]):
+            if not isinstance(row, dict) or row.get("agentId", "main") != agent_id:
+                continue
+            state = row.get("state")
+            if not isinstance(state, dict) or not state.get("heartbeatWorker"):
+                continue
+            receipt, key = state.get("runningReceiptId"), state.get("runningReceiptSessionKey")
+            if not isinstance(receipt, str) or not receipt or not isinstance(key, str) or not key:
+                continue
+            if row.get("id") not in data.get("heartbeatSchedules", {}):
+                continue
+            claim = AutomationJob.from_json(row)
+            repaired = recover_interrupted(claim, now_ms)
+            if repaired != claim:
+                self._append_session_run(data, claim, repaired, key, receipt)
+                data["jobs"][index] = repaired.to_json()
+                changed = True
+        return changed
+
     def _complete_claim(self, claim: AutomationJob, completed: AutomationJob, *, reply: AutomationReply | None) -> bool:
         receipt = claim.runtime_state.get("runningReceiptId")
         if not isinstance(receipt, str) or not receipt or (completed.id, completed.agent_id) != (claim.id, claim.agent_id):
@@ -1004,32 +1120,20 @@ class FileAutomationStore:
                         session_key = candidate
                 if (session_key is not None and current.running_at_ms is not None and completed.updated_at_ms is not None
                         and completed.runtime_state.get("lastRunStatus") in {"ok", "skipped", "error"}):
-                    state = completed.runtime_state
-                    history = self._history(data)
-                    record = {
-                        "action": "finished", "jobId": current.id, "runId": receipt, "agentId": current.agent_id,
-                        "sessionKey": session_key, "runAtMs": current.running_at_ms, "ts": completed.updated_at_ms,
-                        "durationMs": state.get("lastDurationMs"), "status": state.get("lastRunStatus"),
-                        "error": state.get("lastError"), "summary": reply.summary if reply else None,
-                        "result": dict(reply.result) if reply and reply.result else None,
-                        "delivered": state.get("lastDelivered"),
-                        "deliveryStatus": state.get("lastDeliveryStatus"), "deliveryError": state.get("lastDeliveryError"),
-                        "deliverySuppressionReason": state.get("deliverySuppressionReason"),
-                        "nextRunAtMs": completed.next_run_at_ms,
-                    }
-                    history.append({key: value for key, value in record.items() if value is not None})
+                    self._append_session_run(data, current, completed, session_key, receipt, reply=reply)
                 if current == claim:
                     if ((current.calendar_schedule or {}).get("kind") == "at"
                             and current.options.get("deleteAfterRun") is True and not completed.enabled
                             and completed.runtime_state.get("lastRunStatus") == "ok"):
                         del data["jobs"][index]
+                        data.get("heartbeatSchedules", {}).pop(current.id, None)
                     else:
                         data["jobs"][index] = completed.to_json()
                 else:
                     # The latest edit still owns the future slot. Merge only
                     # the finished invocation's outcome and release our reservation.
                     state = dict(current.runtime_state)
-                    for key in ("runningReceiptId", "runningReceiptSessionKey", "lastError", "lastDelivered", "lastDeliveryError",
+                    for key in ("runningReceiptId", "runningReceiptSessionKey", "heartbeatWorker", "runningMonitorGeneration", "lastError", "lastDelivered", "lastDeliveryError",
                                 "deliverySuppressionReason", "failureAlertIncident"):
                         state.pop(key, None)
                     state.update({key: val for key, val in completed.runtime_state.items()
@@ -1105,6 +1209,8 @@ class FileAutomationStore:
                     raise AutomationJobConflictError(proposed.id)
             by_id = {job.id: job for job in jobs}
             removed = set(remove)
+            for job_id in removed:
+                data.get("heartbeatSchedules", {}).pop(job_id, None)
             if self._owned(data):
                 ownership = _owners.catalog(data)
                 for job_id in removed:

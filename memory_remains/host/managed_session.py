@@ -26,7 +26,7 @@ from memory_remains.flags import FeatureFlags
 from memory_remains.host.kit import HostKit
 from memory_remains.host.lifecycle import (
     HostModelResult, HostSessionRunner, HostTurn, HostTurnOutcome, InterruptedPublicationPolicy, _Admission, _RunCapture,
-    _acquire_lane, _current_lanes, _failure, _memory_publication, _memory_wrote,
+    _current_lanes, _failure, _memory_publication, _memory_wrote,
     _stored_interrupted_publications, _stored_pending_publication,
     _validate_interrupted_publication,
 )
@@ -419,7 +419,7 @@ class ManagedHostSessionRunner(HostSessionRunner):
         worker = ManagedHostSessionRunner(self.owner, session=specification["session"], extra_tools=self.extra_tools)
         worker._cancel_requested = job.cancel_requested
         worker._background_job = job
-        release = await _acquire_lane(worker._lane_key)
+        release = await worker._reserve_lane()
         admission = _Admission(worker._lane_key)
         ancestors = tuple(item for item in _current_lanes.get() if item.active)
         lane_token = _current_lanes.set((*ancestors, admission))
@@ -547,8 +547,9 @@ class ManagedHostSessionRunner(HostSessionRunner):
             if not isinstance(expected_turn_id, str) or not expected_turn_id:
                 raise ValueError("expected_turn_id must be a nonempty string")
             reservation = self._reserve_foreground()
-            await reservation.join_predecessors()
-            await super().acknowledge_memory_publication(expected_turn_id=expected_turn_id)
+            with self._activity():
+                await reservation.join_predecessors()
+                await super().acknowledge_memory_publication(expected_turn_id=expected_turn_id)
         finally:
             if reservation is not None:
                 reservation.release()
@@ -574,11 +575,11 @@ class ManagedHostSessionRunner(HostSessionRunner):
             if request_id is not None and (not isinstance(request_id, str) or not request_id):
                 raise ValueError("request_id must be a nonempty string")
             reservation = self._reserve_foreground()
-            await reservation.join_predecessors()
-            outcome = await super().run_turn(user_message, execute=execute, execute_flush=execute_flush,
-                request_id=request_id, sender_is_owner=sender_is_owner, context_window_tokens=context_window_tokens,
-                prompt_context=prompt_context)
-            return outcome
+            with self._activity():
+                await reservation.join_predecessors()
+                return await super().run_turn(user_message, execute=execute, execute_flush=execute_flush,
+                    request_id=request_id, sender_is_owner=sender_is_owner, context_window_tokens=context_window_tokens,
+                    prompt_context=prompt_context)
         finally:
             if self._cancel_requested.is_set():
                 for specification in stages:

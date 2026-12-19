@@ -15,7 +15,9 @@ from inspect import isasyncgen, isawaitable, iscoroutine, isgenerator
 from typing import TYPE_CHECKING, Any, Literal
 
 from memory_remains.automation import AutomationJob, AutomationStore, record_automation_job_run
-from memory_remains.heartbeat import HeartbeatReplyDecision, HeartbeatTurn, decide_heartbeat_reply
+from memory_remains.heartbeat import (
+    HeartbeatReplyDecision, HeartbeatTurn, decide_automation_heartbeat_reply, decide_heartbeat_reply,
+)
 from memory_remains.heartbeat_scratch import HeartbeatMonitorOwner, HeartbeatScratchWrite
 from memory_remains.host.session import SessionState, TurnUsage, apply_turn_usage
 
@@ -34,12 +36,13 @@ class ScheduledHeartbeatWake:
         return f"heartbeat-task:{self.job.id}"
 
     def to_json(self) -> dict[str, Any]:
+        prompt = (self.job.agent_turn or {}).get("message", self.job.text)
         return {
             "source": "interval",
             "intent": "task",
             "reason": self.reason,
             "agentId": self.job.agent_id,
-            "tasks": [{"jobId": self.job.id, "name": self.job.name, "prompt": self.job.text}],
+            "tasks": [{"jobId": self.job.id, "name": self.job.name, "prompt": prompt}],
         }
 
 
@@ -139,6 +142,15 @@ class HeartbeatRun:
             self._scratch_revision = result.current_revision
         return result
 
+    @property
+    def _ordinary(self) -> bool:
+        return self.scheduled_wake is not None and self.scheduled_wake.job.agent_turn is not None
+
+    def _decision(self, text: str | None, prefix: str | None) -> HeartbeatReplyDecision:
+        if self._ordinary:
+            return decide_automation_heartbeat_reply(text)
+        return decide_heartbeat_reply(text, response_prefix=prefix)
+
     def complete(
         self,
         reply: str | None,
@@ -159,7 +171,7 @@ class HeartbeatRun:
         if self._completed:
             raise RuntimeError("the heartbeat run is already completed")
         self._completed = True
-        decision = decide_heartbeat_reply(reply, response_prefix=response_prefix)
+        decision = self._decision(reply, response_prefix)
         return self._record(reply, decision, self.session, usage, ended_at_ms)
 
     def dispatch(
@@ -173,8 +185,8 @@ class HeartbeatRun:
     ) -> HeartbeatDispatch:
         """Run the host's model only when admitted and settle a text-only reply.
 
-        Pass the explicit channel send operation when delivery is enabled. A successful send
-        updates the duplicate-alert fields in the returned session. The caller persists that
+        Ordinary scheduled jobs can repeat alerts. Only legacy turns keep duplicate-alert
+        fields on a successful send. The caller persists that
         session and removes the returned event IDs, leaving later arrivals intact. Model and
         transport failures leave the selected event occurrences available for retry.
         """
@@ -192,11 +204,11 @@ class HeartbeatRun:
             _require_sync(text)
             if text is not None and not isinstance(text, str):
                 raise TypeError("A heartbeat reply must be text or None")
-            decision = decide_heartbeat_reply(text, response_prefix=response_prefix)
+            decision = self._decision(text, response_prefix)
             if decision.deliver:
                 previous = session.entry.get("lastHeartbeatText")
                 previous_at = session.entry.get("lastHeartbeatSentAt")
-                if (isinstance(previous, str) and js_trim(previous) == js_trim(decision.text)
+                if (not self._ordinary and isinstance(previous, str) and js_trim(previous) == js_trim(decision.text)
                         and (type(previous_at) is int or type(previous_at) is float)
                         and 0 <= self.started_at_ms - previous_at < 86_400_000):
                     disposition = "duplicate"
@@ -207,8 +219,9 @@ class HeartbeatRun:
                     _require_sync(send(decision.text))
                     self.delivered = True
                     disposition = "delivered"
-                    session = replace(session, entry={**session.entry, "lastHeartbeatText": decision.text,
-                                                     "lastHeartbeatSentAt": self.started_at_ms})
+                    if not self._ordinary:
+                        session = replace(session, entry={**session.entry, "lastHeartbeatText": decision.text,
+                                                         "lastHeartbeatSentAt": self.started_at_ms})
             else:
                 disposition = "quiet"
         except Exception as error:

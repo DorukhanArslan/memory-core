@@ -27,16 +27,17 @@ def main() -> None:
             notified.set()
 
         kit = HostKit.open(root)
-        session = SessionState.new(
-            session_key="agent:main:heartbeat", session_id="report-demo", kind="heartbeat"
-        )
+        session = SessionState.new(session_key="agent:main:main", session_id="report-demo")
         scheduler = kit.heartbeat_scheduler(session, reply=check, send=notify)
-        scheduler.schedule("report", "Tell me when the report is ready.", every="1s")
         with scheduler:
+            scheduler.schedule("report", "Tell me when the report is ready.", every="1s")
             if not checked.wait(timeout=10):
                 raise TimeoutError("The first check did not run.")
-            # The first check was quiet. Make the report available for the next one.
-            report.write_text("Your weekly report is ready.", encoding="utf-8")
+            # Simulate a conversation that continues past the next scheduled check.
+            with kit.agent_activity(session):
+                report.write_text("Your weekly report is ready.", encoding="utf-8")
+                if notified.wait(timeout=1.5):
+                    raise RuntimeError("The check interrupted the conversation.")
             if not notified.wait(timeout=10):
                 raise TimeoutError("The report notification did not arrive.")
 

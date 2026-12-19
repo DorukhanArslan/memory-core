@@ -7,6 +7,7 @@ import pytest
 
 from memory_remains import HeartbeatScheduler, HostKit, SessionState
 from memory_remains.automation import FileAutomationStore
+from memory_remains.host.heartbeat_jobs import HeartbeatJobs
 
 NOW = 1_800_000_000_000
 SESSION = SessionState.new(
@@ -14,7 +15,7 @@ SESSION = SessionState.new(
 )
 
 
-def test_real_timer_wakes_for_new_tasks_and_keeps_duplicate_alert_state(tmp_path):
+def test_real_timer_wakes_for_new_tasks_and_delivers_repeated_alerts(tmp_path):
     kit = HostKit.open(tmp_path)
     checks, sent = [], []
     done = Event()
@@ -38,14 +39,14 @@ def test_real_timer_wakes_for_new_tasks_and_keeps_duplicate_alert_state(tmp_path
     assert len({thread for thread, _ in checks}) == 1
     assert not checks[0][0].is_alive()
     assert all("Check the report." in text for _, text in checks)
-    assert sent == ["The report is ready."]
-    assert worker.session.entry["lastHeartbeatText"] == sent[0]
+    assert sent == ["The report is ready."] * (len(checks) - 1)
+    assert "lastHeartbeatText" not in worker.session.entry
     assert "lastHeartbeatText" not in SESSION.entry
     with pytest.raises(RuntimeError, match="closed"):
         worker.start()
 
 
-def test_restart_preserves_deadline_and_runs_overdue_task_once(tmp_path):
+def test_restart_defers_a_missed_slot_and_runs_it_once(tmp_path):
     clock = NOW
     calls = []
     ran = Event()
@@ -53,7 +54,7 @@ def test_restart_preserves_deadline_and_runs_overdue_task_once(tmp_path):
     def check(run):
         calls.append(run.started_at_ms)
         ran.set()
-        return "HEARTBEAT_OK"
+        return "NO_REPLY"
 
     def scheduler():
         return HostKit.open(tmp_path, now_ms=lambda: clock).heartbeat_scheduler(
@@ -69,6 +70,11 @@ def test_restart_preserves_deadline_and_runs_overdue_task_once(tmp_path):
     second = scheduler()
     assert second.schedule("updates", "Check for updates.", every="30m") == job
     with second:
+        [deferred] = FileAutomationStore(tmp_path).list_jobs()
+        assert deferred.next_run_at_ms == clock + 120_000
+        assert not ran.is_set()
+        clock += 120_000
+        second._wake.set()
         assert ran.wait(5)
     assert calls == [clock]
     [saved] = FileAutomationStore(tmp_path).list_jobs()
@@ -91,7 +97,7 @@ def test_only_due_heartbeat_tasks_for_this_agent_run(tmp_path):
     other = [
         replace(due, id="disabled", enabled=False),
         replace(due, id="queued", queued_at_ms=NOW),
-        replace(due, id="running", running_at_ms=NOW),
+        replace(due, id="running", agent_id="other", running_at_ms=NOW),
         replace(due, id="future", next_run_at_ms=NOW + 10_000),
         replace(due, id="unscheduled", next_run_at_ms=None),
         replace(due, id="ordinary", declaration_key=None),
@@ -112,28 +118,28 @@ def test_two_workers_race_for_one_slot(tmp_path, monkeypatch):
     kit = HostKit.open(tmp_path, now_ms=lambda: NOW)
     ready = Barrier(2, timeout=5)
     calls = []
-    attempted = Event()
+    finished = Event()
 
     def check(run):
         calls.append(run.scheduled_wake.job.id)
+        finished.set()
         return "NO_REPLY"
 
     first = kit.heartbeat_scheduler(SESSION, reply=check)
     second = HostKit.open(tmp_path, now_ms=lambda: NOW).heartbeat_scheduler(SESSION, reply=check)
     job = first.schedule("inbox", "Check inbox.")
     store.save_jobs([replace(job, next_run_at_ms=NOW)])
-    claim = FileAutomationStore.claim_heartbeat_task
+    tasks = HeartbeatJobs.tasks
 
-    def race(*args, **kwargs):
-        ready.wait()
-        result = claim(*args, **kwargs)
-        if isinstance(result, str):
-            attempted.set()
-        return result
+    def race(self, data=None):
+        snapshot = tasks(self, data)
+        if data is None and snapshot[0].running_at_ms is None and snapshot[0].next_run_at_ms == NOW:
+            ready.wait()
+        return snapshot
 
-    monkeypatch.setattr(FileAutomationStore, "claim_heartbeat_task", race)
+    monkeypatch.setattr(HeartbeatJobs, "tasks", race)
     with first, second:
-        assert attempted.wait(5)
+        assert finished.wait(5)
     assert calls == [job.id]
     assert store.list_jobs()[0].next_run_at_ms == NOW + job.every_ms
 
@@ -148,9 +154,10 @@ def test_close_waits_for_active_callback_and_cancel_cannot_revive_job(tmp_path):
         calls.append(run.jobs[0].name)
         entered.set()
         release.wait(5)
-        return "NO_REPLY"
+        return "Withdrawn alert"
 
-    worker = kit.heartbeat_scheduler(SESSION, reply=check)
+    sent = []
+    worker = kit.heartbeat_scheduler(SESSION, reply=check, send=sent.append)
     for name in ("first", "second"):
         job = worker.schedule(name, "Review status.")
         store.save_jobs([replace(job, next_run_at_ms=NOW)])
@@ -172,7 +179,7 @@ def test_close_waits_for_active_callback_and_cancel_cannot_revive_job(tmp_path):
         worker.close()
     closer.join(5)
     assert closed.is_set()
-    assert calls == ["first"]
+    assert calls == ["first"] and not sent
     [remaining] = store.list_jobs()
     assert remaining.name == "second" and remaining.next_run_at_ms == NOW
 
@@ -186,7 +193,7 @@ def test_callback_failure_backs_off_but_other_due_tasks_still_run(tmp_path, fail
     def check(run):
         if run.jobs[0].name == "healthy":
             ran.set()
-            return "HEARTBEAT_OK"
+            return "NO_REPLY"
         if failure == "model":
             raise RuntimeError("model unavailable")
         return "New message."
@@ -204,7 +211,7 @@ def test_callback_failure_backs_off_but_other_due_tasks_still_run(tmp_path, fail
     assert failing.next_run_at_ms == NOW + 30_000
     assert failing.runtime_state["lastRunStatus"] == "error"
     assert failure in failing.runtime_state["lastError"]
-    expected = "not-delivered" if failure == "delivery" else "not-requested"
+    expected = "not-delivered" if failure == "delivery" else "unknown"
     assert failing.runtime_state["lastDeliveryStatus"] == expected
     assert healthy.runtime_state["lastRunStatus"] == "ok"
     assert "lastHeartbeatText" not in worker.session.entry
@@ -289,33 +296,26 @@ def test_one_disappearing_task_does_not_block_another_due_job(tmp_path):
 
 
 @pytest.mark.parametrize("replace_job", [False, True])
-def test_cancel_racing_a_claim_never_removes_a_replacement(tmp_path, monkeypatch, replace_job):
+def test_cancel_racing_a_claim_never_removes_a_replacement(tmp_path, replace_job):
     store = FileAutomationStore(tmp_path)
     kit = HostKit.open(tmp_path, automation_store=store, now_ms=lambda: NOW)
     worker = kit.heartbeat_scheduler(SESSION, reply=lambda run: None)
     job = worker.schedule("report", "Review status.")
     other = FileAutomationStore(tmp_path)
-    save = store.save_jobs
-
-    def concurrent_save(*args, **kwargs):
-        monkeypatch.setattr(store, "save_jobs", save)
-        claim = other.claim_heartbeat_task("main", job.id, job.next_run_at_ms, forced=False)
-        assert not isinstance(claim, str)
-        if replace_job:
-            other.save_jobs([replace(job, id="replacement")], remove=[job.id])
-        return save(*args, **kwargs)
-
-    monkeypatch.setattr(store, "save_jobs", concurrent_save)
+    claim = other.claim_session_job("main", SESSION.session_key, job.id, job.next_run_at_ms)
+    assert not isinstance(claim, str)
+    if replace_job:
+        other.save_jobs([replace(job, id="replacement")], remove=[job.id])
     assert worker.cancel("report") is not replace_job
     assert store.list_jobs() == ([replace(job, id="replacement")] if replace_job else [])
 
 
-def test_session_restores_duplicate_suppression_and_latest_delivery_receipt(tmp_path):
+def test_reopen_keeps_both_delivery_receipts_for_repeated_alerts(tmp_path):
     clock = NOW
     store = FileAutomationStore(tmp_path)
     session = SESSION
     alerts = []
-    for expected in ("delivered", "not-requested"):
+    for count in (1, 2):
         checked = Event()
 
         def check(run):
@@ -330,8 +330,26 @@ def test_session_restores_duplicate_suppression_and_latest_delivery_receipt(tmp_
             assert checked.wait(5)
         session = SessionState.from_json(worker.session.to_json())
         [saved] = store.list_jobs()
-        assert saved.runtime_state["lastDeliveryStatus"] == expected
-        assert saved.runtime_state.get("lastDelivered") is (
-            True if expected == "delivered" else None
-        )
-    assert alerts == ["Meeting in ten minutes."]
+        assert saved.runtime_state["lastDeliveryStatus"] == "delivered"
+        assert saved.runtime_state["lastDelivered"] is True
+        history = store.list_session_job_runs("main", SESSION.session_key, saved.id)
+        assert len(history) == count
+        assert all(row["delivered"] is True for row in history)
+        assert store.list_session_job_runs("main", "agent:main:other", saved.id) == []
+    assert alerts == ["Meeting in ten minutes."] * 2
+
+
+def test_check_can_remove_itself_and_deliver_its_last_reply(tmp_path):
+    clock = NOW
+    kit = HostKit.open(tmp_path, now_ms=lambda: clock)
+    sent = Event()
+
+    def check(run):
+        assert worker.cancel(run.jobs[0].name)
+        return "Done."
+
+    worker = kit.heartbeat_scheduler(SESSION, reply=check, send=lambda text: sent.set())
+    clock = worker.schedule("status", "Check.").next_run_at_ms
+    with worker:
+        assert sent.wait(5)
+    assert FileAutomationStore(tmp_path).list_jobs() == []

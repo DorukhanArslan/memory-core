@@ -6,6 +6,7 @@ import dataclasses
 
 import pytest
 
+from memory_remains import secret_registry
 from memory_remains.automation import (
     AutomationJob,
     FileAutomationStore,
@@ -29,7 +30,8 @@ SCRATCH = "- Check the release board for red builds.\n"
 def _kit(root, **options) -> HostKit:
     config = MemoryConfig(workspace_dir=root, flags=FeatureFlags(vector_search=False))
     memory = Memory.from_workspace(root, config=config, initialize=False)
-    return HostKit(memory, now_ms=lambda: NOW_MS, **options)
+    options.setdefault("now_ms", lambda: NOW_MS)
+    return HostKit(memory, **options)
 
 
 def _session(kind="heartbeat") -> SessionState:
@@ -321,14 +323,54 @@ def test_durable_claim_excludes_a_second_forced_run_and_preserves_an_edit(tmp_pa
     job = _job("job-a", "inbox")
     store = _store(tmp_path, job)
     kit = _kit(tmp_path)
+    nested = []
+
     def callback(run):
-        nested = _kit(tmp_path).run_heartbeat_task(_session(), job.id, lambda _: pytest.fail("duplicate task"), forced=True)
-        assert nested == {"ok": True, "ran": False, "reason": "already-running"}
+        run.complete("NO_REPLY")
+        nested.append(
+            _kit(tmp_path).run_heartbeat_task(
+                _session(), job.id, lambda _: pytest.fail("duplicate task"), forced=True
+            )
+        )
         [claimed] = store.list_jobs()
         store.save_jobs([dataclasses.replace(claimed, text="New instructions", next_run_at_ms=NOW_MS + 4 * HOUR)])
         return {"status": "ran"}
+
     assert kit.run_heartbeat_task(_session(), job.id, callback) == {"ok": True, "ran": True}
+    assert nested == [{"ok": True, "ran": False, "reason": "already-running"}]
     [completed] = FileAutomationStore(tmp_path).list_jobs()
     assert (completed.text, completed.next_run_at_ms) == ("New instructions", NOW_MS + 4 * HOUR)
     assert completed.runtime_state["lastRunStatus"] == "ok"
     assert completed.running_at_ms is None
+
+
+def test_reserved_dispatch_waits_for_host_settlement_before_advancing_the_schedule(tmp_path):
+    job = dataclasses.replace(_job("job-a", "inbox"), every_ms=5_000)
+    store = _store(tmp_path, job)
+    now = NOW_MS
+    kit = _kit(tmp_path, now_ms=lambda: now)
+    dispatched = []
+    credential = "demo-credential"
+
+    def callback(run):
+        nonlocal now
+        dispatched.append(run.dispatch(lambda _: "NO_REPLY"))
+        now += 1_750
+        return {"status": "failed", "reason": f"archive failed for {credential}"}
+
+    secret_registry.register_secret_value_for_redaction(credential)
+    try:
+        kit.run_heartbeat_task(_session(), job.id, callback)
+    finally:
+        secret_registry.reset_secret_redaction_registry()
+
+    [dispatch] = dispatched
+    assert dispatch.status == "ran"
+    assert dispatch.outcome.jobs_recorded == ()
+    [completed] = FileAutomationStore(tmp_path).list_jobs()
+    assert completed.running_at_ms is None
+    assert completed.runtime_state["lastRunStatus"] == "error"
+    assert completed.runtime_state["lastDurationMs"] == 1_750
+    assert completed.next_run_at_ms == now + 30_000
+    assert "archive failed" in completed.runtime_state["lastError"]
+    assert credential not in store.path.read_text(encoding="utf-8")

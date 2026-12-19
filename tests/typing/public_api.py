@@ -7,6 +7,7 @@ from typing import Any, Literal, assert_type
 from memory_remains import (
     EmbeddingProvider,
     FeatureFlags,
+    HeartbeatScheduler,
     HostKit,
     HostModelResult,
     HostSessionRunner,
@@ -95,6 +96,10 @@ def host_contract(workspace: Path) -> None:
     assert_type(HostKit.open(workspace, config=config, seed_bootstrap=False), HostKit)
     session = SessionState.new(session_key="session", session_id="session", kind="main")
     assert_type(SessionState.from_json(session.to_json()), SessionState)
+    checks = kit.heartbeat_scheduler(session, reply=lambda run: "NO_REPLY")
+    assert_type(checks, HeartbeatScheduler)
+    assert_type(checks.session, SessionState)
+    assert_type(checks.cancel("status"), bool)
     context = kit.before_turn(session, ensure=False)
     assert_type(context, TurnContext)
     assert_type(TurnState.from_context(context), TurnState)

@@ -4,8 +4,9 @@ A retired heartbeat becomes an ordinary agent turn with a recurring schedule. Us
 `memory_remains.heartbeat_retirement.retire_heartbeat` for that transfer. The store can
 also read and claim a system-event task that has yet to complete the migration.
 
-The host owns the scheduler (timers, retries, run history). memory-remains owns the observable
-decisions, ported from ``src/cron/service/jobs-scheduling.ts`` and ``src/cron/schedule.ts``:
+Hosts can start the SDK's HeartbeatScheduler for explicit heartbeat tasks or supply their
+own timers. Both use decisions ported from ``src/cron/service/jobs-scheduling.ts`` and
+``src/cron/schedule.ts``:
 
 - :func:`compute_job_next_run_at_ms` (``computeJobNextRunAtMs`` for ``every`` schedules:
   anchor from ``anchorMs`` or ``createdAtMs``, next slot after the last run, else the next
@@ -16,7 +17,7 @@ decisions, ported from ``src/cron/service/jobs-scheduling.ts`` and ``src/cron/sc
   sorted by job id like ``resolveHeartbeatWakeStage``);
 - :func:`record_automation_job_run`: after a successful or skipped run, ``lastRunAtMs`` is the
   run start and the next run is ``computeJobNextRunAtMs(job, endedAt)`` (the ok/skipped path of
-  ``applyJobResult``, ``src/cron/service/timer-outcomes.ts``); error backoff is the host's;
+  ``applyJobResult``, ``src/cron/service/timer-outcomes.ts``); failed runs also apply retry backoff;
 - :func:`heartbeat_task_declaration_key` (``src/cron/heartbeat-task.ts``);
 - the persist gate of ``src/cron/store/row-codec.ts`` (``assertCronStoreCanPersist``,
   ``normalizeCronJobForSqlite``): :func:`assert_automation_jobs_can_persist` refuses a job whose
@@ -354,7 +355,7 @@ def is_job_due(job: AutomationJob, now_ms: float, *, forced: bool = False) -> bo
 def is_heartbeat_task_job(job: AutomationJob) -> bool:
     """``isHeartbeatTaskCronJob``: a ``heartbeat-task:`` declaration on the main session."""
     return bool(
-        job.declaration_key
+        isinstance(job.declaration_key, str)
         and job.declaration_key.startswith(HEARTBEAT_TASK_DECLARATION_PREFIX)
         and job.session_target == "main"
         and job.agent_turn is None
@@ -406,6 +407,7 @@ def heartbeat_scheduled_tasks(jobs: Sequence[AutomationJob]) -> tuple[HeartbeatS
 def record_automation_job_run(
     job: AutomationJob, *, started_at_ms: int, ended_at_ms: int | None = None,
     status: Literal["ok", "skipped", "error"] = "ok", error: str | None = None, forced: bool = False,
+    delivered: bool | None = None,
 ) -> AutomationJob:
     """Record a completed heartbeat task and advance its durable scheduling state."""
     ended = started_at_ms if ended_at_ms is None else ended_at_ms
@@ -418,6 +420,11 @@ def record_automation_job_run(
                  lastDeliveryStatus="not-requested", lastFailureNotificationDeliveryStatus="not-requested",
                  consecutiveErrors=state.get("consecutiveErrors", 0) + 1 if status == "error" else 0,
                  consecutiveSkipped=state.get("consecutiveSkipped", 0) + 1 if status == "skipped" else 0)
+    if is_heartbeat_task_job(job):
+        state.pop("lastDelivered", None)
+        if delivered is not None:
+            state["lastDelivered"] = delivered
+            state["lastDeliveryStatus"] = "delivered" if delivered else "not-delivered"
     if error is not None:
         state["lastError"] = error
     if status == "ok":

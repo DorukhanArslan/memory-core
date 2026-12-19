@@ -80,7 +80,8 @@ Each write updates the index. Search for `"draft"` or `"replies"` to find the ot
 | [Session recovery](https://github.com/DorukhanArslan/memory-remains/blob/main/docs/host_kit.md#persist-a-conversation) | Reopen history and resume interrupted work. Use `ManagedHostSession` for background transcript indexing. |
 | [Flush and compaction](https://github.com/DorukhanArslan/memory-remains/blob/main/docs/openclaw-2026-12-4.md#flush-and-heartbeat) | Supply `execute_flush` to save facts before shortening history. Replay completed tool calls without executing them again. |
 | [Consolidation](https://github.com/DorukhanArslan/memory-remains/blob/main/docs/usage.md#consolidate-notes) | Schedule a dreaming sweep to promote recurring facts to `MEMORY.md`. |
-| [Reminders and heartbeat](https://github.com/DorukhanArslan/memory-remains/blob/main/docs/host_kit.md#reminders-and-scheduled-jobs) | Match reminders to incoming messages or run scheduled checks when the host wakes the agent. |
+| [Reminders](https://github.com/DorukhanArslan/memory-remains/blob/main/docs/host_kit.md#reminders-and-scheduled-jobs) | Trigger reminders when a message matches a saved condition. |
+| [Heartbeat scheduler](https://github.com/DorukhanArslan/memory-remains/blob/main/docs/host_kit.md#run-heartbeat-checks) | Run checks in the background while your app is open. Resume saved schedules after restart. [Try it locally](https://github.com/DorukhanArslan/memory-remains/blob/main/examples/heartbeat_scheduler.py) with the current checkout. |
 | [Privacy](https://github.com/DorukhanArslan/memory-remains/blob/main/docs/openclaw-2026-12-4.md#release-boundaries) | Restrict transcript access, use the in-memory catalog for incognito sessions and mask registered secrets during replay. |
 
 ## Why a Python port?

@@ -58,6 +58,33 @@ On an owner's direct turn, the kit also reads trusted, indexed project facts fro
 
 With `HostKit`, pass the same audience to `before_turn()` and `dispatcher()`. Supply `user_text` and prepend `turn.prepend_context` to the current user message.
 
-**Scheduled checks.** The host wakes the agent and delivers replies. Use `kit.run_heartbeat_task()` to reserve a heartbeat task and record its outcome.
+**External timers.** If your application already has a scheduler, use `kit.run_heartbeat_task()` to reserve a heartbeat task and record its outcome.
 
 **Session jobs.** Reserve the due slot with `FileAutomationStore.claim_session_job()` from `memory_remains.automation`. Pass the terminal text, recorded result and turn status to `resolve_automation_reply()` in `memory_remains.automation_reply`. Check `skip_delivery` before sending. Call `store.complete_session_job()` with the claim, reply and confirmed delivery outcome.
+
+## Run heartbeat checks
+
+The current checkout includes an optional Python timer. PyPI 0.2.0 requires an external timer. For a [local demo](../examples/heartbeat_scheduler.py), run `uv run --frozen python examples/heartbeat_scheduler.py`. It waits for a file, stays quiet on the first check and prints an alert on the next one. It needs no API key.
+
+This SDK feature runs only explicit heartbeat tasks. [OpenClaw v2026.12.4](https://github.com/openclaw/openclaw/blob/ba32dcf00fb71074f3e8bac94d14c1cb009430a0/docs/gateway/heartbeat.md#upgrade-an-existing-monitor) converts these tasks to ordinary `agentTurn` jobs. Its Gateway waits for an idle session and defers checks missed during downtime. Your application still handles those migrated jobs.
+
+Use one scheduler per agent and workspace. Choose a session and channel authorized for **all** of that agent's heartbeat tasks. Supply your own `check`, `notify` and `run_application` functions.
+
+```python
+from memory_remains import HostKit, SessionState
+
+kit = HostKit.open("agent-memory")
+session = SessionState.new(
+    session_key="agent:main:heartbeat", session_id="checks", kind="heartbeat"
+)
+checks = kit.heartbeat_scheduler(session, reply=check, send=notify)
+checks.schedule("calendar", "Check for a meeting in the next hour.", every="30m")
+with checks:
+    run_application()
+```
+
+- Supply synchronous functions. `check(run)` receives a `HeartbeatRun`. Read `run.turn.message` and return alert text or `"NO_REPLY"`. The SDK calls `notify(text)` for a new alert. Raise an exception if delivery fails. The worker records the failure and delays the retry.
+- The first check runs after one interval. The default is 30 minutes. The scheduler uses the default `FileAutomationStore`. On restart, the worker runs an overdue task once. Repeating the same declaration preserves the next run time.
+- Use `checks.cancel("calendar")` to remove a task before changing its interval or prompt. A running check can finish. Other session jobs stay with your application.
+- For application lifecycle hooks, call `checks.start()` and `checks.close()`. Closing waits for the active check and keeps the schedules. Set timeouts on external calls. After a crash, check any task marked as running before you reschedule it.
+- The SDK suppresses a repeat of the last alert sent in the same session for 24 hours. Save `checks.session.to_json()` and restore it with `SessionState.from_json()` to keep that history across restarts. OpenClaw's migrated jobs can send repeated alerts.

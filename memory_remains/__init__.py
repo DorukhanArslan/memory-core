@@ -24,6 +24,7 @@ from memory_remains.host import (
     FlushRequest,
     HeartbeatOutcome,
     HeartbeatRun,
+    HeartbeatScheduler,
     HostKit,
     HostModelResult,
     HostSessionRunner,
@@ -68,6 +69,7 @@ __all__ = [
     "NewSession",
     "ResetTurn",
     "HeartbeatRun",
+    "HeartbeatScheduler",
     "HeartbeatOutcome",
     "ToolCallRepair",
     # The core handle a kit is built on, and its configuration.

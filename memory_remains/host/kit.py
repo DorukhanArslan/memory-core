@@ -63,6 +63,7 @@ from memory_remains.heartbeat_scratch import resolve_heartbeat_store_scratch
 from memory_remains.host._calls import ToolCallRefused, read_tool_call, tool_error
 from memory_remains.host.flush import FlushRequest
 from memory_remains.host.heartbeat_run import HeartbeatRun, ScheduledHeartbeatWake
+from memory_remains.host.heartbeat_scheduler import HeartbeatScheduler
 from memory_remains.host.session import SessionState, TurnUsage, apply_turn_usage
 from memory_remains.host.tool_calls import ToolCallRepair, repair_tool_calls
 from memory_remains.memory_write_provenance import MemoryWriteProvenanceObserver
@@ -86,7 +87,7 @@ from memory_remains.session_memory import SessionMemoryResult, SlugGenerator, sa
 from memory_remains.project_name import workspace_state_dir
 from memory_remains.standing_intents import IntentAudience, StandingIntentStore, execute_intent, intent_tool_definition, render_standing_intents
 from memory_remains.session_visibility import SessionVisibilityContext, is_incognito_session_key, resolve_session_agent_id
-from memory_remains.tools.common import MemoryToolError, to_tool_error
+from memory_remains.tools.common import MemoryToolError, format_error_message, to_tool_error
 from memory_remains.tools.search_factory import create_memory_search_tool, prepare_memory_search_arguments
 from memory_remains.tools.memory_get import (
     MEMORY_GET_TOOL_NAME,
@@ -918,6 +919,17 @@ class HostKit:
             reset=reset,
         )
 
+    def heartbeat_scheduler(
+        self, session: SessionState, *, reply: Callable[[HeartbeatRun], str | None],
+        send: Callable[[str], object] | None = None,
+    ) -> HeartbeatScheduler:
+        """Prepare an in-process worker for this agent's explicit heartbeat tasks.
+
+        Use the scheduler as a context manager or call start() and close() explicitly.
+        Both callbacks run synchronously on its worker thread.
+        """
+        return HeartbeatScheduler(self, session, reply=reply, send=send)
+
     def heartbeat_prompt(
         self,
         session: SessionState,
@@ -1003,6 +1015,7 @@ class HostKit:
         if isinstance(claim, str):
             return {"ok": True, "ran": False, "reason": claim}
         wake = ScheduledHeartbeatWake(claim)
+        run = None
         try:
             run = self._prepare_heartbeat_run(
                 session, due=[claim], started_at=at, source="interval", reason=wake.reason, context_mode="full",
@@ -1013,12 +1026,16 @@ class HostKit:
             if disposition not in {"ran", "skipped", "failed"}:
                 raise ValueError("invalid heartbeat settlement")
             state = {"ran": "ok", "skipped": "skipped", "failed": "error"}[disposition]
-            error = None if disposition == "ran" else f"heartbeat {disposition}: {result['reason']}"
+            error = None if disposition == "ran" else format_error_message(
+                f"heartbeat {disposition}: {result['reason']}"
+            )
         except Exception as exc:
-            state, error = "error", str(exc)
+            state, error = "error", format_error_message(exc)
         ended = self._clock() if schedule_now_ms is None else at
-        completed = record_automation_job_run(claim, started_at_ms=at, ended_at_ms=ended, status=state,
-                                               error=error, forced=forced)
+        completed = record_automation_job_run(
+            claim, started_at_ms=at, ended_at_ms=ended, status=state, error=error, forced=forced,
+            delivered=run.delivered if run is not None else None,
+        )
         store.complete_claimed_job(claim, completed)
         return {"ok": True, "ran": True}
 

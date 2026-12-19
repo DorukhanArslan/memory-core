@@ -7,6 +7,7 @@ returns SessionState values for hosts that manage their own lifecycle. See docs/
 
 from memory_remains.host.flush import FlushOutcome, FlushRequest
 from memory_remains.host.heartbeat_run import HeartbeatDispatch, HeartbeatOutcome, HeartbeatRun, ScheduledHeartbeatWake
+from memory_remains.host.heartbeat_scheduler import HeartbeatScheduler
 from memory_remains.host.kit import (
     DEFAULT_CONTEXT_WINDOW_TOKENS,
     MINIMAL_PROMPT_KINDS,
@@ -46,6 +47,7 @@ __all__ = [
     "HeartbeatDispatch",
     "HeartbeatOutcome",
     "HeartbeatRun",
+    "HeartbeatScheduler",
     "HostKit",
     "HostModelResult",
     "ProviderSummaryRequest",

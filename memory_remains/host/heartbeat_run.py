@@ -11,6 +11,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass, replace
+from inspect import isasyncgen, isawaitable, iscoroutine, isgenerator
 from typing import TYPE_CHECKING, Any, Literal
 
 from memory_remains.automation import AutomationJob, AutomationStore, record_automation_job_run
@@ -69,6 +70,14 @@ class HeartbeatDispatch:
     outcome: HeartbeatOutcome | None = None
 
 
+def _require_sync(value: object) -> None:
+    # A synchronous wrapper may still return a coroutine. Never mark that as sent.
+    if isawaitable(value) or isasyncgen(value) or isgenerator(value):
+        if iscoroutine(value) or isgenerator(value):
+            value.close()
+        raise TypeError("Heartbeat callbacks must complete synchronously")
+
+
 class HeartbeatRun:
     """A prepared heartbeat turn; ``context`` is ``None`` when it is skipped (no model call)."""
 
@@ -99,6 +108,7 @@ class HeartbeatRun:
         self._store = store
         self._agent_id = agent_id
         self._completed = False
+        self.delivered: bool | None = None
         self.scratch_owner = scratch_owner
         self._scratch_revision = scratch_revision
         self._owned_scratch = owned_scratch
@@ -139,7 +149,8 @@ class HeartbeatRun:
     ) -> HeartbeatOutcome:
         """Read the reply and record the run (``RuntimeError`` for a second call).
 
-        The jobs are re-read first: a job the host edited or removed while the run was in flight
+        For a reserved task, HostKit settles the reservation after the callback returns.
+        Otherwise, the jobs are re-read first: a job the host edited or removed while the run was in flight
         (no longer equal to the copy the run loaded) is neither written back nor brought back.
         The others get ``record_automation_job_run`` from ``started_at_ms`` to ``ended_at_ms``
         (default: the start) in one ``save_jobs`` call. A failed model call is not completed:
@@ -178,18 +189,23 @@ class HeartbeatRun:
         session = self.session
         try:
             text = reply(self)
+            _require_sync(text)
+            if text is not None and not isinstance(text, str):
+                raise TypeError("A heartbeat reply must be text or None")
             decision = decide_heartbeat_reply(text, response_prefix=response_prefix)
             if decision.deliver:
                 previous = session.entry.get("lastHeartbeatText")
                 previous_at = session.entry.get("lastHeartbeatSentAt")
                 if (isinstance(previous, str) and js_trim(previous) == js_trim(decision.text)
-                        and type(previous_at) in (int, float)
+                        and (type(previous_at) is int or type(previous_at) is float)
                         and 0 <= self.started_at_ms - previous_at < 86_400_000):
                     disposition = "duplicate"
                 elif send is None:
                     disposition = "target-none"
                 else:
-                    send(decision.text)
+                    self.delivered = False
+                    _require_sync(send(decision.text))
+                    self.delivered = True
                     disposition = "delivered"
                     session = replace(session, entry={**session.entry, "lastHeartbeatText": decision.text,
                                                      "lastHeartbeatSentAt": self.started_at_ms})
@@ -200,17 +216,24 @@ class HeartbeatRun:
         result = self._record(text, decision, session, usage, ended_at_ms)
         return HeartbeatDispatch("ran", None, disposition, result.session, self.turn.selected_event_ids, result)
 
-    def _record(self, reply, decision, session, usage, ended_at_ms) -> HeartbeatOutcome:
+    def _record_jobs(self, ended_at_ms: int | None) -> tuple[AutomationJob, ...]:
+        # Only the reservation owner can release its receipt and advance the schedule.
+        if self.scheduled_wake and self.scheduled_wake.job.running_at_ms is not None:
+            return ()
         current = {job.id: job for job in self._store.list_jobs(agent_id=self._agent_id)}
         recorded = tuple(
             record_automation_job_run(
-                job, started_at_ms=self.started_at_ms, ended_at_ms=ended_at_ms
+                job, started_at_ms=self.started_at_ms, ended_at_ms=ended_at_ms, delivered=self.delivered
             )
             for job in self.jobs
             if current.get(job.id) == job
         )
         if recorded:
             self._store.save_jobs(recorded)
+        return recorded
+
+    def _record(self, reply, decision, session, usage, ended_at_ms) -> HeartbeatOutcome:
+        recorded = self._record_jobs(ended_at_ms)
         return HeartbeatOutcome(
             # A skipped run made no model call, so it has no usage to record.
             session=session if self.context is None else apply_turn_usage(session, usage),

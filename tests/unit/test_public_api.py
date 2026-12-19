@@ -27,6 +27,7 @@ ROOT_HOST_CLASSES = {
     "NewSession",
     "ResetTurn",
     "HeartbeatRun",
+    "HeartbeatScheduler",
     "HeartbeatOutcome",
     "ToolCallRepair",
 }

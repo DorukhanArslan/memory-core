@@ -18,7 +18,7 @@ from memory_remains.automation import (
 from memory_remains.automation_reply import AutomationReply, resolve_automation_reply
 from memory_remains.heartbeat import DEFAULT_HEARTBEAT_EVERY, resolve_heartbeat_interval_ms
 from memory_remains.heartbeat_policy import validate_active_hours, within_active_hours
-from memory_remains.host.agent_activity import activity_key, admit, subscribe
+from memory_remains.host.agent_activity import activity_key, admit, busy, subscribe
 from memory_remains.host.heartbeat_run import HeartbeatRun, ScheduledHeartbeatWake, _require_sync
 from memory_remains.host.session import SessionState
 from memory_remains.session_visibility import (
@@ -217,27 +217,28 @@ class HeartbeatScheduler:
 
     def _try_run(self, job: AutomationJob, now: int) -> float:
         idle_only = job.options.get("idleOnly") is True
-        with admit(
-            self._kit._root, self._agent, self._session.session_key, idle_only=idle_only
-        ) as blocker:
+        root, key = self._kit._root, self._session.session_key
+        external_busy = False
+        if idle_only and self._is_agent_busy is not None:
+            if busy(root, self._agent, key, idle_only=False):
+                return _RESCAN_SECONDS
+            if not within_active_hours(job, now, self._kit._timezone):
+                return self._outside_hours(job, now)
+            external_busy = self._is_agent_busy()
+            _require_sync(external_busy)
+            if type(external_busy) is not bool:
+                raise TypeError("is_agent_busy must return a boolean")
+            now = self._kit._clock()
+
+        # A conversation can start while the external probe is waiting. Reserve
+        # only after it returns so the target still takes priority over a retry.
+        with admit(root, self._agent, key, idle_only=idle_only) as blocker:
             if self._closed or blocker == "target":
                 return _RESCAN_SECONDS
             if not within_active_hours(job, now, self._kit._timezone):
                 return self._outside_hours(job, now)
-            if blocker == "agent":
+            if blocker == "agent" or external_busy:
                 return self._jobs.defer(job, now, self._kit._timezone)
-            if idle_only and self._is_agent_busy is not None:
-                blocked = self._is_agent_busy()
-                _require_sync(blocked)
-                if type(blocked) is not bool:
-                    raise TypeError("is_agent_busy must return a boolean")
-                if self._closed:
-                    return _RESCAN_SECONDS
-                now = self._kit._clock()
-                if not within_active_hours(job, now, self._kit._timezone):
-                    return self._outside_hours(job, now)
-                if blocked:
-                    return self._jobs.defer(job, now, self._kit._timezone)
             claim = self._claim(job, now)
             if claim == "agent-busy":
                 return self._jobs.defer(job, now, self._kit._timezone)

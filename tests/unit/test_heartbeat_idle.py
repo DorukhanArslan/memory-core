@@ -1,6 +1,7 @@
 """Verify that due heartbeats wait for the right work and wake when it settles."""
 
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
 from threading import Event
 
 import pytest
@@ -184,3 +185,34 @@ def test_worker_wakes_on_turn_completion_unless_closed(tmp_path, monkeypatch, cl
         assert FileAutomationStore(root).list_jobs() == [job]
     else:
         assert calls == [NOW]
+
+
+@pytest.mark.parametrize("host_busy", [False, True])
+def test_target_turn_started_during_external_probe_takes_priority(tmp_path, host_busy):
+    clock = NOW - 1_000
+    kit = HostKit.open(tmp_path, now_ms=lambda: clock)
+    checking, release = Event(), Event()
+    calls = []
+
+    def probe():
+        checking.set()
+        assert release.wait(5)
+        return host_busy
+
+    worker = kit.heartbeat_scheduler(
+        CHAT, reply=lambda run: calls.append(run.started_at_ms), is_agent_busy=probe
+    )
+    job = worker.schedule("report", "Check reports.", every="1s")
+    clock = NOW
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        scan = pool.submit(worker._check)
+        assert checking.wait(5)
+        with kit.agent_activity(CHAT):
+            release.set()
+            scan.result(timeout=5)
+            assert not calls
+            assert FileAutomationStore(tmp_path).list_jobs() == [job]
+    host_busy = False
+    worker._check()
+    worker.close()
+    assert calls == [NOW]

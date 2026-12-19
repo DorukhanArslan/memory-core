@@ -1,6 +1,7 @@
 """Record recalls, run dreaming phases and promote entries to MEMORY.md.
 
-The host calls record_short_term_recalls and schedules run_dreaming_sweep.
+Use dreaming=True for managed phases, or have the host call
+record_short_term_recalls and schedule run_dreaming_sweep.
 Light and REM record phase signals. Deep promotion applies the score,
 signal, age and diversity thresholds. The audit and repair functions
 inspect the stored records. Optional LLM consolidation uses a model supplied

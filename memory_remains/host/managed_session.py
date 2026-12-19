@@ -312,6 +312,7 @@ class ManagedHostSession:
             self._condition.wait_for(lambda: not self._active_turns and not self._control_active
                                      and not self._maintenance_jobs)
         try:
+            self.kit.close()
             self.store.close()
         except BaseException:
             with self._condition:

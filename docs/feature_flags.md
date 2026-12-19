@@ -40,6 +40,6 @@ Set `base_url` on the provider to use another compatible endpoint. With explicit
 | `mmr` | True | Favor diversity when ranking hybrid results. |
 | `temporal_decay` | True | Apply age-based scoring to dated notes. |
 | `curated_memory_writes` | True | Offer the write operations permitted by the host policy. |
-| `subject_promotion` | False | Enable promotion in subject workspaces. |
+| `subject_promotion` | False | Enable manual subject consolidation. For [automatic phases](usage.md#consolidate-notes), pass `dreaming=True` when you open a subject. |
 
 Keep at least one search mode enabled. An explicit `FeatureFlags` object takes precedence over the scoring switches in `MemoryConfig`.

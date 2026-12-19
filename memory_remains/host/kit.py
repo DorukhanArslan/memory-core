@@ -231,8 +231,9 @@ class HostKit:
     ``memory`` is the workspace's :class:`~memory_remains.client.Memory` (config, flags, store).
     The options are inputs of the core functions the kit composes. ``seed_bootstrap=None``
     seeds BOOTSTRAP.md only when ``templates`` supplies the layout's bootstrap file (memory-remains has
-    no ritual text of its own); ``False`` marks setup complete at once. Construction does no
-    I/O beyond validating the options; the kit is immutable afterwards.
+    no ritual text of its own); ``False`` marks setup complete at once.
+    ``dreaming_enabled`` records search recalls. ``dreaming=True`` also runs background
+    consolidation. Use the kit as a context manager or call :meth:`close` to drain it.
     """
 
     def __init__(
@@ -251,6 +252,7 @@ class HostKit:
         context_injection: ContextInjectionMode = "always",
         truncation_warning_mode: BootstrapPromptWarningMode = "always",
         dreaming_enabled: bool = False,
+        dreaming: bool = False,
         automation_store: AutomationStore | None = None,
         now_ms: Callable[[], int] | None = None,
         on_event: Callable[[dict[str, Any]], None] | None = None,
@@ -265,7 +267,6 @@ class HostKit:
         curation_index_sources: Collection[str] | None = None,
         defer_cold_index: bool = False,
     ) -> None:
-        self._memory = memory
         self._session_visibility = (
             session_visibility if session_visibility is not None else memory.session_visibility
         )
@@ -323,6 +324,11 @@ class HostKit:
         self._clock = now_ms or (lambda: time.time_ns() // 1_000_000)
         self._curation_index_sources = tuple(curation_index_sources) if curation_index_sources is not None else None
         self._defer_cold_index = defer_cold_index
+        if dreaming:
+            memory = memory._with_dreaming(
+                timezone=timezone, identity=identity, now_ms=self._clock, on_event=on_event,
+            )
+        self._memory = memory
         # The curator validates the timezone and the policy against the layout.
         self._curator = memory.curator(
             layout=layout, policy=curation_policy, timezone=timezone, now_ms=self._clock,
@@ -364,6 +370,16 @@ class HostKit:
         memory.store.refresh_on_open(memory.workspace)
         return kit
 
+    def close(self) -> None:
+        """Finish any pending automatic consolidation for this workspace."""
+        self._memory.close()
+
+    def __enter__(self) -> HostKit:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self.close()
+
     @property
     def memory(self) -> Memory:
         return self._memory
@@ -377,11 +393,15 @@ class HostKit:
         return self._memory._refresh_index(sources=self._curation_index_sources,
                                            defer_cold=self._defer_cold_index)
 
-    def _refresh_flush_index(self) -> bool:
-        if (self._identity == OPENCLAW_COMPAT_RUNTIME_IDENTITY and self._curation_index_sources is None
+    def _refresh_flush_index(self, *, forced: bool) -> bool:
+        if (not forced and self._identity == OPENCLAW_COMPAT_RUNTIME_IDENTITY and self._curation_index_sources is None
                 and self._memory.store.defer_warm_flush(self._memory.workspace)):
-            return False
-        return self._refresh_owned_index()
+            published = False
+        else:
+            published = self._refresh_owned_index()
+        if self._memory._dreaming is not None:
+            self._memory._dreaming.request()
+        return published
 
     def ensure(self) -> WorkspaceInitResult:
         """Seed the workspace and run the BOOTSTRAP.md lifecycle.
@@ -502,6 +522,12 @@ class HostKit:
 
     def _memory_search(self, args: dict[str, Any], session: SessionState) -> dict[str, Any]:
         memory = self._memory
+        recording, on_event = self._dreaming_enabled, self._on_event
+        automatic = memory._dreaming
+        events: list[dict[str, Any]] = []
+        if automatic is not None and automatic.enabled:
+            recording = not (session.entry.get("incognito") or is_incognito_session_key(session.session_key))
+            on_event = events.append
         tool = create_memory_search_tool(
             memory.config,
             memory.store,
@@ -513,10 +539,10 @@ class HostKit:
             agent_session_key=session.session_key,
             active_project_keys=self._active_project_keys,
             runtime_identity=self._identity,
-            dreaming_enabled=self._dreaming_enabled,
+            dreaming_enabled=recording,
             dreaming_timezone=self._timezone,
             recall_origins=(memory.store.revision_fence.ledger if memory.store.revision_fence is not None else None),
-            on_event=self._on_event,
+            on_event=on_event,
         )
         if tool is None:
             raise MemoryToolError(
@@ -529,6 +555,8 @@ class HostKit:
         # Keep HostKit's established settled-state dispatch boundary. The
         # standalone model-facing factory leaves persistence off its reply path.
         tool.wait_for_recalls()
+        if events and automatic is not None:
+            automatic.after_search(events)
         return result
 
     def before_turn(
@@ -887,6 +915,8 @@ class HostKit:
         )
         if saved is not None:
             self._refresh_owned_index()
+            if self._memory._dreaming is not None:
+                self._memory._dreaming.request()
         workspace_init = self.ensure()
         reset = None
         if not (text and text.strip()):
@@ -1160,7 +1190,7 @@ class HostKit:
             assert_current=assert_current,
             read_tool=self._flush_read_tool,
             read_dispatch=self._flush_read_dispatch,
-            index_refresh=self._refresh_flush_index if reason != _FORCED_FLUSH_REASON else self._refresh_owned_index,
+            index_refresh=lambda: self._refresh_flush_index(forced=reason == _FORCED_FLUSH_REASON),
             agent_id=session.session_key.split(":")[1]
             if session.session_key.startswith("agent:") else "main",
             maintenance=reason != _FORCED_FLUSH_REASON,

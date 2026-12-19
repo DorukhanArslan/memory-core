@@ -176,7 +176,8 @@ def run_managed_dreaming_turn(
         inputs = []
         workspace_failed = False
         def failed_phase(phase, error):
-            logger.error("%s dreaming failed for workspace %s: %s", phase, root, error)
+            # Workspace paths can identify customers. Keep details in the host event.
+            logger.error("%s dreaming failed (%s)", phase, type(error).__name__)
             if on_event:
                 on_event({"type": "memory.dream.completed", "timestamp": iso_ms(now), "phase": phase,
                           "outcome": "failed", "error": str(error), "lineCount": 0,
@@ -225,7 +226,7 @@ def run_managed_dreaming_turn(
                 status = combine_dream_narratives(prepared).publish(root, owner, complete, now, options.timezone, dispatch)
             except Exception as error:
                 workspace_failed = True
-                logger.error("Dream diary publication failed for workspace %s: %s", root, type(error).__name__)
+                logger.error("Dream diary publication failed (%s)", type(error).__name__)
             else:
                 narratives[status] += 1
         if workspace_failed:

@@ -4,20 +4,22 @@ from contextlib import nullcontext
 from collections.abc import Collection, Mapping, Sequence
 from copy import deepcopy
 from contextvars import ContextVar
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Callable
 
 from memory_remains.bootstrap import DEFAULT_WORKSPACE_LAYOUT, WorkspaceLayout
 from memory_remains.config import MemoryConfig
 from memory_remains.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
+from memory_remains.consolidation.automatic import AutomaticDreaming
 from memory_remains.consolidation.origins import IndexRevisionFence
 from memory_remains.curation import CurationPolicy, CurationResult, MemoryCurator
 from memory_remains.embeddings.base import EmbeddingProvider
 from memory_remains.index.sqlite_store import SQLiteMemoryStore, validate_store_config
 from memory_remains.project_name import workspace_state_dir
 from memory_remains.session_catalog import MemorySessionCatalog, normalize_session_agent_id
-from memory_remains.session_visibility import SessionVisibilityContext
+from memory_remains.runtime_identity import MEMORY_REMAINS_RUNTIME_IDENTITY, RuntimeIdentity
+from memory_remains.session_visibility import SessionVisibilityContext, is_incognito_session_key
 from memory_remains.tools.memory_get import memory_get
 from memory_remains.tools.memory_search import MemorySearchToolContext, memory_search
 from memory_remains.workspace import MemoryWorkspace, workspace_index_lock
@@ -85,6 +87,7 @@ class Memory:
     store: SQLiteMemoryStore
     session_visibility: SessionVisibilityContext | None = None
     source_policy: Mapping[str, Any] | None = None
+    _dreaming: AutomaticDreaming | None = field(default=None, repr=False, compare=False)
 
     @classmethod
     def from_workspace(
@@ -100,7 +103,10 @@ class Memory:
         session_catalog: MemorySessionCatalog | None = None,
         session_visibility: SessionVisibilityContext | None = None,
         source_policy: Mapping[str, Any] | None = None,
+        dreaming: bool = False,
+        on_event: Callable[[dict[str, Any]], None] | None = None,
     ) -> Memory:
+        """Open the workspace. Opt into batched Light, REM and Deep with dreaming=True."""
         root = Path(workspace_dir).resolve()
         resolved_config = config or MemoryConfig(workspace_dir=root)
         if Path(resolved_config.workspace_dir).resolve() != root:
@@ -127,11 +133,34 @@ class Memory:
             artifact_provenance=artifact_provenance,
         )
         store.refresh_on_open(workspace, reindex=reindex)
-        return cls(
+        memory = cls(
             config=resolved_config, workspace=workspace, store=store,
             session_visibility=session_visibility,
             source_policy=deepcopy(dict(source_policy)) if source_policy is not None else None,
         )
+        return memory._with_dreaming(on_event=on_event) if dreaming else memory
+
+    def _with_dreaming(
+        self, *, timezone: str = "UTC", identity: RuntimeIdentity = MEMORY_REMAINS_RUNTIME_IDENTITY,
+        now_ms: Callable[[], int] | None = None,
+        on_event: Callable[[dict[str, Any]], None] | None = None,
+    ) -> Memory:
+        if self._dreaming is not None and self._dreaming.enabled:
+            return self
+        return replace(self, _dreaming=AutomaticDreaming(
+            self.workspace, self.store, timezone=timezone, identity=identity, now_ms=now_ms, on_event=on_event,
+        ))
+
+    def close(self) -> None:
+        """Drain pending dreaming and stop scheduling it. Safe to call more than once."""
+        if self._dreaming is not None:
+            self._dreaming.close()
+
+    def __enter__(self) -> Memory:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self.close()
 
     def search(
         self,
@@ -154,13 +183,21 @@ class Memory:
             context_options["session_visibility"] = self.session_visibility
         if self.source_policy is not None and (context is None or context.source_policy is None):
             context_options["source_policy"] = deepcopy(dict(self.source_policy))
+        owner = None
+        events: list[dict[str, Any]] = []
+        if (self._dreaming is not None and self._dreaming.enabled
+                and (context is None or context.recall is None)
+                and not is_incognito_session_key(agent_session_key or "")):
+            # Record only the raw hits admitted by the search visibility and ranking rules.
+            owner = self._dreaming.recall_owner(events)
+            context_options["recall"] = owner
         if context_options:
             context = replace(context or MemorySearchToolContext(), **context_options)
         if context is not None:
             host_options["context"] = context
         if agent_session_key is not None:
             host_options["agent_session_key"] = agent_session_key
-        return memory_search(
+        result = memory_search(
             self.config,
             self.store,
             query=query,
@@ -169,6 +206,10 @@ class Memory:
             corpus=corpus,
             **host_options,
         )
+        if owner is not None and self._dreaming is not None:
+            owner.wait()
+            self._dreaming.after_search(events)
+        return result
 
     def get(
         self,
@@ -223,6 +264,8 @@ class Memory:
         def reindex(result: CurationResult) -> None:
             if result.path in (layout.memory_file, "USER.md") or result.path.startswith("memory/"):
                 published = self._refresh_index(sources=scope, defer_cold=defer_cold_index)
+                if self._dreaming is not None and result.path.startswith("memory/"):
+                    self._dreaming.request()
                 marker = _curation_index_pending.get()
                 if not published and marker is not None and marker[0] is curator:
                     marker[1]["pending"] = True

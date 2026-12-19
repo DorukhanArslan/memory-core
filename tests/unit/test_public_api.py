@@ -90,7 +90,7 @@ def test_memory_keeps_only_the_core_handle_methods():
         if not name.startswith("_") and callable(getattr(memory_remains.Memory, name))
     }
 
-    assert public == {"from_workspace", "search", "get", "curator"}
+    assert public == {"from_workspace", "search", "get", "curator", "close"}
 
 
 def test_the_auto_recall_helper_is_gone():

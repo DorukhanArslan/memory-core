@@ -119,6 +119,28 @@ def active_owner(data: dict[str, Any], agent_id: str) -> HeartbeatMonitorOwner |
     return HeartbeatMonitorOwner(agent_id, job_id, owner["generation"])
 
 
+def register_schedule(data: dict[str, Any], job_id: str, session_key: str, *,
+                      owner: HeartbeatMonitorOwner | None = None, converted: bool = False) -> None:
+    """Pin each worker registration to its session and any monitor generation it can read."""
+    entry: dict[str, Any] = {"sessionKey": session_key}
+    if owner:
+        entry["generation"] = owner.generation
+    if converted:
+        entry["converted"] = True
+    data.setdefault("heartbeatSchedules", {})[job_id] = entry
+
+
+def owns_schedule(data: dict[str, Any], agent_id: str, job_id: str, session_key: str, *,
+                  monitor: bool) -> bool:
+    entry = data.get("heartbeatSchedules", {}).get(job_id)
+    if not isinstance(entry, dict) or entry.get("sessionKey") != session_key:
+        return False
+    if not monitor and "generation" not in entry:
+        return True
+    owner = active_owner(data, agent_id)
+    return owner is not None and owner.job_id == job_id and owner.generation == entry.get("generation")
+
+
 def put_job_state(data: dict[str, Any], job_id: str, state: HeartbeatScratchState) -> None:
     value = catalog(data, create=True)
     row = state.to_row()

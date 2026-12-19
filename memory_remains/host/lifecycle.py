@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import asyncio
 from collections.abc import Awaitable, Callable, Mapping, Sequence
-from contextlib import nullcontext
+from contextlib import ExitStack, nullcontext
 from contextvars import ContextVar
 from copy import deepcopy
 from dataclasses import dataclass, replace
@@ -28,6 +28,7 @@ from memory_remains.workspace import workspace_index_lock
 from memory_remains.consolidation.artifact_provenance import MemoryArtifactProvenanceStore
 from memory_remains.consolidation.file_lock import pid_definitely_dead, process_start_time
 from memory_remains.curation import APPEND_DAILY_NOTE, CURATION_OPERATIONS
+from memory_remains.host.agent_activity import agent_activity
 from memory_remains.host.flush import FlushOutcome, FlushRequest
 from memory_remains.host.kit import MINIMAL_PROMPT_KINDS, HostKit, TurnContext
 from memory_remains.host.recovery_history import recovered_session_messages
@@ -732,6 +733,16 @@ class HostSessionRunner:
                            artifact_provenance=ledger, **kit_options)
         return cls(kit, catalog, session=session, extra_tools=extra_tools, interrupted_publication=interrupted_publication)
 
+    def _activity(self):
+        return agent_activity(self.kit.memory.workspace.root, self.catalog.agent_id, self.session.session_key)
+
+    async def _reserve_lane(self) -> Callable[[], None]:
+        # Count queued turns too. Cancellation during acquisition must release the count.
+        with ExitStack() as stack:
+            stack.enter_context(self._activity())
+            stack.callback(await _acquire_lane(self._lane_key))
+            return stack.pop_all().close
+
     def _clock(self) -> int:
         return int(self.catalog.now_ms())
 
@@ -959,7 +970,7 @@ class HostSessionRunner:
         ancestors = tuple(owner for owner in _current_lanes.get() if owner.active)
         if any(owner.key == self._lane_key for owner in ancestors):
             raise RuntimeError("A model callback cannot acknowledge its own active session turn")
-        release = await _acquire_lane(self._lane_key)
+        release = await self._reserve_lane()
         admission = _Admission(self._lane_key)
         token = _current_lanes.set((*ancestors, admission))
         cancelled = asyncio.Event()
@@ -1062,7 +1073,7 @@ class HostSessionRunner:
         ancestors = tuple(owner for owner in _current_lanes.get() if owner.active)
         if any(owner.key == self._lane_key for owner in ancestors):
             raise RuntimeError("A model callback cannot reenter its own session turn")
-        release = await _acquire_lane(self._lane_key)
+        release = await self._reserve_lane()
         admission = _Admission(self._lane_key)
         token = _current_lanes.set((*ancestors, admission))
         cancellation = None

@@ -93,12 +93,16 @@ def _monitor(
     return replace(job, next_run_at_ms=compute_job_next_run_at_ms(job, now))
 
 
+def _converted_prompt(text: str) -> str:
+    return re.sub(r"(?<!\w)HEARTBEAT_OK(?!\w)", "NO_REPLY", text)
+
+
 def _ordinary_task(
     job: AutomationJob, monitor: AutomationJob, payload: dict, now: int
 ) -> AutomationJob:
     if job.running_at_ms is not None or job.queued_at_ms is not None:
         raise ValueError(f"Heartbeat task {job.id} is in progress")
-    prompt = re.sub(r"(?<!\w)HEARTBEAT_OK(?!\w)", "NO_REPLY", job.text)
+    prompt = _converted_prompt(job.text)
     turn = {k: v for k, v in monitor.agent_turn.items() if k != "skipIfScratchEmpty"}
     turn.update(message=prompt)
     turn.update({k: v for k, v in payload.items() if k not in {"kind", "text"}})
@@ -197,6 +201,10 @@ def _commit(store, owner, monitor, now, legacy_task_state):
         rows = data["jobs"]
         jobs, positions = _plan_jobs(rows, monitor, tasks, now, legacy_task_state)
         for job in jobs:
+            owners.register_schedule(
+                data, job.id, job.options["sessionKey"],
+                owner=owner if job.id == owner.job_id else None, converted=True,
+            )
             if job.id in positions:
                 rows[positions[job.id]] = job.to_json()
             else:

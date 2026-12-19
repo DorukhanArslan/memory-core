@@ -2,8 +2,8 @@
 
 ## Unreleased
 
-- Start background checks with `HostKit.heartbeat_scheduler()`. Saved tasks keep their next run time after restart.
-- Keep a reserved heartbeat task locked until its callback finishes. Mask secrets in saved errors.
+- Schedule session checks with `HostKit.heartbeat_scheduler()`. By default, checks wait for the agent to be idle. Set `active_hours` to limit when they run.
+- Keep pending checks across restarts and record each result in the session job history. Scheduled checks can deliver the same alert again. Return `NO_REPLY` to stay silent.
 - Import the SDK as `memory_remains`. The original `memory_core` import still works.
 - New workspaces use `.memory-remains`. Existing workspaces keep using `.memory-core` without moving files.
 - Use `MEMORY_REMAINS_NOTEBOOK_DIR` for the console. The original `MEMORY_CORE_NOTEBOOK_DIR` setting remains a fallback.

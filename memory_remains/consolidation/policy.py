@@ -1,6 +1,6 @@
 """Resolve the thresholds and limits for scored deep promotion.
 
-A host starts each sweep. The SDK does not schedule it.
+Both automatic and host-scheduled sweeps use these gates.
 """
 
 from __future__ import annotations

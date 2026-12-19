@@ -16,10 +16,9 @@ class FeatureFlags:
     It does not gate direct store or Python retrieval calls; hosts may keep
     using those while withholding the model-facing capability.
 
-    `subject_promotion` gates scored consolidation on live subject workspaces
-    (`memory_remains.live.SubjectConsolidation`, a Q16 extension without an upstream
-    counterpart, off by default): disabled means every call raises before
-    touching the subject workspace.
+    `subject_promotion` enables manual consolidation on live subject workspaces.
+    Opening a subject with `dreaming=True` enables consolidation and scheduling
+    for that handle independently of the shared flags. Both default to off.
 
     `curated_memory_writes` gates the memory-remains curation tools
     (`memory_remains.curation.MemoryCurator`, a Q16 extension, on by default):

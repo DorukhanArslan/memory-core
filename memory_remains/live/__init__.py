@@ -32,6 +32,7 @@ from memory_remains.flags import FeatureFlags
 from memory_remains.live.consolidation import SubjectConsolidation, SubjectPromotionDisabledError
 from memory_remains.memory_flush import SILENT_REPLY_TOKEN, build_memory_flush_plan
 from memory_remains.runtime_context_prompt import build_runtime_context_system_context
+from memory_remains.session_visibility import is_incognito_session_key
 from memory_remains.runtime_identity import (
     OPENCLAW_COMPAT_RUNTIME_IDENTITY,
     MEMORY_REMAINS_RUNTIME_IDENTITY,
@@ -402,6 +403,8 @@ class SubjectMemory:
         initialize: bool = True,
         reindex: bool = True,
         flags: FeatureFlags | None = None,
+        dreaming: bool = False,
+        on_event: Callable[[dict[str, Any]], None] | None = None,
     ) -> "SubjectMemory":
         """Open (and by default initialize and reindex) one subject's memory.
 
@@ -409,7 +412,8 @@ class SubjectMemory:
         (FTS-only without a provider). ``config`` may be shared by every
         subject: its settings are kept, but its paths are rebased onto the
         subject directory (:func:`_rebase_config_onto_subject`), so subjects
-        never share an index or read each other's files.
+        never share an index or read each other's files. With ``dreaming=True``,
+        eligible recalls and daily writes queue Light, REM and Deep automatically.
         """
         if flags is not None and config is not None:
             raise ValueError("pass flags inside config, or flags without config")
@@ -430,8 +434,20 @@ class SubjectMemory:
             config=resolved_config,
             initialize=initialize,
             reindex=reindex,
+            dreaming=dreaming,
+            on_event=on_event,
         )
         return cls(subject_id=safe_subject_id, memory=memory)
+
+    def close(self) -> None:
+        """Finish pending dreaming for this subject before shutdown."""
+        self.memory.close()
+
+    def __enter__(self) -> SubjectMemory:
+        return self
+
+    def __exit__(self, *exc: object) -> None:
+        self.close()
 
     def prepare_live_turn(
         self,
@@ -444,11 +460,13 @@ class SubjectMemory:
         corpus: str = "all",
     ) -> PreparedLiveTurn:
         _validate_context_subject(self.subject_id, context.subject_id)
+        private = is_incognito_session_key(context.session_id)
         memory_search = self.memory.search(
             context.user_utterance,
             max_results=max_results,
             min_score=min_score,
             corpus=corpus,
+            agent_session_key=context.session_id if private else None,
         )
         memory_results = memory_search.get("results", [])
         memory_context = _format_memory_context(memory_results)
@@ -742,6 +760,8 @@ class SubjectMemory:
 
         self.memory.workspace.append_daily_memory(relative_path, result.text)
         self.memory.store.reindex(self.memory.workspace)
+        if self.memory._dreaming is not None:
+            self.memory._dreaming.request()
         result = replace(result, wrote=True)
         _record_trace_event(
             SESSION_SUMMARY_COMPLETED,

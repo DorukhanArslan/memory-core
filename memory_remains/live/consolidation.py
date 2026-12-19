@@ -8,11 +8,9 @@ recall signals go to ``subjects/<id>/memory/.dreams/``, promotions to
 ``subjects/<id>/MEMORY.md`` and REM summaries to ``subjects/<id>/DREAMS.md``,
 never to the agent workspace or another subject.
 
-Behind ``FeatureFlags.subject_promotion`` (off by default): with the flag off
-every method raises :class:`SubjectPromotionDisabledError` before touching the
-workspace. Enable it per subject with
-``SubjectMemory.open(..., flags=FeatureFlags(vector_search=False, subject_promotion=True))``.
-Nothing runs on its own; the host decides when to record, promote or dream.
+Use ``SubjectMemory.open(..., dreaming=True)`` for automatic recall recording and
+managed phases. For manual control, enable only ``FeatureFlags.subject_promotion``.
+Both are off by default.
 """
 
 from __future__ import annotations
@@ -47,7 +45,7 @@ if TYPE_CHECKING:
 
 
 class SubjectPromotionDisabledError(RuntimeError):
-    """Raised when subject consolidation runs without ``FeatureFlags.subject_promotion``."""
+    """Raised when neither automatic nor manual subject consolidation is enabled."""
 
 
 @dataclass(frozen=True)
@@ -65,8 +63,10 @@ class SubjectConsolidation:
 
     @property
     def enabled(self) -> bool:
-        """True when the subject's config enables ``subject_promotion``."""
-        return self.subject.memory.config.effective_flags().subject_promotion
+        """Automatic dreaming opts this handle in without changing shared flags."""
+        memory = self.subject.memory
+        return (memory._dreaming is not None and memory._dreaming.enabled
+                or memory.config.effective_flags().subject_promotion)
 
     def record_recalls(
         self,
